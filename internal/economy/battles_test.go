@@ -730,8 +730,8 @@ func TestPvpEventBannersComeFromTheServer(t *testing.T) {
 	request = pvpMatched(t, raw, losing, true, 7)
 	request.Squad = recruitSquad()
 	_, lost, _ := fight(t, raw, losing, request, false)
-	if lost.Banners != c.Pvp.Events.LossBanners {
-		t.Errorf("loss banners = %d, want %d", lost.Banners, c.Pvp.Events.LossBanners)
+	if lost.Banners != 0 || losing.PvpEvent.Banners != 0 {
+		t.Errorf("loss banners = %d, event total %d, want 0", lost.Banners, losing.PvpEvent.Banners)
 	}
 }
 
