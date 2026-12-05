@@ -51,6 +51,7 @@ type BattleResult struct {
 	NodeWins    int64             `json:"node_wins,omitempty"`
 	RunStep     int64             `json:"run_step,omitempty"`
 	EventRank   int               `json:"event_rank,omitempty"`
+	LadderRank  int               `json:"ladder_rank,omitempty"`
 	Cycle       int64             `json:"event_cycle,omitempty"`
 	BattleID    int64             `json:"battle_id,omitempty"`
 	Seed        uint32            `json:"seed,omitempty"`

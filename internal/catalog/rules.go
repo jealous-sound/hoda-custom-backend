@@ -117,12 +117,61 @@ type PvpRules struct {
 		WinXPPerLevel   int `json:"win_xp_per_level"`
 		LossXPPct       int `json:"loss_xp_pct"`
 	} `json:"rewards"`
-	Events PvpEvents `json:"events"`
-	Bots   []struct {
+	LadderRewards PvpLadderRewards `json:"ladder_rewards"`
+	Events        PvpEvents        `json:"events"`
+	Bots          []struct {
 		Name     string `json:"name"`
 		Trophies int    `json:"trophies"`
 	} `json:"bots"`
 	SquadPool []struct{} `json:"squad_pool"`
+}
+
+type PvpLadderBracket struct {
+	First int `json:"first"`
+	Last  int `json:"last"`
+	Gems  int `json:"gems"`
+}
+
+type PvpLadderRewards struct {
+	PeriodSeconds      int64              `json:"period_seconds"`
+	EpochOffsetSeconds int64              `json:"epoch_offset_seconds"`
+	Brackets           []PvpLadderBracket `json:"brackets"`
+}
+
+func (r *PvpLadderRewards) Week(at int64) int64 {
+	return (at + r.EpochOffsetSeconds) / r.PeriodSeconds
+}
+
+func (r *PvpLadderRewards) WeekStart(week int64) int64 {
+	return week*r.PeriodSeconds - r.EpochOffsetSeconds
+}
+
+func (r *PvpLadderRewards) SecondsLeft(at int64) int64 {
+	return r.WeekStart(r.Week(at)+1) - at
+}
+
+func (r *PvpLadderRewards) Gems(rank int) int {
+	for _, bracket := range r.Brackets {
+		if rank >= bracket.First && rank <= bracket.Last {
+			return bracket.Gems
+		}
+	}
+	return 0
+}
+
+func (r *PvpLadderRewards) check() error {
+	if r.PeriodSeconds <= 0 || r.EpochOffsetSeconds < 0 || len(r.Brackets) == 0 {
+		return fmt.Errorf("pvp_rules.json has no weekly ladder rewards")
+	}
+	nextFirst := 1
+	for _, bracket := range r.Brackets {
+		if bracket.First != nextFirst || bracket.Last < bracket.First || bracket.Gems <= 0 {
+			return fmt.Errorf("pvp_rules.json ladder bracket %d-%d does not follow rank %d or pays nothing",
+				bracket.First, bracket.Last, nextFirst-1)
+		}
+		nextFirst = bracket.Last + 1
+	}
+	return nil
 }
 
 type PvpEvents struct {
@@ -480,6 +529,9 @@ func (c *Catalog) checkPvp() error {
 	}
 	if len(events.GuildCatalog) > 0 && events.GuildEveryCycles <= 0 {
 		return fmt.Errorf("pvp_rules.json has guild events without a cadence")
+	}
+	if err := c.Pvp.LadderRewards.check(); err != nil {
+		return err
 	}
 	for _, event := range append(slices.Clone(events.Catalog), events.GuildCatalog...) {
 		groups := [][]PvpReward{

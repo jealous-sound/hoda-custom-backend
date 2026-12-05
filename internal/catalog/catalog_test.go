@@ -303,3 +303,52 @@ func TestNexusRollsHeroesAtTheRarityTheyAreShownAtButNeverALegendary(t *testing.
 		t.Errorf("a Nexus node rolling Mythic loaded with %v", err)
 	}
 }
+
+func TestWeeklyLadderGemsFollowTheOriginalBrackets(t *testing.T) {
+	rewards := &mustDefault(t).Pvp.LadderRewards
+	for rank, want := range map[int]int{
+		1: 150, 50: 150, 51: 115, 100: 115, 101: 75, 250: 75, 251: 55, 500: 55, 501: 40, 750: 40, 751: 20, 1000: 20,
+		0: 0, -3: 0, 1001: 0, 50000: 0,
+	} {
+		if got := rewards.Gems(rank); got != want {
+			t.Errorf("rank %d earns %d gems a week, want %d", rank, got, want)
+		}
+	}
+}
+
+func TestLadderWeeksTurnOnMondayMidnightUTC(t *testing.T) {
+	rewards := &mustDefault(t).Pvp.LadderRewards
+	monday := time.Date(2026, time.December, 7, 0, 0, 0, 0, time.UTC)
+	week := rewards.Week(monday.Unix())
+	if rewards.WeekStart(week) != monday.Unix() || rewards.Week(monday.Unix()-1) != week-1 {
+		t.Fatalf("week %d starts at %d, want Monday %d", week, rewards.WeekStart(week), monday.Unix())
+	}
+	sunday := monday.AddDate(0, 0, 6).Add(23*time.Hour + 59*time.Minute)
+	if rewards.Week(sunday.Unix()) != week || rewards.SecondsLeft(sunday.Unix()) != 60 {
+		t.Fatalf("Sunday 23:59 is week %d with %d seconds left, want week %d with 60",
+			rewards.Week(sunday.Unix()), rewards.SecondsLeft(sunday.Unix()), week)
+	}
+	if left := rewards.SecondsLeft(monday.Unix()); left != rewards.PeriodSeconds {
+		t.Fatalf("a week that just began has %d seconds left, want %d", left, rewards.PeriodSeconds)
+	}
+}
+
+func TestLadderBracketsMustTileTheRanksFromFirstPlace(t *testing.T) {
+	week := int64(7 * 24 * 60 * 60)
+	for name, brackets := range map[string][]PvpLadderBracket{
+		"none":       {},
+		"gap":        {{First: 1, Last: 50, Gems: 150}, {First: 52, Last: 100, Gems: 115}},
+		"overlap":    {{First: 1, Last: 50, Gems: 150}, {First: 50, Last: 100, Gems: 115}},
+		"late start": {{First: 2, Last: 50, Gems: 150}},
+		"backwards":  {{First: 1, Last: 0, Gems: 150}},
+		"unpaid":     {{First: 1, Last: 50, Gems: 0}},
+	} {
+		rewards := PvpLadderRewards{PeriodSeconds: week, Brackets: brackets}
+		if err := rewards.check(); err == nil {
+			t.Errorf("brackets with %s were accepted", name)
+		}
+	}
+	if err := (&PvpLadderRewards{Brackets: []PvpLadderBracket{{First: 1, Last: 50, Gems: 150}}}).check(); err == nil {
+		t.Error("rewards without a period were accepted")
+	}
+}

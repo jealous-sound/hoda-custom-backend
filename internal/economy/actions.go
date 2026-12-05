@@ -18,6 +18,7 @@ const (
 	ActionNexusUnlock    = "nexus_unlock"
 	ActionMissionClaim   = "mission_claim"
 	ActionPvpEventClaim  = "pvp_event_claim"
+	ActionPvpLadderClaim = "pvp_ladder_claim"
 	ActionGearSell       = "gear_sell"
 	ActionGearPrestige   = "gear_prestige"
 	ActionAscend         = "ascend"
@@ -77,6 +78,8 @@ func (p *player) dispatch(action string, body []byte) (BattleResult, error) {
 		return decodeInto(body, p.ClaimMission)
 	case ActionPvpEventClaim:
 		return decodeInto(body, p.ClaimPvpEvent)
+	case ActionPvpLadderClaim:
+		return decodeInto(body, p.ClaimPvpLadder)
 	case ActionGearSell:
 		return decodeInto(body, p.SellGear)
 	case ActionGearPrestige:
@@ -158,6 +161,7 @@ type Env struct {
 	Duels  Duels
 	Seeds  SeedSource
 	Rivals EventStandings
+	Ladder LadderStandings
 }
 
 func Act(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, action string, body []byte,
@@ -186,6 +190,9 @@ func ActWith(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerStat
 	}
 	if env.Rivals != nil {
 		p.rivals = env.Rivals
+	}
+	if env.Ladder != nil {
+		p.ladder = env.Ladder
 	}
 	result, err := p.dispatch(action, body)
 	if err != nil && !CommittedRefusal(err) {
