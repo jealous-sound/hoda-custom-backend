@@ -18,6 +18,7 @@ import (
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/clientversion"
 	"github.com/jealous-sound/hoda-custom-backend/internal/guild"
+	"github.com/jealous-sound/hoda-custom-backend/internal/ladder"
 	"github.com/jealous-sound/hoda-custom-backend/internal/maintenance"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 	"github.com/jealous-sound/hoda-custom-backend/internal/prune"
@@ -229,6 +230,10 @@ func run(o options, log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	ladderWeeks, err := ladder.Open(o.dataDir)
+	if err != nil {
+		return err
+	}
 	var releases *clientversion.ReleaseFeed
 	if o.clientReleases != "" {
 		if o.releasesEvery <= 0 {
@@ -267,7 +272,7 @@ func run(o options, log *slog.Logger) error {
 		Handler: api.NewServer(accounts, store, sessions, shopCatalog, guilds, reports, time.Now, log, api.Config{
 			OpenUnregistered: o.unregistered, TrustCloudflareHeader: o.trustCloudflare, Limits: api.DefaultLimits(),
 			ClientUpdates: updates, Maintenance: schedule, AdminToken: o.adminToken, Activity: tracker,
-			Revision: o.revision, DataDir: o.dataDir, WebOrigins: webOrigins,
+			Revision: o.revision, DataDir: o.dataDir, WebOrigins: webOrigins, LadderWeeks: ladderWeeks,
 		}).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 	}

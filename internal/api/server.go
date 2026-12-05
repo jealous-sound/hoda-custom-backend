@@ -15,6 +15,7 @@ import (
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
 	"github.com/jealous-sound/hoda-custom-backend/internal/guild"
+	"github.com/jealous-sound/hoda-custom-backend/internal/ladder"
 	"github.com/jealous-sound/hoda-custom-backend/internal/maintenance"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 	"github.com/jealous-sound/hoda-custom-backend/internal/report"
@@ -52,6 +53,7 @@ type Server struct {
 	dataUsage             measuredDataUsage
 	storedPlayers         storedPlayers
 	rankedPlayers         rankedPlayers
+	ladderWeeks           *ladder.Weeks
 	webOrigins            map[string]bool
 }
 
@@ -67,6 +69,7 @@ type Config struct {
 	Revision              string
 	DataDir               string
 	WebOrigins            []string
+	LadderWeeks           *ladder.Weeks
 }
 
 func NewServer(
@@ -76,6 +79,9 @@ func NewServer(
 	if config.Activity == nil {
 		config.Activity = activity.NewTracker(now)
 	}
+	if config.LadderWeeks == nil {
+		config.LadderWeeks = ladder.InMemory()
+	}
 	return &Server{
 		accounts: accounts, profiles: profiles, sessions: sessions, catalog: shopCatalog, guilds: guilds,
 		reports: reports, now: now, log: log, openUnregistered: config.OpenUnregistered,
@@ -83,7 +89,7 @@ func NewServer(
 		limiters:              newLimiters(config.Limits, now), battleSeeds: config.BattleSeeds,
 		clientUpdates: config.ClientUpdates, maintenance: config.Maintenance, adminToken: config.AdminToken,
 		activity: config.Activity, traffic: traffic.NewRecorder(now), started: now(), revision: config.Revision,
-		dataDir: config.DataDir, webOrigins: originSet(config.WebOrigins),
+		dataDir: config.DataDir, ladderWeeks: config.LadderWeeks, webOrigins: originSet(config.WebOrigins),
 	}
 }
 
@@ -272,6 +278,7 @@ func (s *Server) authorized(next func(http.ResponseWriter, *http.Request, string
 		if !s.allow(w, s.limiters.requestsByPlayer, player) {
 			return
 		}
+		s.closeFinishedLadderWeek()
 		next(w, r, player)
 	}
 }
