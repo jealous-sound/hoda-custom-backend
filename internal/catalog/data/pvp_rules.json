@@ -35,6 +35,42 @@
  "battle": {
   "stat_budget": true
  },
+ "ladder_rewards": {
+  "period_seconds": 604800,
+  "epoch_offset_seconds": 259200,
+  "brackets": [
+   {
+    "first": 1,
+    "last": 50,
+    "gems": 150
+   },
+   {
+    "first": 51,
+    "last": 100,
+    "gems": 115
+   },
+   {
+    "first": 101,
+    "last": 250,
+    "gems": 75
+   },
+   {
+    "first": 251,
+    "last": 500,
+    "gems": 55
+   },
+   {
+    "first": 501,
+    "last": 750,
+    "gems": 40
+   },
+   {
+    "first": 751,
+    "last": 1000,
+    "gems": 20
+   }
+  ]
+ },
  "events": {
   "duration_seconds": 259200,
   "win_banners_start": 25,

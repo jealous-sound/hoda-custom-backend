@@ -10,6 +10,7 @@ import (
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
+	"github.com/jealous-sound/hoda-custom-backend/internal/ladder"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
 
@@ -18,6 +19,7 @@ const (
 	eventLadderPlayerLimit = 250
 	ladderMaxAge           = 10 * time.Second
 	rereadBeforeAClaim     = time.Duration(0)
+	rereadToCloseAWeek     = time.Duration(0)
 )
 
 type ladderPlayer struct {
@@ -29,8 +31,16 @@ type ladderPlayer struct {
 	VaultTier  int    `json:"vault_tier,omitempty"`
 }
 
+type ladderWeek struct {
+	Week        int64                     `json:"week"`
+	SecondsLeft int64                     `json:"seconds_left"`
+	Rank        int                       `json:"rank"`
+	Reward      *economy.LadderWeekReward `json:"reward,omitempty"`
+}
+
 type ladderResponse struct {
 	Players []ladderPlayer `json:"players"`
+	Weekly  ladderWeek     `json:"weekly"`
 }
 
 type eventLadderPlayer struct {
@@ -107,7 +117,90 @@ func (s *Server) ladder(w http.ResponseWriter, _ *http.Request, player string) {
 			})
 		}
 	}
-	writeJSON(w, http.StatusOK, ladderResponse{Players: rivals})
+	weekly, err := s.ladderWeekOf(player, players)
+	if err != nil {
+		s.log.Error("read ladder week", "player", player, "error", err)
+		writeError(w, http.StatusInternalServerError, "could not read the ladder")
+		return
+	}
+	writeJSON(w, http.StatusOK, ladderResponse{Players: rivals, Weekly: weekly})
+}
+
+func rivalsWithMoreTrophies(byTrophies []profile.Summary, index int) int {
+	first := index
+	for first > 0 && byTrophies[first-1].Trophies == byTrophies[index].Trophies {
+		first--
+	}
+	return first
+}
+
+func ladderRankOf(rules *catalog.PvpRules, byTrophies []profile.Summary, player string, at int64) int {
+	for index, listed := range byTrophies {
+		if listed.PlayerID == player {
+			return economy.LadderRank(rules, listed.Trophies, rivalsWithMoreTrophies(byTrophies, index), at)
+		}
+	}
+	return 0
+}
+
+func paidLadderRanks(rules *catalog.PvpRules, byTrophies []profile.Summary, at int64) map[string]int {
+	ranks := map[string]int{}
+	for index, listed := range byTrophies {
+		rank := economy.LadderRank(rules, listed.Trophies, rivalsWithMoreTrophies(byTrophies, index), at)
+		if rules.LadderRewards.Gems(rank) > 0 {
+			ranks[listed.PlayerID] = rank
+		}
+	}
+	return ranks
+}
+
+type weeklyLadder struct {
+	weeks  *ladder.Weeks
+	player string
+}
+
+func (l weeklyLadder) WeeklyRank(week int64) (int, bool) {
+	return l.weeks.Rank(week, l.player)
+}
+
+func (s *Server) closeFinishedLadderWeek() {
+	rules := &s.catalog.Pvp
+	finished := economy.FinishedLadderWeek(rules, s.now().Unix())
+	closed, err := s.ladderWeeks.Close(finished, func() (map[string]int, error) {
+		players, err := s.rankedByTrophies(rereadToCloseAWeek)
+		if err != nil {
+			return nil, err
+		}
+		return paidLadderRanks(rules, players, economy.LadderWeekLastSecond(rules, finished)), nil
+	})
+	switch {
+	case err != nil:
+		s.log.Error("close ladder week", "week", finished, "error", err)
+	case closed:
+		s.log.Info("closed ladder week", "week", finished)
+	}
+}
+
+func (s *Server) ladderWeekOf(player string, byTrophies []profile.Summary) (ladderWeek, error) {
+	rules := &s.catalog.Pvp
+	now := s.now().Unix()
+	week := ladderWeek{
+		Week: rules.LadderRewards.Week(now), SecondsLeft: rules.LadderRewards.SecondsLeft(now),
+		Rank: ladderRankOf(rules, byTrophies, player, now),
+	}
+	record, err := s.profiles.Get(player)
+	if errors.Is(err, profile.ErrNotFound) {
+		return week, nil
+	}
+	if err != nil {
+		return week, err
+	}
+	standings := weeklyLadder{weeks: s.ladderWeeks, player: player}
+	finished := economy.FinishedLadderWeek(rules, now)
+	if reward, pending := economy.PendingLadderReward(rules, &record.Server, standings, finished); pending {
+		week.Reward = &reward
+	}
+	return week, nil
 }
 
 type eventRivals struct {

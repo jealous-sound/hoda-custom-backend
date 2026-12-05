@@ -289,6 +289,10 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 408
+      },
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -346,6 +350,10 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 409
+      },
       "legendary_star_weights": {
         "1": 2000,
         "2": 6500,
@@ -838,6 +846,11 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 520
+      },
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -894,6 +907,11 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 521
+      },
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -950,6 +968,11 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 522
+      },
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1006,6 +1029,11 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 523
+      },
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 6500,
@@ -1055,7 +1083,11 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
-      "pool_tag": "GOAT"
+      "pool_tag": "GOAT",
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 400
+      }
     },
     {
       "id": "nug",
@@ -1104,6 +1136,10 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 401
+      },
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1157,6 +1193,10 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 402
+      },
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1210,6 +1250,10 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 403
+      },
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1263,6 +1307,10 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 404
+      },
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1316,6 +1364,10 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 405
+      },
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1369,6 +1421,10 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "FEATURED",
+        "order": 406
+      },
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1422,6 +1478,10 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
+      "also_listed": {
+        "category": "ITEMS",
+        "order": 600
+      },
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1637,7 +1697,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 500,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -1676,6 +1736,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1689,7 +1750,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 501,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -1728,6 +1789,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1741,7 +1803,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 502,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -1780,6 +1842,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1793,7 +1856,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 503,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -1832,6 +1895,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1845,7 +1909,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 504,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -1884,6 +1948,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1897,7 +1962,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 505,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -1936,6 +2001,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -1949,7 +2015,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 506,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -1988,6 +2054,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -2001,7 +2068,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 507,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -2040,6 +2107,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -2053,7 +2121,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 508,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -2092,6 +2160,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -2105,7 +2174,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 509,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -2144,6 +2213,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -2157,7 +2227,7 @@
       "info_key": "HODA_STORE_HERO_PACK_INFO_2_RARE",
       "category": "FEATURED",
       "order": 510,
-      "header": "cache:tex.Store_HeaderBGFeaturedPack",
+      "header": "cache:tex.Store_HeaderBGGoldBling",
       "icon": "cache:tex.Store_IconFlashPack",
       "offers": [
         {
@@ -2196,6 +2266,7 @@
       "gear_chance_pct": 25,
       "gear_min_rarity": 2,
       "gear_max_rarity": 4,
+      "gold_frame": true,
       "legendary_star_weights": {
         "1": 2000,
         "2": 7000,
@@ -2209,7 +2280,7 @@
       "info_key": "SPEED_KILLS_RUNE_PACK_INFO",
       "description_key": "SPEED_KILLS_RUNE_PACK_DESCRIPTION",
       "category": "ITEMS",
-      "order": 610,
+      "order": 660,
       "header": "cache:tex.Store_HeaderBGGreenPack",
       "icon": "cache:tex.Store_IconSpeedRune",
       "offers": [
@@ -2256,7 +2327,7 @@
       "info_key": "ANCIENT_LORE_RUNE_PACK_INFO",
       "description_key": "ANCIENT_LORE_RUNE_PACK_DESCRIPTION",
       "category": "ITEMS",
-      "order": 620,
+      "order": 670,
       "header": "cache:tex.Store_HeaderBGGreenPack",
       "icon": "cache:tex.Store_IconXPRune",
       "offers": [
@@ -2299,7 +2370,7 @@
       "info_key": "GRAB_BAG_RUNE_PACK_INFO",
       "description_key": "GRAB_BAG_RUNE_PACK_DESCRIPTION",
       "category": "ITEMS",
-      "order": 630,
+      "order": 680,
       "header": "cache:tex.Store_HeaderBGGoldPack",
       "icon": "cache:tex.Store_IconRuneWIsp",
       "offers": [
@@ -2348,7 +2419,7 @@
       "info_key": "LEGENDARY_RUNE_PACK_INFO",
       "description_key": "LEGENDARY_RUNE_PACK_DESCRIPTION",
       "category": "ITEMS",
-      "order": 640,
+      "order": 630,
       "header": "cache:tex.Store_HeaderChampionPack",
       "icon": "cache:tex.Store_RuneCert",
       "offers": [
@@ -2384,8 +2455,8 @@
       "name_key": "HODA_PRESTIGE_RUNE_PACK_NAME",
       "info_key": "HODA_PRESTIGE_RUNE_PACK_INFO",
       "category": "ITEMS",
-      "order": 650,
-      "header": "cache:tex.Store_HeaderChampionPack",
+      "order": 620,
+      "header": "cache:tex.Store_HeaderBGSilverPack",
       "icon": "cache:tex.Store_IconGoldRune",
       "offers": [
         {
@@ -2407,7 +2478,8 @@
           "min_rarity": 7,
           "max_rarity": 7
         }
-      ]
+      ],
+      "header_tint": "#58C8FF"
     },
     {
       "id": "peasant",
@@ -2415,8 +2487,8 @@
       "name_key": "HODA_PEASANT_GEAR_PACK_NAME",
       "info_key": "HODA_STORE_GEAR_PACK_INFO_1",
       "category": "ITEMS",
-      "order": 700,
-      "header": "cache:tex.Store_HeaderBGBronzePack",
+      "order": 710,
+      "header": "cache:tex.Store_HeaderBGGoldPack",
       "icon": "gui/gear/tex.Ico_Gear_QunariWaraxe.png",
       "offers": [
         {
@@ -2443,7 +2515,7 @@
       "name_key": "HODA_NOVICE_GEAR_PACK_NAME",
       "info_key": "HODA_STORE_GEAR_PACK_INFO_1",
       "category": "ITEMS",
-      "order": 710,
+      "order": 690,
       "header": "cache:tex.Store_HeaderBGGreenPack",
       "icon": "gui/gear/tex.Ico_Gear_QunariWaraxe.png",
       "offers": [
@@ -2471,8 +2543,8 @@
       "name_key": "HODA_JOURNEYMAN_GEAR_PACK_NAME",
       "info_key": "HODA_STORE_GEAR_PACK_INFO_2",
       "category": "ITEMS",
-      "order": 720,
-      "header": "cache:tex.Store_HeaderChampionPack",
+      "order": 650,
+      "header": "cache:tex.Store_HeaderBGSilverPack",
       "icon": "gui/gear/tex.Ico_Gear_TomeOfKoslun.png",
       "offers": [
         {
@@ -2491,7 +2563,8 @@
       "count": 2,
       "min_rarity": 2,
       "max_rarity": 3,
-      "tome_chance_pct": 2
+      "tome_chance_pct": 2,
+      "header_tint": "#B070FF"
     },
     {
       "id": "merchant",
@@ -2499,8 +2572,8 @@
       "name_key": "HODA_MERCHANT_GEAR_PACK_NAME",
       "info_key": "HODA_STORE_GEAR_PACK_INFO_3",
       "category": "ITEMS",
-      "order": 730,
-      "header": "cache:tex.Store_HeaderChampionPack",
+      "order": 700,
+      "header": "cache:tex.Store_HeaderBGFeaturedPack",
       "icon": "gui/gear/tex.Ico_Gear_TomeOfRifts.png",
       "offers": [
         {
@@ -2527,8 +2600,8 @@
       "name_key": "HODA_MASTERWORK_GEAR_PACK_NAME",
       "info_key": "HODA_STORE_GEAR_PACK_INFO_3",
       "category": "ITEMS",
-      "order": 740,
-      "header": "cache:tex.Store_HeaderChampionPack",
+      "order": 640,
+      "header": "cache:tex.Store_HeaderBGSilverPack",
       "icon": "gui/gear/tex.Ico_Gear_BowOfTheRighteous.png",
       "offers": [
         {
@@ -2547,7 +2620,8 @@
       "count": 3,
       "min_rarity": 3,
       "max_rarity": 5,
-      "tome_chance_pct": 10
+      "tome_chance_pct": 10,
+      "header_tint": "#B070FF"
     },
     {
       "id": "armory",
@@ -2555,8 +2629,8 @@
       "name_key": "HODA_ARMORY_GEAR_PACK_NAME",
       "info_key": "HODA_STORE_GEAR_PACK_INFO_5",
       "category": "ITEMS",
-      "order": 750,
-      "header": "cache:tex.Store_HeaderBGGoldPack",
+      "order": 610,
+      "header": "cache:tex.Store_HeaderBGSilverPack",
       "icon": "gui/gear/tex.Ico_Gear_AxeOfTheDragonHunter.png",
       "offers": [
         {
@@ -2575,7 +2649,8 @@
       "count": 5,
       "min_rarity": 4,
       "max_rarity": 6,
-      "tome_chance_pct": 25
+      "tome_chance_pct": 25,
+      "header_tint": "#B070FF"
     }
   ]
 }

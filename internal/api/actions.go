@@ -211,7 +211,10 @@ func (s *Server) playerAction(w http.ResponseWriter, r *http.Request, player str
 				return nil, standingsErr
 			}
 			next, result, err := economy.ActWith(s.catalog, record.Profile, &record.Server, request.Action, body,
-				s.now(), economy.Env{Duels: duels, Seeds: s.battleSeeds, Rivals: standings})
+				s.now(), economy.Env{
+					Duels: duels, Seeds: s.battleSeeds, Rivals: standings,
+					Ladder: weeklyLadder{weeks: s.ladderWeeks, player: player},
+				})
 			if err != nil && !economy.CommittedRefusal(err) {
 				return nil, err
 			}

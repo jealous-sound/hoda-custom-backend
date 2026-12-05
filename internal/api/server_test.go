@@ -12,6 +12,7 @@ import (
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/account"
 	"github.com/jealous-sound/hoda-custom-backend/internal/guild"
+	"github.com/jealous-sound/hoda-custom-backend/internal/ladder"
 	"github.com/jealous-sound/hoda-custom-backend/internal/maintenance"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 	"github.com/jealous-sound/hoda-custom-backend/internal/report"
@@ -64,6 +65,10 @@ func newHarnessWith(t *testing.T, config Config) *harness {
 		t.Fatal(err)
 	}
 	config.DataDir = dir
+	config.LadderWeeks, err = ladder.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	seed := uint32(1)
 	config.BattleSeeds = func() (uint32, error) { return seed, nil }

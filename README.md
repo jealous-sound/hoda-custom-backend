@@ -37,7 +37,7 @@ starts with the local game's progress. Logging out in the game leaves the next r
 | Flag | Default | |
 | --- | --- | --- |
 | `-addr` | `127.0.0.1:8787` | listen address |
-| `-data` | `runtime` | accounts, profiles, `guilds.json`, `reports.jsonl`, `maintenance.json`, `activity.json`, `play.json` |
+| `-data` | `runtime` | accounts, profiles, `guilds.json`, `reports.jsonl`, `maintenance.json`, `activity.json`, `play.json`, `ladder_week.json` |
 | `-seed-profile`, `-seed-player` | unset, `local` | imports a client save for one player |
 | `-open-unregistered` | off | lets players without an account, such as a seeded `local`, open sessions |
 | `-session-idle` | `24h` | unused session tokens expire after this |
@@ -159,7 +159,7 @@ The wire contract is shared with the client's `source/backend.c`; change both to
 | `POST` | `/v1/players/{id}/refills` | `{"request_id", "kind": "energy" or "stamina"}` |
 | `POST` | `/v1/players/{id}/actions` | `{"request_id", "action", ...}` |
 | | `/v1/players/{id}/guild…`, `/guilds…`, `/reports` | guilds, chat, Onslaught, duels and abuse reports; see `internal/api/server.go` |
-| `GET` | `/v1/players/{id}/pvp/ladder` | `{"players": [{"id", "name", "level", "trophies", "renown_rank", "vault_tier"}]}`: up to 100 other named players who have fought PvP, most trophies first |
+| `GET` | `/v1/players/{id}/pvp/ladder` | `{"players": [{"id", "name", "level", "trophies", "renown_rank", "vault_tier"}], "weekly": {"week", "seconds_left", "rank", "reward": {"week", "rank", "gems"}}}`: up to 100 other named players who have fought PvP, most trophies first; the seconds left in the ladder week, the caller's current ladder rank (0 until they have fought PvP) and, while it is unclaimed, the gems the week that just ended pays them |
 | `GET` | `/v1/players/{id}/pvp/ladder/{rival}` | that rival's Proving Grounds defence, in the shape of a guild duel opponent (see [Battle replay](#battle-replay)); fight it with `battle_start` and `"duel": "<rival>"` |
 | `GET` | `/v1/players/{id}/pvp/event/ladder/{rival}` | that rival's event defence, the same shape; fight it with `battle_start`, `"duel": "<rival>"` and `"event": true` |
 | `GET` | `/v1/players/{id}/pvp/event/ladder` | `{"cycle", "players": [{"id", "name", "banners", "renown_rank", "vault_tier"}], "results": [{"cycle", "rank"}]}`: up to 250 other named players holding banners in the running event, most banners first, and the final rank of each of the caller's unclaimed finished events. An event rank counts the bots and these players with more banners; a rank below the reward table pays its last tier |
@@ -194,11 +194,18 @@ action, handled in `internal/economy/actions.go`:
 - Renown: `renown_upgrade`
 - Vault: `vault_deposit` and `vault_withdraw` with `{"gems"}`, `vault_claim`
 - Nexus: `nexus_unlock`, `nexus_award`, `nexus_reset`
-- Rewards: `mission_claim`, `pvp_event_claim`, `tutorial_reward`
+- Rewards: `mission_claim`, `pvp_event_claim`, `pvp_ladder_claim` with `{"week"}`, `tutorial_reward`
 - Items: `gear_sell`, `gear_prestige`, `rune_prestige`, `rune_craft`
 
 Pack rolls, PvP matches and battle seeds are rolled on the server from random state it never sends, so reloading a
 save cannot predict or reroll them.
+
+The Proving Grounds ladder pays gems once a week (`ladder_rewards` in `pvp_rules.json`; weeks turn on Monday 00:00
+UTC). The first player request of a new week closes the week that ended: every named player who has fought PvP gets
+the rank the ladder showed them at that moment, counting the bots and the players with more trophies, and the ranks
+inside the reward table are kept in `ladder_week.json`. `pvp_ladder_claim` pays the caller's bracket for that week
+once. Only the latest closed week can be claimed; a reward left unclaimed lapses when the next week closes. The week
+running when the server first starts following weeks is the first one that pays.
 
 Account XP is not capped at level 100. Every `levels_per_rank` levels of XP is one Renown rank (`renown.json`), and
 each rank is one point for `renown_upgrade` to spend on a perk. Perks that add up to more than the earned rank are
