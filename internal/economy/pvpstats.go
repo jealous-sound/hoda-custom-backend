@@ -283,7 +283,7 @@ func (p *player) simulateDefense(stats *pvpStats) error {
 		at := now - (attacks-1-i)*defense.AttackIntervalSeconds
 		seed := pvpMix(uint32(at), pvpDefenseSalt+uint32(i))
 		opponent := p.generatedOpponent(stats.Trophies, pvpDay(at), seed)
-		won, err := p.firstSquadHolds(opponent, at)
+		won, err := p.ladderSquadHolds(opponent, at)
 		if err != nil {
 			return err
 		}

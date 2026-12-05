@@ -122,6 +122,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/players/{player}/pvp/ladder", s.authorized(s.ladder))
 	mux.HandleFunc("GET /v1/players/{player}/pvp/event/ladder", s.authorized(s.eventLadder))
 	mux.HandleFunc("GET /v1/players/{player}/pvp/ladder/{rival}", s.authorized(s.ladderRival))
+	mux.HandleFunc("GET /v1/players/{player}/pvp/event/ladder/{rival}", s.authorized(s.eventLadderRival))
 	mux.HandleFunc("POST /v1/players/{player}/chat/world/messages", s.authorized(s.worldMessages))
 	mux.HandleFunc("POST /v1/players/{player}/reports", s.authorized(s.reportAbuse))
 	mux.HandleFunc("POST /v1/players/{player}/guilds", s.authorized(s.createGuild))

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
@@ -144,6 +145,64 @@ func TestALadderRivalIsFoughtWithoutSharingAGuild(t *testing.T) {
 			t.Fatalf("refusal of %s = %s", notARival, body)
 		}
 	}
+}
+
+const twoSquadRival = `{"version":9,"account":{"name":"Isabela","level":14,"experience":10,"energy":5,` +
+	`"energy_max":30,"stamina":8,"stamina_max":8,"gold":10,"gems":7},"current_squad":0,` +
+	`"squads":[[7,null,null,null,null],[8,null,null,null,null]],"roster":{"starters":[],"additions":[` +
+	`{"id":"UNIT_VIVIENNE","instance_id":7,"tier":"II","level":9},` +
+	`{"id":"UNIT_ELVENMAGE","instance_id":8,"tier":"I","level":5}]},"pvp":{"trophies":120,"wins":4}}`
+
+func (h *harness) rivalSide(token, route string) battle.Side {
+	h.t.Helper()
+	response, body := h.do("GET", route, token, "", "")
+	expectStatus(h.t, response, body, http.StatusOK)
+	return duelSide(h.t, body)
+}
+
+func (h *harness) rivalDuel(event bool, enemy battle.Side) economy.BattleStartRequest {
+	request := economy.BattleStartRequest{Mode: economy.BattlePvp, Duel: "rival", Event: event, Enemy: enemy}
+	if event {
+		data := h.catalog().Battle
+		request.Changer = data.PvpEventChanger(data.PvpEventCycle(h.now.Unix()))
+	}
+	return request
+}
+
+func (h *harness) startRivalDuel(player, token, id string, request economy.BattleStartRequest) (*http.Response, string) {
+	h.t.Helper()
+	request.Squad = h.storedSquad(player)
+	body := map[string]any{}
+	raw, _ := json.Marshal(request)
+	if err := json.Unmarshal(raw, &body); err != nil {
+		h.t.Fatal(err)
+	}
+	body["request_id"], body["action"] = id, economy.ActionBattleStart
+	encoded, _ := json.Marshal(body)
+	return h.do("POST", "/v1/players/"+player+"/actions", token, "1", string(encoded))
+}
+
+func TestEventRivalsDefendWithTheFirstSquadAndLadderRivalsWithTheSecond(t *testing.T) {
+	h := newHarness(t)
+	challenger := h.guildPlayer("local", "Hawke", 9, 12000)
+	h.storedAs("rival", twoSquadRival)
+
+	ladder := h.rivalSide(challenger, "/v1/players/local/pvp/ladder/rival")
+	event := h.rivalSide(challenger, "/v1/players/local/pvp/event/ladder/rival")
+	if len(ladder.Units) != 1 || ladder.Units[0].ID != "UNIT_ELVENMAGE" ||
+		len(event.Units) != 1 || event.Units[0].ID != "UNIT_VIVIENNE" {
+		t.Fatalf("the ladder rival fields %+v and the event rival %+v", ladder.Units, event.Units)
+	}
+	for i, crossed := range []economy.BattleStartRequest{h.rivalDuel(false, event), h.rivalDuel(true, ladder)} {
+		response, body := h.startRivalDuel("local", challenger, fmt.Sprintf("crossed-duel-%d", i), crossed)
+		expectStatus(t, response, body, http.StatusUnprocessableEntity)
+		if !strings.Contains(body, `"code":"opponent_changed"`) {
+			t.Fatalf("a duel against the other squad was accepted: %s", body)
+		}
+	}
+	h.battle("local", challenger, 1, "event-duel", h.rivalDuel(true, event))
+	second := h.guildPlayer("second", "Anders", 9, 12000)
+	h.battle("second", second, 1, "ladder-duel", h.rivalDuel(false, ladder))
 }
 
 type nobodyAhead struct{}

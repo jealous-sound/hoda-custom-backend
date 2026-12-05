@@ -955,7 +955,7 @@ func TestAMalformedStoredRenownSectionRefusesNothing(t *testing.T) {
 		}
 		defender := asMap(t, grownDefender(t))
 		storing(stored)(defender)
-		opponent, err := DuelOpponentFrom(c, "defender", reencode(t, defender), ruleNow)
+		opponent, err := DuelOpponentFrom(c, "defender", reencode(t, defender), ruleNow, LadderDefence)
 		if err != nil || opponent.Renown != nil || len(opponent.Units) == 0 {
 			t.Errorf("%s: as a duel defender it is %+v: %v", name, opponent, err)
 		}

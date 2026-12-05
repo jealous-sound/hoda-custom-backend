@@ -18,7 +18,8 @@ type playerDuels struct {
 }
 
 type duelBody struct {
-	Duel string `json:"duel"`
+	Duel  string `json:"duel"`
+	Event bool   `json:"event"`
 }
 
 func (s *Server) duelRivals(body []byte) map[string]duelRival {
@@ -26,7 +27,7 @@ func (s *Server) duelRivals(body []byte) map[string]duelRival {
 	if err := json.Unmarshal(body, &request); err != nil || request.Duel == "" {
 		return nil
 	}
-	rival, err := s.duelRival(request.Duel)
+	rival, err := s.duelRival(request.Duel, economy.DefenceFor(request.Event))
 	if err != nil {
 		return nil
 	}
@@ -104,7 +105,7 @@ func (s *Server) duelOpponent(w http.ResponseWriter, r *http.Request, player str
 		writeError(w, http.StatusInternalServerError, "could not read the opponent")
 		return
 	}
-	opponent, err := economy.DuelOpponentFrom(s.catalog, member, record.Profile, s.now())
+	opponent, err := economy.DuelOpponentFrom(s.catalog, member, record.Profile, s.now(), economy.LadderDefence)
 	if err == nil && len(opponent.Units) == 0 {
 		err = refusalFor(guild.PlayerNotFound, "the member has no squad")
 	}
