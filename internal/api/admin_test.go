@@ -64,6 +64,13 @@ func (h *harness) playOn(player, token, client string) {
 	expectStatus(h.t, response, body, http.StatusOK)
 }
 
+func (h *harness) playOnPlatform(player, token, clientHeader string) {
+	h.t.Helper()
+	headers := map[string]string{clientversion.ClientHeader: clientHeader}
+	response, body := h.doFrom("GET", "/v1/players/"+player+"/profile", token, "", headers)
+	expectStatus(h.t, response, body, http.StatusOK)
+}
+
 func TestAdminReadsAreAbsentWithoutAConfiguredToken(t *testing.T) {
 	h := newHarness(t)
 	for _, path := range adminReads {
@@ -99,7 +106,7 @@ func TestOverviewCountsWhoIsOnlineByClientVersion(t *testing.T) {
 	h.playOn("other", varric, "")
 
 	overview := h.overview()
-	wantClients := []clientCount{{Client: activity.UnknownClient, Count: 1}, {Client: playedOnClient, Count: 1}}
+	wantClients := []clientCount{{Client: activity.UnknownBuild, Count: 1}, {Client: playedOnClient, Count: 1}}
 	if overview.Online.Count != 2 || len(overview.Online.Clients) != 2 ||
 		overview.Online.Clients[0] != wantClients[0] || overview.Online.Clients[1] != wantClients[1] {
 		t.Fatalf("online = %+v", overview.Online)
@@ -120,6 +127,44 @@ func TestOverviewCountsWhoIsOnlineByClientVersion(t *testing.T) {
 	if overview.Online.Count != 1 || overview.Online.Players[0].PlayerID != "other" ||
 		overview.Online.Players[0].Name != "Varric" {
 		t.Fatalf("online after Hawke went quiet = %+v", overview.Online)
+	}
+}
+
+func TestPlatformsAndPlayTimeComeFromTheClientTag(t *testing.T) {
+	h := newMaintenanceHarness(t)
+	hawke := h.guildPlayer("local", "Hawke", 9, 100)
+	varric := h.guildPlayer("other", "Varric", 7, 100)
+	webClient := clientversion.UserAgentProduct + playedOnClient + " " + clientversion.PlatformWeb
+	h.playOnPlatform("local", hawke, webClient)
+	h.playOn("other", varric, playedOnClient)
+	h.pass(time.Minute)
+	h.playOnPlatform("local", hawke, webClient)
+	h.playOn("other", varric, playedOnClient)
+
+	overview := h.overview()
+	wantOnline := []platformCount{{Platform: clientversion.PlatformDesktop, Count: 1},
+		{Platform: clientversion.PlatformWeb, Count: 1}}
+	if !slices.Equal(overview.Online.Platforms, wantOnline) {
+		t.Fatalf("online platforms = %+v, want %+v", overview.Online.Platforms, wantOnline)
+	}
+	wantTotals := []platformTotals{
+		{Platform: clientversion.PlatformDesktop, Players: 1, Active7d: 1, Sessions: 1, PlaySeconds: 60},
+		{Platform: clientversion.PlatformWeb, Players: 1, Active7d: 1, Sessions: 1, PlaySeconds: 60},
+	}
+	if !slices.Equal(overview.Platforms, wantTotals) {
+		t.Fatalf("platform totals = %+v, want %+v", overview.Platforms, wantTotals)
+	}
+	if web := overview.Today.Platforms[clientversion.PlatformWeb]; web.Players != 1 || web.PlaySeconds != 60 {
+		t.Fatalf("today on web = %+v", web)
+	}
+
+	players := h.listedPlayers()
+	if web := players["local"]; web.Platform != clientversion.PlatformWeb || web.Client != playedOnClient ||
+		web.PlaySeconds != 60 || web.Play[clientversion.PlatformWeb].Sessions != 1 {
+		t.Fatalf("web player = %+v", web)
+	}
+	if desktop := players["other"]; desktop.Platform != clientversion.PlatformDesktop || desktop.PlaySeconds != 60 {
+		t.Fatalf("desktop player = %+v", desktop)
 	}
 }
 

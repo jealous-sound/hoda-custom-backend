@@ -13,7 +13,7 @@ const (
 	outdatedAgent   = "HeroesOfDragonAge/v0.3.7"
 	allowedMinimum  = "v0.4.0"
 	profileOfLocal  = "/v1/players/local/profile"
-	requestedByPage = "authorization, content-type, if-match"
+	requestedByPage = "authorization, content-type, if-match, x-hod-client"
 )
 
 func newWebHarness(t *testing.T, config Config) *harness {

@@ -37,7 +37,7 @@ starts with the local game's progress. Logging out in the game leaves the next r
 | Flag | Default | |
 | --- | --- | --- |
 | `-addr` | `127.0.0.1:8787` | listen address |
-| `-data` | `runtime` | accounts, profiles, `guilds.json`, `reports.jsonl`, `maintenance.json`, `activity.json` |
+| `-data` | `runtime` | accounts, profiles, `guilds.json`, `reports.jsonl`, `maintenance.json`, `activity.json`, `play.json` |
 | `-seed-profile`, `-seed-player` | unset, `local` | imports a client save for one player |
 | `-open-unregistered` | off | lets players without an account, such as a seeded `local`, open sessions |
 | `-session-idle` | `24h` | unused session tokens expire after this |
@@ -57,7 +57,8 @@ to the simulation or to an action's shape.
 
 The browser build of the client calls `/v1/` from `-web-origins`. Every `/v1/` response to an allowed `Origin` carries
 `Access-Control-Allow-Origin` and exposes `X-Profile-Revision`. A preflight is answered `204` for `GET`, `POST` and
-`PUT` with `Authorization`, `Content-Type` and `If-Match`, cached for two hours, and counted as the `preflight` route.
+`PUT` with `Authorization`, `Content-Type`, `If-Match` and `X-Hod-Client`, cached for two hours, and counted as the
+`preflight` route.
 Other origins get no CORS headers, and `/admin` and `/healthz` never do. Browsers can't set `User-Agent`, so the `426`
 gate doesn't see their version; the client refuses Online by itself when `/v1/client` says it is below `minimum`.
 
@@ -110,15 +111,23 @@ guesses, one back every 30 seconds; the right token is never limited.
 
 | Path | |
 | --- | --- |
-| `/admin/overview` | who is online and on which client version, today's totals, player and guild counts, gems in wallets and Vaults, memory, disk, the deployed commit |
-| `/admin/activity` | peak players online per 5 minutes for 7 days and per hour for 31; every UTC day since tracking began (peak and when, average online, distinct players, sign-ups); all-time records; accounts made per UTC day |
+| `/admin/overview` | who is online and on which client version and platform, today's totals, player and guild counts, players and play time per platform, gems in wallets and Vaults, memory, disk, the deployed commit |
+| `/admin/activity` | peak players online per 5 minutes for 7 days and per hour for 31; every UTC day since tracking began (peak and when, average online, distinct players, sign-ups, players and play time per platform); all-time records; accounts made per UTC day |
 | `/admin/traffic` | requests per minute for the last hour, totals per route, actions by name and the latest 200 refusals |
-| `/admin/players`, `/admin/players/{id}` | every account and profile in brief, with its login if it has one; one player with the stored save |
+| `/admin/players`, `/admin/players/{id}` | every account and profile in brief, with its login, last platform and play time per platform; one player with the stored save |
 | `/admin/guilds`, `/admin/guilds/{id}` | guilds in brief; one guild with its members, applications and chat |
 | `/admin/chat/world`, `/admin/reports` | the world chat history and the newest 500 abuse reports |
 
 A player is online for 5 minutes after their last authorised request. The history lives in `activity.json` and is
 sampled once a minute; traffic counters start over with the process.
+
+Clients name their build and platform in `X-Hod-Client: HeroesOfDragonAge/<version> <platform>`, where the platform
+is `web`, `macos`, `windows` or `linux` (`other` for anything else). A client without it is `desktop` when its
+`User-Agent` names the client and `unknown` otherwise. Play time is the time between a player's authorised requests on
+one platform while they come less than 5 minutes apart; a longer gap or a change of platform starts a new session.
+Online clients poll at least once a minute, so this tracks time in the game, and Local Game is never counted. Totals per
+player and platform (seconds, sessions, first and last request) live in `play.json`, written with the activity
+sample; pruned guests leave it.
 
 ## Client data
 

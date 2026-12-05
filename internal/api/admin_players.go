@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/account"
+	"github.com/jealous-sound/hoda-custom-backend/internal/activity"
 	"github.com/jealous-sound/hoda-custom-backend/internal/guild"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
@@ -17,36 +18,39 @@ import (
 const storedPlayersMaxAge = 10 * time.Second
 
 type adminPlayer struct {
-	PlayerID         string `json:"player_id"`
-	Login            string `json:"login,omitempty"`
-	Name             string `json:"name"`
-	Level            int    `json:"level"`
-	Gold             int64  `json:"gold"`
-	Gems             int64  `json:"gems"`
-	VaultGems        int64  `json:"vault_gems"`
-	VaultInterest    int64  `json:"vault_interest_paid"`
-	VaultFees        int64  `json:"vault_fees_paid"`
-	Trophies         int    `json:"trophies"`
-	BestTrophies     int    `json:"best_trophies"`
-	PvpWins          int    `json:"pvp_wins"`
-	PvpLosses        int    `json:"pvp_losses"`
-	Heroes           int    `json:"heroes"`
-	PacksOpened      int    `json:"packs_opened"`
-	TutorialComplete bool   `json:"tutorial_complete"`
-	Registered       bool   `json:"registered"`
-	HasProfile       bool   `json:"has_profile"`
-	Unreadable       bool   `json:"unreadable,omitempty"`
-	CreatedAt        int64  `json:"created_at"`
-	LastSessionAt    int64  `json:"last_session_at"`
-	Revision         int64  `json:"revision"`
-	UpdatedAt        int64  `json:"updated_at"`
-	ProfileBytes     int    `json:"profile_bytes"`
-	GuildID          string `json:"guild_id,omitempty"`
-	GuildName        string `json:"guild_name,omitempty"`
-	Online           bool   `json:"online"`
-	LastSeenAt       int64  `json:"last_seen_at"`
-	LastActiveAt     int64  `json:"last_active_at"`
-	Client           string `json:"client"`
+	PlayerID         string                   `json:"player_id"`
+	Login            string                   `json:"login,omitempty"`
+	Name             string                   `json:"name"`
+	Level            int                      `json:"level"`
+	Gold             int64                    `json:"gold"`
+	Gems             int64                    `json:"gems"`
+	VaultGems        int64                    `json:"vault_gems"`
+	VaultInterest    int64                    `json:"vault_interest_paid"`
+	VaultFees        int64                    `json:"vault_fees_paid"`
+	Trophies         int                      `json:"trophies"`
+	BestTrophies     int                      `json:"best_trophies"`
+	PvpWins          int                      `json:"pvp_wins"`
+	PvpLosses        int                      `json:"pvp_losses"`
+	Heroes           int                      `json:"heroes"`
+	PacksOpened      int                      `json:"packs_opened"`
+	TutorialComplete bool                     `json:"tutorial_complete"`
+	Registered       bool                     `json:"registered"`
+	HasProfile       bool                     `json:"has_profile"`
+	Unreadable       bool                     `json:"unreadable,omitempty"`
+	CreatedAt        int64                    `json:"created_at"`
+	LastSessionAt    int64                    `json:"last_session_at"`
+	Revision         int64                    `json:"revision"`
+	UpdatedAt        int64                    `json:"updated_at"`
+	ProfileBytes     int                      `json:"profile_bytes"`
+	GuildID          string                   `json:"guild_id,omitempty"`
+	GuildName        string                   `json:"guild_name,omitempty"`
+	Online           bool                     `json:"online"`
+	LastSeenAt       int64                    `json:"last_seen_at"`
+	LastActiveAt     int64                    `json:"last_active_at"`
+	Client           string                   `json:"client"`
+	Platform         string                   `json:"platform"`
+	PlaySeconds      int64                    `json:"play_seconds"`
+	Play             map[string]activity.Play `json:"play,omitempty"`
 }
 
 func unixOrZero(moment time.Time) int64 {
@@ -145,6 +149,17 @@ func (s *Server) adminDirectory() ([]adminPlayer, error) {
 	for _, presence := range s.activity.Sightings() {
 		player := at(presence.PlayerID)
 		player.LastSeenAt, player.Client, player.Online = presence.LastSeen, presence.Client, presence.OnlineAt(now)
+		player.Platform = presence.Platform
+	}
+	for playerID, plays := range s.activity.Played() {
+		i, known := index[playerID]
+		if !known {
+			continue
+		}
+		players[i].Play = plays
+		for _, play := range plays {
+			players[i].PlaySeconds += play.Seconds
+		}
 	}
 	s.guilds.View(func(state *guild.State) {
 		for _, g := range state.Guilds {
