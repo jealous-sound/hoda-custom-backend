@@ -2,6 +2,7 @@ package economy
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -95,14 +96,58 @@ func landed(t *testing.T, strike Strike) map[string]any {
 	return section(asMap(t, next), "pvp")
 }
 
-func TestTheFirstSquadDefendsWhicheverSquadIsSelected(t *testing.T) {
-	raw := gameProfile(t, func(doc map[string]any) {
-		doc["squads"] = []any{[]any{1, nil, nil, nil, nil}, []any{2, nil, nil, nil, nil}}
-		doc["current_squad"] = 1
+func defenderWithSquads(t *testing.T, squads []any) json.RawMessage {
+	t.Helper()
+	worn := ruleNow.Add(time.Hour).Unix()
+	return gameProfile(t, func(doc map[string]any) {
+		doc["squads"] = squads
+		doc["current_squad"] = len(squads) - 1
+		runes := section(doc, "runes")
+		runes["items"] = []any{
+			map[string]any{"uuid": 1, "def": "rune-power-1", "expire_at": worn},
+			map[string]any{"uuid": 2, "def": "rune-greed-1", "expire_at": worn},
+		}
+		runes["squads"] = []any{
+			map[string]any{"slots": []any{1, 0, 0}}, map[string]any{"slots": []any{2, 0, 0}},
+		}
 	})
-	opponent := duelOpponent(t, raw)
-	if len(opponent.Units) != 1 || opponent.Units[0].ID != "UNIT_ELVENMAGE" {
-		t.Errorf("the defender fields %+v, want its first squad's UNIT_ELVENMAGE", opponent.Units)
+}
+
+func fieldedBy(t *testing.T, squads []any, defence Defence) (string, string) {
+	t.Helper()
+	opponent, err := DuelOpponentFrom(mustCatalog(t), "defender", defenderWithSquads(t, squads), ruleNow, defence)
+	if err != nil {
+		t.Fatal(err)
+	}
+	units := []string{}
+	for _, unit := range opponent.Units {
+		units = append(units, unit.ID)
+	}
+	return strings.Join(units, ","), strings.Join(opponent.Runes, ",")
+}
+
+func TestProvingGroundsAreDefendedByTheSecondSquadAndEventsByTheFirst(t *testing.T) {
+	squads := []any{[]any{1, nil, nil, nil, nil}, []any{2, nil, nil, nil, nil}}
+	for defence, want := range map[Defence][2]string{
+		LadderDefence: {"UNIT_ARCANEMARIANHAWKE", "rune-greed-1"},
+		EventDefence:  {"UNIT_ELVENMAGE", "rune-power-1"},
+	} {
+		if units, runes := fieldedBy(t, squads, defence); units != want[0] || runes != want[1] {
+			t.Errorf("defence %d fields %s with %s, want %s with %s", defence, units, runes, want[0], want[1])
+		}
+	}
+}
+
+func TestTheFirstSquadDefendsProvingGroundsWhileTheSecondFieldsNobody(t *testing.T) {
+	first := []any{1, nil, nil, nil, nil}
+	for name, squads := range map[string][]any{
+		"no second squad":                  {first},
+		"an empty second squad":            {first, []any{nil, nil, nil, nil, nil}},
+		"a second squad of missing heroes": {first, []any{99, nil, nil, nil, nil}},
+	} {
+		if units, runes := fieldedBy(t, squads, LadderDefence); units != "UNIT_ELVENMAGE" || runes != "rune-power-1" {
+			t.Errorf("%s: the ladder defence fields %s with %s", name, units, runes)
+		}
 	}
 }
 
@@ -202,15 +247,21 @@ func defenceDue(t *testing.T, squads []any) map[string]any {
 	return doc
 }
 
-func TestBotDefencesAreFoughtByTheFirstSquad(t *testing.T) {
+func TestBotDefencesAreFoughtByTheProvingGroundsSquad(t *testing.T) {
 	c := mustCatalog(t)
-	veterans := defenceDue(t, []any{[]any{1, 2, 3, 4, 5}, []any{6, nil, nil, nil, nil}})
-	empty := defenceDue(t, []any{[]any{nil, nil, nil, nil, nil}, []any{1, 2, 3, 4, 5}})
+	veterans := []any{1, 2, 3, 4, 5}
+	recruit := []any{6, nil, nil, nil, nil}
+	empty := []any{nil, nil, nil, nil, nil}
 	for name, want := range map[string]struct {
-		doc map[string]any
-		won bool
-	}{"veterans": {veterans, true}, "an empty first squad": {empty, false}} {
-		pvp := section(want.doc, "pvp")
+		squads []any
+		won    bool
+	}{
+		"veterans in the second squad":                   {[]any{recruit, veterans}, true},
+		"a lone recruit in the second squad":             {[]any{veterans, recruit}, false},
+		"veterans standing in for an empty second squad": {[]any{veterans, empty}, true},
+		"no squad at all":                                {[]any{empty, empty}, false},
+	} {
+		pvp := section(defenceDue(t, want.squads), "pvp")
 		history := pvp["history"].([]any)
 		if int64(len(history)) != c.Pvp.Defense.MaxAttacksPerLogin {
 			t.Fatalf("%s defended %d times", name, len(history))

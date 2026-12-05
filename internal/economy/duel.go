@@ -9,9 +9,24 @@ import (
 )
 
 const (
-	squadCells   = 5
-	defenceSquad = 0
+	squadCells         = 5
+	eventDefenceSquad  = 0
+	ladderDefenceSquad = 1
 )
+
+type Defence int
+
+const (
+	EventDefence Defence = iota
+	LadderDefence
+)
+
+func DefenceFor(event bool) Defence {
+	if event {
+		return EventDefence
+	}
+	return LadderDefence
+}
 
 type DuelUnit struct {
 	Slot      int                   `json:"slot"`
@@ -73,7 +88,29 @@ func (d *duelProfile) sideRenown(rules *catalog.RenownRules) *battle.SideRenown 
 	return readRenown(rules, section).withinRank(d.Account.Experience).sideBonus()
 }
 
-func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, now time.Time) (
+func (d *duelProfile) fields(squad int, units map[int64]storedHero) bool {
+	if squad >= len(d.Squads) {
+		return false
+	}
+	for slot, cell := range d.Squads[squad] {
+		if slot >= squadCells || cell == nil {
+			continue
+		}
+		if _, found := units[*cell]; found {
+			return true
+		}
+	}
+	return false
+}
+
+func (d *duelProfile) defendingSquad(defence Defence, units map[int64]storedHero) int {
+	if defence == LadderDefence && d.fields(ladderDefenceSquad, units) {
+		return ladderDefenceSquad
+	}
+	return eventDefenceSquad
+}
+
+func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, now time.Time, defence Defence) (
 	DuelOpponent, error,
 ) {
 	var stored duelProfile
@@ -88,15 +125,15 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 	if opponent.Name == "" {
 		opponent.Name = playerID
 	}
-	squad := defenceSquad
-	if squad >= len(stored.Squads) {
-		return opponent, nil
-	}
 	units := map[int64]storedHero{}
 	for _, list := range [][]storedHero{stored.Roster.Starters, stored.Roster.Additions} {
 		for _, entry := range list {
 			units[entry.InstanceID] = entry
 		}
+	}
+	squad := stored.defendingSquad(defence, units)
+	if squad >= len(stored.Squads) {
+		return opponent, nil
 	}
 	gear := map[int64]storedGear{}
 	for _, entry := range stored.Gear.Heroes {

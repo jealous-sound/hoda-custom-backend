@@ -193,12 +193,12 @@ type duelRival struct {
 	ranked   bool
 }
 
-func (s *Server) duelRival(playerID string) (duelRival, error) {
+func (s *Server) duelRival(playerID string, defence economy.Defence) (duelRival, error) {
 	record, err := s.profiles.Get(playerID)
 	if err != nil {
 		return duelRival{}, err
 	}
-	opponent, err := economy.DuelOpponentFrom(s.catalog, playerID, record.Profile, s.now())
+	opponent, err := economy.DuelOpponentFrom(s.catalog, playerID, record.Profile, s.now(), defence)
 	if err != nil {
 		return duelRival{}, err
 	}
@@ -206,8 +206,16 @@ func (s *Server) duelRival(playerID string) (duelRival, error) {
 }
 
 func (s *Server) ladderRival(w http.ResponseWriter, r *http.Request, player string) {
+	s.writeRival(w, r, player, economy.LadderDefence)
+}
+
+func (s *Server) eventLadderRival(w http.ResponseWriter, r *http.Request, player string) {
+	s.writeRival(w, r, player, economy.EventDefence)
+}
+
+func (s *Server) writeRival(w http.ResponseWriter, r *http.Request, player string, defence economy.Defence) {
 	rivalID := r.PathValue("rival")
-	rival, err := s.duelRival(rivalID)
+	rival, err := s.duelRival(rivalID, defence)
 	var unreadable *economy.Refusal
 	noSuchPlayer := errors.Is(err, profile.ErrNotFound) || errors.Is(err, profile.ErrInvalidPlayerID) ||
 		errors.As(err, &unreadable)

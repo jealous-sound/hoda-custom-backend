@@ -78,20 +78,20 @@ func duelSide(data *battle.Data, duel DuelOpponent) battle.Side {
 	return canonicalSide(side)
 }
 
-func (p *player) firstSquad(at int64) (battle.Side, error) {
+func (p *player) ladderSquad(at int64) (battle.Side, error) {
 	raw, err := json.Marshal(p.doc)
 	if err != nil {
 		return battle.Side{}, err
 	}
-	defender, err := DuelOpponentFrom(p.catalog, "", raw, time.Unix(at, 0))
+	defender, err := DuelOpponentFrom(p.catalog, "", raw, time.Unix(at, 0), LadderDefence)
 	if err != nil {
 		return battle.Side{}, err
 	}
 	return duelSide(p.catalog.Battle, defender), nil
 }
 
-func (p *player) firstSquadHolds(attacker pvpOpponent, at int64) (bool, error) {
-	defender, err := p.firstSquad(at)
+func (p *player) ladderSquadHolds(attacker pvpOpponent, at int64) (bool, error) {
+	defender, err := p.ladderSquad(at)
 	if err != nil || len(defender.Units) == 0 {
 		return false, err
 	}
