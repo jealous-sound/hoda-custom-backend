@@ -2,11 +2,23 @@ package clientversion
 
 import (
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
 
-const UserAgentProduct = "HeroesOfDragonAge/"
+const (
+	UserAgentProduct = "HeroesOfDragonAge/"
+	ClientHeader     = "X-Hod-Client"
+	PlatformWeb      = "web"
+	PlatformMacOS    = "macos"
+	PlatformWindows  = "windows"
+	PlatformLinux    = "linux"
+	PlatformOther    = "other"
+	PlatformDesktop  = "desktop"
+)
+
+var taggedPlatforms = []string{PlatformWeb, PlatformMacOS, PlatformWindows, PlatformLinux}
 
 const dirtySuffix = "-dirty"
 
@@ -54,6 +66,21 @@ func FromUserAgent(header string) (Version, bool) {
 		}
 	}
 	return Version{}, false
+}
+
+func FromClientHeader(header string) (version Version, platform string, found bool) {
+	platform = PlatformOther
+	for _, field := range strings.Fields(header) {
+		if text, isProduct := strings.CutPrefix(field, UserAgentProduct); isProduct {
+			version, _ = Parse(text)
+			found = true
+			continue
+		}
+		if slices.Contains(taggedPlatforms, field) {
+			platform = field
+		}
+	}
+	return version, platform, found
 }
 
 func (v Version) Known() bool {

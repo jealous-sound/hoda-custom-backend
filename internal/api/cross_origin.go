@@ -7,13 +7,15 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jealous-sound/hoda-custom-backend/internal/clientversion"
 )
 
 const (
 	DefaultWebOrigins      = "https://hodareborn.com"
 	preflightRoute         = "preflight"
 	webAllowedMethods      = "GET, POST, PUT"
-	webAllowedHeaders      = "Authorization, Content-Type, If-Match"
+	webAllowedHeaders      = "Authorization, Content-Type, If-Match, " + clientversion.ClientHeader
 	webPreflightCacheFor   = 2 * time.Hour
 	webOriginListSeparator = ","
 )

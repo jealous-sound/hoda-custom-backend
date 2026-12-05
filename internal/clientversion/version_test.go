@@ -76,6 +76,23 @@ func TestFromUserAgentReadsTheClientProduct(t *testing.T) {
 	}
 }
 
+func TestFromClientHeaderReadsTheBuildAndPlatform(t *testing.T) {
+	version, platform, found := FromClientHeader("HeroesOfDragonAge/v0.34.0 web")
+	if !found || version.String() != "v0.34.0" || platform != PlatformWeb {
+		t.Fatalf("got %q, %q, %v", version, platform, found)
+	}
+	version, platform, found = FromClientHeader("HeroesOfDragonAge/dev macos")
+	if !found || version.Known() || platform != PlatformMacOS {
+		t.Fatalf("dev build got %q, %q, %v; want its platform without a version", version, platform, found)
+	}
+	if _, platform, found = FromClientHeader("HeroesOfDragonAge/v0.34.0 toaster"); !found || platform != PlatformOther {
+		t.Fatalf("unlisted platform read as %q, %v", platform, found)
+	}
+	if _, _, found = FromClientHeader("web"); found {
+		t.Fatal("a header without the client product was read as the client")
+	}
+}
+
 func TestNewestPrefersTheKnownHigherVersion(t *testing.T) {
 	low, high := mustParse(t, "v0.4.0"), mustParse(t, "v0.5.0")
 	if got := Newest(low, high).String(); got != "v0.5.0" {

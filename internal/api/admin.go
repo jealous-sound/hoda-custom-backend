@@ -72,12 +72,15 @@ func polledByPanel(r *http.Request, status int) bool {
 		status < http.StatusBadRequest
 }
 
-func clientOf(r *http.Request) string {
+func clientOf(r *http.Request) activity.Client {
+	if version, platform, found := clientversion.FromClientHeader(r.Header.Get(clientversion.ClientHeader)); found {
+		return activity.Client{Build: version.String(), Platform: platform}
+	}
 	version, known := clientversion.FromUserAgent(r.Header.Get("User-Agent"))
 	if !known {
 		return activity.UnknownClient
 	}
-	return version.String()
+	return activity.Client{Build: version.String(), Platform: clientversion.PlatformDesktop}
 }
 
 type serverStatus struct {
@@ -99,19 +102,34 @@ type clientCount struct {
 	Count  int    `json:"count"`
 }
 
+type platformCount struct {
+	Platform string `json:"platform"`
+	Count    int    `json:"count"`
+}
+
 type onlinePlayer struct {
 	PlayerID   string `json:"player_id"`
 	Name       string `json:"name"`
 	Level      int    `json:"level"`
 	Client     string `json:"client"`
+	Platform   string `json:"platform"`
 	LastSeenAt int64  `json:"last_seen_at"`
 }
 
 type onlineStatus struct {
-	Count         int            `json:"count"`
-	WindowSeconds int64          `json:"window_seconds"`
-	Clients       []clientCount  `json:"clients"`
-	Players       []onlinePlayer `json:"players"`
+	Count         int             `json:"count"`
+	WindowSeconds int64           `json:"window_seconds"`
+	Clients       []clientCount   `json:"clients"`
+	Platforms     []platformCount `json:"platforms"`
+	Players       []onlinePlayer  `json:"players"`
+}
+
+type platformTotals struct {
+	Platform    string `json:"platform"`
+	Players     int    `json:"players"`
+	Active7d    int    `json:"active_7d"`
+	Sessions    int    `json:"sessions"`
+	PlaySeconds int64  `json:"play_seconds"`
 }
 
 type playerTotals struct {
@@ -152,12 +170,13 @@ type overviewReply struct {
 		Minimum     string `json:"minimum"`
 		DownloadURL string `json:"download_url"`
 	} `json:"client"`
-	Online  onlineStatus `json:"online"`
-	Today   activity.Day `json:"today"`
-	Players playerTotals `json:"players"`
-	Gems    gemTotals    `json:"gems"`
-	Guilds  guildTotals  `json:"guilds"`
-	Reports int          `json:"reports"`
+	Online    onlineStatus     `json:"online"`
+	Today     activity.Day     `json:"today"`
+	Players   playerTotals     `json:"players"`
+	Platforms []platformTotals `json:"platforms"`
+	Gems      gemTotals        `json:"gems"`
+	Guilds    guildTotals      `json:"guilds"`
+	Reports   int              `json:"reports"`
 }
 
 func (s *Server) serverStatus() serverStatus {
@@ -175,18 +194,19 @@ func (s *Server) serverStatus() serverStatus {
 func onlineOf(players []adminPlayer) onlineStatus {
 	status := onlineStatus{
 		WindowSeconds: int64(activity.OnlineWindow / time.Second), Clients: []clientCount{},
-		Players: []onlinePlayer{},
+		Platforms: []platformCount{}, Players: []onlinePlayer{},
 	}
-	byClient := map[string]int{}
+	byClient, byPlatform := map[string]int{}, map[string]int{}
 	for _, player := range players {
 		if !player.Online {
 			continue
 		}
 		status.Count++
 		byClient[player.Client]++
+		byPlatform[player.Platform]++
 		status.Players = append(status.Players, onlinePlayer{
 			PlayerID: player.PlayerID, Name: player.Name, Level: player.Level, Client: player.Client,
-			LastSeenAt: player.LastSeenAt,
+			Platform: player.Platform, LastSeenAt: player.LastSeenAt,
 		})
 	}
 	slices.SortFunc(status.Players, func(a, b onlinePlayer) int {
@@ -199,7 +219,41 @@ func onlineOf(players []adminPlayer) onlineStatus {
 	slices.SortFunc(status.Clients, func(a, b clientCount) int {
 		return cmp.Or(cmp.Compare(b.Count, a.Count), cmp.Compare(a.Client, b.Client))
 	})
+	for platform, count := range byPlatform {
+		status.Platforms = append(status.Platforms, platformCount{Platform: platform, Count: count})
+	}
+	slices.SortFunc(status.Platforms, func(a, b platformCount) int {
+		return cmp.Or(cmp.Compare(b.Count, a.Count), cmp.Compare(a.Platform, b.Platform))
+	})
 	return status
+}
+
+func platformTotalsOf(players []adminPlayer, now time.Time) []platformTotals {
+	weekAgo := now.Add(-7 * 24 * time.Hour).Unix()
+	byPlatform := map[string]*platformTotals{}
+	for _, player := range players {
+		for platform, play := range player.Play {
+			totals := byPlatform[platform]
+			if totals == nil {
+				totals = &platformTotals{Platform: platform}
+				byPlatform[platform] = totals
+			}
+			totals.Players++
+			totals.Sessions += play.Sessions
+			totals.PlaySeconds += play.Seconds
+			if play.LastAt > weekAgo {
+				totals.Active7d++
+			}
+		}
+	}
+	listed := make([]platformTotals, 0, len(byPlatform))
+	for _, totals := range byPlatform {
+		listed = append(listed, *totals)
+	}
+	slices.SortFunc(listed, func(a, b platformTotals) int {
+		return cmp.Or(cmp.Compare(b.Players, a.Players), cmp.Compare(a.Platform, b.Platform))
+	})
+	return listed
 }
 
 func totalsOf(players []adminPlayer, now time.Time) playerTotals {
@@ -288,7 +342,7 @@ func (s *Server) adminOverview(w http.ResponseWriter, _ *http.Request) {
 	reply := overviewReply{
 		ServerTime: update.ServerTime, MaintenanceAt: update.MaintenanceAt, Server: s.serverStatus(),
 		Online: onlineOf(players), Today: s.activity.Today(), Players: totalsOf(players, s.now()),
-		Gems:   gemTotalsOf(players),
+		Platforms: platformTotalsOf(players, s.now()), Gems: gemTotalsOf(players),
 		Guilds: s.guildTotals(), Reports: len(reports),
 	}
 	reply.Client.Latest, reply.Client.Minimum, reply.Client.DownloadURL = update.Latest, update.Minimum,

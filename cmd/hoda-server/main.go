@@ -129,12 +129,15 @@ func seed(store *profile.Store, o options, log *slog.Logger) error {
 	return nil
 }
 
-func pruneGuests(ctx context.Context, pruner *prune.Pruner, every time.Duration, log *slog.Logger) {
+func pruneGuests(
+	ctx context.Context, pruner *prune.Pruner, tracker *activity.Tracker, every time.Duration, log *slog.Logger,
+) {
 	ticker := time.NewTicker(every)
 	defer ticker.Stop()
 	for {
 		pruned, err := pruner.AbandonedGuests()
 		if len(pruned) > 0 {
+			tracker.Forget(pruned...)
 			log.Info("pruned abandoned guests", "count", len(pruned), "players", pruned)
 		}
 		if err != nil {
@@ -275,7 +278,7 @@ func run(o options, log *slog.Logger) error {
 		go followClientReleases(ctx, releases, o.releasesEvery, log)
 	}
 	if o.guestIdle > 0 {
-		go pruneGuests(ctx, prune.NewPruner(accounts, store, sessions, time.Now, o.guestIdle), o.pruneEvery, log)
+		go pruneGuests(ctx, prune.NewPruner(accounts, store, sessions, time.Now, o.guestIdle), tracker, o.pruneEvery, log)
 	}
 	failed := make(chan error, 1)
 	go func() {

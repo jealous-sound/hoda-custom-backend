@@ -45,7 +45,7 @@ func onlineIDs(tracker *Tracker) []string {
 func TestPlayerIsOnlineUntilTheWindowPasses(t *testing.T) {
 	c := newClock()
 	tracker := NewTracker(c.now)
-	tracker.Seen("a", "v1.2.3")
+	tracker.Seen("a", Client{Build: "v1.2.3", Platform: "web"})
 	c.advance(OnlineWindow - time.Second)
 	tracker.Seen("b", UnknownClient)
 	if got := onlineIDs(tracker); len(got) != 2 || got[0] != "b" || got[1] != "a" {
@@ -55,8 +55,9 @@ func TestPlayerIsOnlineUntilTheWindowPasses(t *testing.T) {
 	if got := onlineIDs(tracker); len(got) != 1 || got[0] != "b" {
 		t.Fatalf("online = %v, want only b once a's window passed", got)
 	}
-	if sightings := tracker.Sightings(); len(sightings) != 2 || sightings[1].Client != "v1.2.3" {
-		t.Fatalf("sightings = %+v, want a remembered with its client", sightings)
+	if sightings := tracker.Sightings(); len(sightings) != 2 || sightings[1].Client != "v1.2.3" ||
+		sightings[1].Platform != "web" || sightings[0].Platform != UnknownPlatform {
+		t.Fatalf("sightings = %+v, want a remembered with its client and platform", sightings)
 	}
 }
 
@@ -292,5 +293,115 @@ func TestUnreadableHistoryIsSetAsideInsteadOfStoppingTheServer(t *testing.T) {
 	}
 	if today := open(t, dir, c).Today(); today.Players != 1 {
 		t.Fatalf("today = %+v, want the history started afresh", today)
+	}
+}
+
+var (
+	onWeb   = Client{Build: "v1.2.3", Platform: "web"}
+	onMacOS = Client{Build: "v1.2.3", Platform: "macos"}
+)
+
+func TestPlayTimeAddsUpTheGapsBetweenRequestsOfASession(t *testing.T) {
+	c := newClock()
+	tracker := NewTracker(c.now)
+	tracker.Seen("a", onWeb)
+	for range 10 {
+		c.advance(time.Minute)
+		tracker.Seen("a", onWeb)
+	}
+	c.advance(PlayGap)
+	tracker.Seen("a", onWeb)
+	c.advance(30 * time.Second)
+	tracker.Seen("a", onWeb)
+	play := tracker.Played()["a"]["web"]
+	if play.Seconds != 10*60+30 || play.Sessions != 2 {
+		t.Fatalf("play = %+v, want 10m30s over two sessions split by the long gap", play)
+	}
+	if play.FirstAt != newClock().current.Unix() || play.LastAt != c.current.Unix() {
+		t.Fatalf("play = %+v, want first and last request times", play)
+	}
+	web := tracker.Today().Platforms["web"]
+	if web.Players != 1 || web.PlaySeconds != play.Seconds {
+		t.Fatalf("today on web = %+v, want one player and the same play time", web)
+	}
+}
+
+func TestPlayTimeIsKeptApartPerPlatform(t *testing.T) {
+	c := newClock()
+	tracker := NewTracker(c.now)
+	tracker.Seen("a", onMacOS)
+	c.advance(time.Minute)
+	tracker.Seen("a", onMacOS)
+	c.advance(time.Minute)
+	tracker.Seen("a", onWeb)
+	c.advance(time.Minute)
+	tracker.Seen("a", onWeb)
+	tracker.Seen("b", UnknownClient)
+	played := tracker.Played()
+	if mac, web := played["a"]["macos"], played["a"]["web"]; mac.Seconds != 60 || web.Seconds != 60 ||
+		mac.Sessions != 1 || web.Sessions != 1 {
+		t.Fatalf("played = %+v, want a minute on each platform and a fresh session on the switch", played["a"])
+	}
+	if unknown := played["b"][UnknownPlatform]; unknown.Sessions != 1 {
+		t.Fatalf("played = %+v, want a client without a tag counted as unknown", played["b"])
+	}
+	today := tracker.Today()
+	if today.Players != 2 || today.Platforms["web"].Players != 1 || today.Platforms["macos"].Players != 1 {
+		t.Fatalf("today = %+v, want each platform to count its own players", today)
+	}
+}
+
+func TestPlayTimeSurvivesARestartAndForgottenPlayersLeaveIt(t *testing.T) {
+	c := newClock()
+	dir := t.TempDir()
+	tracker := open(t, dir, c)
+	tracker.Seen("a", onWeb)
+	c.advance(time.Minute)
+	tracker.Seen("a", onWeb)
+	tracker.Seen("b", onWeb)
+	sample(t, tracker)
+
+	restarted := open(t, dir, c)
+	c.advance(time.Minute)
+	restarted.Seen("a", onWeb)
+	if play := restarted.Played()["a"]["web"]; play.Seconds != 60 || play.Sessions != 2 {
+		t.Fatalf("play after a restart = %+v, want the minute kept and a new session", play)
+	}
+	if web := restarted.Today().Platforms["web"]; web.Players != 2 {
+		t.Fatalf("today on web after a restart = %+v, want both players kept", web)
+	}
+	restarted.Forget("b")
+	sample(t, restarted)
+	if _, kept := open(t, dir, c).Played()["b"]; kept {
+		t.Fatal("a forgotten player's play time was kept")
+	}
+}
+
+func TestPlayTimeTakenFromTheTrackerDoesNotChangeWithIt(t *testing.T) {
+	c := newClock()
+	tracker := NewTracker(c.now)
+	tracker.Seen("a", onWeb)
+	played, today := tracker.Played(), tracker.Today()
+	c.advance(time.Minute)
+	tracker.Seen("a", onWeb)
+	if played["a"]["web"].Seconds != 0 || today.Platforms["web"].PlaySeconds != 0 {
+		t.Fatalf("copies changed: played = %+v today = %+v", played, today)
+	}
+}
+
+func TestUnreadablePlayTimeIsSetAsideInsteadOfStoppingTheServer(t *testing.T) {
+	c := newClock()
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, playFileName), []byte("{broken"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	tracker := open(t, dir, c)
+	tracker.Seen("a", onWeb)
+	sample(t, tracker)
+	if _, err := os.Stat(filepath.Join(dir, unreadablePlayName)); err != nil {
+		t.Fatalf("the unreadable file was not kept: %v", err)
+	}
+	if play := open(t, dir, c).Played()["a"]["web"]; play.Sessions != 1 {
+		t.Fatalf("play = %+v, want play time started afresh", play)
 	}
 }
