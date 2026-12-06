@@ -2479,7 +2479,8 @@
           "max_rarity": 7
         }
       ],
-      "header_tint": "#58C8FF"
+      "header_tint": "#58C8FF",
+      "header_art": "gui/5x/tex.Store_HeaderBGPrestigeRune.png"
     },
     {
       "id": "peasant",
