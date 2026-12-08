@@ -32,10 +32,11 @@ type ladderPlayer struct {
 }
 
 type ladderWeek struct {
-	Week        int64                     `json:"week"`
-	SecondsLeft int64                     `json:"seconds_left"`
-	Rank        int                       `json:"rank"`
-	Reward      *economy.LadderWeekReward `json:"reward,omitempty"`
+	Week        int64                       `json:"week"`
+	SecondsLeft int64                       `json:"seconds_left"`
+	Rank        int                         `json:"rank"`
+	Reward      *economy.LadderWeekReward   `json:"reward,omitempty"`
+	Finished    *economy.LadderWeekStanding `json:"finished,omitempty"`
 }
 
 type ladderResponse struct {
@@ -197,8 +198,13 @@ func (s *Server) ladderWeekOf(player string, byTrophies []profile.Summary) (ladd
 	}
 	standings := weeklyLadder{weeks: s.ladderWeeks, player: player}
 	finished := economy.FinishedLadderWeek(rules, now)
-	if reward, pending := economy.PendingLadderReward(rules, &record.Server, standings, finished); pending {
-		week.Reward = &reward
+	standing, placed := economy.FinishedLadderStanding(rules, &record.Server, standings, finished)
+	if !placed {
+		return week, nil
+	}
+	week.Finished = &standing
+	if !standing.Claimed {
+		week.Reward = &standing.LadderWeekReward
 	}
 	return week, nil
 }

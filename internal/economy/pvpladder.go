@@ -43,15 +43,31 @@ func LadderWeekLastSecond(rules *catalog.PvpRules, week int64) int64 {
 	return rules.LadderRewards.WeekStart(week+1) - 1
 }
 
+type LadderWeekStanding struct {
+	LadderWeekReward
+	Claimed bool `json:"claimed"`
+}
+
+func FinishedLadderStanding(
+	rules *catalog.PvpRules, server *profile.ServerState, standings LadderStandings, week int64,
+) (LadderWeekStanding, bool) {
+	rank, ranked := standings.WeeklyRank(week)
+	gems := rules.LadderRewards.Gems(rank)
+	if !ranked || gems == 0 {
+		return LadderWeekStanding{}, false
+	}
+	reward := LadderWeekReward{Week: week, Rank: rank, Gems: gems}
+	return LadderWeekStanding{LadderWeekReward: reward, Claimed: server.LadderWeekPaid >= week}, true
+}
+
 func PendingLadderReward(
 	rules *catalog.PvpRules, server *profile.ServerState, standings LadderStandings, week int64,
 ) (LadderWeekReward, bool) {
-	rank, ranked := standings.WeeklyRank(week)
-	gems := rules.LadderRewards.Gems(rank)
-	if !ranked || gems == 0 || server.LadderWeekPaid >= week {
+	standing, placed := FinishedLadderStanding(rules, server, standings, week)
+	if !placed || standing.Claimed {
 		return LadderWeekReward{}, false
 	}
-	return LadderWeekReward{Week: week, Rank: rank, Gems: gems}, true
+	return standing.LadderWeekReward, true
 }
 
 type LadderClaimRequest struct {
