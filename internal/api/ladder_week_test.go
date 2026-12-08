@@ -174,6 +174,48 @@ func TestAWeekThatEndsPaysEachRankedPlayerItsBracketOnce(t *testing.T) {
 	expectStatus(t, response, body, http.StatusUnprocessableEntity)
 }
 
+func TestTheFinishedWeekStaysListedAsClaimedAfterItsClaim(t *testing.T) {
+	h := newHarness(t)
+	viewer := h.storedPlayer("viewer", "Hawke", aboveEveryBot, 3)
+	if running := h.ladderWeek("viewer", viewer); running.Finished != nil {
+		t.Fatalf("a running week already lists %+v", running.Finished)
+	}
+	finished := h.finishTheLadderWeek()
+	rules := h.ladderRules()
+	reward := economy.LadderWeekReward{Week: finished, Rank: 1, Gems: rules.LadderRewards.Gems(1)}
+
+	unclaimed := h.ladderWeek("viewer", viewer)
+	want := economy.LadderWeekStanding{LadderWeekReward: reward}
+	if unclaimed.Finished == nil || *unclaimed.Finished != want {
+		t.Fatalf("the week that just ended lists %+v, want %+v", unclaimed.Finished, want)
+	}
+	if unclaimed.Reward == nil || *unclaimed.Reward != reward {
+		t.Fatalf("clients that read only the reward see %+v, want %+v", unclaimed.Reward, reward)
+	}
+	response, body := h.do("GET", "/v1/players/viewer/pvp/ladder", viewer, "", "")
+	expectStatus(t, response, body, http.StatusOK)
+	wire := fmt.Sprintf(`"finished":{"week":%d,"rank":1,"gems":%d,"claimed":false}`, finished, reward.Gems)
+	if !strings.Contains(body, wire) {
+		t.Fatalf("the client reads %s from the ladder, got %s", wire, body)
+	}
+
+	response, body = h.claimLadderWeek("viewer", viewer, finished, "first")
+	expectStatus(t, response, body, http.StatusOK)
+	claimed := h.ladderWeek("viewer", viewer)
+	want.Claimed = true
+	if claimed.Finished == nil || *claimed.Finished != want {
+		t.Fatalf("the claimed week lists %+v, want %+v", claimed.Finished, want)
+	}
+	if claimed.Reward != nil {
+		t.Fatalf("clients that read only the reward would pay the claimed week again: %+v", claimed.Reward)
+	}
+
+	h.finishTheLadderWeek()
+	if lapsed := h.ladderWeek("viewer", viewer); lapsed.Finished == nil || lapsed.Finished.Claimed {
+		t.Fatalf("the next week to end lists %+v, want its own unclaimed standing", lapsed.Finished)
+	}
+}
+
 func TestAnUnclaimedWeekLapsesWhenTheNextOneEnds(t *testing.T) {
 	h := newHarness(t)
 	viewer := h.storedPlayer("viewer", "Hawke", aboveEveryBot, 3)

@@ -56,6 +56,30 @@ func TestAFinishedLadderWeekPaysItsBracketOnce(t *testing.T) {
 	}
 }
 
+func TestAPaidLadderWeekStaysAStandingWithoutAReward(t *testing.T) {
+	c := mustCatalog(t)
+	finished := FinishedLadderWeek(&c.Pvp, ruleNow.Unix())
+	standings := closedWeek{week: finished, rank: 51}
+	server := &profile.ServerState{}
+	want := LadderWeekReward{Week: finished, Rank: 51, Gems: c.Pvp.LadderRewards.Gems(51)}
+
+	standing, placed := FinishedLadderStanding(&c.Pvp, server, standings, finished)
+	if !placed || standing != (LadderWeekStanding{LadderWeekReward: want}) {
+		t.Fatalf("unpaid week %d stands at %+v (placed %v), want %+v", finished, standing, placed, want)
+	}
+	server.LadderWeekPaid = finished
+	standing, placed = FinishedLadderStanding(&c.Pvp, server, standings, finished)
+	if !placed || standing != (LadderWeekStanding{LadderWeekReward: want, Claimed: true}) {
+		t.Fatalf("paid week %d stands at %+v (placed %v), want %+v claimed", finished, standing, placed, want)
+	}
+	if reward, pending := PendingLadderReward(&c.Pvp, server, standings, finished); pending {
+		t.Fatalf("paid week %d still pays %+v", finished, reward)
+	}
+	if standing, placed := FinishedLadderStanding(&c.Pvp, server, closedWeek{}, finished); placed {
+		t.Fatalf("an unranked player stands at %+v", standing)
+	}
+}
+
 func TestEveryLadderBracketEdgePaysItsOwnGems(t *testing.T) {
 	c := mustCatalog(t)
 	finished := FinishedLadderWeek(&c.Pvp, ruleNow.Unix())
