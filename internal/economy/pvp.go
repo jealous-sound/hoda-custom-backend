@@ -135,12 +135,15 @@ func (p *player) eventDetails(cycle int64) *catalog.PvpEventDetails {
 }
 
 func (p *player) syncPvpEvent() {
-	cycle := p.now.Unix() / p.catalog.Pvp.Events.DurationSeconds
-	if p.server.PvpEvent.Cycle == cycle {
+	settleFinishedEvents(p.server, p.now.Unix()/p.catalog.Pvp.Events.DurationSeconds)
+}
+
+func settleFinishedEvents(server *profile.ServerState, running int64) {
+	if server.PvpEvent.Cycle == running {
 		return
 	}
-	p.server.PvpResults = eventResultsAt(p.server, cycle)
-	p.server.PvpEvent = profile.PvpEventState{Cycle: cycle}
+	server.PvpResults = eventResultsAt(server, running)
+	server.PvpEvent = profile.PvpEventState{Cycle: running}
 }
 
 func (p *player) payPvpReward(reward catalog.PvpReward, result *BattleResult) error {

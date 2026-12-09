@@ -60,6 +60,8 @@ func (s *Server) adminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+adminTrafficPath, s.administered(s.adminTraffic))
 	mux.HandleFunc("GET "+adminPlayersPath, s.administered(s.adminPlayers))
 	mux.HandleFunc("GET "+adminPlayersPath+"/{player}", s.administered(s.adminPlayer))
+	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/events/{cycle}/void", s.administered(s.adminVoidEvent))
+	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/grants", s.administered(s.adminGrant))
 	mux.HandleFunc("GET "+adminGuildsPath, s.administered(s.adminGuilds))
 	mux.HandleFunc("GET "+adminGuildsPath+"/{guild}", s.administered(s.adminGuild))
 	mux.HandleFunc("GET "+adminWorldChatPath, s.administered(s.adminWorldChat))

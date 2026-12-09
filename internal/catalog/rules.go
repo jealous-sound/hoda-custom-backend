@@ -540,7 +540,7 @@ func (c *Catalog) checkPvp() error {
 		for _, rewards := range groups {
 			for _, reward := range rewards {
 				for _, prize := range reward.Prizes {
-					if err := c.checkPrize(prize); err != nil {
+					if err := c.CheckPrize(prize); err != nil {
 						return err
 					}
 				}
@@ -566,7 +566,7 @@ func rankRewards(ranks []PvpRankReward) []PvpReward {
 	return rewards
 }
 
-func (c *Catalog) checkPrize(prize PvpPrize) error {
+func (c *Catalog) CheckPrize(prize PvpPrize) error {
 	switch prize.Kind {
 	case PrizeUnit:
 		if _, ok := c.heroIndex[prize.ID]; !ok {

@@ -103,6 +103,16 @@ HOD_ADMIN_TOKEN=... ./scripts/reset-password.sh <login>
 It calls `PUT /admin/logins/{login}/password`, prints `{"player_id", "login", "password"}` with a temporary password
 to pass on, and signs out every device of that account. The player logs in with it and changes it in the profile.
 
+Two more token routes settle a PvP event by hand. Both keep the player's revision, so a client that is playing keeps
+uploading, and both are logged.
+
+- `POST /admin/players/{id}/events/{cycle}/void` sets that player's banners in the event to 0 and closes its claim.
+  Players below move up a place when they claim; prizes already claimed stay paid. It answers `{"player_id", "cycle",
+  "banners", "was_claimed", "running"}` with the banners it took away.
+- `POST /admin/players/{id}/grants` with `{"reason", "gold", "gems", "prizes"}`, the prizes written as in the PvP
+  reward tables, pays them as an event claim would and answers what it granted. It needs a reason and room in the
+  roster for any heroes.
+
 ## Monitoring
 
 The same token opens read-only routes that an operator's dashboard polls. They answer JSON, change nothing, and are
