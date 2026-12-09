@@ -349,6 +349,55 @@ func TestFactionDailiesRewardOnlyHeroesOfTheirFaction(t *testing.T) {
 	}
 }
 
+func TestTheWispDailyRewardsOnlyWispsUpToLegendary(t *testing.T) {
+	c := mustDefault(t)
+	wispEvents := 0
+	for index := range c.Nexus {
+		event := &c.Nexus[index]
+		if !event.RewardsWisps {
+			continue
+		}
+		wispEvents++
+		if event.ID != "DailySaturday" || event.RewardFactions != AnyFaction {
+			t.Errorf("%s rewards wisps with factions %b, want only DailySaturday", event.ID, event.RewardFactions)
+		}
+		for shown := RarityCommon; shown <= RarityLegendary; shown++ {
+			pool := c.NexusEventRewardPool(event, shown)
+			if len(pool) == 0 {
+				t.Errorf("no wisp is shown at rarity %d", shown)
+			}
+			for _, index := range pool {
+				hero := c.Heroes[index]
+				if !strings.Contains(hero.ID, wispHeroMark) || hero.OriginalRarity != shown || !hero.Obtainable {
+					t.Errorf("%s shown at %d is in the rarity %d wisp pool", hero.ID, hero.OriginalRarity, shown)
+				}
+			}
+		}
+	}
+	if wispEvents != 1 {
+		t.Errorf("%d events reward wisps, want DailySaturday alone", wispEvents)
+	}
+
+	decode := func(fields string) []rawNexusEvent {
+		var events []rawNexusEvent
+		raw := `[{"id":"Test",` + fields + `,"difficulties":[{"id":"Hard_Test","nodes":[{"reward_rarity":[3, 4, 5]}]}]}]`
+		if err := json.Unmarshal([]byte(raw), &events); err != nil {
+			t.Fatal(err)
+		}
+		return events
+	}
+	for fields, refusal := range map[string]string{
+		`"reward_pool":"nugs"`:                         "unknown pool",
+		`"reward_pool":"wisps","reward_faction":"Red"`: "both a faction",
+	} {
+		fresh := *c
+		fresh.Nexus = nil
+		if err := fresh.parseNexus(decode(fields)); err == nil || !strings.Contains(err.Error(), refusal) {
+			t.Errorf("an event with %s loaded with %v", fields, err)
+		}
+	}
+}
+
 func TestWeeklyLadderGemsFollowTheOriginalBrackets(t *testing.T) {
 	rewards := &mustDefault(t).Pvp.LadderRewards
 	for rank, want := range map[int]int{

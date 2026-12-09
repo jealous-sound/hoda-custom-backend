@@ -9183,6 +9183,7 @@
   "weekday": 6,
   "subtitle": "Nexus_Daily_Event_Loc_Key",
   "hub_image": "tex.NexusEvent_Wisp",
+  "reward_pool": "wisps",
   "prefab": "nexus_map5_pre",
   "node_count": 5,
   "highlight_color": [

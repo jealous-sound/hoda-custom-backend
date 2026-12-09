@@ -81,6 +81,7 @@ type NexusEvent struct {
 	UnlockKey      int
 	UnlockKeyQty   int
 	RewardFactions Faction
+	RewardsWisps   bool
 	Difficulties   []NexusDifficulty
 }
 
@@ -302,6 +303,7 @@ type rawNexusEvent struct {
 	UnlockKey     int    `json:"unlock_key"`
 	UnlockKeyQty  int    `json:"unlock_key_qty"`
 	RewardFaction string `json:"reward_faction"`
+	RewardPool    string `json:"reward_pool"`
 	Difficulties  []struct {
 		ID         string `json:"id"`
 		EnergyCost int    `json:"energy_cost"`
@@ -485,11 +487,17 @@ func (c *Catalog) parseCampaign(maps []rawCampaignMap) error {
 	return nil
 }
 
-func rewardFactionWords(faction string) string {
-	if faction == "" {
-		return ""
+const wispRewardPool = "wisps"
+
+func nexusRewardWords(raw rawNexusEvent) string {
+	switch {
+	case raw.RewardPool == wispRewardPool:
+		return "wisp"
+	case raw.RewardFaction != "":
+		return raw.RewardFaction + " hero below Legendary"
+	default:
+		return "hero below Legendary"
 	}
-	return faction + " "
 }
 
 func (c *Catalog) parseNexus(events []rawNexusEvent) error {
@@ -505,6 +513,15 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 			}
 			event.RewardFactions = faction
 		}
+		if raw.RewardPool != "" {
+			if raw.RewardPool != wispRewardPool {
+				return fmt.Errorf("nexus %s rewards from an unknown pool %q", raw.ID, raw.RewardPool)
+			}
+			if raw.RewardFaction != "" {
+				return fmt.Errorf("nexus %s rewards both a faction and the %s pool", raw.ID, raw.RewardPool)
+			}
+			event.RewardsWisps = true
+		}
 		if len(raw.Difficulties) == 0 || len(raw.Difficulties) > NexusMaxDifficulties {
 			return fmt.Errorf("nexus %s has %d difficulties", raw.ID, len(raw.Difficulties))
 		}
@@ -517,9 +534,9 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 			}
 			for _, rawNode := range rawDifficulty.Nodes {
 				for _, shown := range rawNode.RewardRarity {
-					if len(c.NexusRewardPool(Rarity(shown), event.RewardFactions)) == 0 {
-						return fmt.Errorf("nexus %s rolls rarity %d, which no %shero below Legendary is shown at",
-							rawDifficulty.ID, shown, rewardFactionWords(raw.RewardFaction))
+					if len(c.NexusEventRewardPool(&event, Rarity(shown))) == 0 {
+						return fmt.Errorf("nexus %s rolls rarity %d, which no %s is shown at", rawDifficulty.ID,
+							shown, nexusRewardWords(raw))
 					}
 				}
 				difficulty.Nodes = append(difficulty.Nodes, NexusNode{

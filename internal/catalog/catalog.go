@@ -67,7 +67,8 @@ const (
 	runePackSlotLimit   = 3
 	gearPackItemLimit   = 5
 	neverSoldHeroMark   = "BANNER"
-	defaultPoolExcluded = "WISP"
+	wispHeroMark        = "WISP"
+	defaultPoolExcluded = wispHeroMark
 	overchargedRuneMark = "-6-"
 	specialRuneMark     = "Special"
 )
@@ -205,6 +206,7 @@ type Catalog struct {
 	runeIndex    map[string]int
 	rarityPool   [RarityLegendary + 1][]int
 	nexusPool    [RarityMythic + 1][]int
+	wispPool     [RarityMythic + 1][]int
 }
 
 func (p *Pack) PityCounter() string {
@@ -300,6 +302,19 @@ func (c *Catalog) NexusRewardPool(shown Rarity, factions Faction) []int {
 		}
 	}
 	return pool
+}
+
+func (c *Catalog) NexusEventRewardPool(event *NexusEvent, shown Rarity) []int {
+	if event == nil {
+		return c.NexusRewardPool(shown, AnyFaction)
+	}
+	if event.RewardsWisps {
+		if shown < RarityCommon || shown > RarityMythic {
+			return nil
+		}
+		return c.wispPool[shown]
+	}
+	return c.NexusRewardPool(shown, event.RewardFactions)
 }
 
 func (c *Catalog) TaggedPool(tag string, rarity Rarity) []int {
@@ -498,6 +513,9 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 		c.Heroes = append(c.Heroes, hero)
 	}
 	for index, hero := range c.Heroes {
+		if heroSellable(hero) && strings.Contains(hero.ID, wispHeroMark) {
+			c.wispPool[hero.OriginalRarity] = append(c.wispPool[hero.OriginalRarity], index)
+		}
 		if !heroInDefaultPool(hero) {
 			continue
 		}
