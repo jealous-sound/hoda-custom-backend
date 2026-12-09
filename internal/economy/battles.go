@@ -82,6 +82,7 @@ func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
 		if err != nil {
 			return BattleResult{}, err
 		}
+		p.server.BattleChecks.Abandon()
 		result.Settled = &settled
 	}
 	var start battleStart
@@ -174,7 +175,9 @@ func (p *player) FinishBattle(request BattleRequest) (BattleResult, error) {
 	if err != nil {
 		return BattleResult{}, err
 	}
-	if request.Won != result.Won || request.CritGold != battle.CritGoldFor(result.Crits) {
+	matched := request.Won == result.Won && request.CritGold == battle.CritGoldFor(result.Crits)
+	p.server.BattleChecks.Finish(matched, p.now.Unix())
+	if !matched {
 		return result, &Refusal{
 			Code:      OutcomeMismatch,
 			Message:   "the replayed battle has a different outcome; the server's result was applied",

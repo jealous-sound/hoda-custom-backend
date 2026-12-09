@@ -179,6 +179,33 @@ type overviewReply struct {
 	Gems      gemTotals        `json:"gems"`
 	Guilds    guildTotals      `json:"guilds"`
 	Reports   int              `json:"reports"`
+	Flagged   []flaggedPlayer  `json:"flagged"`
+}
+
+type flaggedPlayer struct {
+	PlayerID         string `json:"player_id"`
+	Name             string `json:"name"`
+	Client           string `json:"client"`
+	RecentFinished   int64  `json:"recent_finished"`
+	RecentMismatches int    `json:"recent_mismatches"`
+	LastMismatchAt   int64  `json:"last_mismatch_at"`
+}
+
+func flaggedOf(players []adminPlayer) []flaggedPlayer {
+	flagged := []flaggedPlayer{}
+	for _, player := range players {
+		if player.Flagged {
+			flagged = append(flagged, flaggedPlayer{
+				PlayerID: player.PlayerID, Name: player.Name, Client: player.Client,
+				RecentFinished: player.BattleChecks.RecentFinished, RecentMismatches: player.BattleChecks.RecentMismatches,
+				LastMismatchAt: player.BattleChecks.LastMismatchAt,
+			})
+		}
+	}
+	slices.SortFunc(flagged, func(a, b flaggedPlayer) int {
+		return cmp.Or(cmp.Compare(b.LastMismatchAt, a.LastMismatchAt), cmp.Compare(a.PlayerID, b.PlayerID))
+	})
+	return flagged
 }
 
 func (s *Server) serverStatus() serverStatus {
@@ -345,7 +372,7 @@ func (s *Server) adminOverview(w http.ResponseWriter, _ *http.Request) {
 		ServerTime: update.ServerTime, MaintenanceAt: update.MaintenanceAt, Server: s.serverStatus(),
 		Online: onlineOf(players), Today: s.activity.Today(), Players: totalsOf(players, s.now()),
 		Platforms: platformTotalsOf(players, s.now()), Gems: gemTotalsOf(players),
-		Guilds: s.guildTotals(), Reports: len(reports),
+		Guilds: s.guildTotals(), Reports: len(reports), Flagged: flaggedOf(players),
 	}
 	reply.Client.Latest, reply.Client.Minimum, reply.Client.DownloadURL = update.Latest, update.Minimum,
 		update.DownloadURL
