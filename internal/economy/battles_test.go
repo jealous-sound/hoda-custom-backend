@@ -346,6 +346,42 @@ func TestCampaignMasteryPaysOnce(t *testing.T) {
 	}
 }
 
+func TestEveryBattleIsCheckedAndMismatchesAreCounted(t *testing.T) {
+	server := &profile.ServerState{StoreRNG: 3}
+	doc, _, _ := fight(t, gameProfile(t, nil), server, campaignStart(t, 0, 0), true)
+	if server.BattleChecks != (profile.BattleChecks{Finished: 1}) {
+		t.Fatalf("checks after a matching battle = %+v", server.BattleChecks)
+	}
+
+	request := squadFor(campaignStart(t, 0, 0), false)
+	seed, outcome := seedFor(t, request, false)
+	started, start, err := startBattle(t, reencode(t, doc), server, request, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	claim := BattleRequest{BattleID: start.BattleID, Won: true, CritGold: battle.CritGoldFor(outcome.Crits)}
+	finished, _, err := finishBattle(t, started, server, claim)
+	if refusalCode(err) != OutcomeMismatch {
+		t.Fatalf("a claimed win of a lost battle: %v", err)
+	}
+	want := profile.BattleChecks{Finished: 2, Mismatched: 1, Recent: 1, LastMismatchAt: ruleNow.Unix()}
+	if server.BattleChecks != want {
+		t.Fatalf("checks after a mismatch = %+v, want %+v", server.BattleChecks, want)
+	}
+
+	left, _, err := startBattle(t, finished, server, request, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := startBattle(t, left, server, request, seed); err != nil {
+		t.Fatal(err)
+	}
+	want.Abandoned = 1
+	if server.BattleChecks != want {
+		t.Fatalf("checks after leaving a battle unfinished = %+v, want %+v", server.BattleChecks, want)
+	}
+}
+
 func TestBattleRefusesAWinTheReplayLost(t *testing.T) {
 	request := squadFor(campaignStart(t, 0, 0), false)
 	seed, outcome := seedFor(t, request, false)

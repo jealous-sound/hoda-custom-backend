@@ -36,6 +36,7 @@ type Summary struct {
 	Unreadable       bool
 	Event            PvpEventState
 	EventResults     []PvpEventResult
+	BattleChecks     BattleChecks
 }
 
 func (s Summary) EventBanners(cycle int64) int {
@@ -109,6 +110,7 @@ func Summarize(record Record) Summary {
 	summary.TutorialComplete = savedBeforeTutorialExisted || sections.Tutorial.Complete
 	summary.Event = record.Server.PvpEvent
 	summary.EventResults = slices.Clone(record.Server.PvpResults)
+	summary.BattleChecks = record.Server.BattleChecks
 	return summary
 }
 

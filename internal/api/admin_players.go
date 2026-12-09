@@ -51,6 +51,25 @@ type adminPlayer struct {
 	Platform         string                   `json:"platform"`
 	PlaySeconds      int64                    `json:"play_seconds"`
 	Play             map[string]activity.Play `json:"play,omitempty"`
+	Flagged          bool                     `json:"flagged"`
+	BattleChecks     adminBattleChecks        `json:"battle_checks"`
+}
+
+type adminBattleChecks struct {
+	Finished         int64 `json:"finished"`
+	Mismatched       int64 `json:"mismatched"`
+	Abandoned        int64 `json:"abandoned"`
+	RecentFinished   int64 `json:"recent_finished"`
+	RecentMismatches int   `json:"recent_mismatches"`
+	LastMismatchAt   int64 `json:"last_mismatch_at"`
+}
+
+func describeBattleChecks(checks profile.BattleChecks) adminBattleChecks {
+	return adminBattleChecks{
+		Finished: checks.Finished, Mismatched: checks.Mismatched, Abandoned: checks.Abandoned,
+		RecentFinished: checks.RecentFinished(), RecentMismatches: checks.RecentMismatches(),
+		LastMismatchAt: checks.LastMismatchAt,
+	}
 }
 
 func unixOrZero(moment time.Time) int64 {
@@ -76,6 +95,7 @@ func (p *adminPlayer) describeProfile(summary profile.Summary) {
 	p.Heroes, p.PacksOpened, p.TutorialComplete = summary.Heroes, summary.PacksOpened, summary.TutorialComplete
 	p.Unreadable = summary.Unreadable
 	p.Revision, p.UpdatedAt, p.ProfileBytes = summary.Revision, unixOrZero(summary.UpdatedAt), summary.ProfileBytes
+	p.Flagged, p.BattleChecks = summary.BattleChecks.Flagged(), describeBattleChecks(summary.BattleChecks)
 }
 
 type storedPlayers struct {

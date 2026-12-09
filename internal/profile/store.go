@@ -50,6 +50,7 @@ type ServerState struct {
 	PvpMatches      int64            `json:"pvp_matches,omitempty"`
 	PvpMatch        *PvpMatch        `json:"pvp_match,omitempty"`
 	LadderWeekPaid  int64            `json:"ladder_week_paid,omitempty"`
+	BattleChecks    BattleChecks     `json:"battle_checks,omitzero"`
 }
 
 type PvpMatch struct {

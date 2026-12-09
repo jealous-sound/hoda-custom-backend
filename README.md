@@ -121,12 +121,18 @@ guesses, one back every 30 seconds; the right token is never limited.
 
 | Path | |
 | --- | --- |
-| `/admin/overview` | who is online and on which client version and platform, today's totals, player and guild counts, players and play time per platform, gems in wallets and Vaults, memory, disk, the deployed commit |
+| `/admin/overview` | who is online and on which client version and platform, today's totals, player and guild counts, players and play time per platform, gems in wallets and Vaults, flagged players, memory, disk, the deployed commit |
 | `/admin/activity` | peak players online per 5 minutes for 7 days and per hour for 31; every UTC day since tracking began (peak and when, average online, distinct players, sign-ups, players and play time per platform); all-time records; accounts made per UTC day |
 | `/admin/traffic` | requests per minute for the last hour, totals per route, actions by name and the latest 200 refusals |
 | `/admin/players`, `/admin/players/{id}` | every account and profile in brief, with its login, last platform and play time per platform; one player with the stored save |
 | `/admin/guilds`, `/admin/guilds/{id}` | guilds in brief; one guild with its members, applications and chat |
 | `/admin/chat/world`, `/admin/reports` | the world chat history and the newest 500 abuse reports |
+
+Every player also carries `battle_checks`: battles finished, those whose claimed outcome the server's replay
+contradicted, battles left unfinished, and how many of the last 64 finished battles mismatched. A player with 16 or more
+of those is `flagged` and listed in the overview, newest mismatch first. A flag changes nothing in play: the replay's
+result is always the one paid. A client a release behind the battle simulation also mismatches, so check `client`
+before acting on a flag.
 
 A player is online for 5 minutes after their last authorised request. The history lives in `activity.json` and is
 sampled once a minute; traffic counters start over with the process.
