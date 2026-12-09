@@ -267,7 +267,7 @@
   },
   {
    "id": "UNIT_ADVISORCULLEN",
-   "aura_key": "aura_plus20hpcurdrainres_whiteinqadvisor_stack_30dmgresinq_retaliate5all_gain30heal30stunres10all_onhit_min20allresblack",
+   "aura_key": "aura_ladder_advisorcullen",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -401,6 +401,13 @@
      "basis": "base"
     },
     {
+     "stat": "health",
+     "value": 30,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
      "stat": "stun_resist",
      "value": -20,
      "on": "battle",
@@ -469,7 +476,7 @@
   },
   {
    "id": "UNIT_ADVISORLELIANA",
-   "aura_key": "aura_plus50ppdraindmgres15crit_inq_chant_drain5_onhit_woundedtgt",
+   "aura_key": "aura_ladder_advisorleliana",
    "effects": [
     {
      "stat": "drain_resist",
@@ -526,6 +533,41 @@
      "stat": "drain",
      "value": 5,
      "on": "self_hit",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 20,
+     "on": "self_death",
+     "scope": "enemies",
+     "basis": "damage"
+    },
+    {
+     "stat": "power",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -25,
+     "on": "battle",
      "scope": "enemies",
      "basis": "base"
     },
@@ -1151,7 +1193,7 @@
   },
   {
    "id": "UNIT_APOSTATESOLAS",
-   "aura_key": "aura_min15pwr_to_circchant_and_min15pwrdrnres_to_enem_and_hppwr15_to_spirelvesbluefact_and_allies_gainpwr_on_allydeath75",
+   "aura_key": "aura_ladder_apostatesolas",
    "effects": [
     {
      "stat": "power",
@@ -1159,6 +1201,27 @@
      "on": "ally_death",
      "scope": "allies",
      "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 30,
+     "on": "self_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "self_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 15,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "damage"
     },
     {
      "stat": "drain_resist",
@@ -1184,7 +1247,7 @@
   },
   {
    "id": "UNIT_ARCANEGARRETTHAWKE",
-   "aura_key": "aura_plus35healthallies_plus25healthferelden_50slowself_50slowallies_alliesgain50powerallydeath_alliesheal50selfdeath",
+   "aura_key": "aura_ladder_arcanegarretthawke",
    "effects": [
     {
      "stat": "slow_resist",
@@ -1212,6 +1275,26 @@
      "value": 50,
      "on": "self_death",
      "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "bonus_damage",
+     "value": 25,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base",
+     "vs": [
+      [
+       "group",
+       "Blight"
+      ]
+     ]
+    },
+    {
+     "stat": "power",
+     "value": 35,
+     "on": "ally_death",
+     "scope": "self",
      "basis": "base"
     }
    ]
@@ -1231,7 +1314,7 @@
   },
   {
    "id": "UNIT_ARCANEMARIANHAWKE",
-   "aura_key": "aura_plus35powerallies_plus25powerferelden_50slowself_50slowallies_alliesgain50powerallydeath_alliesheal50selfdeath",
+   "aura_key": "aura_ladder_arcanemarianhawke",
    "effects": [
     {
      "stat": "slow_resist",
@@ -1259,6 +1342,26 @@
      "value": 50,
      "on": "self_death",
      "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "bonus_damage",
+     "value": 25,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base",
+     "vs": [
+      [
+       "group",
+       "Blight"
+      ]
+     ]
+    },
+    {
+     "stat": "power",
+     "value": 35,
+     "on": "ally_death",
+     "scope": "self",
      "basis": "base"
     }
    ]
@@ -1440,7 +1543,7 @@
   },
   {
    "id": "UNIT_ARGENT",
-   "aura_key": "aura_plus35power_to_rogues_35stunresist_to_inquisition_flank",
+   "aura_key": "aura_ladder_argent",
    "effects": [
     {
      "stat": "stun_resist",
@@ -1454,6 +1557,34 @@
        "Inquisition"
       ]
      ]
+    },
+    {
+     "stat": "health",
+     "value": 25,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 25,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 15,
+     "on": "ally_death",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 15,
+     "on": "enemy_death",
+     "scope": "enemies",
+     "basis": "base"
     },
     {
      "stat": "target_back_row",
@@ -2129,7 +2260,7 @@
   },
   {
    "id": "UNIT_ARVAARAD",
-   "aura_key": "aura_plus35health_and_power_to_ketojan_and_saarebas_and_plus50_stun_slow_and_powerdrain_resist_for_qunari",
+   "aura_key": "aura_ladder_arvaarad",
    "effects": [
     {
      "stat": "stun_resist",
@@ -2167,6 +2298,57 @@
       [
        "group",
        "Qunari"
+      ]
+     ]
+    },
+    {
+     "stat": "stun_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Inquisition"
+      ],
+      [
+       "group",
+       "Mage"
+      ]
+     ]
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Inquisition"
+      ],
+      [
+       "group",
+       "Mage"
+      ]
+     ]
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Inquisition"
+      ],
+      [
+       "group",
+       "Mage"
       ]
      ]
     }
@@ -2381,33 +2563,13 @@
   },
   {
    "id": "UNIT_ATHENRIL",
-   "aura_key": "aura_plus50healthandpowerandpowerdrainresist_to_elves_and_self_gain_15power_on_ally_hit_and_minus_10power_to_enemies_and_minus_15stunresist_to_enemies",
+   "aura_key": "aura_ladder_athenril",
    "effects": [
-    {
-     "stat": "drain_resist",
-     "value": 50,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base",
-     "who": [
-      [
-       "group",
-       "Elves"
-      ]
-     ]
-    },
     {
      "stat": "power",
      "value": 15,
      "on": "ally_hit",
      "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "stun_resist",
-     "value": -15,
-     "on": "battle",
-     "scope": "enemies",
      "basis": "base"
     }
    ]
@@ -2723,7 +2885,7 @@
   },
   {
    "id": "UNIT_AVVARGOATCOMMON",
-   "aura_key": "aura_plus50health_to_beasts_and_aura_power_drain_resist_100_to_goats",
+   "aura_key": "aura_ladder_avvargoatcommon",
    "effects": [
     {
      "stat": "drain_immune",
@@ -2801,13 +2963,20 @@
   },
   {
    "id": "UNIT_AVVARGOATLEGENDARY",
-   "aura_key": "aura_plus25power_to_beasts_and_aura_plus25health_to_beasts_and_health_on_ally_death_50",
+   "aura_key": "aura_ladder_avvargoatlegendary",
    "effects": [
     {
      "stat": "health",
      "value": 15,
      "on": "ally_death",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -50,
+     "on": "battle",
+     "scope": "enemies",
      "basis": "base"
     }
    ]
@@ -2853,7 +3022,7 @@
   },
   {
    "id": "UNIT_AVVARGOATUNCOMMON",
-   "aura_key": "aura_plus50health_to_beasts_and_aura_plus_100stunresist_to_goats",
+   "aura_key": "aura_ladder_avvargoatuncommon",
    "effects": [
     {
      "stat": "stun_immune",
@@ -3020,7 +3189,7 @@
   },
   {
    "id": "UNIT_BARTRANDTETHRAS",
-   "aura_key": "aura_plus100stunresist_to_dwarves_and_aura_plus25pct_power_vs_red_lyrium_to_allies_and_aura_dmg_resist_pct_25_vs_mages_personal",
+   "aura_key": "aura_ladder_bartrandtethras",
    "effects": [
     {
      "stat": "stun_resist",
@@ -3032,19 +3201,6 @@
       [
        "group",
        "Dwarf"
-      ]
-     ]
-    },
-    {
-     "stat": "damage_resist",
-     "value": 25,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base",
-     "vs": [
-      [
-       "group",
-       "Mage"
       ]
      ]
     },
@@ -3065,7 +3221,7 @@
   },
   {
    "id": "UNIT_BATTLEMASTERGARRETTHAWKE",
-   "aura_key": "aura_35hpally25hpferelden_and_50pwrdrnresselfally_and_20dmgresbonusdmgallyvsblight_and_gain35pwrallydeath_and_bravetarget",
+   "aura_key": "aura_ladder_battlemastergarretthawke",
    "effects": [
     {
      "stat": "drain_resist",
@@ -3125,7 +3281,7 @@
   },
   {
    "id": "UNIT_BATTLEMASTERMARIANHAWKE",
-   "aura_key": "aura_35pwrally25pwrferelden_and_50pwrdrnresselfally_and_20dmgresbonusdmgallyvsblight_and_gain35pwrallydeath_and_bravetarget",
+   "aura_key": "aura_ladder_battlemastermarianhawke",
    "effects": [
     {
      "stat": "drain_resist",
@@ -3716,7 +3872,7 @@
   },
   {
    "id": "UNIT_BLIGHTEDFENNEC",
-   "aura_key": "aura_stealth_15hppwrbst_10hppwrfen_10slwresblkfac_15dmgvsnugs",
+   "aura_key": "aura_ladder_blightedfennec",
    "effects": [
     {
      "stat": "stealth",
@@ -3737,25 +3893,12 @@
        "Black"
       ]
      ]
-    },
-    {
-     "stat": "bonus_damage",
-     "value": 15,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base",
-     "vs": [
-      [
-       "group",
-       "Nug"
-      ]
-     ]
     }
    ]
   },
   {
    "id": "UNIT_BLIGHTEDHALLA",
-   "aura_key": "aura_50_defender_p_when_self_hit_30_allies_gain_power_when_self_death_75_plus50h_15pct_dmgresist_to_blight",
+   "aura_key": "aura_ladder_blightedhalla",
    "effects": [
     {
      "stat": "damage_resist",
@@ -3774,13 +3917,6 @@
      "stat": "defender",
      "value": 50,
      "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "power",
-     "value": 30,
-     "on": "self_hit",
      "scope": "self",
      "basis": "base"
     },
@@ -3957,7 +4093,7 @@
   },
   {
    "id": "UNIT_BRIALA",
-   "aura_key": "aura_plus50health_elves_orlesian_stacking_pwgain25_allies_on_enemy_death_and_plus25_stun_slow_pdresist_orlesian_elves_stacking",
+   "aura_key": "aura_ladder_briala",
    "effects": [
     {
      "stat": "stun_resist",
@@ -4018,6 +4154,20 @@
      "value": 25,
      "on": "enemy_death",
      "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 5,
+     "on": "ally_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 5,
+     "on": "ally_hit",
+     "scope": "self",
      "basis": "base"
     }
    ]
@@ -4964,7 +5114,7 @@
   },
   {
    "id": "UNIT_CASSANDRAPENTAGHAST",
-   "aura_key": "aura_plus35hpnobility_chantry_25stunslowres_chantry_defender50_50bnsdmgvsdragons_all_minus5pwr",
+   "aura_key": "aura_ladder_cassandrapentaghast",
    "effects": [
     {
      "stat": "stun_resist",
@@ -4989,26 +5139,6 @@
       [
        "group",
        "Chantry"
-      ]
-     ]
-    },
-    {
-     "stat": "defender",
-     "value": 50,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "bonus_damage",
-     "value": 50,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base",
-     "vs": [
-      [
-       "group",
-       "Dragon"
       ]
      ]
     }
@@ -5206,7 +5336,7 @@
   },
   {
    "id": "UNIT_CHARTER",
-   "aura_key": "aura_plus30health_power_to_inq_and_gain_health_power_5_on_allyhit_and_plus25_all_resists_and_slow_targeting_for_allies",
+   "aura_key": "aura_ladder_charter",
    "effects": [
     {
      "stat": "health",
@@ -5258,6 +5388,13 @@
      "basis": "base"
     },
     {
+     "stat": "crit",
+     "value": -10,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
      "stat": "target_slowest",
      "value": 1,
      "on": "battle",
@@ -5268,7 +5405,7 @@
   },
   {
    "id": "UNIT_CHASINDGENERAL",
-   "aura_key": "aura_plus50power_to_outlaw_and_power_on_ally_and_enemy_death_50",
+   "aura_key": "aura_ladder_chasindgeneral",
    "effects": [
     {
      "stat": "power",
@@ -5282,6 +5419,20 @@
      "value": 15,
      "on": "enemy_death",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 10,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "bonus_damage",
+     "value": 2,
+     "on": "ally_attack",
+     "scope": "allies",
      "basis": "base"
     }
    ]
@@ -5402,6 +5553,19 @@
      "value": -25,
      "on": "battle",
      "scope": "enemies",
+     "basis": "base"
+    }
+   ]
+  },
+  {
+   "id": "UNIT_CHOCOLATENUG",
+   "aura_key": "aura_ladder_chocolatenug",
+   "effects": [
+    {
+     "stat": "power",
+     "value": 35,
+     "on": "enemy_death",
+     "scope": "allies",
      "basis": "base"
     }
    ]
@@ -5634,7 +5798,7 @@
   },
   {
    "id": "UNIT_COLE",
-   "aura_key": "aura_30hp_stunimmune_to_inquisition_30hp_red_faction_crit_chance_10_allies",
+   "aura_key": "aura_ladder_cole",
    "effects": [
     {
      "stat": "stun_immune",
@@ -5653,6 +5817,34 @@
      "stat": "crit",
      "value": 10,
      "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 15,
+     "on": "ally_death",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 15,
+     "on": "enemy_death",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 25,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 25,
+     "on": "self_hit",
      "scope": "allies",
      "basis": "base"
     }
@@ -5752,7 +5944,7 @@
   },
   {
    "id": "UNIT_CONNORGUERRIN",
-   "aura_key": "aura_personal_stun_immune_35health_to_demons_dmg_resist10_demons_health_gain_when_ally_hit_10",
+   "aura_key": "aura_ladder_connorguerrin",
    "effects": [
     {
      "stat": "damage_resist",
@@ -5771,13 +5963,6 @@
      "stat": "health",
      "value": 15,
      "on": "ally_hit",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "stun_immune",
-     "value": 1,
-     "on": "battle",
      "scope": "self",
      "basis": "base"
     }
@@ -5804,7 +5989,7 @@
   },
   {
    "id": "UNIT_CORRUPTEDSPIDERLING",
-   "aura_key": "aura_plus35power_to_blighted_and_plus50slowresist_for_blighted_and_plus25_health_and_power_for_csq_and_snowball",
+   "aura_key": "aura_ladder_corruptedspiderling",
    "effects": [
     {
      "stat": "slow_resist",
@@ -5818,6 +6003,27 @@
        "Blight"
       ]
      ]
+    },
+    {
+     "stat": "drain_resist",
+     "value": -15,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -20,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": -20,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
     }
    ]
   },
@@ -6074,6 +6280,68 @@
      "value": 1,
      "on": "battle",
      "scope": "self",
+     "basis": "base"
+    }
+   ]
+  },
+  {
+   "id": "UNIT_CRETAHL",
+   "aura_key": "aura_ladder_cretahl",
+   "effects": [
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "damage"
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
      "basis": "base"
     }
    ]
@@ -6583,7 +6851,7 @@
   },
   {
    "id": "UNIT_DALISHLUNARWARRIOR",
-   "aura_key": "aura_plus25health_and_power_to_elves_and_power_on_ally_and_enemy_death_50_and_aura_slow_resist_100_to_elves",
+   "aura_key": "aura_ladder_dalishlunarwarrior",
    "effects": [
     {
      "stat": "power",
@@ -6598,19 +6866,6 @@
      "on": "enemy_death",
      "scope": "self",
      "basis": "base"
-    },
-    {
-     "stat": "slow_immune",
-     "value": 1,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base",
-     "who": [
-      [
-       "group",
-       "Elves"
-      ]
-     ]
     }
    ]
   },
@@ -6825,32 +7080,12 @@
   },
   {
    "id": "UNIT_DARKREVENANTIV",
-   "aura_key": "aura_personal_stun_immune_35health_to_demons_dmg_resist10_demons_health_gain_when_ally_hit_10",
+   "aura_key": "aura_ladder_darkrevenantiv",
    "effects": [
-    {
-     "stat": "damage_resist",
-     "value": 10,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base",
-     "who": [
-      [
-       "group",
-       "Demon"
-      ]
-     ]
-    },
     {
      "stat": "health",
      "value": 15,
      "on": "ally_hit",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "stun_immune",
-     "value": 1,
-     "on": "battle",
      "scope": "self",
      "basis": "base"
     }
@@ -6877,7 +7112,7 @@
   },
   {
    "id": "UNIT_DAVETH",
-   "aura_key": "aura_35h_15p_to_blighted_flank_hatred_warden_fear_morrigan_plus35_curseresist_to_blight",
+   "aura_key": "aura_ladder_daveth",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -6899,6 +7134,30 @@
      "scope": "allies",
      "basis": "base",
      "who": [
+      [
+       "group",
+       "Blight"
+      ]
+     ]
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "ally_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Warden"
+      ],
       [
        "group",
        "Blight"
@@ -6942,7 +7201,7 @@
   },
   {
    "id": "UNIT_DEEPSTALKERMATRIARCH",
-   "aura_key": "aura_plus30power_30health_to_beasts_dmg_resist_pct_10_to_beast_stealth",
+   "aura_key": "aura_ladder_deepstalkermatriarch",
    "effects": [
     {
      "stat": "damage_resist",
@@ -6962,6 +7221,20 @@
      "value": 1,
      "on": "battle",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
      "basis": "base"
     }
    ]
@@ -7060,7 +7333,7 @@
   },
   {
    "id": "UNIT_DIAMONDSHALE",
-   "aura_key": "aura_plus50h25dmgres50curhres10crit5bnsdmg_dwarf_defender50_heal10all_valfromdam",
+   "aura_key": "aura_ladder_diamondshale",
    "effects": [
     {
      "stat": "damage_resist",
@@ -8265,7 +8538,7 @@
   },
   {
    "id": "UNIT_DRAGONOFTHEELDERONE",
-   "aura_key": "aura_plus65hp20dr_black_extra25hp5dr_teo_defender50_plus50stundrainres_blight_rl_minus35alleffres",
+   "aura_key": "aura_ladder_dragonoftheelderone",
    "effects": [
     {
      "stat": "damage_resist",
@@ -8335,6 +8608,20 @@
      ]
     },
     {
+     "stat": "drain",
+     "value": 5,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 15,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "damage"
+    },
+    {
      "stat": "stun_resist",
      "value": -35,
      "on": "battle",
@@ -8373,7 +8660,7 @@
   },
   {
    "id": "UNIT_DRAGONTHRALL",
-   "aura_key": "aura_allies_power_when_self_attacked_and_aura_ally_damage_absorb25_and_minus20stunresist_to_enemies_and_aura_minus20slowresist_to_enemies",
+   "aura_key": "aura_ladder_dragonthrall",
    "effects": [
     {
      "stat": "defender",
@@ -8388,58 +8675,12 @@
      "on": "self_hit",
      "scope": "allies",
      "basis": "base"
-    },
-    {
-     "stat": "stun_resist",
-     "value": -20,
-     "on": "battle",
-     "scope": "enemies",
-     "basis": "base"
-    },
-    {
-     "stat": "slow_resist",
-     "value": -20,
-     "on": "battle",
-     "scope": "enemies",
-     "basis": "base"
-    }
-   ]
-  },
-  {
-   "id": "UNIT_DRAKE",
-   "aura_key": "aura_plus35predfaction_25hpdrake_gain50heal50dragon_selfdeath",
-   "effects": [
-    {
-     "stat": "health",
-     "value": 50,
-     "on": "self_death",
-     "scope": "allies",
-     "basis": "base",
-     "who": [
-      [
-       "group",
-       "Dragon"
-      ]
-     ]
-    },
-    {
-     "stat": "power",
-     "value": 50,
-     "on": "self_death",
-     "scope": "allies",
-     "basis": "base",
-     "who": [
-      [
-       "group",
-       "Dragon"
-      ]
-     ]
     }
    ]
   },
   {
    "id": "UNIT_DRUFFALO",
-   "aura_key": "aura_defender25_and_plus25handp_allies_and_plus40_pdresist_allies",
+   "aura_key": "aura_ladder_druffalo",
    "effects": [
     {
      "stat": "defender",
@@ -8452,6 +8693,34 @@
      "stat": "drain_resist",
      "value": 40,
      "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "enemy_death",
      "scope": "allies",
      "basis": "base"
     }
@@ -8598,7 +8867,7 @@
   },
   {
    "id": "UNIT_DUKECYRIL",
-   "aura_key": "aura_plus50health_40stunresist_40slowresist_to_orlesian_and_plus60power_vs_tallis_hawke_and_plus35power_to_prosper",
+   "aura_key": "aura_ladder_dukecyril",
    "effects": [
     {
      "stat": "stun_resist",
@@ -8670,6 +8939,20 @@
        "UNIT_CARVERHAWKE"
       ]
      ]
+    },
+    {
+     "stat": "slow_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
     }
    ]
   },
@@ -8841,28 +9124,8 @@
   },
   {
    "id": "UNIT_DUNCAN",
-   "aura_key": "aura_bonus_damage_vs_blight_and_plus25power_rogues_and_beasts_and_gain_power5_when_ally_hit_and_dmg_resist10_to_wardens_and_defender_low_and_flank",
+   "aura_key": "aura_ladder_duncan",
    "effects": [
-    {
-     "stat": "bonus_damage",
-     "value": 25,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base",
-     "vs": [
-      [
-       "group",
-       "Blight"
-      ]
-     ]
-    },
-    {
-     "stat": "power",
-     "value": 15,
-     "on": "ally_hit",
-     "scope": "self",
-     "basis": "base"
-    },
     {
      "stat": "damage_resist",
      "value": 10,
@@ -8984,7 +9247,7 @@
   },
   {
    "id": "UNIT_EIRIK",
-   "aura_key": "aura_power_gain_when_enemy_dies_and_plus25health_and_plus25power_to_reavers_and_flank_squad",
+   "aura_key": "aura_ladder_eirik",
    "effects": [
     {
      "stat": "power",
@@ -8992,6 +9255,19 @@
      "on": "enemy_death",
      "scope": "self",
      "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Reavers"
+      ]
+     ]
     },
     {
      "stat": "target_back_row",
@@ -9651,7 +9927,7 @@
   },
   {
    "id": "UNIT_FAIRBANKS",
-   "aura_key": "aura_plus15_hp_and_30stunslowresist_to_orlesian_whitefaction_stacking_and_allies_plus35_power_damres_vs_outlaws_and_ally_hatred_outlaws",
+   "aura_key": "aura_ladder_fairbanks",
    "effects": [
     {
      "stat": "stun_resist",
@@ -9930,15 +10206,8 @@
   },
   {
    "id": "UNIT_FENRIS",
-   "aura_key": "aura_30hppwrallies_and_50stunresallies_and_minus10pwr_enemy_and_pwrdrn15_enemy_onenemydeath",
+   "aura_key": "aura_ladder_fenris",
    "effects": [
-    {
-     "stat": "stun_resist",
-     "value": 50,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base"
-    },
     {
      "stat": "drain",
      "value": 15,
@@ -10002,21 +10271,8 @@
   },
   {
    "id": "UNIT_FERELDANTEYRN",
-   "aura_key": "aura_plus50h_for_warr_and_plus25bondam_vs_defs_for_allies_and_power75_allydeath_and_plus50cprres_and_minus25_slowres_enemies",
+   "aura_key": "aura_ladder_fereldanteyrn",
    "effects": [
-    {
-     "stat": "bonus_damage",
-     "value": 25,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base",
-     "vs": [
-      [
-       "specialty",
-       "DEFENDER"
-      ]
-     ]
-    },
     {
      "stat": "power",
      "value": 75,
@@ -10029,13 +10285,6 @@
      "value": 50,
      "on": "battle",
      "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "slow_resist",
-     "value": -25,
-     "on": "battle",
-     "scope": "enemies",
      "basis": "base"
     }
    ]
@@ -10109,7 +10358,7 @@
   },
   {
    "id": "UNIT_FERELDENFROSTBACK",
-   "aura_key": "aura_plus35hpstunresall_doubledragon_gain25heal25dragon_onhit_defender25_heal40_allydeath_bravetargeting",
+   "aura_key": "aura_ladder_fereldenfrostback",
    "effects": [
     {
      "stat": "stun_resist",
@@ -10174,6 +10423,23 @@
      "on": "ally_death",
      "scope": "self",
      "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -15,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Demon"
+      ],
+      [
+       "group",
+       "Inquisition"
+      ]
+     ]
     },
     {
      "stat": "target_highest_power",
@@ -10311,7 +10577,7 @@
   },
   {
    "id": "UNIT_FLUFFY",
-   "aura_key": "aura_35h_allies_25p_beasts_slow_50resist_to_beasts_and_mages_50p_allies_self_death",
+   "aura_key": "aura_ladder_fluffy",
    "effects": [
     {
      "stat": "slow_resist",
@@ -10368,7 +10634,7 @@
   },
   {
    "id": "UNIT_FORGEMASTER",
-   "aura_key": "aura_plus20_hp_for_blight_black_faction_and_plus25_crit_and_powerbomb100",
+   "aura_key": "aura_ladder_forgemaster",
    "effects": [
     {
      "stat": "crit",
@@ -10381,6 +10647,20 @@
      "stat": "power",
      "value": 100,
      "on": "self_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": 15,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": 15,
+     "on": "self_hit",
      "scope": "allies",
      "basis": "base"
     }
@@ -10482,7 +10762,7 @@
   },
   {
    "id": "UNIT_GAMORDANSTORMRIDER",
-   "aura_key": "aura_35hppwr50stunslowresallies_15hppwr5critorles_minus25pwrfer",
+   "aura_key": "aura_ladder_gamordanstormrider",
    "effects": [
     {
      "stat": "slow_resist",
@@ -10508,6 +10788,30 @@
       [
        "group",
        "Orlesian"
+      ]
+     ]
+    },
+    {
+     "stat": "drain",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "damage_resist",
+     "value": 25,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "vs": [
+      [
+       "group",
+       "Demon"
+      ],
+      [
+       "group",
+       "Blight"
       ]
      ]
     }
@@ -10638,7 +10942,7 @@
   },
   {
    "id": "UNIT_GARAHEL",
-   "aura_key": "aura_plus70hp_elveswardens_plus50slowstunres_elves_20dmgresbnsdmg_wardens_cursehealthimmuneisseya",
+   "aura_key": "aura_ladder_garahel",
    "effects": [
     {
      "stat": "slow_resist",
@@ -10704,12 +11008,26 @@
        "UNIT_ISSEYA"
       ]
      ]
+    },
+    {
+     "stat": "slow_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
     }
    ]
   },
   {
    "id": "UNIT_GASPARDDECHALONS",
-   "aura_key": "aura_plus50power_to_Orlesian_and_Nobility_aura_plus35_power_vs_EmpressCelene_aura_plus15power_to_warriors_aura_flank",
+   "aura_key": "aura_ladder_gasparddechalons",
    "effects": [
     {
      "stat": "bonus_damage",
@@ -10725,6 +11043,20 @@
      ]
     },
     {
+     "stat": "slow_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
      "stat": "target_back_row",
      "value": 1,
      "on": "battle",
@@ -10735,7 +11067,7 @@
   },
   {
    "id": "UNIT_GATEGUARDIAN",
-   "aura_key": "aura_plus35p_tevinter_75hp__allies_when_self_death_35stun_slow_resist_tevinter_10hp_self_when_ally_hit",
+   "aura_key": "aura_ladder_gateguardian",
    "effects": [
     {
      "stat": "stun_resist",
@@ -10775,20 +11107,6 @@
      "value": 15,
      "on": "ally_hit",
      "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "health",
-     "value": 75,
-     "on": "self_death",
-     "scope": "allies",
-     "basis": "base"
-    },
-    {
-     "stat": "power",
-     "value": 75,
-     "on": "self_death",
-     "scope": "allies",
      "basis": "base"
     }
    ]
@@ -10869,7 +11187,7 @@
   },
   {
    "id": "UNIT_GATT",
-   "aura_key": "aura_plus25hpqunelfchargersstack_20dmgresironbull_20bnsdmgall_vsredlyrium_drain5onhit",
+   "aura_key": "aura_ladder_gatt",
    "effects": [
     {
      "stat": "damage_resist",
@@ -10896,13 +11214,6 @@
        "Red_Lyrium"
       ]
      ]
-    },
-    {
-     "stat": "drain",
-     "value": 5,
-     "on": "self_hit",
-     "scope": "enemies",
-     "basis": "base"
     }
    ]
   },
@@ -11233,12 +11544,40 @@
   },
   {
    "id": "UNIT_GHASTLEADER",
-   "aura_key": "aura_allies_gain_power_when_hero_attack_10_and_plus25health_to_beasts_and_flank",
+   "aura_key": "aura_ladder_ghastleader",
    "effects": [
     {
      "stat": "power",
      "value": 5,
      "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "enemy_death",
      "scope": "allies",
      "basis": "base"
     },
@@ -11448,7 +11787,7 @@
   },
   {
    "id": "UNIT_GOLDENNUG",
-   "aura_key": "aura_plus25health_to_allies_and_plus15power_to_allies_and_plus25powerdrainresist_to_allies_and_alliesgain25power_on_self_death",
+   "aura_key": "aura_ladder_goldennug",
    "effects": [
     {
      "stat": "drain_resist",
@@ -11462,6 +11801,13 @@
      "value": 15,
      "on": "ally_death",
      "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "ally_hit",
+     "scope": "self",
      "basis": "base"
     }
    ]
@@ -11649,7 +11995,7 @@
   },
   {
    "id": "UNIT_GRANDENCHANTERVIVIENNE",
-   "aura_key": "aura_plus20healthpowerformagescircleorlesians_and_plus50curseresistallies_and_curseimmuneself_and_minus20stunresistenemies",
+   "aura_key": "aura_ladder_grandenchantervivienne",
    "effects": [
     {
      "stat": "curse_power_immune",
@@ -11680,6 +12026,20 @@
      "basis": "base"
     },
     {
+     "stat": "health",
+     "value": 50,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 50,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
      "stat": "stun_resist",
      "value": -20,
      "on": "battle",
@@ -11690,7 +12050,7 @@
   },
   {
    "id": "UNIT_GREATBEAR",
-   "aura_key": "aura_plus100stunresist_and_plus75powerdrainresist_and_plus50power_and_plus20damageresist_to_rogues_and_beasts",
+   "aura_key": "aura_ladder_greatbear",
    "effects": [
     {
      "stat": "stun_resist",
@@ -11742,12 +12102,26 @@
        "Beast"
       ]
      ]
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 35,
+     "on": "self_death",
+     "scope": "allies",
+     "basis": "base"
     }
    ]
   },
   {
    "id": "UNIT_GREATDRAGON",
-   "aura_key": "aura_50hppwrally30curresdoubletheirin_35stunslowresally_15dmgresally_2dmgresallyonselfhit_2pwrdrnselfhit_35defend",
+   "aura_key": "aura_ladder_greatdragon",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -11886,6 +12260,23 @@
      "on": "battle",
      "scope": "self",
      "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -15,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Demon"
+      ],
+      [
+       "group",
+       "Inquisition"
+      ]
+     ]
     }
    ]
   },
@@ -11918,7 +12309,7 @@
   },
   {
    "id": "UNIT_GREATERMISTRAL",
-   "aura_key": "aura_50hpbstsprt_50curresbst_50stunslowresallies_minus20pwrdrnresenmy",
+   "aura_key": "aura_ladder_greatermistral",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -11957,6 +12348,27 @@
      "stat": "slow_resist",
      "value": 50,
      "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 75,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "damage"
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "self_hit",
      "scope": "allies",
      "basis": "base"
     },
@@ -12433,7 +12845,7 @@
   },
   {
    "id": "UNIT_GREYWARDENCARVER",
-   "aura_key": "aura_ally_damage_absorb_50_and_aura_plus50power_to_wardens_and_power_on_ally_death_50_35_pcurse_wardens",
+   "aura_key": "aura_ladder_greywardencarver",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -12452,13 +12864,6 @@
      "stat": "defender",
      "value": 50,
      "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "power",
-     "value": 15,
-     "on": "ally_death",
      "scope": "self",
      "basis": "base"
     }
@@ -12781,7 +13186,7 @@
   },
   {
    "id": "UNIT_GREYWARDENMAGE",
-   "aura_key": "aura_gain_power_pct_when_self_attacked_and_bonus_damage_vs_blighted_and_damage_resist_self10",
+   "aura_key": "aura_ladder_greywardenmage",
    "effects": [
     {
      "stat": "power",
@@ -12802,13 +13207,6 @@
        "Blight"
       ]
      ]
-    },
-    {
-     "stat": "damage_resist",
-     "value": 10,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base"
     }
    ]
   },
@@ -13018,7 +13416,7 @@
   },
   {
    "id": "UNIT_GREYWARDENVELANNA",
-   "aura_key": "aura_plus60health_elves_and_plus35stunres_allies_extra20_elves_and_plus30dmg_vs_ferelden",
+   "aura_key": "aura_ladder_greywardenvelanna",
    "effects": [
     {
      "stat": "stun_resist",
@@ -13052,24 +13450,43 @@
        "Ferelden"
       ]
      ]
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": -50,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Templar"
+      ]
+     ]
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": -50,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Templar"
+      ]
+     ]
     }
    ]
   },
   {
    "id": "UNIT_GREYWARDENWARRIOR",
-   "aura_key": "aura_ally_damage_absorb_50_and_aura_plus50power_to_wardens_and_power_on_ally_death_50",
+   "aura_key": "aura_ladder_greywardenwarrior",
    "effects": [
     {
      "stat": "defender",
      "value": 50,
      "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "power",
-     "value": 15,
-     "on": "ally_death",
      "scope": "self",
      "basis": "base"
     }
@@ -13124,7 +13541,7 @@
   },
   {
    "id": "UNIT_GUARDIANOFMYTHAL",
-   "aura_key": "aura_plus50health_power_to_inq_elves_flemeth_and_stun_immunity_and_plus50stunres_allies_and_plus50curshealthres_allies_and_defender25",
+   "aura_key": "aura_ladder_guardianofmythal",
    "effects": [
     {
      "stat": "stun_immune",
@@ -13152,6 +13569,27 @@
      "value": 25,
      "on": "battle",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
      "basis": "base"
     }
    ]
@@ -13644,7 +14082,7 @@
   },
   {
    "id": "UNIT_HALL",
-   "aura_key": "aura_plus35power_and_plus50pdresist_and_plus75slowresist_to_inquisition_and_elves",
+   "aura_key": "aura_ladder_hall",
    "effects": [
     {
      "stat": "drain_resist",
@@ -13677,6 +14115,32 @@
       [
        "group",
        "Elves"
+      ]
+     ]
+    },
+    {
+     "stat": "power",
+     "value": 35,
+     "on": "self_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 10,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Inquisition"
+      ]
+     ],
+     "by": [
+      [
+       "group",
+       "Inquisition"
       ]
      ]
     }
@@ -13925,7 +14389,7 @@
   },
   {
    "id": "UNIT_HEROOFRIVERDANE",
-   "aura_key": "aura_plus10bnsdmgdmgresall_5fereld_stunimm_40curpdresall_x2maric_woundedtgt_min20pwr50stunres",
+   "aura_key": "aura_ladder_heroofriverdane",
    "effects": [
     {
      "stat": "bonus_damage",
@@ -14033,6 +14497,13 @@
        "UNIT_KINGMARIC"
       ]
      ]
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
     },
     {
      "stat": "stun_resist",
@@ -14082,13 +14553,27 @@
   },
   {
    "id": "UNIT_HIGHLANDRAVAGER",
-   "aura_key": "aura_plus50power_to_elves_power_on_ally_death_25_plus400health_power_to_drake_and_minus25_power_to_orlesian",
+   "aura_key": "aura_ladder_highlandravager",
    "effects": [
     {
      "stat": "power",
      "value": 25,
      "on": "ally_death",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "damage"
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "self_hit",
+     "scope": "allies",
      "basis": "base"
     }
    ]
@@ -14819,7 +15304,7 @@
   },
   {
    "id": "UNIT_HYBRIS",
-   "aura_key": "aura_plus15damageresist_and_plus25stunresist_and_slowresist_to_demons_and_allies_gain_small_power_when_hero_attacked",
+   "aura_key": "aura_ladder_hybris",
    "effects": [
     {
      "stat": "damage_resist",
@@ -14860,12 +15345,26 @@
      "on": "self_hit",
      "scope": "allies",
      "basis": "base"
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
     }
    ]
   },
   {
    "id": "UNIT_ICEGIANT",
-   "aura_key": "aura_plus75health30power_avvaroutlaw_and_plus50pwrdrnres_avvaroutlaw_and_allygainpwrselfhit_and_healenemydeath_and_gainspwrenemydeath",
+   "aura_key": "aura_ladder_icegiant",
    "effects": [
     {
      "stat": "drain_resist",
@@ -14903,6 +15402,34 @@
      "value": 35,
      "on": "enemy_death",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 7,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "damage"
+    },
+    {
+     "stat": "power",
+     "value": 7,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "damage"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -50,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": -50,
+     "on": "battle",
+     "scope": "enemies",
      "basis": "base"
     }
    ]
@@ -15064,15 +15591,8 @@
   },
   {
    "id": "UNIT_INFERNOGOLEM",
-   "aura_key": "aura_plus25hpdwvbltstack_defender35_50dmgreslost_30bnsdmg_vs_blight_gain5pallyhit_cursepimmune_minus20crit",
+   "aura_key": "aura_ladder_infernogolem",
    "effects": [
-    {
-     "stat": "defender",
-     "value": 35,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    },
     {
      "stat": "damage_resist",
      "value": 50,
@@ -15087,33 +15607,6 @@
      ]
     },
     {
-     "stat": "bonus_damage",
-     "value": 30,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base",
-     "vs": [
-      [
-       "group",
-       "Blight"
-      ]
-     ]
-    },
-    {
-     "stat": "power",
-     "value": 5,
-     "on": "ally_hit",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "curse_power_immune",
-     "value": 1,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
      "stat": "crit",
      "value": -20,
      "on": "battle",
@@ -15124,7 +15617,7 @@
   },
   {
    "id": "UNIT_INQUISITORAMERIDAN",
-   "aura_key": "aura_plus50health_elves_plus50power_inq_plus35bondam_seekers_and_defender50_and_plus75cursepowerres_elves_and_allies_heal75_on_enemydeath",
+   "aura_key": "aura_ladder_inquisitorameridan",
    "effects": [
     {
      "stat": "bonus_damage",
@@ -15263,7 +15756,7 @@
   },
   {
    "id": "UNIT_ISABELA",
-   "aura_key": "aura_plus25hp_and_plus50_stunres_for_outlaws_rogues_stacking_and_plus100bonusdamage_vs_qunari",
+   "aura_key": "aura_ladder_isabela",
    "effects": [
     {
      "stat": "stun_resist",
@@ -15290,6 +15783,19 @@
      "scope": "self",
      "basis": "base",
      "vs": [
+      [
+       "group",
+       "Qunari"
+      ]
+     ]
+    },
+    {
+     "stat": "stun_resist",
+     "value": -50,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
       [
        "group",
        "Qunari"
@@ -16438,7 +16944,7 @@
   },
   {
    "id": "UNIT_KATARI",
-   "aura_key": "aura_plus50health_to_inquisition_and_aura_plus35power_to_red_faction_and_aura_personal_stun_resist_100_and_aura_personal_slow_resist",
+   "aura_key": "aura_ladder_katari",
    "effects": [
     {
      "stat": "stun_immune",
@@ -16453,6 +16959,57 @@
      "on": "battle",
      "scope": "self",
      "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Inquisition"
+      ],
+      [
+       "group",
+       "Mage"
+      ]
+     ]
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Inquisition"
+      ],
+      [
+       "group",
+       "Mage"
+      ]
+     ]
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Inquisition"
+      ],
+      [
+       "group",
+       "Mage"
+      ]
+     ]
     }
    ]
   },
@@ -16564,7 +17121,7 @@
   },
   {
    "id": "UNIT_KEEPERMARETHARI",
-   "aura_key": "aura_25hppwr50slowcurseres10dmgreselves",
+   "aura_key": "aura_ladder_keepermarethari",
    "effects": [
     {
      "stat": "slow_resist",
@@ -16617,6 +17174,48 @@
        "Elves"
       ]
      ]
+    },
+    {
+     "stat": "power",
+     "value": 75,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 30,
+     "on": "self_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "self_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 15,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "damage"
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": -15,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": -15,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
     }
    ]
   },
@@ -16666,7 +17265,7 @@
   },
   {
    "id": "UNIT_KETOJAN",
-   "aura_key": "aura_plus35health_and_50power_to_qunari_and_plus50health_and_25power_to_arvaarad_and_plus10damres_to_qunari",
+   "aura_key": "aura_ladder_ketojan",
    "effects": [
     {
      "stat": "damage_resist",
@@ -16680,6 +17279,13 @@
        "Qunari"
       ]
      ]
+    },
+    {
+     "stat": "health",
+     "value": 35,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
     }
    ]
   },
@@ -16780,7 +17386,7 @@
   },
   {
    "id": "UNIT_KINGCALENHAD",
-   "aura_key": "aura_60hppwr25bnsdmg50curresfer_100hppwrallyonselfdeath_60defender_mastaunt",
+   "aura_key": "aura_ladder_kingcalenhad",
    "effects": [
     {
      "stat": "bonus_damage",
@@ -16839,6 +17445,13 @@
      "stat": "defender",
      "value": 60,
      "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "self_hit",
      "scope": "self",
      "basis": "base"
     }
@@ -17457,7 +18070,7 @@
   },
   {
    "id": "UNIT_KNIGHT-ENCHANTERVIVIENNE",
-   "aura_key": "aura_plus35health_and_power_to_mages_orlesian_and_gainspower_and_heals_allies_on_enemydeath",
+   "aura_key": "aura_ladder_knight_enchantervivienne",
    "effects": [
     {
      "stat": "health",
@@ -17472,6 +18085,40 @@
      "on": "enemy_death",
      "scope": "self",
      "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": 15,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "bonus_damage",
+     "value": 2,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "damage_resist",
+     "value": 25,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Orlesian"
+      ]
+     ]
     }
    ]
   },
@@ -17496,7 +18143,7 @@
   },
   {
    "id": "UNIT_KNIGHTCOMMANDERMEREDITH",
-   "aura_key": "aura_plus10dmgres_temp_chant_plus50pdraincurpwrresall_gain5all_allhit_hatredmage_minus10cursehpres_mages",
+   "aura_key": "aura_ladder_knightcommandermeredith",
    "effects": [
     {
      "stat": "damage_resist",
@@ -17515,20 +18162,6 @@
       ]
      ],
      "each": true
-    },
-    {
-     "stat": "drain_resist",
-     "value": 50,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base"
-    },
-    {
-     "stat": "curse_power_resist",
-     "value": 50,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base"
     },
     {
      "stat": "power",
@@ -17580,7 +18213,7 @@
   },
   {
    "id": "UNIT_KOLGRIM",
-   "aura_key": "aura_gain_health_and_gain_power_when_enemy_dies",
+   "aura_key": "aura_ladder_kolgrim",
    "effects": [
     {
      "stat": "health",
@@ -17865,7 +18498,7 @@
   },
   {
    "id": "UNIT_LADYOFTHEFOREST",
-   "aura_key": "aura_plus50hpbeast_20allresbeastwerewolfstack_retaliate10_gain15hpbeastfromdam_onhit_antiflank",
+   "aura_key": "aura_ladder_ladyoftheforest",
    "effects": [
     {
      "stat": "stun_resist",
@@ -17991,6 +18624,19 @@
      ]
     },
     {
+     "stat": "power",
+     "value": 50,
+     "on": "self_death",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Werewolves"
+      ]
+     ]
+    },
+    {
      "stat": "flank_reduction",
      "value": 1,
      "on": "battle",
@@ -18111,7 +18757,7 @@
   },
   {
    "id": "UNIT_LAMBERTVANREEVES",
-   "aura_key": "aura_25hppwrseektemplars_25defender_10pwronhit_immunitypwrdrn",
+   "aura_key": "aura_ladder_lambertvanreeves",
    "effects": [
     {
      "stat": "defender",
@@ -18132,6 +18778,34 @@
      "value": 1,
      "on": "battle",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 25,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 25,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 25,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 25,
+     "on": "enemy_death",
+     "scope": "allies",
      "basis": "base"
     }
    ]
@@ -18993,7 +19667,7 @@
   },
   {
    "id": "UNIT_LIBRARIAN",
-   "aura_key": "aura_plus35power_to_demons_slow_resist_100_to_demonsminus35stun_slow_drain_resist_to_enemies_wounded_targeting",
+   "aura_key": "aura_ladder_librarian",
    "effects": [
     {
      "stat": "slow_resist",
@@ -19007,6 +19681,13 @@
        "Demon"
       ]
      ]
+    },
+    {
+     "stat": "power",
+     "value": 50,
+     "on": "self_death",
+     "scope": "allies",
+     "basis": "base"
     },
     {
      "stat": "stun_resist",
@@ -19762,7 +20443,7 @@
   },
   {
    "id": "UNIT_MADDOX",
-   "aura_key": "aura_plus50health_to_mages_and_aura_plus100stunresist_to_circle_and_aura_slow_resist_50_to_apostate",
+   "aura_key": "aura_ladder_maddox",
    "effects": [
     {
      "stat": "stun_immune",
@@ -19789,6 +20470,13 @@
        "Apostate"
       ]
      ]
+    },
+    {
+     "stat": "damage",
+     "value": 5,
+     "on": "enemy_death",
+     "scope": "enemies",
+     "basis": "damage"
     }
    ]
   },
@@ -20032,7 +20720,7 @@
   },
   {
    "id": "UNIT_MALIPHANT",
-   "aura_key": "aura_plus35pct_power_vs_inquisition_and_aura_plus25stunresist_to_orlesians_and_redlyrium",
+   "aura_key": "aura_ladder_maliphant",
    "effects": [
     {
      "stat": "slow_resist",
@@ -20067,6 +20755,13 @@
        "Red_Lyrium"
       ]
      ]
+    },
+    {
+     "stat": "power",
+     "value": 50,
+     "on": "self_death",
+     "scope": "allies",
+     "basis": "base"
     }
    ]
   },
@@ -20439,7 +21134,7 @@
   },
   {
    "id": "UNIT_MHAIRI",
-   "aura_key": "aura_25h10dmgres_wardens_defender50_25bnsdmgall_vs_blight_minus20stunslowres_enemies",
+   "aura_key": "aura_ladder_mhairi",
    "effects": [
     {
      "stat": "damage_resist",
@@ -20460,19 +21155,6 @@
      "on": "battle",
      "scope": "self",
      "basis": "base"
-    },
-    {
-     "stat": "bonus_damage",
-     "value": 25,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base",
-     "vs": [
-      [
-       "group",
-       "Blight"
-      ]
-     ]
     },
     {
      "stat": "stun_resist",
@@ -20886,7 +21568,7 @@
   },
   {
    "id": "UNIT_NECROMANCERDORIAN",
-   "aura_key": "aura_plus30hp_spirits_demons_mages_inq_stack_and_powergain25_on_anydeath_and_drain3power_on_allyhit_and_allygaindamres1_on_selfhit",
+   "aura_key": "aura_ladder_necromancerdorian",
    "effects": [
     {
      "stat": "power",
@@ -20915,12 +21597,25 @@
      "on": "self_hit",
      "scope": "allies",
      "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": 75,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Inquisition"
+      ]
+     ]
     }
    ]
   },
   {
    "id": "UNIT_NERIA",
-   "aura_key": "aura_plus25_hp_elves_inquisition_and_plus25_curseresist_allies_and_plus15_curseresist_elves_inquisition_stacking",
+   "aura_key": "aura_ladder_neria",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -20971,12 +21666,47 @@
       ]
      ],
      "each": true
+    },
+    {
+     "stat": "health",
+     "value": 50,
+     "on": "ally_death",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 50,
+     "on": "ally_death",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 30,
+     "on": "self_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "self_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 15,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "damage"
     }
    ]
   },
   {
    "id": "UNIT_NIGHTMARE",
-   "aura_key": "aura_plus50hp_spirits_and_demons_20dmg_resist_demons_pers_stun_immune_p_on_enemy_death_65",
+   "aura_key": "aura_ladder_nightmare",
    "effects": [
     {
      "stat": "damage_resist",
@@ -21003,6 +21733,20 @@
      "value": 1,
      "on": "battle",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 5,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "allies",
      "basis": "base"
     }
    ]
@@ -21094,7 +21838,7 @@
   },
   {
    "id": "UNIT_NOBLESPIRITOFJUSTINIA",
-   "aura_key": "aura_plus75health_and_plus25power_for_spirits_and_heals_medium_powergains_small_on_all_deaths_and_plus25dmg_vs_demons_75dmg_vs_nightmare",
+   "aura_key": "aura_ladder_noblespiritofjustinia",
    "effects": [
     {
      "stat": "health",
@@ -21149,18 +21893,53 @@
        "UNIT_NIGHTMARE"
       ]
      ]
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "damage"
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "ally_hit",
+     "scope": "allies",
+     "basis": "damage"
     }
    ]
   },
   {
    "id": "UNIT_NORTHERNHUNTER",
-   "aura_key": "aura_health_on_ally_death_50_plus50health_to_allies_plus50power_to_white_faction",
+   "aura_key": "aura_ladder_northernhunter",
    "effects": [
     {
      "stat": "health",
      "value": 50,
      "on": "ally_death",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "damage"
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "flank_reduction",
+     "value": 1,
+     "on": "battle",
+     "scope": "allies",
      "basis": "base"
     }
    ]
@@ -21479,7 +22258,7 @@
   },
   {
    "id": "UNIT_PALA",
-   "aura_key": "aura_plus50health_to_warriors_and_plus25_stunresist_to_inquisition_and_plus15_damage_vs_demon_for_squad_and_brave_targeting",
+   "aura_key": "aura_ladder_pala",
    "effects": [
     {
      "stat": "stun_resist",
@@ -21506,6 +22285,20 @@
        "Demon"
       ]
      ]
+    },
+    {
+     "stat": "power",
+     "value": 50,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 25,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
     },
     {
      "stat": "target_highest_power",
@@ -22052,7 +22845,7 @@
   },
   {
    "id": "UNIT_PLAIDEWEAVEDORIAN",
-   "aura_key": "aura_plus30power_to_white_faction_plus30health_to_blue_faction_dmg_resist_pct_15_vs_demons",
+   "aura_key": "aura_ladder_plaideweavedorian",
    "effects": [
     {
      "stat": "damage_resist",
@@ -22066,12 +22859,26 @@
        "Demon"
       ]
      ]
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "self_attack",
+     "scope": "allies",
+     "basis": "damage"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "self_attack",
+     "scope": "self",
+     "basis": "damage"
     }
    ]
   },
   {
    "id": "UNIT_PLAIDEWEAVEVIVIENNE",
-   "aura_key": "aura_plus30health_to_white_faction_plus30power_to_blue_faction_dmg_resist_pct_15_vs_apostates",
+   "aura_key": "aura_ladder_plaideweavevivienne",
    "effects": [
     {
      "stat": "damage_resist",
@@ -22085,6 +22892,20 @@
        "Apostate"
       ]
      ]
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "self_attack",
+     "scope": "allies",
+     "basis": "damage"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "self_attack",
+     "scope": "self",
+     "basis": "damage"
     }
    ]
   },
@@ -22263,7 +23084,7 @@
   },
   {
    "id": "UNIT_PRINCEBHELEN",
-   "aura_key": "aura_plus50power_to_dwarves_and_Flank_and_aura_plus50pct_power_vs_dwarves_personal",
+   "aura_key": "aura_ladder_princebhelen",
    "effects": [
     {
      "stat": "bonus_damage",
@@ -22279,6 +23100,27 @@
      ]
     },
     {
+     "stat": "power",
+     "value": 15,
+     "on": "ally_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
      "stat": "target_back_row",
      "value": 1,
      "on": "battle",
@@ -22288,8 +23130,56 @@
    ]
   },
   {
+   "id": "UNIT_PRINCESEBASTIANVAEL",
+   "aura_key": "aura_ladder_princesebastianvael",
+   "effects": [
+    {
+     "stat": "power",
+     "value": 10,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": 10,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": 75,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": 75,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    }
+   ]
+  },
+  {
    "id": "UNIT_PROFANE",
-   "aura_key": "aura_50hp_25allresist_allies_15bnsdmgall_vs_blight_plus15hpself_allattack_minus15p_enemies",
+   "aura_key": "aura_ladder_profane",
    "effects": [
     {
      "stat": "stun_resist",
@@ -22338,20 +23228,6 @@
        "Blight"
       ]
      ]
-    },
-    {
-     "stat": "health",
-     "value": 15,
-     "on": "ally_hit",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "power",
-     "value": 15,
-     "on": "ally_hit",
-     "scope": "self",
-     "basis": "base"
     }
    ]
   },
@@ -22853,7 +23729,7 @@
   },
   {
    "id": "UNIT_RAGEDEMON",
-   "aura_key": "gear_griffonrider_leathers_aura_loc_override",
+   "aura_key": "aura_ladder_ragedemon",
    "effects": [
     {
      "stat": "bonus_damage",
@@ -22889,19 +23765,12 @@
      "on": "enemy_death",
      "scope": "allies",
      "basis": "base"
-    },
-    {
-     "stat": "damage",
-     "value": 2,
-     "on": "enemy_death",
-     "scope": "enemies",
-     "basis": "damage"
     }
    ]
   },
   {
    "id": "UNIT_RASAAN",
-   "aura_key": "aura_50hpqunari_25stunslowcurhresqun_20dmgrestriumvirate_plus20dmgressten_minus10pstunresisabela",
+   "aura_key": "aura_ladder_rasaan",
    "effects": [
     {
      "stat": "stun_resist",
@@ -22973,6 +23842,34 @@
      ]
     },
     {
+     "stat": "bonus_damage",
+     "value": 2,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "bonus_damage",
+     "value": 2,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "damage_resist",
+     "value": 10,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "damage_resist",
+     "value": 10,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
      "stat": "stun_resist",
      "value": -10,
      "on": "battle",
@@ -23027,7 +23924,7 @@
   },
   {
    "id": "UNIT_REDJENNYSERA",
-   "aura_key": "aura_damage25_vs_nobility_brave_targeting_slow50_resist_allies_plus35power_35health",
+   "aura_key": "aura_ladder_redjennysera",
    "effects": [
     {
      "stat": "slow_resist",
@@ -23050,6 +23947,20 @@
      ]
     },
     {
+     "stat": "damage",
+     "value": 35,
+     "on": "self_death",
+     "scope": "enemies",
+     "basis": "damage"
+    },
+    {
+     "stat": "crit",
+     "value": -10,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
      "stat": "target_highest_power",
      "value": 1,
      "on": "battle",
@@ -23060,7 +23971,7 @@
   },
   {
    "id": "UNIT_REDLYRIUMBARTRAND",
-   "aura_key": "aura_40hppwr30stunres15dmgrlyrium_ex10mer_60stunslowresself_min10hppwrvarr",
+   "aura_key": "aura_ladder_redlyriumbartrand",
    "effects": [
     {
      "stat": "stun_resist",
@@ -23125,6 +24036,13 @@
      "stat": "slow_resist",
      "value": 60,
      "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "ally_hit",
      "scope": "self",
      "basis": "base"
     }
@@ -23638,7 +24556,7 @@
   },
   {
    "id": "UNIT_REDTEMPLARARCHER",
-   "aura_key": "aura_plus25power_to_red_lyrium_and_aura_slow_resist_100_to_red_lyrium_and_hatred_mage",
+   "aura_key": "aura_ladder_redtemplararcher",
    "effects": [
     {
      "stat": "slow_immune",
@@ -23652,6 +24570,13 @@
        "Red_Lyrium"
       ]
      ]
+    },
+    {
+     "stat": "drain",
+     "value": 35,
+     "on": "self_death",
+     "scope": "enemies",
+     "basis": "base"
     },
     {
      "stat": "target_match",
@@ -23670,15 +24595,8 @@
   },
   {
    "id": "UNIT_REDTEMPLARGUARD",
-   "aura_key": "aura_50healthrl_dmgres10self_dmgres10alliesinq_healself10allyhit_healself50allydeath_absorb50_bigtaunt",
+   "aura_key": "aura_ladder_redtemplarguard",
    "effects": [
-    {
-     "stat": "damage_resist",
-     "value": 10,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    },
     {
      "stat": "damage_resist",
      "value": 10,
@@ -23691,20 +24609,6 @@
        "Inquisition"
       ]
      ]
-    },
-    {
-     "stat": "health",
-     "value": 10,
-     "on": "ally_hit",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "health",
-     "value": 50,
-     "on": "ally_death",
-     "scope": "self",
-     "basis": "base"
     },
     {
      "stat": "defender",
@@ -24866,7 +25770,7 @@
   },
   {
    "id": "UNIT_SABOTEURGARRETTHAWKE",
-   "aura_key": "aura_35hpally_35hpfer_100stunres_50stunresally_20pwrallyonhit_bravetarget",
+   "aura_key": "aura_ladder_saboteurgarretthawke",
    "effects": [
     {
      "stat": "stun_resist",
@@ -24890,6 +25794,27 @@
      "basis": "base"
     },
     {
+     "stat": "power",
+     "value": 35,
+     "on": "ally_death",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
      "stat": "target_highest_power",
      "value": 1,
      "on": "battle",
@@ -24900,7 +25825,7 @@
   },
   {
    "id": "UNIT_SABOTEURMARIANHAWKE",
-   "aura_key": "aura_35pwrally_35pwrfer_100pwrdrnres_50pwrdrnresally_20allyhealonselfhit_bravetarget",
+   "aura_key": "aura_ladder_saboteurmarianhawke",
    "effects": [
     {
      "stat": "drain_resist",
@@ -24924,6 +25849,27 @@
      "basis": "base"
     },
     {
+     "stat": "power",
+     "value": 35,
+     "on": "ally_death",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
      "stat": "target_highest_power",
      "value": 1,
      "on": "battle",
@@ -24934,7 +25880,7 @@
   },
   {
    "id": "UNIT_SALIT",
-   "aura_key": "aura_plus50stunresist_outlaw_plus25_health_and_power_to_outlaw",
+   "aura_key": "aura_ladder_salit",
    "effects": [
     {
      "stat": "stun_resist",
@@ -24948,12 +25894,19 @@
        "Outlaw"
       ]
      ]
+    },
+    {
+     "stat": "drain_resist",
+     "value": -20,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
     }
    ]
   },
   {
    "id": "UNIT_SAMSON",
-   "aura_key": "aura_plus50p100drainres_rl_gain20_allyhit_hatredmage",
+   "aura_key": "aura_ladder_samson",
    "effects": [
     {
      "stat": "drain_resist",
@@ -24974,6 +25927,19 @@
      "on": "ally_hit",
      "scope": "self",
      "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": -50,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Inquisition"
+      ]
+     ]
     },
     {
      "stat": "target_match",
@@ -25077,7 +26043,7 @@
   },
   {
    "id": "UNIT_SANDYHOWLER",
-   "aura_key": "aura_plus40hpslowres_beast_red_stack_plus5stunslowdmgresall_onhit_2kdmgred25bnsdmgvsblue_self_red_minus15alleffectres_blue",
+   "aura_key": "aura_ladder_sandyhowler",
    "effects": [
     {
      "stat": "slow_resist",
@@ -25171,6 +26137,13 @@
      ]
     },
     {
+     "stat": "drain",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
      "stat": "stun_resist",
      "value": -15,
      "on": "battle",
@@ -25239,7 +26212,7 @@
   },
   {
    "id": "UNIT_SANTABLACKWALL",
-   "aura_key": "aura_plus_25hp_allies_15h_50drain_resist_christmas",
+   "aura_key": "aura_ladder_santablackwall",
    "effects": [
     {
      "stat": "drain_resist",
@@ -25309,6 +26282,20 @@
        "UNIT_WINTERSENDVIVIENNE"
       ]
      ]
+    },
+    {
+     "stat": "health",
+     "value": 25,
+     "on": "ally_death",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 25,
+     "on": "enemy_death",
+     "scope": "self",
+     "basis": "base"
     }
    ]
   },
@@ -25893,7 +26880,7 @@
   },
   {
    "id": "UNIT_SERA",
-   "aura_key": "aura_plus25_hp_inquisition_outlaws_stacking_and_plus35_stunresist_allies_and_plus250_hp_per_common_uncommon",
+   "aura_key": "aura_ladder_sera",
    "effects": [
     {
      "stat": "stun_resist",
@@ -25935,6 +26922,13 @@
        "Uncommon"
       ]
      ]
+    },
+    {
+     "stat": "damage",
+     "value": 35,
+     "on": "self_death",
+     "scope": "enemies",
+     "basis": "damage"
     },
     {
      "stat": "target_back_row",
@@ -26493,7 +27487,7 @@
   },
   {
    "id": "UNIT_SHADOWWEREWOLF",
-   "aura_key": "aura_plus30power_30health_to_beasts_dmg_resist_pct_10_to_beast_stealth",
+   "aura_key": "aura_ladder_shadowwerewolf",
    "effects": [
     {
      "stat": "damage_resist",
@@ -26507,13 +27501,6 @@
        "Beast"
       ]
      ]
-    },
-    {
-     "stat": "stealth",
-     "value": 1,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base"
     }
    ]
   },
@@ -26568,7 +27555,7 @@
   },
   {
    "id": "UNIT_SHAPERVALTA",
-   "aura_key": "aura_plus50power_50power_drain_resist_to_dwarf_damage15_resist_25power_vs_blighted_35health_to_renn",
+   "aura_key": "aura_ladder_shapervalta",
    "effects": [
     {
      "stat": "drain_resist",
@@ -26608,6 +27595,20 @@
        "Blight"
       ]
      ]
+    },
+    {
+     "stat": "power",
+     "value": 50,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 25,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
     }
    ]
   },
@@ -26693,7 +27694,7 @@
   },
   {
    "id": "UNIT_SHAPESHIFTERMORRIGANIII",
-   "aura_key": "aura_75hpall_75pwrdrnresall_25bondmgvsnobility_heal30pwr20hit_pwrdrn10hit",
+   "aura_key": "aura_ladder_shapeshiftermorriganiii",
    "effects": [
     {
      "stat": "drain_resist",
@@ -26735,6 +27736,13 @@
      "on": "self_hit",
      "scope": "enemies",
      "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 3,
+     "on": "ally_attack",
+     "scope": "enemies",
+     "basis": "damage"
     }
    ]
   },
@@ -26977,15 +27985,8 @@
   },
   {
    "id": "UNIT_SIGRUN",
-   "aura_key": "aura_ally_damage_absorb_25_health_gain_when_ally_hit_10_plus25health_power_to_dwarves_and_minus_power_drain_resist_15_to_enemies",
+   "aura_key": "aura_ladder_sigrun",
    "effects": [
-    {
-     "stat": "defender",
-     "value": 25,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    },
     {
      "stat": "health",
      "value": 10,
@@ -27017,8 +28018,15 @@
   },
   {
    "id": "UNIT_SILVERHALLA",
-   "aura_key": "aura_hatred_all_except_beasts_and_elves",
+   "aura_key": "aura_ladder_silverhalla",
    "effects": [
+    {
+     "stat": "defender",
+     "value": 25,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
     {
      "stat": "target_avoid",
      "value": 1,
@@ -27404,7 +28412,7 @@
   },
   {
    "id": "UNIT_SNOUFLEUR",
-   "aura_key": "aura_outlaws_orlesian_25health_25power_allies_gain_power",
+   "aura_key": "aura_ladder_snoufleur",
    "effects": [
     {
      "stat": "power",
@@ -27412,6 +28420,13 @@
      "on": "self_death",
      "scope": "allies",
      "basis": "base"
+    },
+    {
+     "stat": "damage",
+     "value": 5,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "damage"
     }
    ]
   },
@@ -27538,7 +28553,7 @@
   },
   {
    "id": "UNIT_SOLAS",
-   "aura_key": "aura_plus25healthpowercurseresist_to_spiritsdemonsinquisitionbluefaction_and_healthpower50_on_ally_death",
+   "aura_key": "aura_ladder_solas",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -27604,6 +28619,27 @@
      "value": 50,
      "on": "ally_death",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 10,
+     "on": "ally_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 10,
+     "on": "ally_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -15,
+     "on": "battle",
+     "scope": "enemies",
      "basis": "base"
     }
    ]
@@ -27786,7 +28822,7 @@
   },
   {
    "id": "UNIT_SPIRITOFCOLE",
-   "aura_key": "aura_dmg_resist_pct_5_self_5_inquisition_flank_plus30hp_inquisition_blue_faction_power_gain_when_ally_hit_10_val_from_dam",
+   "aura_key": "aura_ladder_spiritofcole",
    "effects": [
     {
      "stat": "damage_resist",
@@ -27820,6 +28856,13 @@
      "value": 1,
      "on": "battle",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "crit",
+     "value": 10,
+     "on": "battle",
+     "scope": "allies",
      "basis": "base"
     },
     {
@@ -28277,7 +29320,7 @@
   },
   {
    "id": "UNIT_STENOFTHEBERESAAD",
-   "aura_key": "aura_plus15health_to_allies_15handp_to_Qunari_health_gain_when_self_hit_10_dmg_resist_pct_10_to_red_faction",
+   "aura_key": "aura_ladder_stenoftheberesaad",
    "effects": [
     {
      "stat": "health",
@@ -28285,19 +29328,6 @@
      "on": "self_hit",
      "scope": "self",
      "basis": "base"
-    },
-    {
-     "stat": "damage_resist",
-     "value": 10,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base",
-     "who": [
-      [
-       "faction",
-       "Red"
-      ]
-     ]
     }
    ]
   },
@@ -28958,7 +29988,7 @@
   },
   {
    "id": "UNIT_TAMAR",
-   "aura_key": "aura_strong_hatred_warriors_and_red_lyrium_personal_stun_resist75_gain_power20_on_enemy_death",
+   "aura_key": "aura_ladder_tamar",
    "effects": [
     {
      "stat": "stun_resist",
@@ -28972,6 +30002,20 @@
      "value": 15,
      "on": "enemy_death",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 10,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "bonus_damage",
+     "value": 2,
+     "on": "ally_attack",
+     "scope": "allies",
      "basis": "base"
     },
     {
@@ -29389,25 +30433,8 @@
   },
   {
    "id": "UNIT_TEMPLARCARVER",
-   "aura_key": "aura_plus35health_and_plus15pct_dmg_vs_mages_demons_and_health_on_enemy_death_15",
+   "aura_key": "aura_ladder_templarcarver",
    "effects": [
-    {
-     "stat": "bonus_damage",
-     "value": 15,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base",
-     "vs": [
-      [
-       "group",
-       "Mage"
-      ],
-      [
-       "group",
-       "Demon"
-      ]
-     ]
-    },
     {
      "stat": "health",
      "value": 15,
@@ -29490,7 +30517,7 @@
   },
   {
    "id": "UNIT_TERROR",
-   "aura_key": "aura_30hppwrallies_and_50stunresallies_and_minus10pwr_enemy_and_pwrdrn15_enemy_onenemydeath",
+   "aura_key": "aura_ladder_terror",
    "effects": [
     {
      "stat": "stun_resist",
@@ -29676,46 +30703,6 @@
        "Tevinter"
       ]
      ]
-    }
-   ]
-  },
-  {
-   "id": "UNIT_TEVINTERBATTLEMAGE",
-   "aura_key": "aura_20p_when_ally_hit_35h_to_mages_minus10p_circles_chantry_power_drain_immune_self",
-   "effects": [
-    {
-     "stat": "power",
-     "value": 15,
-     "on": "ally_hit",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "drain_immune",
-     "value": 1,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    }
-   ]
-  },
-  {
-   "id": "UNIT_TEVINTERLAETANMAGE",
-   "aura_key": "aura_30hppwrallies_and_50stunresallies_and_minus10pwr_enemy_and_pwrdrn15_enemy_onenemydeath",
-   "effects": [
-    {
-     "stat": "stun_resist",
-     "value": 50,
-     "on": "battle",
-     "scope": "allies",
-     "basis": "base"
-    },
-    {
-     "stat": "drain",
-     "value": 15,
-     "on": "enemy_death",
-     "scope": "enemies",
-     "basis": "base"
     }
    ]
   },
@@ -30195,7 +31182,7 @@
   },
   {
    "id": "UNIT_THEDARKTHEURGE",
-   "aura_key": "aura_50hppwrdmn_35dmgallyvsavvdwf_ally25pwrenmydth_ally65hpallydth_ally75pwrhpselfdth",
+   "aura_key": "aura_ladder_thedarktheurge",
    "effects": [
     {
      "stat": "bonus_damage",
@@ -30240,6 +31227,13 @@
      "value": 75,
      "on": "self_death",
      "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": -50,
+     "on": "battle",
+     "scope": "enemies",
      "basis": "base"
     }
    ]
@@ -30442,7 +31436,7 @@
   },
   {
    "id": "UNIT_THEFIRST",
-   "aura_key": "aura_plus50power_to_darkspawn_and_dmg_resist_pct10_to_blighted",
+   "aura_key": "aura_ladder_thefirst",
    "effects": [
     {
      "stat": "damage_resist",
@@ -30456,6 +31450,27 @@
        "Blight"
       ]
      ]
+    },
+    {
+     "stat": "power",
+     "value": 75,
+     "on": "self_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": 15,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": 15,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
     }
    ]
   },
@@ -30807,7 +31822,7 @@
   },
   {
    "id": "UNIT_THELASTINQUISITOR",
-   "aura_key": "aura_plus35hp_inquisition_and_plus35cursepowerres_and_pdres_for_inquisition_and_brave_targeting_and_minus15power_demons_bloodmages",
+   "aura_key": "aura_ladder_thelastinquisitor",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -30834,6 +31849,48 @@
        "Inquisition"
       ]
      ]
+    },
+    {
+     "stat": "health",
+     "value": 75,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": 15,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "bonus_damage",
+     "value": 2,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 15,
+     "on": "ally_death",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 15,
+     "on": "enemy_death",
+     "scope": "enemies",
+     "basis": "base"
     },
     {
      "stat": "target_highest_power",
@@ -31010,7 +32067,7 @@
   },
   {
    "id": "UNIT_THEMOTHER",
-   "aura_key": "aura_minus20_power_to_mages_and_plus35health__plus50power_to_darkspawn_powerdrainresist50_to_darkspawn_aura_50slowresist_to_blighted_and_35stunresist",
+   "aura_key": "aura_ladder_themother",
    "effects": [
     {
      "stat": "drain_resist",
@@ -31050,6 +32107,27 @@
        "Blight"
       ]
      ]
+    },
+    {
+     "stat": "power",
+     "value": 25,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 25,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "base"
     },
     {
      "stat": "power",
@@ -31340,8 +32418,22 @@
   },
   {
    "id": "UNIT_THORNTON",
-   "aura_key": "aura_plus25health_and_power_to_inquisition_and_hatred_bloodmage",
+   "aura_key": "aura_ladder_thornton",
    "effects": [
+    {
+     "stat": "power",
+     "value": 35,
+     "on": "self_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 5,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "base"
+    },
     {
      "stat": "target_match",
      "value": 1,
@@ -31435,7 +32527,7 @@
   },
   {
    "id": "UNIT_TORPOR",
-   "aura_key": "aura_plus10bnsdmg30dmgresall_vs_quick_gain20hp_allhit_slowimmune_quicktarget_minus50slowres",
+   "aura_key": "aura_ladder_torpor",
    "effects": [
     {
      "stat": "bonus_damage",
@@ -31482,6 +32574,20 @@
      "value": 1,
      "on": "battle",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 25,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 25,
+     "on": "ally_death",
+     "scope": "allies",
      "basis": "base"
     },
     {
@@ -31794,7 +32900,7 @@
   },
   {
    "id": "UNIT_VARRICTETHRAS",
-   "aura_key": "aura_plus50health_to_inquisition_60power_100resist_powerdrain_to_bianca_and_flank",
+   "aura_key": "aura_ladder_varrictethras",
    "effects": [
     {
      "stat": "drain_resist",
@@ -31810,6 +32916,13 @@
      ]
     },
     {
+     "stat": "damage",
+     "value": 25,
+     "on": "self_death",
+     "scope": "enemies",
+     "basis": "damage"
+    },
+    {
      "stat": "target_back_row",
      "value": 1,
      "on": "battle",
@@ -31820,7 +32933,7 @@
   },
   {
    "id": "UNIT_VARTERRAL",
-   "aura_key": "aura_60hppwrstunreself_5000dmgreself_allyheal25onhit_allypwr100ondth_masstaunt_minus20pwrenmypwrdrn",
+   "aura_key": "aura_ladder_varterral",
    "effects": [
     {
      "stat": "stun_resist",
@@ -31847,26 +32960,12 @@
        "Elves"
       ]
      ]
-    },
-    {
-     "stat": "health",
-     "value": 25,
-     "on": "self_hit",
-     "scope": "allies",
-     "basis": "base"
-    },
-    {
-     "stat": "power",
-     "value": 100,
-     "on": "self_death",
-     "scope": "allies",
-     "basis": "base"
     }
    ]
   },
   {
    "id": "UNIT_VEILWARDEN",
-   "aura_key": "aura_plus25healthpowercurseresist_to_spiritsdemonsinquisitionbluefaction_and_healthpower50_on_ally_death",
+   "aura_key": "aura_ladder_solas",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -31933,12 +33032,33 @@
      "on": "ally_death",
      "scope": "self",
      "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 10,
+     "on": "ally_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 10,
+     "on": "ally_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -15,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
     }
    ]
   },
   {
    "id": "UNIT_VELANNA",
-   "aura_key": "aura_25hppwr50slowcurseres10dmgreselves",
+   "aura_key": "aura_ladder_velanna",
    "effects": [
     {
      "stat": "slow_resist",
@@ -31991,6 +33111,13 @@
        "Elves"
       ]
      ]
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "ally_hit",
+     "scope": "self",
+     "basis": "base"
     }
    ]
   },
@@ -32755,7 +33882,7 @@
   },
   {
    "id": "UNIT_VISCOUNTVARRIC",
-   "aura_key": "aura_plus50hp__dwarf_and_nobility_power_gain_when_ally_hit_25_plus25pct_dmg_vs_inquisition_redlyrium",
+   "aura_key": "aura_ladder_viscountvarric",
    "effects": [
     {
      "stat": "bonus_damage",
@@ -32779,6 +33906,48 @@
      "value": 15,
      "on": "ally_hit",
      "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "ally_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -25,
+     "on": "battle",
+     "scope": "enemies",
      "basis": "base"
     }
    ]
@@ -32915,7 +34084,7 @@
   },
   {
    "id": "UNIT_WARDEN-COMMANDERSOPHIA",
-   "aura_key": "aura_35hpcurserestwardferelden_stack_20dmgresbnsdmgall_vs_nobility_allyhatredfereldennobility_minus20pnobility",
+   "aura_key": "aura_ladder_warden_commandersophia",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -32978,6 +34147,41 @@
        "Nobility"
       ]
      ]
+    },
+    {
+     "stat": "power",
+     "value": 50,
+     "on": "self_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 50,
+     "on": "self_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": 15,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": 15,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "base"
     },
     {
      "stat": "target_match",
@@ -33293,7 +34497,7 @@
   },
   {
    "id": "UNIT_WILDSYLVAN",
-   "aura_key": "aura_20hppwerbeastelvesdemonsstack_25dmgreselves_plus15dmgresmerrill",
+   "aura_key": "aura_ladder_wildsylvan",
    "effects": [
     {
      "stat": "damage_resist",
@@ -33320,6 +34524,20 @@
        "UNIT_MERRILL"
       ]
      ]
+    },
+    {
+     "stat": "damage_resist",
+     "value": 5,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "base"
     }
    ]
   },
@@ -33418,7 +34636,7 @@
   },
   {
    "id": "UNIT_WINTERSENDHARLEQUIN",
-   "aura_key": "aura_perceptive_20hporlwintstack_10crit_equaltgt_gain5dmgres3bnsdmgself10pwrall_selfhit",
+   "aura_key": "aura_ladder_wintersendharlequin",
    "effects": [
     {
      "stat": "perceptive",
@@ -33430,13 +34648,6 @@
     {
      "stat": "crit",
      "value": 10,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "target_even_rows",
-     "value": 1,
      "on": "battle",
      "scope": "self",
      "basis": "base"
@@ -33466,7 +34677,7 @@
   },
   {
    "id": "UNIT_WINTERSENDNUG",
-   "aura_key": "aura_ally_damage_absorb_25_and_self_gain_power_power_drain_immune_personal",
+   "aura_key": "aura_ladder_wintersendnug",
    "effects": [
     {
      "stat": "defender",
@@ -33479,13 +34690,6 @@
      "stat": "power",
      "value": 15,
      "on": "self_hit",
-     "scope": "self",
-     "basis": "base"
-    },
-    {
-     "stat": "drain_immune",
-     "value": 1,
-     "on": "battle",
      "scope": "self",
      "basis": "base"
     }
@@ -33829,7 +35033,7 @@
   },
   {
    "id": "UNIT_WYVERN",
-   "aura_key": "aura_ally_damage_absorb_25_and_power_gain_when_self_hit_50_and_aura_plus25pct_power_vs_beasts_personal",
+   "aura_key": "aura_ladder_wyvern",
    "effects": [
     {
      "stat": "defender",
@@ -33844,19 +35048,6 @@
      "on": "self_hit",
      "scope": "self",
      "basis": "base"
-    },
-    {
-     "stat": "bonus_damage",
-     "value": 15,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base",
-     "vs": [
-      [
-       "group",
-       "Beast"
-      ]
-     ]
     }
    ]
   },
@@ -33882,7 +35073,7 @@
   },
   {
    "id": "UNIT_XENONTHEANTIQUARIAN",
-   "aura_key": "aura_allies40hppow_nob10hppow_50cursepowres_res2kperhit_allies20powselfhit_100powondeath_2drnenmonenmhit_minus35allres",
+   "aura_key": "aura_ladder_xenontheantiquarian",
    "effects": [
     {
      "stat": "curse_power_resist",
@@ -33918,6 +35109,13 @@
      "on": "enemy_hit",
      "scope": "enemies",
      "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 7,
+     "on": "ally_attack",
+     "scope": "allies",
+     "basis": "damage"
     },
     {
      "stat": "stun_resist",
