@@ -184,7 +184,8 @@ loads that profile in place of its own. A repeated `request_id` replays the firs
 
 The server is the only writer of the economy. A profile `PUT` is merged: the client's copy is kept, but the server's
 values win for account currencies, levels and timers, store counters, Nexus, campaign, missions, expeditions,
-`timed_quests`, PvP, gear, runes, Renown perks, the Vault, and the roster's heroes with their progression. Anything that grants or spends is an
+`timed_quests`, PvP, gear, runes, Renown perks, the Vault, the roster's heroes with their progression, and any tutorial step
+already finished. Anything that grants or spends is an
 action, handled in `internal/economy/actions.go`:
 
 - Battles: `battle_start`, `battle`, `pvp_match`, `pvp_defend`
@@ -233,7 +234,8 @@ before it is added, so results do not depend on the CPU fusing multiply-adds.
 
 1. `battle_start` sends the squad, its active runes, the enemy and the game changer. The server checks them against its
    own state and data, refusing a mismatch with `squad_changed` or `opponent_changed`. It then spends the energy or
-   stamina and answers `{"battle_id", "seed"}`. PvP opponents come only from `pvp_match`.
+   stamina and answers `{"battle_id", "seed"}`. PvP opponents come only from `pvp_match`. While the tutorial runs, its
+   first two campaign maps refill energy that runs short; no other battle does.
 2. `battle` replays the battle and pays the server's result. If the client's claim differs, the battle still settles
    on the replay and the answer is `422 outcome_mismatch`. A battle that is never finished settles at the next
    `battle_start`.

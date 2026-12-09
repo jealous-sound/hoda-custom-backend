@@ -45,7 +45,8 @@ func MergeUpload(c *catalog.Catalog, current profile.Record, server *profile.Ser
 		return nil, refuse(BadProfile, "%v", err)
 	}
 	stored := document{}
-	if len(current.Profile) > 0 {
+	returning := len(current.Profile) > 0
+	if returning {
 		if stored, err = parseDocument(current.Profile); err != nil {
 			return nil, err
 		}
@@ -61,6 +62,9 @@ func MergeUpload(c *catalog.Catalog, current profile.Record, server *profile.Ser
 		keepFields(next, stored, name, fields)
 	}
 	keepNexusRun(next, stored)
+	if returning {
+		keepFinishedTutorialSteps(next, stored)
+	}
 	restored := keepRoster(c, next, stored)
 	keepGear(c, next, stored, restored)
 	if activations := keepRunes(c, next, stored, now); activations > 0 {
@@ -92,6 +96,25 @@ func keepFields(next, stored document, section string, fields []string) {
 			to[field] = value
 		} else {
 			delete(to, field)
+		}
+	}
+}
+
+var tutorialStepFlags = []string{"complete", "consume_complete"}
+
+func keepFinishedTutorialSteps(next, stored document) {
+	if _, uploaded := next["tutorial"]; !uploaded {
+		return
+	}
+	storedTutorial, storedHasTutorial := stored.optionalSection("tutorial")
+	tutorial, err := next.section("tutorial")
+	if err != nil {
+		tutorial = document{}
+		next["tutorial"] = map[string]any(tutorial)
+	}
+	for _, flag := range tutorialStepFlags {
+		if !storedHasTutorial || storedTutorial.boolField(flag) {
+			tutorial[flag] = true
 		}
 	}
 }

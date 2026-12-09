@@ -198,6 +198,54 @@ func TestBattleFactsComeFromTheReplay(t *testing.T) {
 	}
 }
 
+func TestUploadCannotReopenAFinishedTutorialStep(t *testing.T) {
+	withTutorial := func(tutorial any) json.RawMessage {
+		return gameProfile(t, func(doc map[string]any) {
+			if tutorial == nil {
+				delete(doc, "tutorial")
+				return
+			}
+			doc["tutorial"] = tutorial
+		})
+	}
+	reopened := map[string]any{"complete": false, "consume_complete": false, "restore_step": 2}
+	steps := func(doc map[string]any) [2]any {
+		tutorial := section(doc, "tutorial")
+		return [2]any{tutorial["complete"], tutorial["consume_complete"]}
+	}
+	for name, stored := range map[string]json.RawMessage{
+		"finished": gameProfile(t, nil),
+		"absent":   withTutorial(nil),
+	} {
+		for upload, sent := range map[string]json.RawMessage{
+			"unfinished":    withTutorial(reopened),
+			"not an object": withTutorial("again"),
+		} {
+			doc := merge(t, stored, sent, &profile.ServerState{})
+			if finished, err := tutorialFinished(doc); !finished || err != nil {
+				t.Errorf("%s tutorial reopened by the %q upload: %v %v", name, upload, doc["tutorial"], err)
+			}
+		}
+	}
+
+	midway := withTutorial(map[string]any{"complete": true, "consume_complete": false})
+	if got := steps(merge(t, midway, withTutorial(reopened), &profile.ServerState{})); got != [2]any{true, false} {
+		t.Errorf("steps after reopening a half-done tutorial = %v, want the main step kept", got)
+	}
+	finishing := withTutorial(map[string]any{"complete": true, "consume_complete": true})
+	if got := steps(merge(t, midway, finishing, &profile.ServerState{})); got != [2]any{true, true} {
+		t.Errorf("steps after finishing the tutorial = %v", got)
+	}
+
+	merged, err := MergeUpload(mustCatalog(t), profile.Record{}, &profile.ServerState{}, withTutorial(reopened), ruleNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := steps(asMap(t, merged)); got != [2]any{false, false} {
+		t.Errorf("a new player's first upload got tutorial steps %v, want none done", got)
+	}
+}
+
 func TestUploadCannotForgeTrophiesOrPvpRecord(t *testing.T) {
 	stored := gameProfile(t, nil)
 	forged := gameProfile(t, func(doc map[string]any) {

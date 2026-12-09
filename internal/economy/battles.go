@@ -148,7 +148,7 @@ func (p *player) spendForBattle(request BattleStartRequest, start *battleStart) 
 		}
 		node := p.catalog.Campaign[request.Map].Nodes[request.Node]
 		cost := campaignEnergyCost(node, progress.losses[request.Map*catalog.CampaignMaxNodes+request.Node])
-		if finished, _ := tutorialFinished(p.doc); !finished && p.account.Energy < cost {
+		if p.tutorialRefillsEnergy(request.Map, cost) {
 			p.account.Energy = p.account.EnergyMax
 		}
 		return p.account.spendEnergy(cost)
@@ -156,6 +156,11 @@ func (p *player) spendForBattle(request BattleStartRequest, start *battleStart) 
 		return p.account.spendStamina(pvpStaminaCost)
 	}
 	return p.commitNexusStep(request, start)
+}
+
+func (p *player) tutorialRefillsEnergy(mapIndex int, cost int64) bool {
+	finished, _ := tutorialFinished(p.doc)
+	return !finished && mapIndex < tutorialCampaignMaps && p.account.Energy < cost
 }
 
 func (p *player) FinishBattle(request BattleRequest) (BattleResult, error) {

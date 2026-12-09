@@ -463,6 +463,33 @@ func TestRenownGoldPerkJoinsTheRuneGoldBonusInOnePercentage(t *testing.T) {
 	}
 }
 
+func TestARuneInSeveralSlotsPaysItsBonusOnce(t *testing.T) {
+	c := mustCatalog(t)
+	greed, _ := c.RuneByID("rune-greed-1")
+	knowledge, _ := c.RuneByID("rune-knowledge-5")
+	raw := gameProfile(t, func(doc map[string]any) {
+		runes := section(doc, "runes")
+		runes["squads"].([]any)[0].(map[string]any)["slots"] = []any{2, 1, 2}
+		items := runes["items"].([]any)
+		items[1].(map[string]any)["def"] = knowledge.ID
+		for _, item := range items[:2] {
+			item.(map[string]any)["expire_at"] = ruleNow.Unix() + 600
+		}
+	})
+	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gold, xp := p.payoutBonus(); greed.GoldPct <= 0 || knowledge.XPPct <= 0 || gold != greed.GoldPct ||
+		xp != knowledge.XPPct {
+		t.Fatalf("payout bonus = %d%% gold and %d%% xp, want %d%% and %d%%", gold, xp, greed.GoldPct, knowledge.XPPct)
+	}
+	_, result, _ := fight(t, raw, &profile.ServerState{StoreRNG: 3}, campaignStart(t, 0, 0), true)
+	if want := applyPct(int64(c.Campaign[0].Nodes[0].XP), knowledge.XPPct); result.XP != want {
+		t.Errorf("account xp = %d, want %d from one %d%% rune", result.XP, want, knowledge.XPPct)
+	}
+}
+
 type winDrops struct {
 	rngAfter uint32
 	voucher  int

@@ -282,6 +282,33 @@ func TestCampaignBattleStartChecksTheNodeAndEnergy(t *testing.T) {
 	}
 }
 
+func TestUnfinishedTutorialRefillsEnergyOnlyOnTheTutorialMaps(t *testing.T) {
+	c := mustCatalog(t)
+	raw := gameProfile(t, func(doc map[string]any) {
+		doc["tutorial"] = map[string]any{"complete": false, "consume_complete": false}
+		section(doc, "account")["energy"] = 0
+		completions := section(doc, "campaign")["completions"].([]any)
+		for m := range tutorialCampaignMaps {
+			for node := range c.Campaign[m].Nodes {
+				completions[m].([]any)[node] = 1
+			}
+		}
+	})
+	started, _, err := startBattle(t, raw, &profile.ServerState{}, campaignStart(t, 0, 0), 1)
+	if err != nil {
+		t.Fatalf("a tutorial map with no energy: %v", err)
+	}
+	full := number(t, asMap(t, raw), "account", "energy_max")
+	cost := float64(c.Campaign[0].Nodes[0].EnergyCost)
+	if energy := number(t, asMap(t, started), "account", "energy"); energy != full-cost {
+		t.Errorf("energy after a tutorial battle = %v, want %v refilled less %v", energy, full, cost)
+	}
+	beyond := campaignStart(t, tutorialCampaignMaps, 0)
+	if _, _, err := startBattle(t, raw, &profile.ServerState{}, beyond, 1); refusalCode(err) != CantAfford {
+		t.Errorf("map %d refilled energy for an unfinished tutorial: %v", tutorialCampaignMaps, err)
+	}
+}
+
 func TestCampaignRetryAfterALossIsFree(t *testing.T) {
 	raw := gameProfile(t, nil)
 	server := &profile.ServerState{StoreRNG: 3}

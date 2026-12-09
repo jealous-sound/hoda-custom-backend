@@ -211,6 +211,7 @@ func (p *player) runeBonus() (goldPct, xpPct int) {
 		if rune, ok := active[uuid]; err == nil && ok {
 			goldPct += rune.GoldPct
 			xpPct += rune.XPPct
+			delete(active, uuid)
 		}
 	}
 	return goldPct, xpPct
