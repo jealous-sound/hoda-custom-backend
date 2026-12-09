@@ -76,11 +76,13 @@ type NexusDifficulty struct {
 }
 
 type NexusEvent struct {
-	ID           string
-	MaxRuns      int
-	UnlockKey    int
-	UnlockKeyQty int
-	Difficulties []NexusDifficulty
+	ID             string
+	MaxRuns        int
+	UnlockKey      int
+	UnlockKeyQty   int
+	RewardFactions Faction
+	RewardsWisps   bool
+	Difficulties   []NexusDifficulty
 }
 
 type PvpRules struct {
@@ -296,11 +298,13 @@ type rawCampaignMap struct {
 }
 
 type rawNexusEvent struct {
-	ID           string `json:"id"`
-	MaxRuns      int    `json:"max_runs"`
-	UnlockKey    int    `json:"unlock_key"`
-	UnlockKeyQty int    `json:"unlock_key_qty"`
-	Difficulties []struct {
+	ID            string `json:"id"`
+	MaxRuns       int    `json:"max_runs"`
+	UnlockKey     int    `json:"unlock_key"`
+	UnlockKeyQty  int    `json:"unlock_key_qty"`
+	RewardFaction string `json:"reward_faction"`
+	RewardPool    string `json:"reward_pool"`
+	Difficulties  []struct {
 		ID         string `json:"id"`
 		EnergyCost int    `json:"energy_cost"`
 		PotionCost int    `json:"potion_cost"`
@@ -483,12 +487,41 @@ func (c *Catalog) parseCampaign(maps []rawCampaignMap) error {
 	return nil
 }
 
+const wispRewardPool = "wisps"
+
+func nexusRewardWords(raw rawNexusEvent) string {
+	switch {
+	case raw.RewardPool == wispRewardPool:
+		return "wisp"
+	case raw.RewardFaction != "":
+		return raw.RewardFaction + " hero below Legendary"
+	default:
+		return "hero below Legendary"
+	}
+}
+
 func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 	if len(events) == 0 || len(events) > NexusMaxEvents {
 		return fmt.Errorf("nexus has %d events, want 1-%d", len(events), NexusMaxEvents)
 	}
 	for _, raw := range events {
 		event := NexusEvent{ID: raw.ID, MaxRuns: raw.MaxRuns, UnlockKey: raw.UnlockKey, UnlockKeyQty: raw.UnlockKeyQty}
+		if raw.RewardFaction != "" {
+			faction, known := factionNames[raw.RewardFaction]
+			if !known {
+				return fmt.Errorf("nexus %s rewards heroes of an unknown faction %q", raw.ID, raw.RewardFaction)
+			}
+			event.RewardFactions = faction
+		}
+		if raw.RewardPool != "" {
+			if raw.RewardPool != wispRewardPool {
+				return fmt.Errorf("nexus %s rewards from an unknown pool %q", raw.ID, raw.RewardPool)
+			}
+			if raw.RewardFaction != "" {
+				return fmt.Errorf("nexus %s rewards both a faction and the %s pool", raw.ID, raw.RewardPool)
+			}
+			event.RewardsWisps = true
+		}
 		if len(raw.Difficulties) == 0 || len(raw.Difficulties) > NexusMaxDifficulties {
 			return fmt.Errorf("nexus %s has %d difficulties", raw.ID, len(raw.Difficulties))
 		}
@@ -501,9 +534,9 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 			}
 			for _, rawNode := range rawDifficulty.Nodes {
 				for _, shown := range rawNode.RewardRarity {
-					if len(c.NexusRewardPool(Rarity(shown))) == 0 {
-						return fmt.Errorf("nexus %s rolls rarity %d, which no hero below Legendary is shown at",
-							rawDifficulty.ID, shown)
+					if len(c.NexusEventRewardPool(&event, Rarity(shown))) == 0 {
+						return fmt.Errorf("nexus %s rolls rarity %d, which no %s is shown at", rawDifficulty.ID,
+							shown, nexusRewardWords(raw))
 					}
 				}
 				difficulty.Nodes = append(difficulty.Nodes, NexusNode{

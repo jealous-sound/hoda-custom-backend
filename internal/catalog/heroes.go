@@ -39,6 +39,8 @@ const (
 	FactionBlack
 )
 
+const AnyFaction Faction = 0
+
 var factionNames = map[string]Faction{
 	"White": FactionWhite, "Red": FactionRed, "Blue": FactionBlue, "Black": FactionBlack,
 }
