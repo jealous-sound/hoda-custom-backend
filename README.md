@@ -254,7 +254,8 @@ before it is added, so results do not depend on the CPU fusing multiply-adds.
    first two campaign maps refill energy that runs short; no other battle does.
 2. `battle` replays the battle and pays the server's result. If the client's claim differs, the battle still settles
    on the replay and the answer is `422 outcome_mismatch`. A battle that is never finished settles at the next
-   `battle_start`.
+   `battle_start`, which checks its squad against the heroes as they stood before that settlement: the client has not
+   seen the settled battle's XP, so the squad that fought it is not refused.
 
 A duel opponent, a guildmate from `guild/members/{member}/duel` or a ladder rival, is one of the defender's squads
 read from their stored profile. An event duel (`"event": true`) meets the first squad; any other duel, and every bot

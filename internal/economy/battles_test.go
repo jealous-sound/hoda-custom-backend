@@ -493,6 +493,34 @@ func TestAnUnfinishedBattleSettlesAtTheNextStart(t *testing.T) {
 	}
 }
 
+func TestSettlingAnUnfinishedBattleDoesNotRefuseTheSquadThatFoughtIt(t *testing.T) {
+	c := mustCatalog(t)
+	def, _ := c.Hero("UNIT_ARCANEMARIANHAWKE")
+	raw := gameProfile(t, func(doc map[string]any) {
+		section(doc, "roster")["additions"].([]any)[1].(map[string]any)["xp"] = xpForLevel(def.Consume.LevelTable, 2) - 1
+	})
+	request := campaignStart(t, 0, 0)
+	seed, _ := seedFor(t, request, true)
+	server := &profile.ServerState{StoreRNG: 3}
+	started, _, err := startBattle(t, raw, server, request, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restarted, second, err := startBattle(t, started, server, request, seed)
+	if err != nil {
+		t.Fatalf("the squad the client last saw was refused: %v", err)
+	}
+	if second.Settled == nil || !second.Settled.Won {
+		t.Fatalf("settled = %+v", second.Settled)
+	}
+	if level := rosterHero(t, asMap(t, restarted), 2)["level"]; level != float64(2) {
+		t.Errorf("the settled battle left the hero at level %v", level)
+	}
+	if replayed := server.Battle.Replay.Player.Units[1]; replayed.InstanceID != 2 || replayed.Level != 1 {
+		t.Errorf("the new battle replays %+v, not the squad the client fought with", replayed)
+	}
+}
+
 func TestTutorialBattlesGetTheScriptedOutcome(t *testing.T) {
 	tutorial := gameProfile(t, func(doc map[string]any) {
 		doc["tutorial"] = map[string]any{"complete": false, "consume_complete": false}
