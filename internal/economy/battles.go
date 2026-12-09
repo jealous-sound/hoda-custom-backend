@@ -76,6 +76,7 @@ type battleStart struct {
 }
 
 func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
+	squad, squadRefusal := p.battleSquad(request.Squad, request.RuneIDs)
 	var result BattleResult
 	if p.server.Battle != nil {
 		settled, err := p.settlePending()
@@ -100,9 +101,8 @@ func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
 	if err != nil {
 		return BattleResult{}, err
 	}
-	squad, err := p.battleSquad(request.Squad, request.RuneIDs)
-	if err != nil {
-		return BattleResult{}, err
+	if squadRefusal != nil {
+		return BattleResult{}, squadRefusal
 	}
 	if rule := start.squadRule; rule != nil {
 		if err := p.catalog.Battle.CheckPvpEventSquad(rule.cycle, rule.side, squad); err != nil {
