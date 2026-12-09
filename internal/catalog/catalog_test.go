@@ -272,7 +272,7 @@ func TestNexusRollsHeroesAtTheRarityTheyAreShownAtButNeverALegendary(t *testing.
 	const drawnLegendaryPlayedAsRare = "UNIT_SISTERNIGHTINGALE"
 	drawnLegendaryRewarded := false
 	for shown := RarityCommon; shown <= RarityMythic; shown++ {
-		for _, index := range c.NexusRewardPool(shown) {
+		for _, index := range c.NexusRewardPool(shown, AnyFaction) {
 			hero := c.Heroes[index]
 			if hero.OriginalRarity != shown || hero.Rarity >= RarityLegendary || !heroInDefaultPool(hero) {
 				t.Fatalf("%s plays at %d and is shown at %d, yet the Nexus hands it out at %d", hero.ID, hero.Rarity,
@@ -301,6 +301,51 @@ func TestNexusRollsHeroesAtTheRarityTheyAreShownAtButNeverALegendary(t *testing.
 	}
 	if err := fresh.parseNexus(decode("[1, 6]")); err == nil || !strings.Contains(err.Error(), "rarity 6") {
 		t.Errorf("a Nexus node rolling Mythic loaded with %v", err)
+	}
+}
+
+func TestFactionDailiesRewardOnlyHeroesOfTheirFaction(t *testing.T) {
+	c := mustDefault(t)
+	dailies := map[string]Faction{
+		"DailyMonday": FactionRed, "DailyTuesday": FactionBlue, "DailyWednesday": FactionBlack,
+		"DailyThursday": FactionWhite,
+	}
+	for _, event := range c.Nexus {
+		if want := dailies[event.ID]; event.RewardFactions != want {
+			t.Errorf("%s rewards factions %b, want %b", event.ID, event.RewardFactions, want)
+		}
+	}
+	for shown := RarityCommon; shown <= RarityLegendary; shown++ {
+		for _, faction := range dailies {
+			pool := c.NexusRewardPool(shown, faction)
+			if len(pool) == 0 {
+				t.Errorf("no hero of faction %b is shown at rarity %d", faction, shown)
+			}
+			for _, index := range pool {
+				if hero := c.Heroes[index]; hero.Factions&faction == 0 || hero.Giant {
+					t.Errorf("%s of factions %b is in the faction %b pool", hero.ID, hero.Factions, faction)
+				}
+			}
+		}
+	}
+
+	decode := func(faction string) []rawNexusEvent {
+		var events []rawNexusEvent
+		raw := `[{"id":"Test","reward_faction":"` + faction +
+			`","difficulties":[{"id":"Easy_Test","nodes":[{"reward_rarity":[1, 2, 3, 4, 5]}]}]}]`
+		if err := json.Unmarshal([]byte(raw), &events); err != nil {
+			t.Fatal(err)
+		}
+		return events
+	}
+	fresh := *c
+	fresh.Nexus = nil
+	if err := fresh.parseNexus(decode("Blue")); err != nil || fresh.Nexus[0].RewardFactions != FactionBlue {
+		t.Errorf("a Blue faction event loaded with %v", err)
+	}
+	fresh.Nexus = nil
+	if err := fresh.parseNexus(decode("Large")); err == nil || !strings.Contains(err.Error(), "unknown faction") {
+		t.Errorf("an event rewarding Large heroes loaded with %v", err)
 	}
 }
 

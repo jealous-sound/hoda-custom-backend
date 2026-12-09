@@ -257,9 +257,14 @@ func (p *player) AwardNexusRun() (BattleResult, error) {
 	if err := p.addPotions(n.int(n.run, "escrow_potions")); err != nil {
 		return BattleResult{}, err
 	}
+	eventIndex := int(n.int(n.run, "event_index"))
+	rewardFactions := catalog.AnyFaction
+	if eventIndex >= 0 && eventIndex < len(p.catalog.Nexus) {
+		rewardFactions = p.catalog.Nexus[eventIndex].RewardFactions
+	}
 	var heroes []string
 	for rarity, count := range n.escrowUnits() {
-		pool := p.catalog.NexusRewardPool(catalog.Rarity(rarity))
+		pool := p.catalog.NexusRewardPool(catalog.Rarity(rarity), rewardFactions)
 		for range count {
 			if len(pool) == 0 || len(heroes) >= catalog.NexusMaxNodes {
 				break
@@ -273,7 +278,6 @@ func (p *player) AwardNexusRun() (BattleResult, error) {
 	if err := p.grantHeroes(heroes); err != nil {
 		return BattleResult{}, err
 	}
-	eventIndex := int(n.int(n.run, "event_index"))
 	difficultyIndex := int(n.int(n.run, "difficulty_index"))
 	if eventIndex >= 0 && eventIndex < catalog.NexusMaxEvents && difficultyIndex >= 0 &&
 		difficultyIndex < catalog.NexusMaxDifficulties {

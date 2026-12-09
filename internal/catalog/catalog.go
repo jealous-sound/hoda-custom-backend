@@ -286,11 +286,20 @@ func (c *Catalog) RarityPool(rarity Rarity) []int {
 	return c.rarityPool[rarity]
 }
 
-func (c *Catalog) NexusRewardPool(shown Rarity) []int {
+func (c *Catalog) NexusRewardPool(shown Rarity, factions Faction) []int {
 	if shown < RarityCommon || shown > RarityMythic {
 		return nil
 	}
-	return c.nexusPool[shown]
+	if factions == AnyFaction {
+		return c.nexusPool[shown]
+	}
+	var pool []int
+	for _, index := range c.nexusPool[shown] {
+		if c.Heroes[index].Factions&factions != 0 {
+			pool = append(pool, index)
+		}
+	}
+	return pool
 }
 
 func (c *Catalog) TaggedPool(tag string, rarity Rarity) []int {

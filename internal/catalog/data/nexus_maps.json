@@ -8012,6 +8012,7 @@
   "weekday": 1,
   "subtitle": "Nexus_Daily_Event_Loc_Key",
   "hub_image": "tex.Interstitial_FactionRed",
+  "reward_faction": "Red",
   "prefab": "nexus_map1_pre",
   "node_count": 5,
   "highlight_color": [
@@ -8246,6 +8247,7 @@
   "weekday": 2,
   "subtitle": "Nexus_Daily_Event_Loc_Key",
   "hub_image": "tex.Interstitial_FactionBlue",
+  "reward_faction": "Blue",
   "prefab": "nexus_map3_pre",
   "node_count": 5,
   "highlight_color": [
@@ -8480,6 +8482,7 @@
   "weekday": 3,
   "subtitle": "Nexus_Daily_Event_Loc_Key",
   "hub_image": "tex.Interstitial_FactionBlack",
+  "reward_faction": "Black",
   "prefab": "nexus_map2_pre",
   "node_count": 5,
   "highlight_color": [
@@ -8714,6 +8717,7 @@
   "weekday": 4,
   "subtitle": "Nexus_Daily_Event_Loc_Key",
   "hub_image": "tex.Interstitial_FactionWhite",
+  "reward_faction": "White",
   "prefab": "nexus_map4_pre",
   "node_count": 5,
   "highlight_color": [
