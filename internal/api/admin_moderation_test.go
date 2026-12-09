@@ -1,0 +1,161 @@
+package api
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
+	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
+)
+
+const grantedHero = "UNIT_MYTHICPRESTIGEWISP"
+
+func newModeratedHarness(t *testing.T) *harness {
+	return newHarnessWith(t, Config{OpenUnregistered: true, AdminToken: testAdminToken})
+}
+
+func (h *harness) adminPost(path, body string, want int) string {
+	h.t.Helper()
+	response, reply := h.do("POST", path, testAdminToken, "", body)
+	expectStatus(h.t, response, reply, want)
+	return reply
+}
+
+func (h *harness) storedRecord(player string) profile.Record {
+	h.t.Helper()
+	record, err := h.profiles.Get(player)
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	return record
+}
+
+func TestAVoidedEventWinnerDropsOutAndTheRunnerUpClaimsFirst(t *testing.T) {
+	h := newModeratedHarness(t)
+	finished := h.currentEvent() - 1
+	top := int(h.catalog().Pvp.Events.TopBotBanners)
+	cheater := h.eventPlayer("cheater", "Krypto", profile.PvpEventState{Cycle: finished, Banners: top + 9000})
+	runnerUp := h.eventPlayer("runner-up", "Faraon", profile.PvpEventState{Cycle: finished, Banners: top + 7000})
+	h.eventPlayer("third", "Varric", profile.PvpEventState{Cycle: finished, Banners: top + 5})
+	revision := h.storedRecord("cheater").Revision
+
+	reply := h.adminPost(fmt.Sprintf("%s/cheater/events/%d/void", adminPlayersPath, finished), "", http.StatusOK)
+	var voided voidedEventReply
+	if err := json.Unmarshal([]byte(reply), &voided); err != nil {
+		t.Fatal(err)
+	}
+	want := economy.VoidedEvent{Cycle: finished, Banners: top + 9000}
+	if voided.PlayerID != "cheater" || voided.VoidedEvent != want {
+		t.Fatalf("void reply = %+v, want %+v", voided, want)
+	}
+	if after := h.storedRecord("cheater").Revision; after != revision {
+		t.Errorf("voiding moved the revision from %d to %d", revision, after)
+	}
+	if standings := h.eventLadder("cheater", cheater).Results; len(standings) != 0 {
+		t.Errorf("the voided winner can still claim %+v", standings)
+	}
+	response, body := h.do("POST", "/v1/players/cheater/actions", cheater, fmt.Sprint(revision), fmt.Sprintf(
+		`{"request_id":"claim-voided","action":%q,"cycle":%d}`, economy.ActionPvpEventClaim, finished))
+	expectStatus(t, response, body, http.StatusUnprocessableEntity)
+
+	if standings := h.eventLadder("runner-up", runnerUp).Results; !slices.Equal(standings,
+		[]economy.EventStanding{{Cycle: finished, Rank: 1}}) {
+		t.Fatalf("runner-up standings after the void = %+v, want first place", standings)
+	}
+	claimed := h.claimEvent("runner-up", runnerUp, 2, finished)
+	first, _ := h.catalog().Pvp.Events.ForCycle(finished).RankReward(1)
+	if claimed.Granted.EventRank != 1 || claimed.Granted.Gems != int64(first.Gems) {
+		t.Fatalf("runner-up claim = %+v, want first place paying %d gems", claimed.Granted, first.Gems)
+	}
+}
+
+func TestVoidingNeedsAKnownPlayerAndAnEventTheyPlayed(t *testing.T) {
+	h := newModeratedHarness(t)
+	finished := h.currentEvent() - 1
+	h.eventPlayer("idle", "Merrill", profile.PvpEventState{Cycle: finished + 1})
+	for path, want := range map[string]int{
+		fmt.Sprintf("%s/nobody/events/%d/void", adminPlayersPath, finished): http.StatusNotFound,
+		fmt.Sprintf("%s/idle/events/%d/void", adminPlayersPath, finished):   http.StatusNotFound,
+		adminPlayersPath + "/idle/events/last/void":                         http.StatusBadRequest,
+	} {
+		h.adminPost(path, "", want)
+	}
+	response, body := h.do("POST", fmt.Sprintf("%s/idle/events/%d/void", adminPlayersPath, finished), "", "", "")
+	if response.StatusCode == http.StatusOK {
+		t.Fatalf("a void without the admin token was accepted: %s", body)
+	}
+}
+
+func TestAGrantLandsWithoutMovingTheRevisionAndSurvivesTheNextUpload(t *testing.T) {
+	h := newModeratedHarness(t)
+	token := h.storedPlayer("runner-up", "Faraon", rivalTrophies, 1)
+	revision := h.storedRecord("runner-up").Revision
+
+	reply := h.adminPost(adminPlayersPath+"/runner-up/grants", fmt.Sprintf(
+		`{"reason":"event 6931 first place after a void","gold":2000,"gems":15,`+
+			`"prizes":[{"kind":"unit","id":%q,"count":1}]}`, grantedHero), http.StatusOK)
+	var granted grantReply
+	if err := json.Unmarshal([]byte(reply), &granted); err != nil {
+		t.Fatal(err)
+	}
+	if granted.Gold != 2000 || granted.Gems != 15 || len(granted.Granted.Heroes) != 1 ||
+		granted.Granted.Heroes[0].ID != grantedHero {
+		t.Fatalf("grant reply = %+v", granted)
+	}
+	record := h.storedRecord("runner-up")
+	if record.Revision != revision {
+		t.Errorf("the grant moved the revision from %d to %d", revision, record.Revision)
+	}
+
+	response, body := h.do("PUT", "/v1/players/runner-up/profile", token, fmt.Sprint(revision),
+		rankedProfile("Faraon", rivalTrophies, 1))
+	expectStatus(t, response, body, http.StatusOK)
+	var stored struct {
+		Account struct {
+			Gold int64 `json:"gold"`
+			Gems int64 `json:"gems"`
+		} `json:"account"`
+		Roster struct {
+			Additions []struct {
+				ID string `json:"id"`
+			} `json:"additions"`
+		} `json:"roster"`
+	}
+	if err := json.Unmarshal(h.storedRecord("runner-up").Profile, &stored); err != nil {
+		t.Fatal(err)
+	}
+	heroes := []string{}
+	for _, hero := range stored.Roster.Additions {
+		heroes = append(heroes, hero.ID)
+	}
+	if stored.Account.Gold != 2010 || stored.Account.Gems != 22 || !slices.Contains(heroes, grantedHero) {
+		t.Fatalf("after an upload the player holds %d gold, %d gems and %v", stored.Account.Gold,
+			stored.Account.Gems, heroes)
+	}
+}
+
+func TestAGrantRefusesWhatCannotBePaid(t *testing.T) {
+	h := newModeratedHarness(t)
+	h.storedPlayer("runner-up", "Faraon", rivalTrophies, 1)
+	for body, want := range map[string]int{
+		`{"gold":5}`:                                 http.StatusBadRequest,
+		`{"reason":"fix","gold":0}`:                  http.StatusBadRequest,
+		`{"reason":"fix","gold":-5}`:                 http.StatusBadRequest,
+		`{"reason":"fix","units":["UNIT_VIVIENNE"]}`: http.StatusBadRequest,
+		`{"reason":"fix","prizes":[{"kind":"unit","id":"UNIT_NOBODY","count":1}]}`:      http.StatusBadRequest,
+		`{"reason":"fix","prizes":[{"kind":"unit","id":"UNIT_VIVIENNE","count":0}]}`:    http.StatusBadRequest,
+		`{"reason":"fix","prizes":[{"kind":"unit","id":"UNIT_VIVIENNE","count":5000}]}`: http.StatusUnprocessableEntity,
+	} {
+		if reply := h.adminPost(adminPlayersPath+"/runner-up/grants", body, want); !strings.Contains(reply, "error") {
+			t.Errorf("%s answered %s without an error", body, reply)
+		}
+	}
+	h.adminPost(adminPlayersPath+"/nobody/grants", `{"reason":"fix","gold":5}`, http.StatusNotFound)
+	if gold := h.storedRecord("runner-up"); !strings.Contains(string(gold.Profile), `"gold":10`) {
+		t.Errorf("a refused grant changed the profile: %s", gold.Profile)
+	}
+}
