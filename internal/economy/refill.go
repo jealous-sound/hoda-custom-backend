@@ -33,14 +33,15 @@ func Refill(
 		return p.close()
 	}
 	pool, maximum := &p.account.Energy, p.account.EnergyMax
-	timer := energyRegenTimer
+	timer, cost := energyRegenTimer, int64(EnergyRefillGemCost)
 	if kind == RefillStamina {
-		pool, maximum, timer = &p.account.Stamina, p.account.StaminaMax, staminaRegenTimer
+		pool, maximum = &p.account.Stamina, p.account.StaminaMax
+		timer, cost = staminaRegenTimer, StaminaRefillGemCost
 	}
 	if *pool >= maximum {
 		return nil, refuse(AlreadyFull, "%s is already full", kind)
 	}
-	if err := p.account.spendGems(RefillGemCost); err != nil {
+	if err := p.account.spendGems(cost); err != nil {
 		return nil, err
 	}
 	*pool = maximum
