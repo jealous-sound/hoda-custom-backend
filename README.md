@@ -172,7 +172,7 @@ The wire contract is shared with the client's `source/backend.c`; change both to
 | `GET` | `/v1/players/{id}/profile` | the save JSON, revision in `X-Profile-Revision` |
 | `PUT` | `/v1/players/{id}/profile` | uploads the save; `If-Match: 0` creates it |
 | `POST` | `/v1/players/{id}/store/purchases` | `{"request_id", "pack", "currency", "price", "scripted"}` |
-| `POST` | `/v1/players/{id}/refills` | `{"request_id", "kind": "energy" or "stamina"}` |
+| `POST` | `/v1/players/{id}/refills` | `{"request_id", "kind": "energy" or "stamina"}`; fills the pool for 3 gems (energy) or 6 (stamina), the same price every time |
 | `POST` | `/v1/players/{id}/actions` | `{"request_id", "action", ...}` |
 | | `/v1/players/{id}/guild…`, `/guilds…`, `/reports` | guilds, chat, Onslaught, duels and abuse reports; see `internal/api/server.go` |
 | `GET` | `/v1/players/{id}/pvp/ladder` | `{"players": [{"id", "name", "level", "trophies", "renown_rank", "vault_tier"}], "weekly": {"week", "seconds_left", "rank", "reward": {"week", "rank", "gems"}, "finished": {"week", "rank", "gems", "claimed"}}}`: up to 100 other named players who have fought PvP, most trophies first; the seconds left in the ladder week, the caller's current ladder rank (0 until they have fought PvP) and, when the week that just ended pays them, `finished` with its rank, gems and whether they claimed it. `reward` repeats it only while unclaimed, for v0.34 and v0.35 clients that claim from a popup |

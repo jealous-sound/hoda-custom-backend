@@ -403,6 +403,28 @@ func TestTutorialConsumePackNeedsTheTutorial(t *testing.T) {
 	}
 }
 
+func TestAStaminaRefillCostsSixGemsAndEnergyThree(t *testing.T) {
+	c := mustCatalog(t)
+	drained := func(gems int) json.RawMessage {
+		return gameProfile(t, func(doc map[string]any) {
+			account := section(doc, "account")
+			account["gems"], account["stamina"], account["energy"] = gems, 0, 0
+		})
+	}
+	for kind, cost := range map[RefillKind]int{RefillStamina: 6, RefillEnergy: 3} {
+		next, err := Refill(c, drained(cost), &profile.ServerState{}, kind, ruleNow)
+		if err != nil {
+			t.Fatalf("%s refill with %d gems: %v", kind, cost, err)
+		}
+		if gems := number(t, asMap(t, next), "account", "gems"); gems != 0 {
+			t.Errorf("%s refill left %v of %d gems", kind, gems, cost)
+		}
+		if _, err := Refill(c, drained(cost-1), &profile.ServerState{}, kind, ruleNow); refusalCode(err) != CantAfford {
+			t.Errorf("%s refill with %d gems: %v", kind, cost-1, err)
+		}
+	}
+}
+
 func TestRefillTopsUpForGems(t *testing.T) {
 	c := mustCatalog(t)
 	next, err := Refill(c, fixture{gems: 10}.profile(t), &profile.ServerState{}, RefillEnergy, springDay)
