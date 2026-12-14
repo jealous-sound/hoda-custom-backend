@@ -276,6 +276,25 @@ func TestFullRosterIsRefused(t *testing.T) {
 	}
 }
 
+func TestFullRosterLeavesHalfTheProfileLimit(t *testing.T) {
+	longestID := ""
+	for _, hero := range mustCatalog(t).Heroes {
+		if len(hero.ID) > len(longestID) {
+			longestID = hero.ID
+		}
+	}
+	additions := make([]any, RosterCapacity)
+	for i := range additions {
+		additions[i] = map[string]any{"id": longestID, "instance_id": 1_000_000 + i, "tier": "III", "level": 999,
+			"xp": 99_999_999, "ascended": true, "consume_xp": 99_999_999}
+	}
+	raw := fixture{additions: additions}.profile(t)
+	if len(raw) > profile.MaxProfileBytes/2 {
+		t.Fatalf("a full roster of %d heroes takes %d bytes, over half the %d byte limit",
+			RosterCapacity, len(raw), profile.MaxProfileBytes)
+	}
+}
+
 func TestHeroPacksRespectTheirMinimumRarity(t *testing.T) {
 	c := mustCatalog(t)
 	soldier, _ := c.Pack("soldier")

@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	RosterCapacity          = 1024
+	RosterCapacity          = 2048
 	RuneInventoryCapacity   = 512
 	RuneInventoryLifetime   = 30 * 24 * time.Hour
 	EnergyRefillGemCost     = 3
