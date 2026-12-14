@@ -357,6 +357,43 @@ func TestGearPackFillsTheInventory(t *testing.T) {
 	}
 }
 
+func TestGuaranteedGearPacksAlwaysGiveALegendary(t *testing.T) {
+	c := mustCatalog(t)
+	rarity := map[string]int{}
+	for _, item := range c.Gear {
+		rarity[item.ID] = item.Rarity
+	}
+	for _, id := range []string{"masterwork", "armory"} {
+		pack, _ := c.Pack(id)
+		if pack.GearGuaranteedRarity != int(catalog.RarityLegendary) {
+			t.Fatalf("%s guarantees rarity %d", id, pack.GearGuaranteedRarity)
+		}
+		belowGuarantee := 0
+		for seed := uint32(1); seed <= 200; seed++ {
+			_, granted := buy(t, fixture{gems: pack.Paid.Price}.profile(t), &profile.ServerState{StoreRNG: seed},
+				PurchaseRequest{Pack: id, Currency: catalog.CurrencyGems, Price: pack.Paid.Price})
+			if len(granted.Gear) != pack.GearCount {
+				t.Fatalf("%s granted %v", id, granted.Gear)
+			}
+			if last := granted.Gear[pack.GearCount-1]; rarity[last] < int(catalog.RarityLegendary) {
+				t.Fatalf("%s seed %d ended with %s of rarity %d", id, seed, last, rarity[last])
+			}
+			for _, item := range granted.Gear[:pack.GearCount-1] {
+				if rarity[item] < int(catalog.RarityLegendary) {
+					belowGuarantee++
+				}
+			}
+		}
+		if belowGuarantee == 0 {
+			t.Errorf("%s rolled every item at the guarantee", id)
+		}
+	}
+	journeyman, _ := c.Pack("journeyman")
+	if journeyman.GearGuaranteedRarity != 0 || journeyman.GearItemGuaranteed(journeyman.GearCount-1) {
+		t.Errorf("journeyman guarantees rarity %d", journeyman.GearGuaranteedRarity)
+	}
+}
+
 func TestTutorialPacksAreScriptedOnce(t *testing.T) {
 	c := mustCatalog(t)
 	scripted := c.Scripted["soldier"]
