@@ -126,8 +126,9 @@ type Pack struct {
 
 	Slots []RuneSlot
 
-	GearCount     int
-	TomeChancePct int
+	GearCount            int
+	GearGuaranteedRarity int
+	TomeChancePct        int
 
 	LegendaryStarWeights       [LegendaryStarMax + 1]int
 	LegendaryNoDupeAcrossStars bool
@@ -222,6 +223,17 @@ func (p *Pack) RollsOpenLegendary() bool {
 
 func (p *Pack) GuaranteedSlots() int {
 	return len(p.FixedHeroes) + p.GuaranteedLegendary + p.GuaranteedEpic + p.GuaranteedRare
+}
+
+func (p *Pack) GearItemGuaranteed(item int) bool {
+	return p.GearGuaranteedRarity > 0 && item == p.GearCount-1
+}
+
+func (p *Pack) GearItemMinRarity(item int) int {
+	if p.GearItemGuaranteed(item) {
+		return p.GearGuaranteedRarity
+	}
+	return p.GearMinRarity
 }
 
 func (p *Pack) PitySlot() int {
@@ -392,10 +404,11 @@ type rawPack struct {
 		MinRarity int      `json:"min_rarity"`
 		MaxRarity int      `json:"max_rarity"`
 	} `json:"slots"`
-	Count         int `json:"count"`
-	MinRarity     int `json:"min_rarity"`
-	MaxRarity     int `json:"max_rarity"`
-	TomeChancePct int `json:"tome_chance_pct"`
+	Count            int `json:"count"`
+	MinRarity        int `json:"min_rarity"`
+	MaxRarity        int `json:"max_rarity"`
+	GuaranteedRarity int `json:"guaranteed_rarity"`
+	TomeChancePct    int `json:"tome_chance_pct"`
 
 	LegendaryStarWeights       map[string]int `json:"legendary_star_weights"`
 	LegendaryNoDupeAcrossStars bool           `json:"legendary_no_dupe_across_stars"`
@@ -681,9 +694,14 @@ func (c *Catalog) parsePack(raw rawPack, voucherIndex map[string]int) (Pack, err
 		pack.GearCount = raw.Count
 		pack.GearMinRarity = raw.MinRarity
 		pack.GearMaxRarity = raw.MaxRarity
+		pack.GearGuaranteedRarity = raw.GuaranteedRarity
 		pack.TomeChancePct = raw.TomeChancePct
 		if pack.GearCount <= 0 || pack.GearCount > gearPackItemLimit || pack.GearMinRarity > pack.GearMaxRarity {
 			return pack, fmt.Errorf("invalid gear pack contents")
+		}
+		if pack.GearGuaranteedRarity != 0 &&
+			(pack.GearGuaranteedRarity < pack.GearMinRarity || pack.GearGuaranteedRarity > pack.GearMaxRarity) {
+			return pack, fmt.Errorf("gear pack guarantee is outside the rarities it rolls")
 		}
 		return pack, nil
 	default:

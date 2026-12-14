@@ -2508,6 +2508,7 @@
       "count": 1,
       "min_rarity": 1,
       "max_rarity": 2,
+      "guaranteed_rarity": 0,
       "tome_chance_pct": 0
     },
     {
@@ -2536,6 +2537,7 @@
       "count": 1,
       "min_rarity": 1,
       "max_rarity": 3,
+      "guaranteed_rarity": 0,
       "tome_chance_pct": 0
     },
     {
@@ -2564,6 +2566,7 @@
       "count": 2,
       "min_rarity": 2,
       "max_rarity": 3,
+      "guaranteed_rarity": 0,
       "tome_chance_pct": 2,
       "header_tint": "#B070FF"
     },
@@ -2593,6 +2596,7 @@
       "count": 3,
       "min_rarity": 2,
       "max_rarity": 4,
+      "guaranteed_rarity": 0,
       "tome_chance_pct": 5
     },
     {
@@ -2621,6 +2625,7 @@
       "count": 3,
       "min_rarity": 3,
       "max_rarity": 5,
+      "guaranteed_rarity": 5,
       "tome_chance_pct": 10,
       "header_tint": "#B070FF"
     },
@@ -2650,6 +2655,7 @@
       "count": 5,
       "min_rarity": 4,
       "max_rarity": 6,
+      "guaranteed_rarity": 5,
       "tome_chance_pct": 25,
       "header_tint": "#B070FF"
     }
