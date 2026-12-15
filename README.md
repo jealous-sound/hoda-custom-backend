@@ -62,6 +62,19 @@ The browser build of the client calls `/v1/` from `-web-origins`. Every `/v1/` r
 Other origins get no CORS headers, and `/admin` and `/healthz` never do. Browsers can't set `User-Agent`, so the `426`
 gate doesn't see their version; the client refuses Online by itself when `/v1/client` says it is below `minimum`.
 
+## Storage
+
+Each profile is one file in `players/`, replaced whole through a temporary file, so a reader always gets a complete
+save. Writes to a profile wait only for other writes to the same profile; reading a profile, the ladders and the admin
+directory never wait for a write. No write holds two players at once: a PvP attack lands on its defender after the
+attacker's own write is done.
+
+`guilds.json` holds every guild, Onslaught and the world chat, and every guild change rewrites it whole. Opening the
+guild and polling its chat only note when a member was last seen and how far they have read. Those notes stay in
+memory and reach the file with the next guild change, once a minute, and when the server stops, so a crash loses at
+most a minute of them. Notices handed to a player and an idle leader's guild passing to another member are saved at
+once.
+
 ## Maintenance
 
 Announce a restart before a deploy that players would feel, such as a raised minimum version:

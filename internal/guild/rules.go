@@ -152,6 +152,11 @@ func (s *State) Touch(p Player, now int64) {
 	if g == nil {
 		return
 	}
+	g.see(p, now)
+	g.replaceInactiveLeader(s, now)
+}
+
+func (g *Guild) see(p Player, now int64) {
 	index := g.member(p.ID)
 	g.Members[index].LastLogin = now
 	if p.Name != "" {
@@ -162,14 +167,18 @@ func (s *State) Touch(p Player, now int64) {
 	}
 	g.Members[index].RenownRank = p.RenownRank
 	g.Members[index].VaultTier = p.VaultTier
-	g.replaceInactiveLeader(s, now)
+}
+
+func (g *Guild) leaderInactive(now int64) bool {
+	leader := g.leader()
+	return leader >= 0 && now-g.Members[leader].LastLogin >= InactiveLeaderSeconds
 }
 
 func (g *Guild) replaceInactiveLeader(s *State, now int64) {
-	leader := g.leader()
-	if leader < 0 || now-g.Members[leader].LastLogin < InactiveLeaderSeconds {
+	if !g.leaderInactive(now) {
 		return
 	}
+	leader := g.leader()
 	successor := g.mostSenior(func(i int, m Member) bool {
 		return i != leader && now-m.LastLogin < InactiveLeaderSeconds
 	})

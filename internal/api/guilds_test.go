@@ -2,10 +2,16 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/jealous-sound/hoda-custom-backend/internal/guild"
 )
 
 func guildProfile(name string, level, gold int) string {
@@ -191,4 +197,71 @@ func TestObservingAnotherGuildHidesItsApplications(t *testing.T) {
 	}
 	response, body = h.do("GET", "/v1/players/applicant/guilds/guild-missing", applicant, "", "")
 	expectStatus(t, response, body, http.StatusNotFound)
+}
+
+func TestReadingTheGuildLeavesGuildsJSONAlone(t *testing.T) {
+	h := newHarness(t)
+	leader := h.guildPlayer("local", "Hawke", 9, 12000)
+	response, body := h.do("POST", "/v1/players/local/guilds", leader, "1", createChampions)
+	expectStatus(t, response, body, http.StatusOK)
+	outsider := h.guildPlayer("outsider", "Varric", 1, 0)
+	path := filepath.Join(h.dir, "guilds.json")
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	*h.now = h.now.Add(time.Hour)
+	for _, read := range []struct{ method, path, token, body string }{
+		{"GET", "/v1/players/local/guild", leader, ""},
+		{"POST", "/v1/players/local/guild/messages", leader, `{"after":0,"read_through":5}`},
+		{"GET", "/v1/players/outsider/guild", outsider, ""},
+		{"POST", "/v1/players/outsider/guild/messages", outsider, `{"after":0}`},
+	} {
+		response, body := h.do(read.method, read.path, read.token, "", read.body)
+		expectStatus(t, response, body, http.StatusOK)
+		if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("%s %s rewrote guilds.json: %v", read.method, read.path, err)
+		}
+	}
+	response, body = h.do("POST", "/v1/players/local/guild/messages", leader, "", `{"after":0,"text":"Hello"}`)
+	expectStatus(t, response, body, http.StatusOK)
+	var lastSeen int64
+	h.guildsOf(func(g *guild.Guild) {
+		saidHello := len(g.Messages) > 0 && g.Messages[len(g.Messages)-1].Text == "Hello"
+		if member, found := g.Member("local"); found && saidHello {
+			lastSeen = member.LastLogin
+		}
+	})
+	if lastSeen != h.now.Unix() {
+		t.Fatalf("the chat line saved the leader last seen at %d, want %d", lastSeen, h.now.Unix())
+	}
+}
+
+func TestADeliveredNoticeIsGoneFromGuildsJSON(t *testing.T) {
+	h := newHarness(t)
+	leader := h.guildPlayer("local", "Hawke", 9, 12000)
+	response, body := h.do("POST", "/v1/players/local/guilds", leader, "1", createChampions)
+	expectStatus(t, response, body, http.StatusOK)
+	var guildID string
+	h.guildsOf(func(g *guild.Guild) { guildID = g.ID })
+	applicant := h.guildPlayer("applicant", "Merrill", 7, 0)
+	response, body = h.do("POST", "/v1/players/applicant/guilds/"+guildID+"/join", applicant, "", "")
+	expectStatus(t, response, body, http.StatusOK)
+	response, body = h.do("POST", "/v1/players/local/guild/applications/applicant/accept", leader, "", "")
+	expectStatus(t, response, body, http.StatusOK)
+	for _, want := range []int{1, 0} {
+		response, body = h.do("GET", "/v1/players/applicant/guild", applicant, "", "")
+		expectStatus(t, response, body, http.StatusOK)
+		if delivered := decodeGuildState(t, body); len(delivered.Notices) != want {
+			t.Fatalf("notices = %+v, want %d", delivered.Notices, want)
+		}
+		saved, err := guild.NewStore(h.dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		saved.View(func(state *guild.State) {
+			if waiting := len(state.Notices["applicant"]); waiting != 0 {
+				t.Fatalf("guilds.json still holds %d delivered notices", waiting)
+			}
+		})
+	}
 }
