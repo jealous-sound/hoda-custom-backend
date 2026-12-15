@@ -22,7 +22,7 @@ func Refill(
 	if kind != RefillEnergy && kind != RefillStamina && kind != RefillRevive {
 		return nil, refuse(Unavailable, "nothing to refill called %q", kind)
 	}
-	p, err := openPlayer(c, raw, server, now)
+	p, err := openPlayer(c, raw, server, now, FreshLuck)
 	if err != nil {
 		return nil, err
 	}

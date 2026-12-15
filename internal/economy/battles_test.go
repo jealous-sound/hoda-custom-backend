@@ -161,7 +161,7 @@ func matchOpponent(t *testing.T, raw json.RawMessage, server *profile.ServerStat
 ) (json.RawMessage, profile.PvpMatch) {
 	t.Helper()
 	next, result, err := ActWith(mustCatalog(t), raw, server, ActionPvpMatch, encodeBody(t, request), ruleNow,
-		Env{Seeds: fixedSeed(roll)})
+		Env{Luck: steadyLuck, Seeds: fixedSeed(roll)})
 	if err != nil {
 		t.Fatalf("pvp_match: %v", err)
 	}
@@ -230,14 +230,14 @@ func startBattle(t *testing.T, raw json.RawMessage, server *profile.ServerState,
 ) (json.RawMessage, BattleResult, error) {
 	t.Helper()
 	return ActWith(mustCatalog(t), raw, server, ActionBattleStart, encodeBody(t, request), ruleNow,
-		Env{Seeds: fixedSeed(seed)})
+		Env{Luck: steadyLuck, Seeds: fixedSeed(seed)})
 }
 
 func finishBattle(t *testing.T, raw json.RawMessage, server *profile.ServerState, claim BattleRequest) (
 	json.RawMessage, BattleResult, error,
 ) {
 	t.Helper()
-	return ActWith(mustCatalog(t), raw, server, ActionBattle, encodeBody(t, claim), ruleNow, Env{})
+	return ActWith(mustCatalog(t), raw, server, ActionBattle, encodeBody(t, claim), ruleNow, Env{Luck: steadyLuck})
 }
 
 func fight(t *testing.T, raw json.RawMessage, server *profile.ServerState, request BattleStartRequest, won bool) (
@@ -699,7 +699,7 @@ func TestPvpBattlesReplayUnderTheStatBudgetOnlyWhenTheRuleIsOn(t *testing.T) {
 	server := &profile.ServerState{StoreRNG: 3}
 	request := pvpMatched(t, raw, server, false, 42)
 	if _, _, err := ActWith(budgeted, raw, server, ActionBattleStart, encodeBody(t, request), ruleNow,
-		Env{Seeds: fixedSeed(1)}); err != nil {
+		Env{Luck: steadyLuck, Seeds: fixedSeed(1)}); err != nil {
 		t.Fatal(err)
 	}
 	if !server.Battle.Replay.StatBudget {
@@ -721,7 +721,7 @@ func TestPvpBattlesReplayUnderTheStatBudgetOnlyWhenTheRuleIsOn(t *testing.T) {
 
 	campaign := &profile.ServerState{}
 	if _, _, err := ActWith(budgeted, raw, campaign, ActionBattleStart, encodeBody(t, campaignStart(t, 0, 0)),
-		ruleNow, Env{Seeds: fixedSeed(1)}); err != nil {
+		ruleNow, Env{Luck: steadyLuck, Seeds: fixedSeed(1)}); err != nil {
 		t.Fatal(err)
 	}
 	if campaign.Battle.Replay.StatBudget {
@@ -734,7 +734,8 @@ func TestPvpBattlesReplayUnderTheStatBudgetOnlyWhenTheRuleIsOn(t *testing.T) {
 	}
 	ladder := &profile.ServerState{StoreRNG: 3}
 	if _, _, err := ActWith(shipped, raw, ladder, ActionBattleStart,
-		encodeBody(t, pvpMatched(t, raw, ladder, false, 42)), ruleNow, Env{Seeds: fixedSeed(1)}); err != nil {
+		encodeBody(t, pvpMatched(t, raw, ladder, false, 42)), ruleNow,
+		Env{Luck: steadyLuck, Seeds: fixedSeed(1)}); err != nil {
 		t.Fatal(err)
 	}
 	if ladder.Battle.Replay.StatBudget != shipped.Battle.PvpStatBudget() {
@@ -791,12 +792,13 @@ func TestAFullSquadOfLowLevelHeroesWinsALevelledLadderBattleAndIsPaid(t *testing
 		t.Fatal("a full squad never wins a levelled ladder battle")
 	}
 	started, start, err := ActWith(levelled, raw, server, ActionBattleStart, encodeBody(t, request), ruleNow,
-		Env{Seeds: fixedSeed(seed)})
+		Env{Luck: steadyLuck, Seeds: fixedSeed(seed)})
 	if err != nil {
 		t.Fatal(err)
 	}
 	claim := BattleRequest{BattleID: start.BattleID, Won: true, CritGold: battle.CritGoldFor(won.Crits)}
-	_, result, err := ActWith(levelled, started, server, ActionBattle, encodeBody(t, claim), ruleNow, Env{})
+	_, result, err := ActWith(levelled, started, server, ActionBattle, encodeBody(t, claim), ruleNow,
+		Env{Luck: steadyLuck})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -817,7 +819,7 @@ func TestPvpMatchesStandUntilFoughtOrSkipped(t *testing.T) {
 	}
 	later := ruleNow.Add(5 * time.Hour)
 	if _, _, err := ActWith(c, raw, server, ActionBattleStart, encodeBody(t, pvpStartFor(t, again)), later,
-		Env{Seeds: fixedSeed(1)}); err != nil {
+		Env{Luck: steadyLuck, Seeds: fixedSeed(1)}); err != nil {
 		t.Errorf("a match fought five hours later: %v", err)
 	}
 
@@ -844,7 +846,8 @@ func TestPvpMatchesStandUntilFoughtOrSkipped(t *testing.T) {
 		t.Errorf("an upload reset the nexts: %v", err)
 	}
 	tomorrow := ruleNow.Add(24 * time.Hour)
-	if _, _, err := ActWith(c, next, skipping, ActionPvpMatch, []byte(`{"next":true}`), tomorrow, Env{}); err != nil {
+	if _, _, err := ActWith(c, next, skipping, ActionPvpMatch, []byte(`{"next":true}`), tomorrow,
+		Env{Luck: steadyLuck}); err != nil {
 		t.Errorf("a next on the next day: %v", err)
 	}
 }
@@ -875,7 +878,7 @@ func TestPvpEventMatchmakingReadsTheServersBannersAndClock(t *testing.T) {
 	}
 	ended := ruleNow.Add(time.Duration(c.Pvp.Events.DurationSeconds) * time.Second)
 	if _, _, err := ActWith(c, raw, server, ActionBattleStart, encodeBody(t, pvpStartFor(t, match)), ended,
-		Env{Seeds: fixedSeed(1)}); refusalCode(err) != OpponentChanged {
+		Env{Luck: steadyLuck, Seeds: fixedSeed(1)}); refusalCode(err) != OpponentChanged {
 		t.Errorf("an event match fought after its event ended: %v", err)
 	}
 }
@@ -967,7 +970,7 @@ func TestRealRivalsAheadLowerTheRankAnEventPays(t *testing.T) {
 		t.Helper()
 		server := &profile.ServerState{StoreRNG: 3, PvpResults: []profile.PvpEventResult{finished}}
 		_, result, err := ActWith(c, raw, server, ActionPvpEventClaim, []byte(`{"cycle":`+itoa(cycle)+`}`), ruleNow,
-			Env{Rivals: rivals})
+			Env{Luck: steadyLuck, Rivals: rivals})
 		if err != nil {
 			t.Fatal(err)
 		}

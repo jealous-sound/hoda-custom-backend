@@ -91,7 +91,7 @@ func (s *Server) claimOnslaught(w http.ResponseWriter, r *http.Request, player s
 				}
 				reward, _ := s.catalog.Pvp.Events.ForCycle(request.Cycle).GuildReward(rank)
 				next, granted, err := economy.ClaimGuildAward(s.catalog, record.Profile, &record.Server, reward, rank,
-					s.now())
+					s.now(), s.luck)
 				if err != nil {
 					return err
 				}

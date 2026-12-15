@@ -63,7 +63,7 @@ func startDuel(t *testing.T, opponent DuelOpponent, enemy battle.Side) (*profile
 	server := &profile.ServerState{StoreRNG: 3}
 	duels := fixedDuels{match: DuelMatch{Name: "Rival", Level: 7, Trophies: 900}, squad: opponent}
 	_, _, err := ActWith(mustCatalog(t), gameProfile(t, nil), server, ActionBattleStart, encodeBody(t, request),
-		ruleNow, Env{Duels: duels, Seeds: fixedSeed(duelSeed)})
+		ruleNow, Env{Luck: steadyLuck, Duels: duels, Seeds: fixedSeed(duelSeed)})
 	return server, err
 }
 

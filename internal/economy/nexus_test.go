@@ -44,7 +44,7 @@ func TestAFactionDailyAwardHandsOutOnlyHeroesOfItsFaction(t *testing.T) {
 	})
 	for seed := uint32(1); seed <= 20; seed++ {
 		server := &profile.ServerState{StoreRNG: seed}
-		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{})
+		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{Luck: steadyLuck})
 		if err != nil {
 			t.Fatalf("seed %d: nexus_award: %v", seed, err)
 		}
@@ -84,7 +84,7 @@ func TestTheWispDailyAwardHandsOutOnlyWispsLegendaryIncluded(t *testing.T) {
 	})
 	for seed := uint32(1); seed <= 20; seed++ {
 		server := &profile.ServerState{StoreRNG: seed}
-		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{})
+		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{Luck: steadyLuck})
 		if err != nil {
 			t.Fatalf("seed %d: nexus_award: %v", seed, err)
 		}
@@ -122,7 +122,7 @@ func TestANexusAwardHandsOutHeroesAtTheRarityTheyAreShownAt(t *testing.T) {
 	})
 	for seed := uint32(1); seed <= 20; seed++ {
 		server := &profile.ServerState{StoreRNG: seed}
-		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{})
+		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{Luck: steadyLuck})
 		if err != nil {
 			t.Fatalf("seed %d: nexus_award: %v", seed, err)
 		}

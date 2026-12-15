@@ -55,21 +55,21 @@ func TestSquadRulesCapAndListRarities(t *testing.T) {
 	legendaryGiant := ruleHero("UNIT_D", rarityLegendary, factionLarge, true)
 
 	capped := mustRules(t, rawSquadRules{MaxRarity: "Uncommon"})
-	_, v := capped.judge(squadOf(common, uncommon, common), anySide)
+	_, v := capped.judge(squadOf(common, uncommon, common), AnyEventSide)
 	wantViolation(t, "commons and uncommons", v, "", 0)
-	_, v = capped.judge(squadOf(common, uncommon, rare), anySide)
+	_, v = capped.judge(squadOf(common, uncommon, rare), AnyEventSide)
 	wantViolation(t, "a rare", v, ViolationRarity, 2)
-	_, v = capped.judge(squadOf(legendaryGiant, common), anySide)
+	_, v = capped.judge(squadOf(legendaryGiant, common), AnyEventSide)
 	wantViolation(t, "a legendary giant", v, ViolationRarity, 0)
-	_, v = capped.judge(nil, anySide)
+	_, v = capped.judge(nil, AnyEventSide)
 	wantViolation(t, "nobody", v, ViolationEmpty, -1)
 
 	rares := mustRules(t, rawSquadRules{Rarities: []string{"Rare"}, UniqueHeroes: true})
-	_, v = rares.judge(squadOf(rare, otherRare), anySide)
+	_, v = rares.judge(squadOf(rare, otherRare), AnyEventSide)
 	wantViolation(t, "two rares", v, "", 0)
-	_, v = rares.judge(squadOf(rare, common), anySide)
+	_, v = rares.judge(squadOf(rare, common), AnyEventSide)
 	wantViolation(t, "a common among rares", v, ViolationRarity, 1)
-	_, v = rares.judge(squadOf(rare, otherRare, rare), anySide)
+	_, v = rares.judge(squadOf(rare, otherRare, rare), AnyEventSide)
 	wantViolation(t, "the same rare twice", v, ViolationDuplicate, 2)
 }
 
@@ -80,12 +80,12 @@ func TestSquadRulesJudgeTheRarityOnTheCard(t *testing.T) {
 	drawnRare.hero.originalRarity = rarityRare
 
 	rares := mustRules(t, rawSquadRules{Rarities: []string{"Rare"}})
-	_, v := rares.judge(squadOf(drawnLegendary), anySide)
+	_, v := rares.judge(squadOf(drawnLegendary), AnyEventSide)
 	wantViolation(t, "a card drawn Legendary", v, ViolationRarity, 0)
-	_, v = rares.judge(squadOf(drawnRare), anySide)
+	_, v = rares.judge(squadOf(drawnRare), AnyEventSide)
 	wantViolation(t, "a card drawn Rare", v, "", 0)
 	drawnRare.ascended = true
-	_, v = rares.judge(squadOf(drawnRare), anySide)
+	_, v = rares.judge(squadOf(drawnRare), AnyEventSide)
 	wantViolation(t, "an ascended card", v, ViolationRarity, 0)
 }
 
@@ -96,16 +96,16 @@ func TestSquadRulesFactionsLetLargeCreaturesJoinButGroupsDoNot(t *testing.T) {
 	every := ruleHero("UNIT_D", rarityMythic, factionAll, false)
 	giant := ruleHero("UNIT_E", rarityRare, factionLarge, true)
 	warden := ruleHero("UNIT_C", rarityRare, factionBlue, false, "Warden")
-	_, v := red.judge(squadOf(redHero, dual, every, giant), anySide)
+	_, v := red.judge(squadOf(redHero, dual, every, giant), AnyEventSide)
 	wantViolation(t, "red heroes and a giant", v, "", 0)
-	_, v = red.judge(squadOf(redHero, warden), anySide)
+	_, v = red.judge(squadOf(redHero, warden), AnyEventSide)
 	wantViolation(t, "a blue hero", v, ViolationMember, 1)
 
 	wardens := mustRules(t, rawSquadRules{Members: rawHeroFilter{Groups: []string{"Warden"}}})
 	wardenGiant := ruleHero("UNIT_F", rarityRare, factionLarge, true, "Warden")
-	_, v = wardens.judge(squadOf(warden, wardenGiant), anySide)
+	_, v = wardens.judge(squadOf(warden, wardenGiant), AnyEventSide)
 	wantViolation(t, "wardens", v, "", 0)
-	_, v = wardens.judge(squadOf(warden, giant), anySide)
+	_, v = wardens.judge(squadOf(warden, giant), AnyEventSide)
 	wantViolation(t, "a giant outside the group", v, ViolationMember, 1)
 }
 
@@ -115,13 +115,13 @@ func TestSquadRulesSidesPickTheFirstSideTheWholeSquadFits(t *testing.T) {
 	blue := ruleHero("UNIT_B", rarityEpic, factionBlue, false)
 	dual := ruleHero("UNIT_C", rarityEpic, factionRedBlue, false)
 	giant := ruleHero("UNIT_D", rarityEpic, factionLarge, true)
-	if side, v := wars.judge(squadOf(red, red, dual, giant), anySide); v != nil || side != 0 {
+	if side, v := wars.judge(squadOf(red, red, dual, giant), AnyEventSide); v != nil || side != 0 {
 		t.Errorf("a red squad: side %d, %v", side, v)
 	}
-	if side, v := wars.judge(squadOf(dual, blue, giant), anySide); v != nil || side != 1 {
+	if side, v := wars.judge(squadOf(dual, blue, giant), AnyEventSide); v != nil || side != 1 {
 		t.Errorf("a blue squad: side %d, %v", side, v)
 	}
-	side, v := wars.judge(squadOf(red, blue, red), anySide)
+	side, v := wars.judge(squadOf(red, blue, red), AnyEventSide)
 	wantViolation(t, "a mixed squad", v, ViolationSide, 1)
 	if side != 0 {
 		t.Errorf("a mostly red squad is closest to side %d", side)
