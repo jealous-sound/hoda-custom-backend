@@ -37,7 +37,7 @@ func VoidEventResult(rules *catalog.PvpRules, server *profile.ServerState, cycle
 }
 
 func GrantReward(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, reward catalog.PvpReward,
-	now time.Time,
+	now time.Time, luck SeedSource,
 ) (json.RawMessage, BattleResult, error) {
 	if reward.Gold < 0 || reward.Gems < 0 {
 		return nil, BattleResult{}, &BadRequest{Message: "a grant cannot take gold or gems away"}
@@ -50,7 +50,7 @@ func GrantReward(c *catalog.Catalog, raw json.RawMessage, server *profile.Server
 			return nil, BattleResult{}, &BadRequest{Message: err.Error()}
 		}
 	}
-	p, err := openPlayer(c, raw, server, now)
+	p, err := openPlayer(c, raw, server, now, luck)
 	if err != nil {
 		return nil, BattleResult{}, err
 	}

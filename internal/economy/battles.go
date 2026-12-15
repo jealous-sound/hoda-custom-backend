@@ -11,6 +11,10 @@ const (
 	BattlePvp      = "pvp"
 	BattleNexus    = "nexus"
 	pvpStaminaCost = 1
+
+	mainTutorialCampaignBattles = 8
+	tutorialRestartBattles      = 4
+	tutorialBattleAllowance     = mainTutorialCampaignBattles + tutorialRestartBattles
 )
 
 type BattleStartRequest struct {
@@ -73,6 +77,7 @@ type battleStart struct {
 	changer   *battle.Changer
 	matched   bool
 	squadRule *eventSquadRule
+	tutorial  bool
 }
 
 func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
@@ -119,11 +124,14 @@ func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
 	if _, err := p.catalog.Battle.Run(replay); err != nil {
 		return BattleResult{}, refuse(Unavailable, "%v", err)
 	}
-	if replay.Seed, err = p.battleSeed(request, replay); err != nil {
+	if replay.Seed, start.tutorial, err = p.battleSeed(request, replay); err != nil {
 		return BattleResult{}, err
 	}
 	if err := p.spendForBattle(request, &start); err != nil {
 		return BattleResult{}, err
+	}
+	if start.tutorial {
+		p.server.TutorialBattles++
 	}
 	if start.matched {
 		p.useUpPvpMatch()
@@ -151,6 +159,7 @@ func (p *player) spendForBattle(request BattleStartRequest, start *battleStart) 
 		cost := campaignEnergyCost(node, progress.losses[request.Map*catalog.CampaignMaxNodes+request.Node])
 		if p.tutorialRefillsEnergy(request.Map, cost) {
 			p.account.Energy = p.account.EnergyMax
+			start.tutorial = true
 		}
 		return p.account.spendEnergy(cost)
 	case BattlePvp:
@@ -159,9 +168,13 @@ func (p *player) spendForBattle(request BattleStartRequest, start *battleStart) 
 	return p.commitNexusStep(request, start)
 }
 
+func (p *player) tutorialBattlesLeft() bool {
+	return p.server.TutorialBattles < tutorialBattleAllowance
+}
+
 func (p *player) tutorialRefillsEnergy(mapIndex int, cost int64) bool {
 	finished, _ := tutorialFinished(p.doc)
-	return !finished && mapIndex < tutorialCampaignMaps && p.account.Energy < cost
+	return !finished && p.tutorialBattlesLeft() && mapIndex < tutorialCampaignMaps && p.account.Energy < cost
 }
 
 func (p *player) FinishBattle(request BattleRequest) (BattleResult, error) {

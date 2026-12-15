@@ -145,9 +145,9 @@ reason, and drops them from both ladders on their next read. Use it for accounts
 `POST /admin/players/{id}/reset` with `{"reason"}` keeps the account, its login and guild place but starts the save
 over: the server merges the stored save as a new player's first upload, so level, currencies, heroes beyond the
 starters, gear, runes, campaign, Nexus, PvP and the running event go back to the start while the name, squads and
-settings stay. Look-alike keys are dropped first. The tutorial rewards, scripted packs, paid ladder week and battle
-checks are kept so nothing pays twice. It moves the revision, so a client holding the old one is refused and reloads,
-and answers `{"player_id", "revision"}`.
+settings stay. Look-alike keys are dropped first. The tutorial rewards, scripted packs, free packs already opened, paid
+ladder week and battle checks are kept so nothing pays twice. It moves the revision, so a client holding the old one
+is refused and reloads, and answers `{"player_id", "revision"}`.
 
 ## Monitoring
 
@@ -215,7 +215,7 @@ The wire contract is shared with the client's `source/backend.c`; change both to
 | `GET` | `/v1/players/{id}/pvp/ladder` | `{"players": [{"id", "name", "level", "trophies", "renown_rank", "vault_tier"}], "weekly": {"week", "seconds_left", "rank", "reward": {"week", "rank", "gems"}, "finished": {"week", "rank", "gems", "claimed"}}}`: up to 100 other named players who have fought PvP, most trophies first; the seconds left in the ladder week, the caller's current ladder rank (0 until they have fought PvP) and, when the week that just ended pays them, `finished` with its rank, gems and whether they claimed it. `reward` repeats it only while unclaimed, for v0.34 and v0.35 clients that claim from a popup |
 | `GET` | `/v1/players/{id}/pvp/ladder/{rival}` | that rival's Proving Grounds defence, in the shape of a guild duel opponent (see [Battle replay](#battle-replay)); fight it with `battle_start` and `"duel": "<rival>"` |
 | `GET` | `/v1/players/{id}/pvp/event/ladder/{rival}` | that rival's event defence, the same shape; fight it with `battle_start`, `"duel": "<rival>"` and `"event": true` |
-| `GET` | `/v1/players/{id}/pvp/event/ladder` | `{"cycle", "players": [{"id", "name", "banners", "renown_rank", "vault_tier"}], "results": [{"cycle", "rank"}]}`: up to 250 other named players holding banners in the running event, most banners first, and the final rank of each of the caller's unclaimed finished events. An event rank counts the bots and these players with more banners; a rank below the reward table pays its last tier |
+| `GET` | `/v1/players/{id}/pvp/event/ladder` | `{"cycle", "players": [{"id", "name", "banners", "renown_rank", "vault_tier"}], "results": [{"cycle", "rank"}]}`: up to 250 other named players holding banners in the running event, most banners first, and the final rank of each of the caller's unclaimed finished events. A running event's rank counts the bots and these players with more banners. A finished event's final rank counts the bots and every stored player who finished it with more banners, whatever their squads or name are now, so it is the same whenever it is claimed; a rank below the reward table pays its last tier. A finished event can be claimed until 8 more events have begun |
 | `POST` | `/v1/players/{id}/chat/world/messages` | `{"after", "text"}` posts an optional line and answers `{"messages", "last_message_id"}` |
 
 Player routes need `Authorization: Bearer <token>`. Profile uploads, purchases, refills, actions and guild creation
@@ -237,7 +237,7 @@ sent back unchanged is still accepted. Abuse reports quote stored text and take 
 | `403` | `wrong_password` on an account route |
 | `404` | unknown player; the client creates a new guest |
 | `409` | stale revision; carries the current one. On account routes `login_taken`, `has_login` or `no_login` |
-| `422` | refused: `{"error", "code"}`, plus `revision` and `profile` on economy calls; codes such as `cant_afford`, `inventory_full`, `squad_changed`, `outcome_mismatch` or `maintenance`, and the original `GuildResponseCode` names for guilds |
+| `422` | refused: `{"error", "code"}`, plus `revision` and `profile` on economy calls; codes such as `cant_afford`, `inventory_full`, `already_claimed`, `squad_changed`, `outcome_mismatch` or `maintenance`, and the original `GuildResponseCode` names for guilds |
 | `428` | missing `If-Match` |
 | `426` | client older than `-min-client-version`; never sent to builds without a version tag |
 | `429` | rate limited, with `Retry-After`; limits are in `internal/api/limits.go` |
@@ -252,7 +252,11 @@ count. It is also refused when the merged save cannot be read back as a PvP defe
 list of hero instance lists. Otherwise it is merged: the client's copy is kept, but the server's
 values win for account currencies, levels and timers, store counters, Nexus, campaign, missions, expeditions,
 `timed_quests`, PvP, gear, runes, Renown perks, the Vault, the roster's heroes with their progression, and any tutorial step
-already finished. Anything that grants or spends is an
+already finished. Gear is counted only on heroes in the roster, one entry per hero: an entry for any other instance, or
+a second entry for the same hero, is dropped with its items, uploaded or stored, and a hero the server hands out never
+inherits an entry left at its instance. A rune activates only if the activation (`expire_at` less the rune's duration)
+falls before it left the inventory, and starter runes leave the inventory 30 days after the first upload on the
+server's clock. Anything that grants or spends is an
 action, handled in `internal/economy/actions.go`:
 
 - Battles: `battle_start`, `battle`, `pvp_match`, `pvp_defend`
@@ -266,7 +270,22 @@ action, handled in `internal/economy/actions.go`:
 - Items: `gear_sell`, `gear_prestige`, `rune_prestige`, `rune_craft`
 
 Pack rolls, PvP matches and battle seeds are rolled on the server from random state it never sends, so reloading a
-save cannot predict or reroll them.
+save cannot predict or reroll them. Every purchase, action, operator grant and guild award starts its rolls from fresh
+`crypto/rand` bits mixed into the stored `store_rng`, so the outcomes a player has seen do not predict the next ones.
+
+A pack offered for no gold or gems, such as `free_wisp`, opens once per account in each of its sales: once a year
+for a dated sale, once a rotation for a flash pack and once ever for a pack always on sale. A second open in the same
+sale is refused with `422 already_claimed`, and an operator reset keeps the record. The scripted tutorial packs are
+limited by the tutorial instead.
+
+A Nexus run starts or continues only where the client would offer it. A weekday event (`weekday` in
+`nexus_maps.json`) is open while that weekday is today anywhere from UTC-12 to UTC+14, since the server cannot know
+the player's zone. Events with no weekday and no key rotate as in the client's `NexusEventScheduled`: three at a time,
+moving every `duration` seconds of server time, with 5 minutes of grace after a change; a committed run keeps its event
+after it rotates out. A key event with an `unlock_duration` is open for that long (plus the same grace) after
+`nexus_unlock`; once it lapses, or its weekday ends everywhere, a committed run is expired as in the client and can only
+be reset. Difficulties are not gated, as in the client. `nexus_award` pays only a complete run, the last step won, read
+from the server's own run state; a run lost or left part way is forfeited with `nexus_reset`.
 
 The Proving Grounds ladder pays gems once a week (`ladder_rewards` in `pvp_rules.json`; weeks turn on Monday 00:00
 UTC). The first player request of a new week closes the week that ended: every named player who has fought PvP gets
@@ -302,7 +321,10 @@ before it is added, so results do not depend on the CPU fusing multiply-adds.
 1. `battle_start` sends the squad, its active runes, the enemy and the game changer. The server checks them against its
    own state and data, refusing a mismatch with `squad_changed` or `opponent_changed`. It then spends the energy or
    stamina and answers `{"battle_id", "seed"}`. PvP opponents come only from `pvp_match`. While the tutorial runs, its
-   first two campaign maps refill energy that runs short; no other battle does.
+   first two campaign maps refill energy that runs short, and a `tutorial_outcome` of `victory` or `defeat` picks a
+   seed with that result; no other battle does either. The server counts those battles and allows the 8 the client's
+   main tutorial fights plus 4 for restarts; past that a `tutorial_outcome` gets an ordinary seed and nothing refills.
+   The count starts over with a reset.
 2. `battle` replays the battle and pays the server's result. If the client's claim differs, the battle still settles
    on the replay and the answer is `422 outcome_mismatch`. A battle that is never finished settles at the next
    `battle_start`, which checks its squad against the heroes as they stood before that settlement: the client has not
@@ -312,8 +334,9 @@ A duel opponent, a guildmate from `guild/members/{member}/duel` or a ladder riva
 read from their stored profile. An event duel (`"event": true`) meets the first squad; any other duel, and every bot
 defence, meets the second squad, or the first while the second fields no hero. A player whose first and second
 squads field no hero of their roster is left off the Proving Grounds ladder and its weekly ranks, and one whose
-first squad fields none is left off the event ladder and out of its ranks, so nobody listed is out of reach. The answer is
-`{"id", "name", "level", "trophies", "renown_rank", "vault_tier", "units", "runes", "hero_builds": true}`. Each unit
+first squad fields none is left off the event ladder and out of the running event's ranks, so nobody listed is out of
+reach. The answer is `{"id", "name", "level", "trophies", "renown_rank", "vault_tier", "units", "runes",
+"hero_builds": true}`. Each unit
 carries `consume_xp`, `ascended`, five `gear` slots (an item counts once per hero) and its `fortify` children beside
 `slot`, `id`, `tier` and `level`, in the shape of a replay unit. The client sends that squad back as the `enemy` of
 `battle_start` with `"hero_builds": true`, and the replay then builds the enemy heroes like the attacker's: ascension,
@@ -327,7 +350,9 @@ colour and pass a faction rule) and `sides` (every hero from one side, against a
 such an event field only pool squads the rule allows, including the `events_only` squads the client's builder adds
 for thin pools. `pvp_match` takes the squad's `side` (0 when the event has none) and stores it on the match;
 `battle_start` refuses a squad that breaks the event's rule or fits another side with `422 squad_not_allowed`, before
-any stamina is spent and without using up the match. The client checks the same rule before it sends anything.
+any stamina is spent and without using up the match. An event duel has no match and takes no side from the client: its
+squad must keep the running event's rule and fit one side whole, as the client judges it. The client checks the same
+rule before it sends anything.
 
 PvP battles replay under the PvP rules (`stat_budget.json` and `stat_budget_heroes.json`) while `battle.stat_budget`
 in `pvp_rules.json` is on, as it ships. `scale_stats` in `stat_budget.json` picks the mode. Off, as it ships, heroes

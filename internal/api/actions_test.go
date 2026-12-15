@@ -2,9 +2,12 @@ package api
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 const shopProfile = `{"version":9,"account":{"level":3,"experience":10,"energy":5,"energy_max":30,` +
@@ -106,6 +109,34 @@ func TestRefusedPurchaseExplainsWhy(t *testing.T) {
 	}
 	response, body = h.do("POST", "/v1/players/local/store/purchases", token, "1", `{"pack":"recruit"}`)
 	expectStatus(t, response, body, http.StatusBadRequest)
+}
+
+func TestASecondFreeWispOfOneSaleIsRefusedAsAlreadyClaimed(t *testing.T) {
+	h := newHarness(t)
+	*h.now = time.Date(2027, time.January, 3, 12, 0, 0, 0, time.UTC)
+	token := h.shopPlayer()
+	free := `{"request_id":"free-wisp-%d","pack":"free_wisp","currency":"gold","price":0}`
+	response, body := h.do("POST", "/v1/players/local/store/purchases", token, "1", fmt.Sprintf(free, 1))
+	expectStatus(t, response, body, http.StatusOK)
+	response, body = h.do("POST", "/v1/players/local/store/purchases", token, "2", fmt.Sprintf(free, 2))
+	expectStatus(t, response, body, http.StatusUnprocessableEntity)
+	if !strings.Contains(body, `"code":"already_claimed"`) {
+		t.Fatalf("a second free wisp: %s", body)
+	}
+}
+
+func TestPurchasesAndActionsRollFromTheServersFreshLuck(t *testing.T) {
+	var draws atomic.Int32
+	h := newHarnessWith(t, Config{OpenUnregistered: true, Luck: func() (uint32, error) {
+		return uint32(draws.Add(1)), nil
+	}})
+	token := h.shopPlayer()
+	response, body := h.do("POST", "/v1/players/local/store/purchases", token, "1", recruitPurchase)
+	expectStatus(t, response, body, http.StatusOK)
+	h.do("POST", "/v1/players/local/actions", token, "2", `{"request_id":"claim-vault-1","action":"vault_claim"}`)
+	if drawn := draws.Load(); drawn != 2 {
+		t.Fatalf("a purchase and an action drew fresh luck %d times, want 2", drawn)
+	}
 }
 
 func TestUploadKeepsServerOwnedFields(t *testing.T) {

@@ -2,6 +2,8 @@ package economy
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -131,10 +133,22 @@ func campaignStart(t *testing.T, mapIndex, node int) BattleStartRequest {
 	return BattleStartRequest{Mode: BattleCampaign, Map: mapIndex, Node: node, Squad: fixtureSquad(), Enemy: enemy}
 }
 
+func rotatingNexusEvent(t *testing.T) int {
+	t.Helper()
+	c := mustCatalog(t)
+	for index := range c.Nexus {
+		if c.Nexus[index].Rotates() && c.NexusRotationShows(index, ruleNow) {
+			return index
+		}
+	}
+	t.Fatal("no Nexus event is in the rotation at ruleNow")
+	return 0
+}
+
 func nexusStart(t *testing.T, step int) BattleStartRequest {
 	t.Helper()
 	c := mustCatalog(t)
-	event := &c.Nexus[0]
+	event := &c.Nexus[rotatingNexusEvent(t)]
 	enemy, changer, err := nexusEnemy(c, event, &event.Difficulties[0], step)
 	if err != nil {
 		t.Fatal(err)
@@ -147,7 +161,7 @@ func matchOpponent(t *testing.T, raw json.RawMessage, server *profile.ServerStat
 ) (json.RawMessage, profile.PvpMatch) {
 	t.Helper()
 	next, result, err := ActWith(mustCatalog(t), raw, server, ActionPvpMatch, encodeBody(t, request), ruleNow,
-		Env{Seeds: fixedSeed(roll)})
+		Env{Luck: steadyLuck, Seeds: fixedSeed(roll)})
 	if err != nil {
 		t.Fatalf("pvp_match: %v", err)
 	}
@@ -216,14 +230,14 @@ func startBattle(t *testing.T, raw json.RawMessage, server *profile.ServerState,
 ) (json.RawMessage, BattleResult, error) {
 	t.Helper()
 	return ActWith(mustCatalog(t), raw, server, ActionBattleStart, encodeBody(t, request), ruleNow,
-		Env{Seeds: fixedSeed(seed)})
+		Env{Luck: steadyLuck, Seeds: fixedSeed(seed)})
 }
 
 func finishBattle(t *testing.T, raw json.RawMessage, server *profile.ServerState, claim BattleRequest) (
 	json.RawMessage, BattleResult, error,
 ) {
 	t.Helper()
-	return ActWith(mustCatalog(t), raw, server, ActionBattle, encodeBody(t, claim), ruleNow, Env{})
+	return ActWith(mustCatalog(t), raw, server, ActionBattle, encodeBody(t, claim), ruleNow, Env{Luck: steadyLuck})
 }
 
 func fight(t *testing.T, raw json.RawMessage, server *profile.ServerState, request BattleStartRequest, won bool) (
@@ -546,6 +560,93 @@ func TestTutorialBattlesGetTheScriptedOutcome(t *testing.T) {
 	}
 }
 
+func tutorialOnClearedMaps(t *testing.T, energy int) json.RawMessage {
+	t.Helper()
+	c := mustCatalog(t)
+	return gameProfile(t, func(doc map[string]any) {
+		doc["tutorial"] = map[string]any{"complete": false, "consume_complete": false}
+		section(doc, "account")["energy"] = energy
+		completions := section(doc, "campaign")["completions"].([]any)
+		for m := range tutorialCampaignMaps {
+			for node := range c.Campaign[m].Nodes {
+				completions[m].([]any)[node] = 1
+			}
+		}
+	})
+}
+
+func TestAnUnfinishedTutorialScriptsOnlyAsManyBattlesAsTheTutorialPlays(t *testing.T) {
+	c := mustCatalog(t)
+	request := squadFor(campaignStart(t, 0, 0), false)
+	request.TutorialOutcome = TutorialVictory
+	losing := seedBeforeFlip(t, request, true)
+	drained := tutorialOnClearedMaps(t, 0)
+	server := &profile.ServerState{}
+	for played := 1; played <= tutorialBattleAllowance; played++ {
+		_, result, err := startBattle(t, drained, server, request, losing)
+		if err != nil {
+			t.Fatalf("tutorial battle %d: %v", played, err)
+		}
+		if outcome, _ := c.Battle.Run(replayOf(t, request, result.Seed)); !outcome.Won {
+			t.Errorf("tutorial battle %d got seed %d, which loses", played, result.Seed)
+		}
+		if server.TutorialBattles != int64(played) {
+			t.Fatalf("after %d tutorial battles the server counted %d", played, server.TutorialBattles)
+		}
+	}
+	if _, _, err := startBattle(t, drained, server, request, losing); refusalCode(err) != CantAfford {
+		t.Errorf("energy was refilled after %d tutorial battles: %v", tutorialBattleAllowance, err)
+	}
+	_, result, err := startBattle(t, tutorialOnClearedMaps(t, 99), server, request, losing)
+	if err != nil || result.Seed != losing || server.TutorialBattles != tutorialBattleAllowance {
+		t.Errorf("after %d tutorial battles: seed %d (the drawn seed %d), %d counted, %v", tutorialBattleAllowance,
+			result.Seed, losing, server.TutorialBattles, err)
+	}
+}
+
+func TestTheTutorialBattleAllowanceCoversTheClientTutorial(t *testing.T) {
+	client := filepath.Join("..", "..", "..", "hoda-custom-client")
+	if dir := os.Getenv("HOD_CLIENT_DIR"); dir != "" {
+		client = dir
+	}
+	raw, err := os.ReadFile(filepath.Join(client, "data", "ftue_script.json"))
+	if err != nil {
+		t.Skipf("no client checkout at %s", client)
+	}
+	var script struct {
+		Funnels struct {
+			Main []struct {
+				Highlight string `json:"highlight"`
+			} `json:"main"`
+		} `json:"funnels"`
+	}
+	if err := json.Unmarshal(raw, &script); err != nil {
+		t.Fatal(err)
+	}
+	fights := 0
+	for _, step := range script.Funnels.Main {
+		if step.Highlight == "BattleMatchmakingScreen_FightButton" {
+			fights++
+		}
+	}
+	if fights != mainTutorialCampaignBattles {
+		t.Errorf("the client's main tutorial fights %d campaign battles, the server allows for %d", fights,
+			mainTutorialCampaignBattles)
+	}
+}
+
+func TestAResetStartsTheTutorialBattleCountOver(t *testing.T) {
+	record := profile.Record{
+		Profile: gameProfile(t, nil), Revision: 4, Server: profile.ServerState{TutorialBattles: tutorialBattleAllowance},
+	}
+	if err := ResetProgress(mustCatalog(t), &record, ruleNow); err != nil {
+		t.Fatal(err)
+	}
+	if record.Server.TutorialBattles != 0 {
+		t.Errorf("%d tutorial battles survived the reset", record.Server.TutorialBattles)
+	}
+}
+
 func TestPvpBattleFightsTheOpponentTheServerMatched(t *testing.T) {
 	c := mustCatalog(t)
 	raw, squad := veteranProfile(t)
@@ -598,7 +699,7 @@ func TestPvpBattlesReplayUnderTheStatBudgetOnlyWhenTheRuleIsOn(t *testing.T) {
 	server := &profile.ServerState{StoreRNG: 3}
 	request := pvpMatched(t, raw, server, false, 42)
 	if _, _, err := ActWith(budgeted, raw, server, ActionBattleStart, encodeBody(t, request), ruleNow,
-		Env{Seeds: fixedSeed(1)}); err != nil {
+		Env{Luck: steadyLuck, Seeds: fixedSeed(1)}); err != nil {
 		t.Fatal(err)
 	}
 	if !server.Battle.Replay.StatBudget {
@@ -620,7 +721,7 @@ func TestPvpBattlesReplayUnderTheStatBudgetOnlyWhenTheRuleIsOn(t *testing.T) {
 
 	campaign := &profile.ServerState{}
 	if _, _, err := ActWith(budgeted, raw, campaign, ActionBattleStart, encodeBody(t, campaignStart(t, 0, 0)),
-		ruleNow, Env{Seeds: fixedSeed(1)}); err != nil {
+		ruleNow, Env{Luck: steadyLuck, Seeds: fixedSeed(1)}); err != nil {
 		t.Fatal(err)
 	}
 	if campaign.Battle.Replay.StatBudget {
@@ -633,7 +734,8 @@ func TestPvpBattlesReplayUnderTheStatBudgetOnlyWhenTheRuleIsOn(t *testing.T) {
 	}
 	ladder := &profile.ServerState{StoreRNG: 3}
 	if _, _, err := ActWith(shipped, raw, ladder, ActionBattleStart,
-		encodeBody(t, pvpMatched(t, raw, ladder, false, 42)), ruleNow, Env{Seeds: fixedSeed(1)}); err != nil {
+		encodeBody(t, pvpMatched(t, raw, ladder, false, 42)), ruleNow,
+		Env{Luck: steadyLuck, Seeds: fixedSeed(1)}); err != nil {
 		t.Fatal(err)
 	}
 	if ladder.Battle.Replay.StatBudget != shipped.Battle.PvpStatBudget() {
@@ -690,12 +792,13 @@ func TestAFullSquadOfLowLevelHeroesWinsALevelledLadderBattleAndIsPaid(t *testing
 		t.Fatal("a full squad never wins a levelled ladder battle")
 	}
 	started, start, err := ActWith(levelled, raw, server, ActionBattleStart, encodeBody(t, request), ruleNow,
-		Env{Seeds: fixedSeed(seed)})
+		Env{Luck: steadyLuck, Seeds: fixedSeed(seed)})
 	if err != nil {
 		t.Fatal(err)
 	}
 	claim := BattleRequest{BattleID: start.BattleID, Won: true, CritGold: battle.CritGoldFor(won.Crits)}
-	_, result, err := ActWith(levelled, started, server, ActionBattle, encodeBody(t, claim), ruleNow, Env{})
+	_, result, err := ActWith(levelled, started, server, ActionBattle, encodeBody(t, claim), ruleNow,
+		Env{Luck: steadyLuck})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -716,7 +819,7 @@ func TestPvpMatchesStandUntilFoughtOrSkipped(t *testing.T) {
 	}
 	later := ruleNow.Add(5 * time.Hour)
 	if _, _, err := ActWith(c, raw, server, ActionBattleStart, encodeBody(t, pvpStartFor(t, again)), later,
-		Env{Seeds: fixedSeed(1)}); err != nil {
+		Env{Luck: steadyLuck, Seeds: fixedSeed(1)}); err != nil {
 		t.Errorf("a match fought five hours later: %v", err)
 	}
 
@@ -743,7 +846,8 @@ func TestPvpMatchesStandUntilFoughtOrSkipped(t *testing.T) {
 		t.Errorf("an upload reset the nexts: %v", err)
 	}
 	tomorrow := ruleNow.Add(24 * time.Hour)
-	if _, _, err := ActWith(c, next, skipping, ActionPvpMatch, []byte(`{"next":true}`), tomorrow, Env{}); err != nil {
+	if _, _, err := ActWith(c, next, skipping, ActionPvpMatch, []byte(`{"next":true}`), tomorrow,
+		Env{Luck: steadyLuck}); err != nil {
 		t.Errorf("a next on the next day: %v", err)
 	}
 }
@@ -774,7 +878,7 @@ func TestPvpEventMatchmakingReadsTheServersBannersAndClock(t *testing.T) {
 	}
 	ended := ruleNow.Add(time.Duration(c.Pvp.Events.DurationSeconds) * time.Second)
 	if _, _, err := ActWith(c, raw, server, ActionBattleStart, encodeBody(t, pvpStartFor(t, match)), ended,
-		Env{Seeds: fixedSeed(1)}); refusalCode(err) != OpponentChanged {
+		Env{Luck: steadyLuck, Seeds: fixedSeed(1)}); refusalCode(err) != OpponentChanged {
 		t.Errorf("an event match fought after its event ended: %v", err)
 	}
 }
@@ -866,7 +970,7 @@ func TestRealRivalsAheadLowerTheRankAnEventPays(t *testing.T) {
 		t.Helper()
 		server := &profile.ServerState{StoreRNG: 3, PvpResults: []profile.PvpEventResult{finished}}
 		_, result, err := ActWith(c, raw, server, ActionPvpEventClaim, []byte(`{"cycle":`+itoa(cycle)+`}`), ruleNow,
-			Env{Rivals: rivals})
+			Env{Luck: steadyLuck, Rivals: rivals})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -906,8 +1010,8 @@ func strongerProfile(t *testing.T) (json.RawMessage, battle.Side) {
 
 func TestNexusRunEscrowsAndAwards(t *testing.T) {
 	c := mustCatalog(t)
-	difficulty := c.Nexus[0].Difficulties[0]
-	raw, squad := strongerProfile(t)
+	difficulty := c.Nexus[rotatingNexusEvent(t)].Difficulties[0]
+	raw, squad := veteranProfile(t)
 	server := &profile.ServerState{StoreRNG: 3}
 	request := nexusStart(t, 1)
 	request.Squad = squad
@@ -921,9 +1025,22 @@ func TestNexusRunEscrowsAndAwards(t *testing.T) {
 	if _, _, err := startBattle(t, reencode(t, doc), server, request, 1); refusalCode(err) != Unavailable {
 		t.Errorf("replayed step: %v", err)
 	}
+	if _, _, err := act(t, reencode(t, doc), server, ActionNexusAward, `{}`); refusalCode(err) != Unavailable {
+		t.Errorf("a run cashed out after step 1 of %d: %v", len(difficulty.Nodes), err)
+	}
+	for step := 2; step <= len(difficulty.Nodes); step++ {
+		request = nexusStart(t, step)
+		request.Squad = squadFrom(t, doc, squad)
+		doc, result, _ = fight(t, reencode(t, doc), server, request, true)
+		wantEscrow += float64(result.Gold)
+	}
+	escrowedHeroes := 0
+	for _, count := range section(doc, "nexus", "run")["escrow_units"].([]any) {
+		escrowedHeroes += int(count.(float64))
+	}
 	awarded, result := mustAct(t, reencode(t, doc), server, ActionNexusAward, `{}`)
 	if number(t, awarded, "account", "gold") != 1000+wantEscrow ||
-		section(awarded, "nexus", "run")["committed"] != false || len(result.Granted.Heroes) != 1 {
+		section(awarded, "nexus", "run")["committed"] != false || len(result.Granted.Heroes) != escrowedHeroes {
 		t.Errorf("award = %+v account = %v", result, awarded["account"])
 	}
 }
@@ -934,7 +1051,7 @@ func TestNexusLossNeedsAPotionToContinue(t *testing.T) {
 	server := &profile.ServerState{StoreRNG: 3}
 	request := nexusStart(t, 1)
 	lost, _, _ := fight(t, raw, server, request, false)
-	if c.Nexus[0].Difficulties[0].PotionCost == 0 || section(lost, "nexus", "run")["reset"] != true {
+	if c.Nexus[rotatingNexusEvent(t)].Difficulties[0].PotionCost == 0 || section(lost, "nexus", "run")["reset"] != true {
 		t.Skip("first difficulty costs no potion")
 	}
 	if _, _, err := startBattle(t, reencode(t, lost), server, request, 1); refusalCode(err) != Unavailable {
@@ -982,7 +1099,7 @@ func nexusEnergyAfterStart(t *testing.T, doc map[string]any, request BattleStart
 }
 
 func TestNexusEnergyPaysToEnterTheMapOnly(t *testing.T) {
-	cost := float64(mustCatalog(t).Nexus[0].Difficulties[0].EnergyCost)
+	cost := float64(mustCatalog(t).Nexus[rotatingNexusEvent(t)].Difficulties[0].EnergyCost)
 	raw, squad := veteranProfile(t)
 	entering := asMap(t, raw)
 	section(entering, "account")["energy"] = cost

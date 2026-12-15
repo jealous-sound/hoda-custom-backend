@@ -17,7 +17,8 @@ const (
 
 func rolledChallengeDrop(t *testing.T, edit func(doc map[string]any), mapID string, seed uint32) (*player, uint32) {
 	t.Helper()
-	p, err := openPlayer(mustCatalog(t), gameProfile(t, edit), &profile.ServerState{StoreRNG: seed}, ruleNow)
+	p, err := openPlayer(mustCatalog(t), gameProfile(t, edit), &profile.ServerState{StoreRNG: seed}, ruleNow,
+		steadyLuck)
 	if err != nil {
 		t.Fatal(err)
 	}

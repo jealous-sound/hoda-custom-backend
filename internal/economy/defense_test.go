@@ -67,12 +67,13 @@ func duel(t *testing.T, raw json.RawMessage, server *profile.ServerState, reques
 	request.Enemy.Units = []battle.Unit{rival}
 	seed, outcome := seedFor(t, request, won)
 	started, start, err := ActWith(mustCatalog(t), raw, server, ActionBattleStart, encodeBody(t, request), at,
-		Env{Duels: rivalDuels(rival), Seeds: fixedSeed(seed)})
+		Env{Luck: steadyLuck, Duels: rivalDuels(rival), Seeds: fixedSeed(seed)})
 	if err != nil {
 		t.Fatalf("battle_start: %v", err)
 	}
 	claim := BattleRequest{BattleID: start.BattleID, Won: outcome.Won, CritGold: battle.CritGoldFor(outcome.Crits)}
-	finished, result, err := ActWith(mustCatalog(t), started, server, ActionBattle, encodeBody(t, claim), at, Env{})
+	finished, result, err := ActWith(mustCatalog(t), started, server, ActionBattle, encodeBody(t, claim), at,
+		Env{Luck: steadyLuck})
 	if err != nil {
 		t.Fatalf("battle: %v", err)
 	}
@@ -214,7 +215,7 @@ func TestTheSamePlayerCanBeAttackedOncePerDay(t *testing.T) {
 	again.Squad = squadOf(t, asMap(t, finished))
 	cooling := ruleNow.Add(pvpRepeatAttackSeconds*time.Second - time.Second)
 	_, _, err := ActWith(mustCatalog(t), finished, server, ActionBattleStart, encodeBody(t, again), cooling,
-		Env{Duels: rivalDuels(weakRival), Seeds: fixedSeed(1)})
+		Env{Luck: steadyLuck, Duels: rivalDuels(weakRival), Seeds: fixedSeed(1)})
 	if refusalCode(err) != AttackCooldown {
 		t.Fatalf("attacked the same player again within a day: %v", err)
 	}

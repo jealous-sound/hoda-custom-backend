@@ -43,6 +43,7 @@ type Server struct {
 	limiters              limiters
 	ownerNetworks         *ownerNetworks
 	battleSeeds           economy.SeedSource
+	luck                  economy.SeedSource
 	clientUpdates         ClientUpdates
 	maintenance           *maintenance.Schedule
 	adminToken            string
@@ -53,7 +54,8 @@ type Server struct {
 	dataDir               string
 	dataUsage             measuredDataUsage
 	storedPlayers         storedPlayers
-	rankedPlayers         rankedPlayers
+	rankedPlayers         summaryCache
+	storedSummaries       summaryCache
 	ladderWeeks           *ladder.Weeks
 	webOrigins            map[string]bool
 }
@@ -63,6 +65,7 @@ type Config struct {
 	TrustCloudflareHeader bool
 	Limits                Limits
 	BattleSeeds           economy.SeedSource
+	Luck                  economy.SeedSource
 	ClientUpdates         ClientUpdates
 	Maintenance           *maintenance.Schedule
 	AdminToken            string
@@ -83,11 +86,14 @@ func NewServer(
 	if config.LadderWeeks == nil {
 		config.LadderWeeks = ladder.InMemory()
 	}
+	if config.Luck == nil {
+		config.Luck = economy.FreshLuck
+	}
 	return &Server{
 		accounts: accounts, profiles: profiles, sessions: sessions, catalog: shopCatalog, guilds: guilds,
 		reports: reports, now: now, log: log, openUnregistered: config.OpenUnregistered,
 		trustCloudflareHeader: config.TrustCloudflareHeader,
-		limiters:              newLimiters(config.Limits, now), battleSeeds: config.BattleSeeds,
+		limiters:              newLimiters(config.Limits, now), battleSeeds: config.BattleSeeds, luck: config.Luck,
 		ownerNetworks: newOwnerNetworks(),
 		clientUpdates: config.ClientUpdates, maintenance: config.Maintenance, adminToken: config.AdminToken,
 		activity: config.Activity, traffic: traffic.NewRecorder(now), started: now(), revision: config.Revision,

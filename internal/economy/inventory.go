@@ -2,6 +2,7 @@ package economy
 
 import (
 	"encoding/json"
+	"slices"
 	"strconv"
 	"time"
 
@@ -9,6 +10,7 @@ import (
 )
 
 type rosterWriter struct {
+	doc          document
 	roster       document
 	additions    []any
 	starterCount int
@@ -51,7 +53,9 @@ func newRosterWriter(doc document) (*rosterWriter, error) {
 			}
 		}
 	}
-	return &rosterWriter{roster: roster, additions: additions, starterCount: starterCount, nextID: next}, nil
+	return &rosterWriter{
+		doc: doc, roster: roster, additions: additions, starterCount: starterCount, nextID: next,
+	}, nil
 }
 
 func ownedHeroes(c *catalog.Catalog, doc document) map[int]bool {
@@ -85,6 +89,7 @@ func (r *rosterWriter) add(hero catalog.Hero) int64 {
 func (r *rosterWriter) addEntry(hero catalog.Hero) (int64, map[string]any) {
 	id := r.nextID
 	r.nextID++
+	dropGearLeftAt(r.doc, id)
 	entry := map[string]any{
 		"id":          hero.ID,
 		"instance_id": json.Number(strconv.FormatInt(id, 10)),
@@ -96,6 +101,22 @@ func (r *rosterWriter) addEntry(hero catalog.Hero) (int64, map[string]any) {
 	}
 	r.additions = append(r.additions, entry)
 	return id, entry
+}
+
+func dropGearLeftAt(doc document, instance int64) {
+	gear, ok := doc.optionalSection("gear")
+	if !ok {
+		return
+	}
+	heroes, err := gear.array("heroes")
+	if err != nil || len(heroes) == 0 {
+		return
+	}
+	gear["heroes"] = slices.DeleteFunc(slices.Clone(heroes), func(entry any) bool {
+		object, _ := entry.(map[string]any)
+		id, err := numberValue(object["instance_id"], "instance_id")
+		return err == nil && id == instance
+	})
 }
 
 func (r *rosterWriter) store() {

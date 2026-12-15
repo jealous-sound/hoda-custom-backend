@@ -438,7 +438,7 @@ func TestRenownGoldPerkJoinsTheRuneGoldBonusInOnePercentage(t *testing.T) {
 				item.(map[string]any)["expire_at"] = ruleNow.Unix() + 600
 			}
 		})
-	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow)
+	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow, steadyLuck)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -476,7 +476,7 @@ func TestARuneInSeveralSlotsPaysItsBonusOnce(t *testing.T) {
 			item.(map[string]any)["expire_at"] = ruleNow.Unix() + 600
 		}
 	})
-	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow)
+	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow, steadyLuck)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -511,7 +511,7 @@ func contractWinDrops(seed uint32, voucherKinds, voucherPerkPct, keyPerkPct int)
 
 func rolledWinDrops(t *testing.T, c *catalog.Catalog, raw json.RawMessage, seed uint32) (winDrops, []int64) {
 	t.Helper()
-	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: seed}, ruleNow)
+	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: seed}, ruleNow, steadyLuck)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -697,7 +697,7 @@ func TestANexusWinRollsTheKeyBeforeTheHeroReward(t *testing.T) {
 	c := mustCatalog(t)
 	const perkRank = 5
 	keyPerk := c.Renown.PerkValue(catalog.RenownKeyPct, perkRank)
-	rewards := c.Nexus[0].Difficulties[0].Nodes[0].RewardRarity
+	rewards := c.Nexus[rotatingNexusEvent(t)].Difficulties[0].Nodes[0].RewardRarity
 	_, squad := strongerProfile(t)
 	raw := edited(t, withEarnedRenown(t, map[string]any{catalog.RenownKeyPct: perkRank}), func(doc map[string]any) {
 		section(doc, "account")["energy"] = 99

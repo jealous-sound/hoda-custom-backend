@@ -3,8 +3,10 @@ package catalog
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -66,6 +68,21 @@ func TestSchedulesUseUTCAndWrapTheYear(t *testing.T) {
 	off, _ := time.Parse("2006-01-02", "2027-01-16")
 	if c.PackOnSale(wintersend, off) {
 		t.Error("wintersend should be off sale on 2027-01-16")
+	}
+}
+
+func TestASaleOverNewYearIsOneSaleWindow(t *testing.T) {
+	c := mustDefault(t)
+	wintersend, _ := c.Pack("wintersend")
+	window := func(day string) int64 {
+		at, _ := time.Parse("2006-01-02", day)
+		return c.SaleWindow(wintersend, at)
+	}
+	if window("2026-12-20") != window("2027-01-10") {
+		t.Error("the wintersend sale running over new year counts as two sales")
+	}
+	if window("2027-01-10") == window("2027-12-11") {
+		t.Error("next winter's wintersend sale counts as this winter's")
 	}
 }
 
@@ -444,5 +461,45 @@ func TestLadderBracketsMustTileTheRanksFromFirstPlace(t *testing.T) {
 	}
 	if err := (&PvpLadderRewards{Brackets: []PvpLadderBracket{{First: 1, Last: 50, Gems: 150}}}).check(); err == nil {
 		t.Error("rewards without a period were accepted")
+	}
+}
+
+func TestTheNexusRotationShowsThreeEventsAtATimeAsTheClientDoes(t *testing.T) {
+	c := mustDefault(t)
+	const rotationWindowStart = 1_899_676_800
+	for at, want := range map[int64][]string{
+		rotationWindowStart:          {"EnemiesOfTevinter", "Maric", "MaskedMayhem"},
+		rotationWindowStart + 259199: {"EnemiesOfTevinter", "Maric", "MaskedMayhem"},
+		rotationWindowStart + 259200: {"SkyHorror", "Tallis", "WinterWardenland"},
+	} {
+		var shown []string
+		for index, event := range c.Nexus {
+			if event.Rotates() && c.NexusRotationShows(index, time.Unix(at, 0)) {
+				shown = append(shown, event.ID)
+			}
+		}
+		if !slices.Equal(shown, want) {
+			t.Errorf("at %d the rotation shows %v, want %v", at, shown, want)
+		}
+	}
+	for index, event := range c.Nexus {
+		if !event.Rotates() && !c.NexusRotationShows(index, time.Unix(rotationWindowStart, 0)) {
+			t.Errorf("%s is held on a weekday or for a key, so it never rotates out", event.ID)
+		}
+	}
+}
+
+func TestTheNexusRotationShowsAsManyEventsAsTheClient(t *testing.T) {
+	client := filepath.Join("..", "..", "..", "hoda-custom-client")
+	if dir := os.Getenv("HOD_CLIENT_DIR"); dir != "" {
+		client = dir
+	}
+	source, err := os.ReadFile(filepath.Join(client, "source", "nexus.c"))
+	if err != nil {
+		t.Skipf("no client checkout at %s", client)
+	}
+	want := fmt.Sprintf("#define NEXUS_ROTATION_VISIBLE_EVENTS %d\n", NexusRotationVisibleEvents)
+	if !bytes.Contains(source, []byte(want)) {
+		t.Errorf("the client's nexus.c does not define %q", strings.TrimSpace(want))
 	}
 }

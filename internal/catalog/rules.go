@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"time"
 )
 
 const (
@@ -14,6 +15,9 @@ const (
 	NexusMaxNodes           = 8
 	NexusKeyCount           = 4
 	NexusKeyFirstID         = 2001
+	nexusEveryWeekday       = 0
+	nexusSunday             = 7
+	daysPerWeek             = 7
 	offlineMasteryGems      = 1
 	gearRarityCount         = 6
 	runeGoldBuff            = "gold"
@@ -82,7 +86,19 @@ type NexusEvent struct {
 	UnlockKeyQty   int
 	RewardFactions Faction
 	RewardsWisps   bool
+	Weekly         bool
+	Weekday        time.Weekday
+	Duration       time.Duration
+	UnlockDuration time.Duration
 	Difficulties   []NexusDifficulty
+}
+
+func (e *NexusEvent) TimeGated() bool {
+	return e.UnlockDuration > 0
+}
+
+func (e *NexusEvent) Rotates() bool {
+	return !e.Weekly && e.UnlockKey == 0
 }
 
 type PvpRules struct {
@@ -298,13 +314,16 @@ type rawCampaignMap struct {
 }
 
 type rawNexusEvent struct {
-	ID            string `json:"id"`
-	MaxRuns       int    `json:"max_runs"`
-	UnlockKey     int    `json:"unlock_key"`
-	UnlockKeyQty  int    `json:"unlock_key_qty"`
-	RewardFaction string `json:"reward_faction"`
-	RewardPool    string `json:"reward_pool"`
-	Difficulties  []struct {
+	ID             string `json:"id"`
+	MaxRuns        int    `json:"max_runs"`
+	UnlockKey      int    `json:"unlock_key"`
+	UnlockKeyQty   int    `json:"unlock_key_qty"`
+	RewardFaction  string `json:"reward_faction"`
+	RewardPool     string `json:"reward_pool"`
+	Weekday        int    `json:"weekday"`
+	Duration       int64  `json:"duration"`
+	UnlockDuration int64  `json:"unlock_duration"`
+	Difficulties   []struct {
 		ID         string `json:"id"`
 		EnergyCost int    `json:"energy_cost"`
 		PotionCost int    `json:"potion_cost"`
@@ -505,7 +524,17 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 		return fmt.Errorf("nexus has %d events, want 1-%d", len(events), NexusMaxEvents)
 	}
 	for _, raw := range events {
-		event := NexusEvent{ID: raw.ID, MaxRuns: raw.MaxRuns, UnlockKey: raw.UnlockKey, UnlockKeyQty: raw.UnlockKeyQty}
+		event := NexusEvent{
+			ID: raw.ID, MaxRuns: raw.MaxRuns, UnlockKey: raw.UnlockKey, UnlockKeyQty: raw.UnlockKeyQty,
+			Duration:       time.Duration(raw.Duration) * time.Second,
+			UnlockDuration: time.Duration(raw.UnlockDuration) * time.Second,
+		}
+		if raw.Weekday < nexusEveryWeekday || raw.Weekday > nexusSunday || raw.Duration < 0 || raw.UnlockDuration < 0 {
+			return fmt.Errorf("nexus %s is held on weekday %d for %ds, unlocked for %ds", raw.ID, raw.Weekday,
+				raw.Duration, raw.UnlockDuration)
+		}
+		event.Weekly = raw.Weekday != nexusEveryWeekday
+		event.Weekday = time.Weekday(raw.Weekday % daysPerWeek)
 		if raw.RewardFaction != "" {
 			faction, known := factionNames[raw.RewardFaction]
 			if !known {

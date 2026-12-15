@@ -1,10 +1,7 @@
 package economy
 
 import (
-	"crypto/rand"
-	"encoding/binary"
 	"encoding/json"
-	"fmt"
 	"math"
 	"time"
 
@@ -39,7 +36,13 @@ type player struct {
 	fighters []int64
 }
 
-func openPlayer(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, now time.Time) (*player, error) {
+func openPlayer(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, now time.Time,
+	luck SeedSource,
+) (*player, error) {
+	luckyStream, err := luckyRng(server.StoreRNG, luck)
+	if err != nil {
+		return nil, err
+	}
 	doc, err := parseDocument(raw)
 	if err != nil {
 		return nil, refuse(BadProfile, "%v", err)
@@ -53,16 +56,8 @@ func openPlayer(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerS
 	}
 	p := &player{
 		catalog: c, doc: doc, account: a, server: server, now: now, duels: noDuels{}, rivals: noRivals{},
-		ladder: noLadder{}, seeds: RandomSeeds,
+		ladder: noLadder{}, seeds: RandomSeeds, rng: luckyStream,
 		granted: Granted{Heroes: []GrantedHero{}, Runes: []string{}, Gear: []string{}},
-	}
-	p.rng.state = server.StoreRNG
-	for p.rng.state == 0 {
-		var bytes [4]byte
-		if _, err := rand.Read(bytes[:]); err != nil {
-			return nil, fmt.Errorf("seed store rng: %w", err)
-		}
-		p.rng.state = binary.LittleEndian.Uint32(bytes[:])
 	}
 	return p, nil
 }
