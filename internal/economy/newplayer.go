@@ -113,7 +113,7 @@ func starterRoster(c *catalog.Catalog, upload document) document {
 			id, err := numberValue(object["instance_id"], "instance_id")
 			name, _ := object["id"].(string)
 			at := slices.Index(allowed, name)
-			if err != nil || id < firstInstanceID || at < 0 {
+			if err != nil || !instanceIDInRange(id) || at < 0 {
 				continue
 			}
 			allowed = slices.Delete(allowed, at, at+1)

@@ -38,6 +38,9 @@ func newRosterWriter(doc document) (*rosterWriter, error) {
 	if err != nil || next < firstInstanceID {
 		next = firstInstanceID
 	}
+	if next > lastInstanceID+1 {
+		return nil, refuse(BadProfile, "next_instance_id %d is out of range", next)
+	}
 	for _, list := range [][]any{starters, additions} {
 		for _, entry := range list {
 			object, ok := entry.(map[string]any)
@@ -47,6 +50,9 @@ func newRosterWriter(doc document) (*rosterWriter, error) {
 			id, err := numberValue(object["instance_id"], "instance_id")
 			if err != nil {
 				return nil, refuse(BadProfile, "%v", err)
+			}
+			if !instanceIDInRange(id) {
+				return nil, refuse(BadProfile, "instance_id %d is out of range", id)
 			}
 			if id >= next {
 				next = id + 1
@@ -77,8 +83,12 @@ func ownedHeroes(c *catalog.Catalog, doc document) map[int]bool {
 	return owned
 }
 
+func instanceIDInRange(id int64) bool {
+	return id >= firstInstanceID && id <= lastInstanceID
+}
+
 func (r *rosterWriter) hasRoom(count int) bool {
-	return r.starterCount+len(r.additions)+count <= RosterCapacity
+	return r.starterCount+len(r.additions)+count <= RosterCapacity && r.nextID+int64(count)-1 <= lastInstanceID
 }
 
 func (r *rosterWriter) add(hero catalog.Hero) int64 {

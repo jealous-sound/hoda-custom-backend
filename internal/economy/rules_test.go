@@ -592,3 +592,178 @@ func TestLocalSaleCraftOrConsumeUploadedFirstStillReachesItsAction(t *testing.T)
 		t.Errorf("the consumed hero's sword came back: %v", consumed["gear"])
 	}
 }
+
+func gearHeld(t *testing.T, doc map[string]any, id string) float64 {
+	t.Helper()
+	held, _ := section(doc, "gear", "inventory")[id].(float64)
+	for _, slots := range wornBy(t, doc) {
+		for _, slot := range slots {
+			if slot == id {
+				held++
+			}
+		}
+	}
+	return held
+}
+
+func firstHeroOf(t *testing.T, raw json.RawMessage) any {
+	t.Helper()
+	roster := section(asMap(t, raw), "roster")
+	for _, list := range []string{"starters", "additions"} {
+		if entries, _ := roster[list].([]any); len(entries) > 0 {
+			return entries[0].(map[string]any)["instance_id"]
+		}
+	}
+	t.Fatal("the profile has no hero")
+	return nil
+}
+
+func repeated(id string, times int) []any {
+	slots := make([]any, times)
+	for i := range slots {
+		slots[i] = id
+	}
+	return slots
+}
+
+func TestAnUploadCannotMintGearThroughACountThatOverflows(t *testing.T) {
+	c := mustCatalog(t)
+	stored := profile.Record{Profile: gameProfile(t, nil), Revision: 1}
+	hero := firstHeroOf(t, stored.Profile)
+	for name, count := range map[string]any{
+		"the largest int64":  json.Number("9223372036854775807"),
+		"past int32":         json.Number("2147483648"),
+		"a float past int64": json.Number("1e30"),
+		"below zero":         json.Number("-1000"),
+	} {
+		upload := gameProfile(t, func(doc map[string]any) {
+			section(doc, "gear", "inventory")["alchemical_concoction"] = count
+			section(doc, "gear")["heroes"] = []any{
+				map[string]any{"instance_id": hero, "slots": repeated("alchemical_concoction", gearSlotsPerHero)},
+			}
+		})
+		merged, err := MergeUpload(c, stored, &profile.ServerState{}, upload, ruleNow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if held := gearHeld(t, asMap(t, merged), "alchemical_concoction"); held != 0 {
+			t.Errorf("%s: an upload claiming a count of %v minted %v gear", name, count, held)
+		}
+	}
+}
+
+func TestGearOnAHeroPastItsSlotsGoesBackToTheInventory(t *testing.T) {
+	c := mustCatalog(t)
+	distinct := make([]any, gearSlotsPerHero+1)
+	for i := range distinct {
+		distinct[i] = c.Gear[i].ID
+	}
+	stored := profile.Record{Profile: gameProfile(t, func(doc map[string]any) {
+		for _, id := range distinct {
+			section(doc, "gear", "inventory")[id.(string)] = 1
+		}
+	}), Revision: 1}
+	hero := firstHeroOf(t, stored.Profile)
+	upload := gameProfile(t, func(doc map[string]any) {
+		section(doc, "gear")["heroes"] = []any{map[string]any{"instance_id": hero, "slots": distinct}}
+	})
+	merged, err := MergeUpload(c, stored, &profile.ServerState{}, upload, ruleNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := asMap(t, merged)
+	for _, slots := range wornBy(t, doc) {
+		if len(slots) > gearSlotsPerHero {
+			t.Errorf("a hero kept %d gear slots", len(slots))
+		}
+	}
+	for _, id := range distinct {
+		if held := gearHeld(t, doc, id.(string)); held != 1 {
+			t.Errorf("%v: held %v after the merge, want 1", id, held)
+		}
+	}
+}
+
+func TestAnOverflowingCountAlreadyStoredAllowsNoGear(t *testing.T) {
+	c := mustCatalog(t)
+	overflowing := func(doc map[string]any) {
+		section(doc, "gear", "inventory")["alchemical_concoction"] = json.Number("9223372036854775807")
+	}
+	stored := profile.Record{Profile: gameProfile(t, overflowing), Revision: 1}
+	upload := gameProfile(t, func(doc map[string]any) {
+		section(doc, "gear", "inventory")["alchemical_concoction"] = 1000
+	})
+	merged, err := MergeUpload(c, stored, &profile.ServerState{}, upload, ruleNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if held := gearHeld(t, asMap(t, merged), "alchemical_concoction"); held != 0 {
+		t.Errorf("a stored count past int32 let an upload keep %v gear", held)
+	}
+}
+
+func rosterInstanceIDs(t *testing.T, doc map[string]any) []int64 {
+	t.Helper()
+	var ids []int64
+	for _, list := range []string{"starters", "additions"} {
+		entries, _ := section(doc, "roster")[list].([]any)
+		for _, entry := range entries {
+			ids = append(ids, int64(entry.(map[string]any)["instance_id"].(float64)))
+		}
+	}
+	return ids
+}
+
+func TestANewPlayerCannotPushInstanceIDsPastTheirRange(t *testing.T) {
+	c := mustCatalog(t)
+	upload := gameProfile(t, func(doc map[string]any) {
+		roster := section(doc, "roster")
+		heroes := []any{}
+		for index, id := range []string{"9223372036854775807", "9223372036854775806", "2147483648"} {
+			heroes = append(heroes, map[string]any{
+				"id": c.Tutorial.StarterHeroes[index%len(c.Tutorial.StarterHeroes)], "instance_id": json.Number(id),
+			})
+		}
+		roster["starters"] = []any{}
+		roster["additions"] = heroes
+	})
+	merged, err := MergeUpload(c, profile.Record{}, &profile.ServerState{}, upload, ruleNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := asMap(t, merged)
+	for _, id := range rosterInstanceIDs(t, doc) {
+		if !instanceIDInRange(id) {
+			t.Errorf("a new player kept instance id %d", id)
+		}
+	}
+	if next := number(t, doc, "roster", "next_instance_id"); next < firstInstanceID || next > lastInstanceID+1 {
+		t.Errorf("next_instance_id = %v", next)
+	}
+}
+
+func TestNoHeroIsAddedToARosterWhoseIDsWouldWrap(t *testing.T) {
+	c := mustCatalog(t)
+	hero, _ := c.Hero(c.Tutorial.StarterHeroes[0])
+	for name, edit := range map[string]func(roster map[string]any){
+		"a hero at the largest int64": func(roster map[string]any) {
+			roster["additions"] = []any{map[string]any{"id": hero.ID, "instance_id": json.Number("9223372036854775807")}}
+		},
+		"a negative next id": func(roster map[string]any) {
+			roster["next_instance_id"] = json.Number("-9223372036854775807")
+			roster["additions"] = []any{map[string]any{"id": hero.ID, "instance_id": json.Number("-9223372036854775808")}}
+		},
+		"the last id in use": func(roster map[string]any) {
+			roster["additions"] = []any{map[string]any{"id": hero.ID, "instance_id": json.Number("2147483647")}}
+		},
+	} {
+		doc, err := parseDocument(gameProfile(t, func(doc map[string]any) { edit(section(doc, "roster")) }))
+		if err != nil {
+			t.Fatal(err)
+		}
+		writer, err := newRosterWriter(doc)
+		if err == nil && writer.hasRoom(1) {
+			t.Errorf("%s: a new hero was given instance id %d", name, writer.add(hero))
+		}
+	}
+}
