@@ -81,7 +81,14 @@ func MergeUpload(c *catalog.Catalog, current profile.Record, server *profile.Ser
 	if err := countQuests(next, now); err != nil {
 		return nil, err
 	}
-	return next.encode()
+	merged, err := next.encode()
+	if err != nil {
+		return nil, err
+	}
+	if err := readableAsDefender(c, merged, now); err != nil {
+		return nil, err
+	}
+	return merged, nil
 }
 
 func keepFields(next, stored document, section string, fields []string) {

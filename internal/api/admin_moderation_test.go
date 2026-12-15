@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"slices"
@@ -158,4 +159,48 @@ func TestAGrantRefusesWhatCannotBePaid(t *testing.T) {
 	if gold := h.storedRecord("runner-up"); !strings.Contains(string(gold.Profile), `"gold":10`) {
 		t.Errorf("a refused grant changed the profile: %s", gold.Profile)
 	}
+}
+
+func (h *harness) guestSession(guest createPlayerResponse) (*http.Response, string) {
+	h.t.Helper()
+	return h.do("POST", "/v1/sessions", "", "", `{"player_id":"`+guest.PlayerID+`","secret":"`+guest.Secret+`"}`)
+}
+
+func TestAnOperatorRemovesAPlayerAndTheirLadderPlace(t *testing.T) {
+	h := newHarnessWith(t, Config{AdminToken: testAdminToken})
+	viewer, cheater := h.createGuest(), h.createGuest()
+	var tokens []string
+	for i, guest := range []createPlayerResponse{viewer, cheater} {
+		response, body := h.guestSession(guest)
+		expectStatus(t, response, body, http.StatusOK)
+		var opened sessionResponse
+		if err := json.Unmarshal([]byte(body), &opened); err != nil {
+			t.Fatal(err)
+		}
+		tokens = append(tokens, opened.Token)
+		name := []string{"Hawke", "Foldy"}[i]
+		if _, err := h.profiles.Put(guest.PlayerID, 0, json.RawMessage(rankedProfile(name, 100+i, 1))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	removal := adminPlayersPath + "/" + cheater.PlayerID + "/removal"
+	h.adminPost(removal, `{}`, http.StatusBadRequest)
+	h.adminPost(removal, `{"reason":"forged trophies","ban":true}`, http.StatusBadRequest)
+	h.adminPost(adminPlayersPath+"/guest-nobody/removal", `{"reason":"forged trophies"}`, http.StatusNotFound)
+	if response, body := h.do("POST", removal, "", "", `{"reason":"forged trophies"}`); response.StatusCode == http.StatusOK {
+		t.Fatalf("a removal without the admin token was accepted: %s", body)
+	}
+
+	h.adminPost(removal, `{"reason":"forged trophies"}`, http.StatusOK)
+	if _, err := h.profiles.Get(cheater.PlayerID); !errors.Is(err, profile.ErrNotFound) {
+		t.Fatalf("the removed player's profile is still stored: %v", err)
+	}
+	response, body := h.do("GET", "/v1/players/"+cheater.PlayerID+"/profile", tokens[1], "", "")
+	expectStatus(t, response, body, http.StatusUnauthorized)
+	response, body = h.guestSession(cheater)
+	expectStatus(t, response, body, http.StatusNotFound)
+	if listed := h.ladder(viewer.PlayerID, tokens[0]); len(listed) != 0 {
+		t.Fatalf("the ladder still lists %+v", listed)
+	}
+	h.adminPost(removal, `{"reason":"forged trophies"}`, http.StatusNotFound)
 }

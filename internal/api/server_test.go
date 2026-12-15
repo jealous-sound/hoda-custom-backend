@@ -202,6 +202,10 @@ func TestInvalidProfilesAreRejected(t *testing.T) {
 		"negative gems":    strings.Replace(validProfile, `"gems":7`, `"gems":-1`, 1),
 		"string gold":      strings.Replace(validProfile, `"gold":100`, `"gold":"lots"`, 1),
 		"missing currency": strings.Replace(validProfile, `,"gems":7`, ``, 1),
+		"look-alike key":   strings.Replace(validProfile, `"roster":{}`, `"roster":{},"pvp":{"trophieſ":9999}`, 1),
+		"upper case key":   strings.Replace(validProfile, `"squads":[]`, `"squads":[],"Squads":[[1]]`, 1),
+		"squads as object": strings.Replace(validProfile, `"squads":[]`, `"squads":{"current_squad":0}`, 1),
+		"hero id as text":  strings.Replace(validProfile, `"squads":[]`, `"squads":[["UNIT_VIVIENNE"]]`, 1),
 	}
 	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {

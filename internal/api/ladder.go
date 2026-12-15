@@ -67,7 +67,14 @@ type rankedPlayers struct {
 
 func ranked(summary profile.Summary) bool {
 	foughtPvp := summary.PvpWins+summary.PvpLosses > 0
-	return !summary.Unreadable && summary.Name != "" && foughtPvp
+	return !summary.Unreadable && summary.Name != "" && foughtPvp && summary.LadderDefence
+}
+
+func challengeableBanners(rival profile.Summary, cycle int64) int {
+	if !rival.EventDefence {
+		return 0
+	}
+	return rival.EventBanners(cycle)
 }
 
 func (s *Server) readRankedPlayers() ([]profile.Summary, error) {
@@ -217,7 +224,7 @@ type eventRivals struct {
 func (r eventRivals) RivalsAhead(cycle int64, banners int) int {
 	ahead := 0
 	for _, rival := range r.ranked {
-		if rival.PlayerID != r.player && rival.EventBanners(cycle) > banners {
+		if rival.PlayerID != r.player && challengeableBanners(rival, cycle) > banners {
 			ahead++
 		}
 	}
@@ -227,7 +234,7 @@ func (r eventRivals) RivalsAhead(cycle int64, banners int) int {
 func (r eventRivals) top(cycle int64, c *catalog.Catalog) []eventLadderPlayer {
 	players := []eventLadderPlayer{}
 	for _, rival := range r.ranked {
-		if banners := rival.EventBanners(cycle); banners > 0 && rival.PlayerID != r.player {
+		if banners := challengeableBanners(rival, cycle); banners > 0 && rival.PlayerID != r.player {
 			players = append(players, eventLadderPlayer{
 				ID: rival.PlayerID, Name: rival.Name, Banners: banners,
 				RenownRank: economy.RenownRank(&c.Renown, rival.Experience),

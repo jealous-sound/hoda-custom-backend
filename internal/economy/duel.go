@@ -6,12 +6,7 @@ import (
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
-)
-
-const (
-	squadCells         = 5
-	eventDefenceSquad  = 0
-	ladderDefenceSquad = 1
+	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
 
 type Defence int
@@ -88,26 +83,15 @@ func (d *duelProfile) sideRenown(rules *catalog.RenownRules) *battle.SideRenown 
 	return readRenown(rules, section).withinRank(d.Account.Experience).sideBonus()
 }
 
-func (d *duelProfile) fields(squad int, units map[int64]storedHero) bool {
-	if squad >= len(d.Squads) {
-		return false
-	}
-	for slot, cell := range d.Squads[squad] {
-		if slot >= squadCells || cell == nil {
-			continue
-		}
-		if _, found := units[*cell]; found {
-			return true
-		}
-	}
-	return false
-}
-
 func (d *duelProfile) defendingSquad(defence Defence, units map[int64]storedHero) int {
-	if defence == LadderDefence && d.fields(ladderDefenceSquad, units) {
-		return ladderDefenceSquad
+	owned := func(instance int64) bool {
+		_, found := units[instance]
+		return found
 	}
-	return eventDefenceSquad
+	if defence == LadderDefence && profile.SquadFields(d.Squads, profile.LadderDefenceSquad, owned) {
+		return profile.LadderDefenceSquad
+	}
+	return profile.EventDefenceSquad
 }
 
 func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, now time.Time, defence Defence) (
@@ -140,7 +124,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 		gear[entry.InstanceID] = entry
 	}
 	for slot, cell := range stored.Squads[squad] {
-		if slot >= squadCells || cell == nil {
+		if slot >= profile.SquadCells || cell == nil {
 			continue
 		}
 		if unit, found := units[*cell]; found {
@@ -166,4 +150,9 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 		}
 	}
 	return opponent, nil
+}
+
+func readableAsDefender(c *catalog.Catalog, raw json.RawMessage, now time.Time) error {
+	_, err := DuelOpponentFrom(c, "", raw, now, LadderDefence)
+	return err
 }

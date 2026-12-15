@@ -60,5 +60,42 @@ func Validate(raw []byte) (json.RawMessage, error) {
 			return nil, fmt.Errorf("account.name must be 1-%d letters, digits, spaces or '-'", MaxPlayerNameLength)
 		}
 	}
+	var document any
+	if err := json.Unmarshal(raw, &document); err != nil {
+		return nil, fmt.Errorf("profile must be a JSON object: %w", err)
+	}
+	if key, found := keyReadAsAnother(document); found {
+		return nil, fmt.Errorf("profile key %+q must use only lowercase ASCII", key)
+	}
 	return json.RawMessage(raw), nil
+}
+
+func matchesOnlyItself(key string) bool {
+	for i := 0; i < len(key); i++ {
+		if c := key[i]; c >= utf8.RuneSelf || ('A' <= c && c <= 'Z') {
+			return false
+		}
+	}
+	return true
+}
+
+func keyReadAsAnother(value any) (string, bool) {
+	switch node := value.(type) {
+	case map[string]any:
+		for key, child := range node {
+			if !matchesOnlyItself(key) {
+				return key, true
+			}
+			if found, ok := keyReadAsAnother(child); ok {
+				return found, true
+			}
+		}
+	case []any:
+		for _, child := range node {
+			if found, ok := keyReadAsAnother(child); ok {
+				return found, true
+			}
+		}
+	}
+	return "", false
 }
