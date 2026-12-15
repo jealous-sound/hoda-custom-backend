@@ -204,3 +204,48 @@ func TestAnOperatorRemovesAPlayerAndTheirLadderPlace(t *testing.T) {
 	}
 	h.adminPost(removal, `{"reason":"forged trophies"}`, http.StatusNotFound)
 }
+
+func farmedProfile(starter string) string {
+	return fmt.Sprintf(`{"version":8,"account":{"name":"Warden","level":100,"experience":900000,"energy":5,`+
+		`"energy_max":30,"stamina":8,"stamina_max":8,"gold":604582,"gems":193},"squads":[[1,2,null,null,null]],`+
+		`"roster":{"next_instance_id":3,"starters":[{"id":%q,"instance_id":1,"tier":"I","level":2}],`+
+		`"additions":[{"id":"UNIT_VIVIENNE","instance_id":2,"tier":"IV","level":95,"ascended":true}],`+
+		`"additionſ":[{"id":"UNIT_VIVIENNE","instance_id":900001,"tier":"IV","level":95,"ascended":true}]},`+
+		`"pvp":{"trophies":174,"best_trophies":180,"wins":164,"losses":98,"trophieſ":9999},`+
+		`"gear":{"inventory":{},"heroes":[],"tomes":3},"settings":{"fast_battles":true}}`, starter)
+}
+
+func TestAnOperatorResetsAPlayerToAFreshStartKeepingTheirName(t *testing.T) {
+	h := newModeratedHarness(t)
+	starters := h.catalog().Tutorial.StarterHeroes
+	if slices.Contains(starters, "UNIT_VIVIENNE") {
+		t.Fatalf("the farmed hero is a starter: %v", starters)
+	}
+	h.storedAs("warden", farmedProfile(starters[0]))
+	_, err := h.profiles.Transact("warden", func(record *profile.Record) error {
+		record.Server.TutorialRewards = []string{"first_battle"}
+		record.Server.PvpEvent = profile.PvpEventState{Cycle: h.currentEvent(), Banners: 900}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := h.storedRecord("warden").Revision
+	h.adminPost(adminPlayersPath+"/warden/reset", `{}`, http.StatusBadRequest)
+	h.adminPost(adminPlayersPath+"/nobody/reset", `{"reason":"forged heroes"}`, http.StatusNotFound)
+
+	h.adminPost(adminPlayersPath+"/warden/reset", `{"reason":"forged heroes"}`, http.StatusOK)
+	record := h.storedRecord("warden")
+	if _, err := profile.Validate(record.Profile); err != nil {
+		t.Fatalf("the reset save still holds a forged key: %v", err)
+	}
+	got := profile.Summarize(record)
+	want := profile.Summary{Name: "Warden", Level: 1, Gold: economy.StartGold, Gems: economy.StartGems, Heroes: 1}
+	if record.Revision != before+1 || got.Name != want.Name || got.Level != want.Level || got.Gold != want.Gold ||
+		got.Gems != want.Gems || got.Heroes != want.Heroes || got.Trophies != 0 || got.PvpWins+got.PvpLosses != 0 {
+		t.Fatalf("after the reset: revision %d (was %d), summary %+v, want %+v", record.Revision, before, got, want)
+	}
+	if !slices.Equal(record.Server.TutorialRewards, []string{"first_battle"}) || record.Server.PvpEvent.Banners != 0 {
+		t.Fatalf("the reset server state = %+v, want the tutorial rewards kept and the event banners gone", record.Server)
+	}
+}

@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"regexp"
@@ -98,4 +99,32 @@ func keyReadAsAnother(value any) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+func WithoutKeysReadAsOthers(raw json.RawMessage) (json.RawMessage, error) {
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	var document any
+	if err := decoder.Decode(&document); err != nil {
+		return nil, fmt.Errorf("profile must be JSON: %w", err)
+	}
+	dropKeysReadAsOthers(document)
+	return json.Marshal(document)
+}
+
+func dropKeysReadAsOthers(value any) {
+	switch node := value.(type) {
+	case map[string]any:
+		for key, child := range node {
+			if !matchesOnlyItself(key) {
+				delete(node, key)
+				continue
+			}
+			dropKeysReadAsOthers(child)
+		}
+	case []any:
+		for _, child := range node {
+			dropKeysReadAsOthers(child)
+		}
+	}
 }

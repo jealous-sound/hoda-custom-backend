@@ -15,10 +15,10 @@ import (
 )
 
 const (
-	maxGrantBodyBytes   = 8192
-	grantBodyShape      = `body must be {"reason": "...", "gold": 0, "gems": 0, "prizes": [{"kind", "id", "index", "count"}]}`
-	maxRemovalBodyBytes = 4096
-	removalBodyShape    = `body must be {"reason": "..."}`
+	maxGrantBodyBytes  = 8192
+	grantBodyShape     = `body must be {"reason": "...", "gold": 0, "gems": 0, "prizes": [{"kind", "id", "index", "count"}]}`
+	maxReasonBodyBytes = 4096
+	reasonBodyShape    = `body must be {"reason": "..."}`
 )
 
 type voidedEventReply struct {
@@ -31,13 +31,18 @@ type grantRequest struct {
 	catalog.PvpReward
 }
 
-type removalRequest struct {
+type reasonRequest struct {
 	Reason string `json:"reason"`
 }
 
 type removalReply struct {
 	PlayerID string `json:"player_id"`
 	Removed  bool   `json:"removed"`
+}
+
+type resetReply struct {
+	PlayerID string `json:"player_id"`
+	Revision int64  `json:"revision"`
 }
 
 type grantReply struct {
@@ -127,17 +132,25 @@ func (s *Server) playerExists(playerID string) (bool, error) {
 	return err == nil, err
 }
 
-func (s *Server) adminRemovePlayer(w http.ResponseWriter, r *http.Request) {
-	playerID := r.PathValue("player")
-	var request removalRequest
-	decoder := json.NewDecoder(io.LimitReader(r.Body, maxRemovalBodyBytes))
+func readReason(w http.ResponseWriter, r *http.Request, task string) (string, bool) {
+	var request reasonRequest
+	decoder := json.NewDecoder(io.LimitReader(r.Body, maxReasonBodyBytes))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&request); err != nil {
-		writeError(w, http.StatusBadRequest, removalBodyShape)
-		return
+		writeError(w, http.StatusBadRequest, reasonBodyShape)
+		return "", false
 	}
 	if strings.TrimSpace(request.Reason) == "" {
-		writeError(w, http.StatusBadRequest, "a removal needs a reason")
+		writeError(w, http.StatusBadRequest, "a "+task+" needs a reason")
+		return "", false
+	}
+	return request.Reason, true
+}
+
+func (s *Server) adminRemovePlayer(w http.ResponseWriter, r *http.Request) {
+	playerID := r.PathValue("player")
+	reason, ok := readReason(w, r, "removal")
+	if !ok {
 		return
 	}
 	exists, err := s.playerExists(playerID)
@@ -153,8 +166,24 @@ func (s *Server) adminRemovePlayer(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not remove the player")
 		return
 	}
-	s.log.Info("operator removed a player", "player", playerID, "reason", request.Reason)
+	s.log.Info("operator removed a player", "player", playerID, "reason", reason)
 	writeJSON(w, http.StatusOK, removalReply{PlayerID: playerID, Removed: true})
+}
+
+func (s *Server) adminResetPlayer(w http.ResponseWriter, r *http.Request) {
+	playerID := r.PathValue("player")
+	reason, ok := readReason(w, r, "reset")
+	if !ok {
+		return
+	}
+	record, err := s.profiles.Transact(playerID, func(record *profile.Record) error {
+		return economy.ResetProgress(s.catalog, record, s.now())
+	})
+	if s.moderationFailed(w, "reset a player", playerID, err) {
+		return
+	}
+	s.log.Info("operator reset a player", "player", playerID, "reason", reason, "revision", record.Revision)
+	writeJSON(w, http.StatusOK, resetReply{PlayerID: playerID, Revision: record.Revision})
 }
 
 func (s *Server) moderationFailed(w http.ResponseWriter, task, playerID string, err error) bool {

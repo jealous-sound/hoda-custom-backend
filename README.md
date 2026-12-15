@@ -116,6 +116,12 @@ uploading, and both are logged.
 `POST /admin/players/{id}/removal` with `{"reason"}` deletes a player outright, as their own account deletion would:
 profile, account and device keys, guild place, open sessions. It answers `{"player_id", "removed": true}`, logs the
 reason, and drops them from both ladders on their next read. Use it for accounts built from forged saves.
+`POST /admin/players/{id}/reset` with `{"reason"}` keeps the account, its login and guild place but starts the save
+over: the server merges the stored save as a new player's first upload, so level, currencies, heroes beyond the
+starters, gear, runes, campaign, Nexus, PvP and the running event go back to the start while the name, squads and
+settings stay. Look-alike keys are dropped first. The tutorial rewards, scripted packs, paid ladder week and battle
+checks are kept so nothing pays twice. It moves the revision, so a client holding the old one is refused and reloads,
+and answers `{"player_id", "revision"}`.
 
 ## Monitoring
 

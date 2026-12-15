@@ -63,6 +63,7 @@ func (s *Server) adminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/events/{cycle}/void", s.administered(s.adminVoidEvent))
 	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/grants", s.administered(s.adminGrant))
 	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/removal", s.administered(s.adminRemovePlayer))
+	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/reset", s.administered(s.adminResetPlayer))
 	mux.HandleFunc("GET "+adminGuildsPath, s.administered(s.adminGuilds))
 	mux.HandleFunc("GET "+adminGuildsPath+"/{guild}", s.administered(s.adminGuild))
 	mux.HandleFunc("GET "+adminWorldChatPath, s.administered(s.adminWorldChat))
