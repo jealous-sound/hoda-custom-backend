@@ -1,6 +1,9 @@
 package economy
 
 import (
+	"crypto/rand"
+	"encoding/binary"
+	"fmt"
 	"slices"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
@@ -18,6 +21,25 @@ const (
 
 type rng struct {
 	state uint32
+}
+
+func FreshLuck() (uint32, error) {
+	var bytes [4]byte
+	if _, err := rand.Read(bytes[:]); err != nil {
+		return 0, fmt.Errorf("draw fresh luck: %w", err)
+	}
+	return binary.LittleEndian.Uint32(bytes[:]), nil
+}
+
+func luckyRng(stored uint32, luck SeedSource) (rng, error) {
+	if luck == nil {
+		luck = FreshLuck
+	}
+	fresh, err := luck()
+	if err != nil {
+		return rng{}, err
+	}
+	return rng{state: stored ^ fresh}, nil
 }
 
 func (r *rng) next() uint32 {

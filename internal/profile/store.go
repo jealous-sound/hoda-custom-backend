@@ -37,6 +37,7 @@ type Record struct {
 type ServerState struct {
 	StoreRNG        uint32           `json:"store_rng,omitempty"`
 	ScriptedPacks   []string         `json:"scripted_packs,omitempty"`
+	FreeOffers      []FreeOfferClaim `json:"free_offers,omitempty"`
 	RecentActions   []ActionReceipt  `json:"recent_actions,omitempty"`
 	RegenAt         int64            `json:"regen_at,omitempty"`
 	TutorialRewards []string         `json:"tutorial_rewards,omitempty"`
@@ -45,12 +46,18 @@ type ServerState struct {
 	MissionProgress map[string]int64 `json:"mission_progress,omitempty"`
 	BattleDay       int64            `json:"battle_day,omitempty"`
 	Battles         int64            `json:"battles,omitempty"`
+	TutorialBattles int64            `json:"tutorial_battles,omitempty"`
 	Battle          *PendingBattle   `json:"battle,omitempty"`
 	PvpRoll         uint32           `json:"pvp_roll,omitempty"`
 	PvpMatches      int64            `json:"pvp_matches,omitempty"`
 	PvpMatch        *PvpMatch        `json:"pvp_match,omitempty"`
 	LadderWeekPaid  int64            `json:"ladder_week_paid,omitempty"`
 	BattleChecks    BattleChecks     `json:"battle_checks,omitzero"`
+}
+
+type FreeOfferClaim struct {
+	Pack   string `json:"pack"`
+	Window int64  `json:"window"`
 }
 
 type PvpMatch struct {
@@ -106,6 +113,7 @@ type PvpEventResult struct {
 
 func (s ServerState) Clone() ServerState {
 	s.ScriptedPacks = append([]string(nil), s.ScriptedPacks...)
+	s.FreeOffers = append([]FreeOfferClaim(nil), s.FreeOffers...)
 	s.RecentActions = append([]ActionReceipt(nil), s.RecentActions...)
 	s.TutorialRewards = append([]string(nil), s.TutorialRewards...)
 	s.PvpResults = append([]PvpEventResult(nil), s.PvpResults...)
@@ -124,6 +132,7 @@ func (s ServerState) Clone() ServerState {
 func (s ServerState) KeptThroughReset() ServerState {
 	return ServerState{
 		StoreRNG: s.StoreRNG, ScriptedPacks: append([]string(nil), s.ScriptedPacks...),
+		FreeOffers:      append([]FreeOfferClaim(nil), s.FreeOffers...),
 		TutorialRewards: append([]string(nil), s.TutorialRewards...), LadderWeekPaid: s.LadderWeekPaid,
 		BattleChecks: s.BattleChecks,
 	}

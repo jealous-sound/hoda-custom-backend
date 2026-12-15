@@ -160,14 +160,9 @@ func (noRivals) RivalsAhead(int64, int) int {
 type Env struct {
 	Duels  Duels
 	Seeds  SeedSource
+	Luck   SeedSource
 	Rivals EventStandings
 	Ladder LadderStandings
-}
-
-func Act(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, action string, body []byte,
-	now time.Time,
-) (json.RawMessage, BattleResult, error) {
-	return ActWith(c, raw, server, action, body, now, Env{})
 }
 
 func CommittedRefusal(err error) bool {
@@ -178,7 +173,7 @@ func CommittedRefusal(err error) bool {
 func ActWith(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, action string, body []byte,
 	now time.Time, env Env,
 ) (json.RawMessage, BattleResult, error) {
-	p, err := openPlayer(c, raw, server, now)
+	p, err := openPlayer(c, raw, server, now, env.Luck)
 	if err != nil {
 		return nil, BattleResult{}, err
 	}

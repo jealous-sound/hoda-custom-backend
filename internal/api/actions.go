@@ -155,8 +155,8 @@ func (s *Server) purchase(w http.ResponseWriter, r *http.Request, player string)
 			return nil, errors.New(`body must be {"request_id", "pack", "currency", "price"}`)
 		}
 		return func(record *profile.Record) (any, error) {
-			next, granted, err := economy.Purchase(s.catalog, record.Profile, &record.Server, request.PurchaseRequest,
-				s.now())
+			next, granted, err := economy.PurchaseWith(s.catalog, record.Profile, &record.Server,
+				request.PurchaseRequest, s.now(), s.luck)
 			if err != nil {
 				return nil, err
 			}
@@ -212,7 +212,7 @@ func (s *Server) playerAction(w http.ResponseWriter, r *http.Request, player str
 			}
 			next, result, err := economy.ActWith(s.catalog, record.Profile, &record.Server, request.Action, body,
 				s.now(), economy.Env{
-					Duels: duels, Seeds: s.battleSeeds, Rivals: standings,
+					Duels: duels, Seeds: s.battleSeeds, Luck: s.luck, Rivals: standings,
 					Ladder: weeklyLadder{weeks: s.ladderWeeks, player: player},
 				})
 			if err != nil && !economy.CommittedRefusal(err) {

@@ -277,7 +277,7 @@ func TestRivalsWithMoreBannersLowerTheRankAFinishedEventPays(t *testing.T) {
 	h.eventPlayer("unnamed", "", profile.PvpEventState{Cycle: finished, Banners: banners + 9})
 
 	result := profile.PvpEventResult{Cycle: finished, Banners: banners}
-	want := economy.FinalEventRank(&h.catalog().Pvp, nobodyAhead{}, result) + 2
+	want := economy.FinalEventRank(&h.catalog().Pvp, nobodyAhead{}, result) + 3
 	standings := h.eventLadder("viewer", viewer).Results
 	if !slices.Equal(standings, []economy.EventStanding{{Cycle: finished, Rank: want}}) {
 		t.Fatalf("standings = %+v, want rank %d in event %d", standings, want, finished)
@@ -354,4 +354,78 @@ func TestOnlyRivalsWhoCanBeAttackedAreListed(t *testing.T) {
 		response, body := h.do("GET", "/v1/players/local/pvp/ladder/"+rival, token, "", "")
 		expectStatus(t, response, body, http.StatusNotFound)
 	}
+}
+
+func (h *harness) eventRival(id, profileJSON string, state profile.PvpEventState, finished ...profile.PvpEventResult) {
+	h.t.Helper()
+	h.storedAs(id, profileJSON)
+	_, err := h.profiles.Transact(id, func(record *profile.Record) error {
+		record.Server.PvpEvent, record.Server.PvpResults = state, finished
+		return nil
+	})
+	if err != nil {
+		h.t.Fatal(err)
+	}
+}
+
+func (h *harness) finalRank(player, token string, cycle int64) int {
+	h.t.Helper()
+	for _, standing := range h.eventLadder(player, token).Results {
+		if standing.Cycle == cycle {
+			return standing.Rank
+		}
+	}
+	h.t.Fatalf("%s holds no unclaimed result for event %d", player, cycle)
+	return 0
+}
+
+func TestAFinishedEventCountsEveryRivalWhateverTheyFieldOrAreCalledNow(t *testing.T) {
+	h := newHarness(t)
+	finished := h.currentEvent() - 1
+	viewer := h.eventPlayer("viewer", "Hawke", profile.PvpEventState{Cycle: finished, Banners: 400})
+	h.eventRival("benched", rivalFielding("Fenris", `[[null,null,null,null,null],[7,null,null,null,null]]`),
+		profile.PvpEventState{Cycle: finished, Banners: 401})
+	h.eventRival("squadless", rivalFielding("Merrill", `[]`), profile.PvpEventState{Cycle: finished, Banners: 402})
+	h.eventRival("leaving", rivalFielding("Varric", `[[7,null,null,null,null]]`),
+		profile.PvpEventState{Cycle: finished + 1, Banners: 3},
+		profile.PvpEventResult{Cycle: finished, Banners: 403})
+
+	result := profile.PvpEventResult{Cycle: finished, Banners: 400}
+	want := economy.FinalEventRank(&h.catalog().Pvp, nobodyAhead{}, result) + 3
+	if rank := h.finalRank("viewer", viewer, finished); rank != want {
+		t.Fatalf("the finished event ranks the viewer %d, want %d", rank, want)
+	}
+	_, err := h.profiles.Transact("leaving", func(record *profile.Record) error {
+		record.Profile = json.RawMessage(rivalFielding("", `[]`))
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.pass(ladderMaxAge)
+	if rank := h.finalRank("viewer", viewer, finished); rank != want {
+		t.Fatalf("a rival who emptied their squads and name moved the viewer to %d, want %d", rank, want)
+	}
+	if claimed := h.claimEvent("viewer", viewer, 2, finished); claimed.Granted.EventRank != want {
+		t.Fatalf("the claim ranks %d, want %d", claimed.Granted.EventRank, want)
+	}
+}
+
+func TestALateClaimCannotOutrankTheRivalsWhoPlayedOn(t *testing.T) {
+	h := newHarness(t)
+	running := h.currentEvent()
+	lapsed := running - economy.EventClaimCycles - 1
+	viewer := h.eventPlayer("viewer", "Hawke", profile.PvpEventState{Cycle: lapsed, Banners: 400})
+	var playedOn []profile.PvpEventResult
+	for cycle := lapsed + 1; cycle < running; cycle++ {
+		playedOn = append(playedOn, profile.PvpEventResult{Cycle: cycle, Banners: 50})
+	}
+	h.eventPlayer("regular", "Varric", profile.PvpEventState{Cycle: running, Banners: 5}, playedOn...)
+
+	if results := h.eventLadder("viewer", viewer).Results; len(results) != 0 {
+		t.Fatalf("event %d still ranks %+v once its claim window ended", lapsed, results)
+	}
+	response, body := h.do("POST", "/v1/players/viewer/actions", viewer, "2", fmt.Sprintf(
+		`{"request_id":"late-claim","action":%q,"cycle":%d}`, economy.ActionPvpEventClaim, lapsed))
+	expectStatus(t, response, body, http.StatusUnprocessableEntity)
 }
