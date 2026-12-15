@@ -137,7 +137,7 @@ func TestRecentUnnamedGuestIsKept(t *testing.T) {
 	fresh := w.guest(unnamedMidTutorial)
 	returning := w.guest(unnamedMidTutorial)
 	w.clock = created.Add(maxIdle - time.Hour)
-	if err := w.accounts.RecordSession(returning); err != nil {
+	if _, err := w.accounts.RecordSession(returning); err != nil {
 		t.Fatal(err)
 	}
 	w.clock = created.Add(maxIdle + time.Hour)

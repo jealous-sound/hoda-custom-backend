@@ -73,10 +73,20 @@ func newLimiters(limits Limits, now func() time.Time) limiters {
 	}
 }
 
+const passwordWorkRetry = time.Second
+
+func writeRetryable(w http.ResponseWriter, status int, reason string, retry time.Duration) {
+	seconds := strconv.Itoa(max(int(math.Ceil(retry.Seconds())), 1))
+	w.Header().Set("Retry-After", seconds)
+	writeError(w, status, reason+", try again in "+seconds+"s")
+}
+
 func writeLimited(w http.ResponseWriter, retry time.Duration) {
-	seconds := max(int(math.Ceil(retry.Seconds())), 1)
-	w.Header().Set("Retry-After", strconv.Itoa(seconds))
-	writeError(w, http.StatusTooManyRequests, "too many requests, try again in "+strconv.Itoa(seconds)+"s")
+	writeRetryable(w, http.StatusTooManyRequests, "too many requests", retry)
+}
+
+func writePasswordWorkBusy(w http.ResponseWriter) {
+	writeRetryable(w, http.StatusServiceUnavailable, "the server is checking too many passwords", passwordWorkRetry)
 }
 
 func (s *Server) allow(w http.ResponseWriter, limiter *ratelimit.Limiter, key string) bool {
@@ -85,12 +95,4 @@ func (s *Server) allow(w http.ResponseWriter, limiter *ratelimit.Limiter, key st
 		writeLimited(w, retry)
 	}
 	return allowed
-}
-
-func (s *Server) notLockedOut(w http.ResponseWriter, limiter *ratelimit.Limiter, key string) bool {
-	exhausted, retry := limiter.Exhausted(key)
-	if exhausted {
-		writeLimited(w, retry)
-	}
-	return !exhausted
 }

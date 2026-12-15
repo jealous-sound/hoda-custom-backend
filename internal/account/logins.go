@@ -98,12 +98,34 @@ func (s *Store) SetLogin(playerID, login, password string) (Account, error) {
 	if !ValidPassword(password) {
 		return Account{}, ErrInvalidPassword
 	}
-	hashed, err := hashPassword(password, s.passwordIterations)
+	if _, err := s.claimable(playerID, login); err != nil {
+		return Account{}, err
+	}
+	hashed, err := s.hashed(password)
 	if err != nil {
 		return Account{}, err
 	}
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
+	record, err := s.claimableLocked(playerID, login)
+	if err != nil {
+		return Account{}, err
+	}
+	record.Login, record.Password = login, hashed
+	if err := s.write(record); err != nil {
+		return Account{}, err
+	}
+	s.owners[LoginKey(login)] = playerID
+	return record, nil
+}
+
+func (s *Store) claimable(playerID, login string) (Account, error) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+	return s.claimableLocked(playerID, login)
+}
+
+func (s *Store) claimableLocked(playerID, login string) (Account, error) {
 	record, err := s.read(playerID)
 	if err != nil {
 		return Account{}, err
@@ -111,16 +133,17 @@ func (s *Store) SetLogin(playerID, login, password string) (Account, error) {
 	if record.HasLogin() {
 		return Account{}, ErrHasLogin
 	}
-	key := LoginKey(login)
-	if _, taken := s.owners[key]; taken {
+	if _, taken := s.owners[LoginKey(login)]; taken {
 		return Account{}, ErrLoginTaken
 	}
-	record.Login, record.Password = login, hashed
-	if err := s.write(record); err != nil {
-		return Account{}, err
-	}
-	s.owners[key] = playerID
 	return record, nil
+}
+
+func (s *Store) OwnerOf(login string) (string, bool) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+	playerID, known := s.owners[LoginKey(login)]
+	return playerID, known
 }
 
 func (s *Store) owner(login string) (Account, bool, error) {
@@ -148,7 +171,11 @@ func (s *Store) SignIn(login, password string) (Credentials, error) {
 			return Credentials{}, err
 		}
 	}
-	if matches := passwordMatches(stored, password); !known || !matches {
+	matches, err := s.passwordHolds(stored, password)
+	if err != nil {
+		return Credentials{}, err
+	}
+	if !known || !matches {
 		return Credentials{}, ErrWrongCredentials
 	}
 	secret, err := randomHex(secretBytes)
@@ -176,7 +203,14 @@ func (s *Store) ConfirmOwner(playerID, password string) error {
 	if err != nil {
 		return err
 	}
-	if record.HasLogin() && !passwordMatches(record.Password, password) {
+	if !record.HasLogin() {
+		return nil
+	}
+	matches, err := s.passwordHolds(record.Password, password)
+	if err != nil {
+		return err
+	}
+	if !matches {
 		return ErrWrongPassword
 	}
 	return nil
@@ -193,10 +227,14 @@ func (s *Store) ChangePassword(playerID, current, next, keptSecret string) (Acco
 	if !record.HasLogin() {
 		return Account{}, ErrNoLogin
 	}
-	if !passwordMatches(record.Password, current) {
+	matches, err := s.passwordHolds(record.Password, current)
+	if err != nil {
+		return Account{}, err
+	}
+	if !matches {
 		return Account{}, ErrWrongPassword
 	}
-	hashed, err := hashPassword(next, s.passwordIterations)
+	hashed, err := s.hashed(next)
 	if err != nil {
 		return Account{}, err
 	}
@@ -243,7 +281,7 @@ func (s *Store) ResetPassword(login string) (Reset, error) {
 	if err != nil {
 		return Reset{}, err
 	}
-	hashed, err := hashPassword(password, s.passwordIterations)
+	hashed, err := s.hashed(password)
 	if err != nil {
 		return Reset{}, err
 	}

@@ -5,7 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"strings"
 	"unicode/utf8"
+
+	"github.com/jealous-sound/hoda-custom-backend/internal/playertext"
 )
 
 const (
@@ -16,7 +19,8 @@ const (
 var playerNamePattern = regexp.MustCompile(`^[\p{L}\p{N} -]+$`)
 
 func ValidPlayerName(name string) bool {
-	return utf8.RuneCountInString(name) <= MaxPlayerNameLength && playerNamePattern.MatchString(name)
+	return utf8.RuneCountInString(name) <= MaxPlayerNameLength && playerNamePattern.MatchString(name) &&
+		name == strings.TrimSpace(name) && playertext.HasVisible(name) && !playertext.HasHidden(name)
 }
 
 var requiredSections = []string{"account", "roster", "squads"}

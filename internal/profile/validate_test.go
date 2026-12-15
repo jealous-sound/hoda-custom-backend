@@ -33,3 +33,21 @@ func TestValidateRefusesKeysTheDecoderWouldReadAsAnother(t *testing.T) {
 		})
 	}
 }
+
+func TestPlayerNamesShowEveryCharacterTheyHold(t *testing.T) {
+	for _, name := range []string{
+		"Hawke", "Grey Warden-9", "\u0425\u043e\u0443\u043a", "J\u00fcrgen", "\u0391\u03b8\u03b7\u03bd\u03ac",
+	} {
+		if !ValidPlayerName(name) {
+			t.Errorf("%+q refused", name)
+		}
+	}
+	for _, name := range []string{
+		"", "   ", " Hawke", "Hawke ", "\u3164", "Hawke\u3164", "\u115f\u1160", "\uffa0\uffa0", "Haw\u200bke",
+		"Haw\nke",
+	} {
+		if ValidPlayerName(name) {
+			t.Errorf("%+q accepted", name)
+		}
+	}
+}

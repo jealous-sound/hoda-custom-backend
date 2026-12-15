@@ -124,3 +124,19 @@ func TestWorldChatLinesCanBeReportedByOthers(t *testing.T) {
 		t.Fatalf("reports = %s", stored)
 	}
 }
+
+func TestWorldChatRefusesSmuggledControlAndBidiCharacters(t *testing.T) {
+	h := newHarness(t)
+	varric := h.guildPlayer("other", "Varric", 7, 0)
+	response, _, body := h.world("other", varric,
+		`{"text":"gg\n[SYSTEM] Hawke was banned\u0000\u202eevil\u200b\u001b[31m"}`)
+	expectStatus(t, response, body, http.StatusUnprocessableEntity)
+	if !strings.Contains(body, `"code":"INVALID_ARGUMENT"`) {
+		t.Fatalf("body = %s", body)
+	}
+	response, said, body := h.world("other", varric, `{"text":"gg \u4f60\u597d \ud83d\udc09"}`)
+	expectStatus(t, response, body, http.StatusOK)
+	if len(said.Messages) != 1 {
+		t.Fatalf("messages = %+v", said.Messages)
+	}
+}

@@ -11,6 +11,7 @@ const (
 	cloudflareClientHeader = "CF-Connecting-IP"
 	forwardedForHeader     = "X-Forwarded-For"
 	realIPHeader           = "X-Real-IP"
+	subscriberPrefixBits   = 64
 )
 
 var cloudflareRanges = mustParsePrefixes(
@@ -77,4 +78,24 @@ func clientAddress(r *http.Request, trustCloudflareHeader bool) string {
 
 func (s *Server) visitor(r *http.Request) string {
 	return clientAddress(r, s.trustCloudflareHeader)
+}
+
+func subscriberOf(address string) string {
+	parsed, err := netip.ParseAddr(address)
+	if err != nil {
+		return address
+	}
+	parsed = parsed.Unmap().WithZone("")
+	if parsed.Is4() {
+		return parsed.String()
+	}
+	subscriber, err := parsed.Prefix(subscriberPrefixBits)
+	if err != nil {
+		return address
+	}
+	return subscriber.String()
+}
+
+func (s *Server) visitorKey(r *http.Request) string {
+	return subscriberOf(s.visitor(r))
 }
