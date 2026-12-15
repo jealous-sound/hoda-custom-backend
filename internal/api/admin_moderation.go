@@ -93,7 +93,7 @@ func (s *Server) adminGrant(w http.ResponseWriter, r *http.Request) {
 	var result economy.BattleResult
 	_, err := s.profiles.AmendKeepingRevision(playerID, func(record *profile.Record) error {
 		next, granted, grantErr := economy.GrantReward(s.catalog, record.Profile, &record.Server, request.PvpReward,
-			s.now())
+			s.now(), s.luck)
 		if grantErr != nil {
 			return grantErr
 		}

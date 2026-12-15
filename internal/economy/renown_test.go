@@ -438,7 +438,7 @@ func TestRenownGoldPerkJoinsTheRuneGoldBonusInOnePercentage(t *testing.T) {
 				item.(map[string]any)["expire_at"] = ruleNow.Unix() + 600
 			}
 		})
-	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow)
+	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow, steadyLuck)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -476,7 +476,7 @@ func TestARuneInSeveralSlotsPaysItsBonusOnce(t *testing.T) {
 			item.(map[string]any)["expire_at"] = ruleNow.Unix() + 600
 		}
 	})
-	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow)
+	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow, steadyLuck)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -511,7 +511,7 @@ func contractWinDrops(seed uint32, voucherKinds, voucherPerkPct, keyPerkPct int)
 
 func rolledWinDrops(t *testing.T, c *catalog.Catalog, raw json.RawMessage, seed uint32) (winDrops, []int64) {
 	t.Helper()
-	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: seed}, ruleNow)
+	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: seed}, ruleNow, steadyLuck)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -2,10 +2,13 @@ package economy
 
 import (
 	"errors"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
+	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
 
@@ -37,7 +40,7 @@ func matchAt(t *testing.T, raw []byte, server *profile.ServerState, request PvpM
 ) {
 	t.Helper()
 	_, result, err := ActWith(mustCatalog(t), raw, server, ActionPvpMatch, encodeBody(t, request), at,
-		Env{Seeds: fixedSeed(7)})
+		Env{Luck: steadyLuck, Seeds: fixedSeed(7)})
 	if err != nil {
 		return profile.PvpMatch{}, err
 	}
@@ -49,7 +52,7 @@ func startAt(t *testing.T, raw []byte, server *profile.ServerState, request Batt
 ) {
 	t.Helper()
 	_, result, err := ActWith(mustCatalog(t), raw, server, ActionBattleStart, encodeBody(t, request), at,
-		Env{Seeds: fixedSeed(1)})
+		Env{Luck: steadyLuck, Seeds: fixedSeed(1)})
 	return result, err
 }
 
@@ -142,5 +145,103 @@ func TestFactionWarsMatchesYourSideAgainstAnother(t *testing.T) {
 	}
 	if _, err := startAt(t, raw, server, pvpStartFor(t, match), at); refusalCode(err) != SquadNotAllowed {
 		t.Fatalf("a squad fighting a match made for another side: %v", err)
+	}
+}
+
+func eventDuelAt(t *testing.T, raw []byte, server *profile.ServerState, squad battle.Side, at time.Time) error {
+	t.Helper()
+	c := mustCatalog(t)
+	opponent := duelOpponent(t, grownDefender(t))
+	request := BattleStartRequest{
+		Mode: BattlePvp, Duel: opponent.ID, Event: true, Squad: squad, Enemy: sideOnTheWire(t, opponent),
+		Changer: c.Battle.PvpEventChanger(c.Battle.PvpEventCycle(at.Unix())), Opponent: PvpOpponentRequest{Seed: 5},
+	}
+	duels := fixedDuels{match: DuelMatch{Name: "Rival", Level: 7, Trophies: 900}, squad: opponent}
+	_, _, err := ActWith(c, raw, server, ActionBattleStart, encodeBody(t, request), at,
+		Env{Luck: steadyLuck, Duels: duels, Seeds: fixedSeed(duelSeed)})
+	return err
+}
+
+func sidesFitting(c *catalog.Catalog, cycle int64, squad battle.Side) []int {
+	var sides []int
+	for side := range c.Battle.PvpEventSides(cycle) {
+		if c.Battle.CheckPvpEventSquad(cycle, side, squad) == nil {
+			sides = append(sides, side)
+		}
+	}
+	return sides
+}
+
+func heroOfAnotherSide(t *testing.T, cycle int64, side []int) catalog.Hero {
+	t.Helper()
+	c := mustCatalog(t)
+	for _, hero := range c.Heroes {
+		alone := battle.Side{Units: []battle.Unit{{Slot: 1, InstanceID: 2, ID: hero.ID, Tier: hero.InitialTier,
+			Level: 1, Gear: emptyGear()}}, Runes: []string{}}
+		fits := sidesFitting(c, cycle, alone)
+		if hero.Obtainable && len(fits) > 0 && !slices.ContainsFunc(fits, func(s int) bool {
+			return slices.Contains(side, s)
+		}) {
+			return hero
+		}
+	}
+	t.Fatalf("every hero shares a side with %v in event %d", side, cycle)
+	return catalog.Hero{}
+}
+
+func TestAnEventDuelMeetsTheEventsSquadRule(t *testing.T) {
+	c := mustCatalog(t)
+	mageOnly := fixtureSquad()
+	mageOnly.Units = mageOnly.Units[:1]
+	at, _ := ruleEventTime(t, func(cycle int64) bool {
+		return violationKind(c.Battle.CheckPvpEventSquad(cycle, battle.AnyEventSide, fixtureSquad())) ==
+			battle.ViolationRarity && c.Battle.CheckPvpEventSquad(cycle, battle.AnyEventSide, mageOnly) == nil
+	})
+	raw := gameProfile(t, nil)
+	server := &profile.ServerState{}
+	if err := eventDuelAt(t, raw, server, fixtureSquad(), at); refusalCode(err) != SquadNotAllowed {
+		t.Fatalf("an event duel with a legendary in a rarity-capped event: %v", err)
+	}
+	if server.Battle != nil {
+		t.Fatalf("the refused duel started battle %+v", server.Battle)
+	}
+	if err := eventDuelAt(t, raw, server, mageOnly, at); err != nil {
+		t.Fatalf("an event duel with a legal squad: %v", err)
+	}
+}
+
+func TestAnEventDuelInAFactionWarFieldsOneWholeSide(t *testing.T) {
+	c := mustCatalog(t)
+	at, cycle := ruleEventTime(t, func(cycle int64) bool { return c.Battle.PvpEventSides(cycle) > 1 })
+	mageOnly := fixtureSquad()
+	mageOnly.Units = mageOnly.Units[:1]
+	mageSides := sidesFitting(c, cycle, mageOnly)
+	if len(mageSides) == 0 || len(mageSides) == c.Battle.PvpEventSides(cycle) {
+		t.Fatalf("the mage fits sides %v of event %d", mageSides, cycle)
+	}
+	stranger := heroOfAnotherSide(t, cycle, mageSides)
+	raw := gameProfile(t, func(doc map[string]any) {
+		second := section(doc, "roster")["additions"].([]any)[1].(map[string]any)
+		second["id"], second["tier"] = stranger.ID, stranger.InitialTier
+	})
+	mixed := squadFrom(t, asMap(t, raw), fixtureSquad())
+	mixed.Units[1].ID = stranger.ID
+	err := eventDuelAt(t, raw, &profile.ServerState{}, mixed, at)
+	if refusalCode(err) != SquadNotAllowed || !strings.Contains(err.Error(), battle.ViolationSide) {
+		t.Fatalf("an event duel fielding %s beside a hero of side %v: %v", stranger.ID, mageSides, err)
+	}
+
+	server := &profile.ServerState{}
+	otherSide := 0
+	for side := range c.Battle.PvpEventSides(cycle) {
+		if !slices.Contains(mageSides, side) {
+			otherSide = side
+		}
+	}
+	if _, err := matchAt(t, raw, server, PvpMatchRequest{Event: true, Side: otherSide}, at); err != nil {
+		t.Fatal(err)
+	}
+	if err := eventDuelAt(t, raw, server, mageOnly, at); err != nil {
+		t.Fatalf("an event duel judged by the side of an unrelated match: %v", err)
 	}
 }

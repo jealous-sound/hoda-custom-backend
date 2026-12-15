@@ -69,6 +69,21 @@ func TestSchedulesUseUTCAndWrapTheYear(t *testing.T) {
 	}
 }
 
+func TestASaleOverNewYearIsOneSaleWindow(t *testing.T) {
+	c := mustDefault(t)
+	wintersend, _ := c.Pack("wintersend")
+	window := func(day string) int64 {
+		at, _ := time.Parse("2006-01-02", day)
+		return c.SaleWindow(wintersend, at)
+	}
+	if window("2026-12-20") != window("2027-01-10") {
+		t.Error("the wintersend sale running over new year counts as two sales")
+	}
+	if window("2027-01-10") == window("2027-12-11") {
+		t.Error("next winter's wintersend sale counts as this winter's")
+	}
+}
+
 func TestFlashPacksRotateOnePerPeriod(t *testing.T) {
 	c := mustDefault(t)
 	at := time.Unix(1_800_000_000, 0)

@@ -23,7 +23,7 @@ func claimLadder(t *testing.T, raw json.RawMessage, server *profile.ServerState,
 ) {
 	t.Helper()
 	next, result, err := ActWith(mustCatalog(t), raw, server, ActionPvpLadderClaim, []byte(`{"week":`+itoa(week)+`}`),
-		ruleNow, Env{Ladder: standings})
+		ruleNow, Env{Luck: steadyLuck, Ladder: standings})
 	if err != nil {
 		return nil, result, err
 	}

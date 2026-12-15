@@ -347,7 +347,7 @@ func TestDuelTrophiesComeFromTheServer(t *testing.T) {
 	seed, outcome := seedFor(t, request, true)
 	server := &profile.ServerState{StoreRNG: 3}
 	started, start, err := ActWith(c, gameProfile(t, nil), server, ActionBattleStart, encodeBody(t, request), ruleNow,
-		Env{Duels: duels, Seeds: fixedSeed(seed)})
+		Env{Luck: steadyLuck, Duels: duels, Seeds: fixedSeed(seed)})
 	if err != nil {
 		t.Fatal(err)
 	}
