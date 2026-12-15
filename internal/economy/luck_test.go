@@ -75,8 +75,7 @@ func TestFreshLuckNotTheStoredStateDecidesAnAction(t *testing.T) {
 	c := mustCatalog(t)
 	raw := gameProfile(t, func(doc map[string]any) {
 		run := section(doc, "nexus", "run")
-		run["committed"] = true
-		run["event_index"] = 0
+		completeNexusRun(t, run, 0)
 		units := make([]any, catalog.RarityMythic+1)
 		for rarity := range units {
 			units[rarity] = 0
