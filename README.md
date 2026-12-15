@@ -113,6 +113,16 @@ uploading, and both are logged.
   reward tables, pays them as an event claim would and answers what it granted. It needs a reason and room in the
   roster for any heroes.
 
+`POST /admin/players/{id}/removal` with `{"reason"}` deletes a player outright, as their own account deletion would:
+profile, account and device keys, guild place, open sessions. It answers `{"player_id", "removed": true}`, logs the
+reason, and drops them from both ladders on their next read. Use it for accounts built from forged saves.
+`POST /admin/players/{id}/reset` with `{"reason"}` keeps the account, its login and guild place but starts the save
+over: the server merges the stored save as a new player's first upload, so level, currencies, heroes beyond the
+starters, gear, runes, campaign, Nexus, PvP and the running event go back to the start while the name, squads and
+settings stay. Look-alike keys are dropped first. The tutorial rewards, scripted packs, paid ladder week and battle
+checks are kept so nothing pays twice. It moves the revision, so a client holding the old one is refused and reloads,
+and answers `{"player_id", "revision"}`.
+
 ## Monitoring
 
 The same token opens read-only routes that an operator's dashboard polls. They answer JSON, change nothing, and are
@@ -198,7 +208,11 @@ loads that profile in place of its own. A repeated `request_id` replays the firs
 
 ## Economy
 
-The server is the only writer of the economy. A profile `PUT` is merged: the client's copy is kept, but the server's
+The server is the only writer of the economy. A profile `PUT` is refused with `422` when any key, at any depth, holds
+an upper-case letter or a non-ASCII character: Go's JSON decoder matches field names case-insensitively, including
+`ſ` for `s` and `K` (Kelvin) for `k`, so `"trophieſ"` beside the server's `"trophies"` would be read as the trophy
+count. It is also refused when the merged save cannot be read back as a PvP defence, such as `squads` that is not a
+list of hero instance lists. Otherwise it is merged: the client's copy is kept, but the server's
 values win for account currencies, levels and timers, store counters, Nexus, campaign, missions, expeditions,
 `timed_quests`, PvP, gear, runes, Renown perks, the Vault, the roster's heroes with their progression, and any tutorial step
 already finished. Anything that grants or spends is an
@@ -259,7 +273,9 @@ before it is added, so results do not depend on the CPU fusing multiply-adds.
 
 A duel opponent, a guildmate from `guild/members/{member}/duel` or a ladder rival, is one of the defender's squads
 read from their stored profile. An event duel (`"event": true`) meets the first squad; any other duel, and every bot
-defence, meets the second squad, or the first while the second fields no hero. The answer is
+defence, meets the second squad, or the first while the second fields no hero. A player whose first and second
+squads field no hero of their roster is left off the Proving Grounds ladder and its weekly ranks, and one whose
+first squad fields none is left off the event ladder and out of its ranks, so nobody listed is out of reach. The answer is
 `{"id", "name", "level", "trophies", "renown_rank", "vault_tier", "units", "runes", "hero_builds": true}`. Each unit
 carries `consume_xp`, `ascended`, five `gear` slots (an item counts once per hero) and its `fortify` children beside
 `slot`, `id`, `tier` and `level`, in the shape of a replay unit. The client sends that squad back as the `enemy` of

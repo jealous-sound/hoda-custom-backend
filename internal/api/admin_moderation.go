@@ -8,14 +8,17 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/jealous-sound/hoda-custom-backend/internal/account"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
 
 const (
-	maxGrantBodyBytes = 8192
-	grantBodyShape    = `body must be {"reason": "...", "gold": 0, "gems": 0, "prizes": [{"kind", "id", "index", "count"}]}`
+	maxGrantBodyBytes  = 8192
+	grantBodyShape     = `body must be {"reason": "...", "gold": 0, "gems": 0, "prizes": [{"kind", "id", "index", "count"}]}`
+	maxReasonBodyBytes = 4096
+	reasonBodyShape    = `body must be {"reason": "..."}`
 )
 
 type voidedEventReply struct {
@@ -26,6 +29,20 @@ type voidedEventReply struct {
 type grantRequest struct {
 	Reason string `json:"reason"`
 	catalog.PvpReward
+}
+
+type reasonRequest struct {
+	Reason string `json:"reason"`
+}
+
+type removalReply struct {
+	PlayerID string `json:"player_id"`
+	Removed  bool   `json:"removed"`
+}
+
+type resetReply struct {
+	PlayerID string `json:"player_id"`
+	Revision int64  `json:"revision"`
 }
 
 type grantReply struct {
@@ -96,6 +113,77 @@ func (s *Server) adminGrant(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, grantReply{
 		PlayerID: playerID, Gold: result.Gold, Gems: result.Gems, Granted: result.Granted,
 	})
+}
+
+func (s *Server) playerExists(playerID string) (bool, error) {
+	_, err := s.profiles.Get(playerID)
+	switch {
+	case err == nil:
+		return true, nil
+	case errors.Is(err, profile.ErrInvalidPlayerID):
+		return false, nil
+	case !errors.Is(err, profile.ErrNotFound):
+		return false, err
+	}
+	_, err = s.accounts.Find(playerID)
+	if errors.Is(err, account.ErrNotRegistered) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+func readReason(w http.ResponseWriter, r *http.Request, task string) (string, bool) {
+	var request reasonRequest
+	decoder := json.NewDecoder(io.LimitReader(r.Body, maxReasonBodyBytes))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&request); err != nil {
+		writeError(w, http.StatusBadRequest, reasonBodyShape)
+		return "", false
+	}
+	if strings.TrimSpace(request.Reason) == "" {
+		writeError(w, http.StatusBadRequest, "a "+task+" needs a reason")
+		return "", false
+	}
+	return request.Reason, true
+}
+
+func (s *Server) adminRemovePlayer(w http.ResponseWriter, r *http.Request) {
+	playerID := r.PathValue("player")
+	reason, ok := readReason(w, r, "removal")
+	if !ok {
+		return
+	}
+	exists, err := s.playerExists(playerID)
+	if err == nil && !exists {
+		writeError(w, http.StatusNotFound, "no such player")
+		return
+	}
+	if err == nil {
+		err = s.erasePlayer(playerID)
+	}
+	if err != nil {
+		s.log.Error("admin remove a player", "player", playerID, "error", err)
+		writeError(w, http.StatusInternalServerError, "could not remove the player")
+		return
+	}
+	s.log.Info("operator removed a player", "player", playerID, "reason", reason)
+	writeJSON(w, http.StatusOK, removalReply{PlayerID: playerID, Removed: true})
+}
+
+func (s *Server) adminResetPlayer(w http.ResponseWriter, r *http.Request) {
+	playerID := r.PathValue("player")
+	reason, ok := readReason(w, r, "reset")
+	if !ok {
+		return
+	}
+	record, err := s.profiles.Transact(playerID, func(record *profile.Record) error {
+		return economy.ResetProgress(s.catalog, record, s.now())
+	})
+	if s.moderationFailed(w, "reset a player", playerID, err) {
+		return
+	}
+	s.log.Info("operator reset a player", "player", playerID, "reason", reason, "revision", record.Revision)
+	writeJSON(w, http.StatusOK, resetReply{PlayerID: playerID, Revision: record.Revision})
 }
 
 func (s *Server) moderationFailed(w http.ResponseWriter, task, playerID string, err error) bool {

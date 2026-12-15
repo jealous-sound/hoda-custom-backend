@@ -231,7 +231,7 @@ func (s *Server) erasePlayer(player string) error {
 	if err := s.profiles.Delete(player); err != nil {
 		return err
 	}
-	if err := s.accounts.Delete(player); err != nil {
+	if err := s.accounts.Delete(player); err != nil && !errors.Is(err, account.ErrNotRegistered) {
 		return err
 	}
 	s.sessions.CloseAll(player)

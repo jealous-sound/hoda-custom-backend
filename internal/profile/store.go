@@ -121,6 +121,14 @@ func (s ServerState) Clone() ServerState {
 	return s
 }
 
+func (s ServerState) KeptThroughReset() ServerState {
+	return ServerState{
+		StoreRNG: s.StoreRNG, ScriptedPacks: append([]string(nil), s.ScriptedPacks...),
+		TutorialRewards: append([]string(nil), s.TutorialRewards...), LadderWeekPaid: s.LadderWeekPaid,
+		BattleChecks: s.BattleChecks,
+	}
+}
+
 type ActionReceipt struct {
 	RequestID string          `json:"request_id"`
 	Status    int             `json:"status"`

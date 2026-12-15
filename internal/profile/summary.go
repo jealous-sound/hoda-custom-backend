@@ -33,6 +33,8 @@ type Summary struct {
 	Heroes           int
 	PacksOpened      int
 	TutorialComplete bool
+	LadderDefence    bool
+	EventDefence     bool
 	Unreadable       bool
 	Event            PvpEventState
 	EventResults     []PvpEventResult
@@ -69,7 +71,8 @@ type summarizedSections struct {
 		Starters  []json.RawMessage `json:"starters"`
 		Additions []json.RawMessage `json:"additions"`
 	} `json:"roster"`
-	Store struct {
+	Squads json.RawMessage `json:"squads"`
+	Store  struct {
 		OpenedTotal float64 `json:"opened_total"`
 	} `json:"store"`
 	Vault struct {
@@ -105,6 +108,7 @@ func Summarize(record Record) Summary {
 	summary.PvpWins = int(sections.Pvp.Wins)
 	summary.PvpLosses = int(sections.Pvp.Losses)
 	summary.Heroes = len(sections.Roster.Starters) + len(sections.Roster.Additions)
+	summary.readDefence(sections.Squads, sections.Roster.Starters, sections.Roster.Additions)
 	summary.PacksOpened = int(sections.Store.OpenedTotal)
 	savedBeforeTutorialExisted := sections.Tutorial == nil
 	summary.TutorialComplete = savedBeforeTutorialExisted || sections.Tutorial.Complete

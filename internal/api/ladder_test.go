@@ -306,3 +306,52 @@ func TestAClaimCountsARivalTheLadderHasNotListedYet(t *testing.T) {
 		t.Fatalf("claimed rank %d, want %d", claimed.Granted.EventRank, want)
 	}
 }
+
+func rivalFielding(name, squads string) string {
+	return fmt.Sprintf(`{"version":9,"account":{"name":%q,"level":%d,"experience":10,"energy":5,`+
+		`"energy_max":30,"stamina":8,"stamina_max":8,"gold":10,"gems":7},"current_squad":0,"squads":%s,`+
+		`"roster":{"starters":[],"additions":[{"id":"UNIT_VIVIENNE","instance_id":7,"tier":"II","level":9}]},`+
+		`"pvp":{"trophies":%d,"wins":4}}`, name, rivalLevel, squads, rivalTrophies)
+}
+
+func (h *harness) holdingBanners(player string, banners int) {
+	h.t.Helper()
+	_, err := h.profiles.Transact(player, func(record *profile.Record) error {
+		record.Server.PvpEvent = profile.PvpEventState{Cycle: h.currentEvent(), Banners: banners}
+		return nil
+	})
+	if err != nil {
+		h.t.Fatal(err)
+	}
+}
+
+func TestOnlyRivalsWhoCanBeAttackedAreListed(t *testing.T) {
+	h := newHarness(t)
+	token := h.storedPlayer("local", "Hawke", rivalTrophies, 1)
+	for id, squads := range map[string]string{
+		"Isabela": `[[7,null,null,null,null]]`,
+		"Fenris":  `[[null,null,null,null,null],[7,null,null,null,null]]`,
+		"Foldy":   `[]`,
+		"Merrill": `[[9,null,null,null,null]]`,
+		"Probe":   `[{"count":5,"value":[7,null,null,null,null]}]`,
+	} {
+		h.storedAs(strings.ToLower(id), rivalFielding(id, squads))
+		h.holdingBanners(strings.ToLower(id), 40)
+	}
+
+	var ladder, event []string
+	for _, rival := range h.ladder("local", token) {
+		ladder = append(ladder, rival.Name)
+	}
+	for _, rival := range h.eventLadder("local", token).Players {
+		event = append(event, rival.Name)
+	}
+	slices.Sort(ladder)
+	if !slices.Equal(ladder, []string{"Fenris", "Isabela"}) || !slices.Equal(event, []string{"Isabela"}) {
+		t.Fatalf("the ladder lists %v and the event ladder %v, want only rivals who can defend there", ladder, event)
+	}
+	for _, rival := range []string{"foldy", "merrill", "probe"} {
+		response, body := h.do("GET", "/v1/players/local/pvp/ladder/"+rival, token, "", "")
+		expectStatus(t, response, body, http.StatusNotFound)
+	}
+}
