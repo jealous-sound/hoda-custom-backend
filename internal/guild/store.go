@@ -12,9 +12,10 @@ import (
 const stateFileName = "guilds.json"
 
 type Store struct {
-	path  string
-	mutex sync.Mutex
-	state *State
+	path            string
+	mutex           sync.Mutex
+	state           *State
+	unsavedPresence bool
 }
 
 func NewStore(dir string) (*Store, error) {
@@ -33,6 +34,10 @@ func NewStore(dir string) (*Store, error) {
 func (s *Store) Update(change func(*State) error) error {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
+	return s.updateLocked(change)
+}
+
+func (s *Store) updateLocked(change func(*State) error) error {
 	working := s.state.clone()
 	if err := change(working); err != nil {
 		return err
@@ -40,7 +45,46 @@ func (s *Store) Update(change func(*State) error) error {
 	if err := s.save(working); err != nil {
 		return err
 	}
-	s.state = working
+	s.state, s.unsavedPresence = working, false
+	return nil
+}
+
+func (s *Store) Touch(p Player, now int64) error {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+	g := s.state.GuildOf(p.ID)
+	if g == nil {
+		return nil
+	}
+	g.see(p, now)
+	s.unsavedPresence = true
+	if g.leaderInactive(now) {
+		return s.updateLocked(func(state *State) error {
+			state.Touch(p, now)
+			return nil
+		})
+	}
+	return nil
+}
+
+func (s *Store) MarkRead(playerID string, through int64) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+	if g := s.state.GuildOf(playerID); g != nil && g.MarkRead(playerID, through) {
+		s.unsavedPresence = true
+	}
+}
+
+func (s *Store) SavePresence() error {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+	if !s.unsavedPresence {
+		return nil
+	}
+	if err := s.save(s.state); err != nil {
+		return err
+	}
+	s.unsavedPresence = false
 	return nil
 }
 

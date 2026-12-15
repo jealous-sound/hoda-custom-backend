@@ -63,6 +63,7 @@ type Store struct {
 	now                func() time.Time
 	mutex              sync.Mutex
 	passwordIterations int
+	passwordWork       passwordGate
 	decoy              func() (string, error)
 	owners             map[string]string
 }
@@ -73,12 +74,19 @@ func WithPasswordIterations(iterations int) Option {
 	return func(s *Store) { s.passwordIterations = iterations }
 }
 
+func WithPasswordHashSlots(slots int) Option {
+	return func(s *Store) { s.passwordWork = newPasswordGate(slots) }
+}
+
 func NewStore(dir string, now func() time.Time, options ...Option) (*Store, error) {
 	accountsDir := filepath.Join(dir, "accounts")
 	if err := os.MkdirAll(accountsDir, 0o755); err != nil {
 		return nil, fmt.Errorf("create account directory: %w", err)
 	}
-	s := &Store{dir: accountsDir, now: now, passwordIterations: DefaultPasswordIterations}
+	s := &Store{
+		dir: accountsDir, now: now, passwordIterations: DefaultPasswordIterations,
+		passwordWork: newPasswordGate(defaultPasswordHashSlots()),
+	}
 	for _, option := range options {
 		option(s)
 	}
@@ -143,15 +151,15 @@ func (s *Store) Verify(playerID, secret string) (bool, error) {
 	return record.holds(secret), nil
 }
 
-func (s *Store) RecordSession(playerID string) error {
+func (s *Store) RecordSession(playerID string) (Account, error) {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 	record, err := s.read(playerID)
 	if err != nil {
-		return err
+		return Account{}, err
 	}
 	record.LastSessionAt = s.now().UTC()
-	return s.write(record)
+	return record, s.write(record)
 }
 
 func (s *Store) All() ([]Account, error) {

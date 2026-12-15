@@ -110,14 +110,34 @@ func (s *Server) refuseAccountChange(w http.ResponseWriter, player string, err e
 		writeAccountRefusal(w, http.StatusForbidden, accountCodeWrongPassword, err)
 	case errors.Is(err, account.ErrNotRegistered):
 		writeAccountRefusal(w, http.StatusNotFound, accountCodeNoAccount, err)
+	case errors.Is(err, account.ErrPasswordWorkBusy):
+		writePasswordWorkBusy(w)
 	default:
 		s.log.Error("change account", "player", player, "error", err)
 		writeError(w, http.StatusInternalServerError, "could not change the account")
 	}
 }
 
+func (s *Server) refuseSignIn(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, account.ErrWrongCredentials):
+		writeAccountRefusal(w, http.StatusUnauthorized, accountCodeWrongCredentials, err)
+	case errors.Is(err, account.ErrPasswordWorkBusy):
+		writePasswordWorkBusy(w)
+	default:
+		s.log.Error("sign in", "error", err)
+		writeError(w, http.StatusInternalServerError, "could not sign in")
+	}
+}
+
+func (s *Server) ownerPlaysFrom(login, network string) bool {
+	owner, known := s.accounts.OwnerOf(login)
+	return known && s.ownerNetworks.playsFrom(owner, network)
+}
+
 func (s *Server) signIn(w http.ResponseWriter, r *http.Request) {
-	if !s.allow(w, s.limiters.signInsByAddress, s.visitor(r)) || !s.allow(w, s.limiters.signInsTotal, "") {
+	network := s.visitorKey(r)
+	if !s.allow(w, s.limiters.signInsByAddress, network) || !s.allow(w, s.limiters.signInsTotal, "") {
 		return
 	}
 	var request signInRequest
@@ -128,19 +148,16 @@ func (s *Server) signIn(w http.ResponseWriter, r *http.Request) {
 		writeAccountRefusal(w, http.StatusUnauthorized, accountCodeWrongCredentials, account.ErrWrongCredentials)
 		return
 	}
-	if !s.allow(w, s.limiters.signInsByLogin, account.LoginKey(request.Login)) {
+	if !s.ownerPlaysFrom(request.Login, network) &&
+		!s.allow(w, s.limiters.signInsByLogin, account.LoginKey(request.Login)) {
 		return
 	}
 	credentials, err := s.accounts.SignIn(request.Login, request.Password)
-	if errors.Is(err, account.ErrWrongCredentials) {
-		writeAccountRefusal(w, http.StatusUnauthorized, accountCodeWrongCredentials, err)
-		return
-	}
 	if err != nil {
-		s.log.Error("sign in", "error", err)
-		writeError(w, http.StatusInternalServerError, "could not sign in")
+		s.refuseSignIn(w, err)
 		return
 	}
+	s.ownerNetworks.remember(credentials.PlayerID, network)
 	s.log.Info("signed in on a device", "player", credentials.PlayerID)
 	writeJSON(w, http.StatusOK, signInReply{
 		PlayerID: credentials.PlayerID, Secret: credentials.Secret, ServerTime: s.now().Unix(),
@@ -167,6 +184,7 @@ func (s *Server) chooseLogin(w http.ResponseWriter, r *http.Request, player stri
 		s.refuseAccountChange(w, player, err)
 		return
 	}
+	s.ownerNetworks.remember(player, s.visitorKey(r))
 	s.log.Info("player chose a login", "player", player)
 	writeJSON(w, http.StatusOK, describeAccount(record))
 }
@@ -183,6 +201,8 @@ func (s *Server) changePassword(w http.ResponseWriter, r *http.Request, player s
 		return
 	}
 	s.sessions.CloseOthers(player, bearerToken(r))
+	s.ownerNetworks.forget(player)
+	s.ownerNetworks.remember(player, s.visitorKey(r))
 	s.log.Info("player changed the password", "player", player)
 	writeJSON(w, http.StatusOK, describeAccount(record))
 }
@@ -235,5 +255,6 @@ func (s *Server) erasePlayer(player string) error {
 		return err
 	}
 	s.sessions.CloseAll(player)
+	s.ownerNetworks.forget(player)
 	return nil
 }

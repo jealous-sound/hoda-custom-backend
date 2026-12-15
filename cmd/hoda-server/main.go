@@ -30,6 +30,8 @@ const cliDescription = "Backend for the Heroes of Dragon Age native client: sess
 
 const shutdownGrace = 5 * time.Second
 
+const guildPresenceSaveEvery = time.Minute
+
 const (
 	adminTokenVariable       = "HOD_ADMIN_TOKEN"
 	deployedRevisionVariable = "RAILWAY_GIT_COMMIT_SHA"
@@ -167,6 +169,21 @@ func sampleActivity(ctx context.Context, tracker *activity.Tracker, log *slog.Lo
 	}
 }
 
+func saveGuildPresence(ctx context.Context, guilds *guild.Store, log *slog.Logger) {
+	ticker := time.NewTicker(guildPresenceSaveEvery)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+		if err := guilds.SavePresence(); err != nil {
+			log.Error("save guild presence", "error", err)
+		}
+	}
+}
+
 func followClientReleases(ctx context.Context, feed *clientversion.ReleaseFeed, every time.Duration, log *slog.Logger) {
 	ticker := time.NewTicker(every)
 	defer ticker.Stop()
@@ -279,6 +296,7 @@ func run(o options, log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go sampleActivity(ctx, tracker, log)
+	go saveGuildPresence(ctx, guilds, log)
 	if releases != nil {
 		go followClientReleases(ctx, releases, o.releasesEvery, log)
 	}
@@ -300,6 +318,9 @@ func run(o options, log *slog.Logger) error {
 	stopped := server.Shutdown(shutdown)
 	if err := tracker.Sample(); err != nil {
 		log.Error("save activity history", "error", err)
+	}
+	if err := guilds.SavePresence(); err != nil {
+		log.Error("save guild presence", "error", err)
 	}
 	return stopped
 }

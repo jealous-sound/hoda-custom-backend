@@ -182,13 +182,13 @@ func TestSignInGuessesAreLimitedPerLoginAndPerAddress(t *testing.T) {
 		"per address": {SignInsPerAddress: ratelimit.Rule{Burst: 2, Every: time.Hour}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			h := newHarnessWith(t, Config{Limits: limits})
+			h := newHarnessWith(t, Config{TrustCloudflareHeader: true, Limits: limits})
 			h.registeredDevice("Hawke")
 			for range 2 {
-				response, body := h.signIn("hawke", anotherPassword)
+				response, body := h.signInFrom("hawke", anotherPassword, "203.0.113.1")
 				expectStatus(t, response, body, http.StatusUnauthorized)
 			}
-			response, body := h.signIn("Hawke", hawkePassword)
+			response, body := h.signInFrom("Hawke", hawkePassword, "203.0.113.1")
 			expectStatus(t, response, body, http.StatusTooManyRequests)
 		})
 	}

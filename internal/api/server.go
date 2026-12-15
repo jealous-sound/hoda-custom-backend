@@ -41,6 +41,7 @@ type Server struct {
 	openUnregistered      bool
 	trustCloudflareHeader bool
 	limiters              limiters
+	ownerNetworks         *ownerNetworks
 	battleSeeds           economy.SeedSource
 	luck                  economy.SeedSource
 	clientUpdates         ClientUpdates
@@ -93,6 +94,7 @@ func NewServer(
 		reports: reports, now: now, log: log, openUnregistered: config.OpenUnregistered,
 		trustCloudflareHeader: config.TrustCloudflareHeader,
 		limiters:              newLimiters(config.Limits, now), battleSeeds: config.BattleSeeds, luck: config.Luck,
+		ownerNetworks: newOwnerNetworks(),
 		clientUpdates: config.ClientUpdates, maintenance: config.Maintenance, adminToken: config.AdminToken,
 		activity: config.Activity, traffic: traffic.NewRecorder(now), started: now(), revision: config.Revision,
 		dataDir: config.DataDir, ladderWeeks: config.LadderWeeks, webOrigins: originSet(config.WebOrigins),
@@ -195,7 +197,7 @@ type createPlayerResponse struct {
 }
 
 func (s *Server) createPlayer(w http.ResponseWriter, r *http.Request) {
-	if !s.allow(w, s.limiters.accountsByAddress, s.visitor(r)) || !s.allow(w, s.limiters.accountsTotal, "") {
+	if !s.allow(w, s.limiters.accountsByAddress, s.visitorKey(r)) || !s.allow(w, s.limiters.accountsTotal, "") {
 		return
 	}
 	credentials, err := s.accounts.CreateGuest()
@@ -225,7 +227,7 @@ type sessionResponse struct {
 }
 
 func (s *Server) openSession(w http.ResponseWriter, r *http.Request) {
-	if !s.allow(w, s.limiters.sessionsByAddress, s.visitor(r)) {
+	if !s.allow(w, s.limiters.sessionsByAddress, s.visitorKey(r)) {
 		return
 	}
 	var request sessionRequest
@@ -253,10 +255,14 @@ func (s *Server) openSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if registered {
-		if err := s.accounts.RecordSession(request.PlayerID); err != nil {
+		record, err := s.accounts.RecordSession(request.PlayerID)
+		if err != nil {
 			s.log.Error("record session", "player", request.PlayerID, "error", err)
 			writeError(w, http.StatusInternalServerError, "could not open session")
 			return
+		}
+		if record.HasLogin() {
+			s.ownerNetworks.remember(request.PlayerID, s.visitorKey(r))
 		}
 	}
 	token, err := s.sessions.Open(request.PlayerID)

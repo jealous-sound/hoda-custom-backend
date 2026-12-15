@@ -37,15 +37,12 @@ func (s *Server) administered(next http.HandlerFunc) http.HandlerFunc {
 			writeError(w, http.StatusNotFound, "the server runs without an admin token")
 			return
 		}
-		visitor := s.visitor(r)
 		token, found := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		if found && subtle.ConstantTimeCompare([]byte(token), []byte(s.adminToken)) == 1 {
-			if s.notLockedOut(w, s.limiters.adminGuessesByAddress, visitor) {
-				next(w, r)
-			}
+			next(w, r)
 			return
 		}
-		if s.allow(w, s.limiters.adminGuessesByAddress, visitor) {
+		if s.allow(w, s.limiters.adminGuessesByAddress, s.visitorKey(r)) {
 			writeError(w, http.StatusUnauthorized, "the admin token is required")
 		}
 	}

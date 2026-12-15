@@ -62,6 +62,19 @@ The browser build of the client calls `/v1/` from `-web-origins`. Every `/v1/` r
 Other origins get no CORS headers, and `/admin` and `/healthz` never do. Browsers can't set `User-Agent`, so the `426`
 gate doesn't see their version; the client refuses Online by itself when `/v1/client` says it is below `minimum`.
 
+## Storage
+
+Each profile is one file in `players/`, replaced whole through a temporary file, so a reader always gets a complete
+save. Writes to a profile wait only for other writes to the same profile; reading a profile, the ladders and the admin
+directory never wait for a write. No write holds two players at once: a PvP attack lands on its defender after the
+attacker's own write is done.
+
+`guilds.json` holds every guild, Onslaught and the world chat, and every guild change rewrites it whole. Opening the
+guild and polling its chat only note when a member was last seen and how far they have read. Those notes stay in
+memory and reach the file with the next guild change, once a minute, and when the server stops, so a crash loses at
+most a minute of them. Notices handed to a player and an idle leader's guild passing to another member are saved at
+once.
+
 ## Maintenance
 
 Announce a restart before a deploy that players would feel, such as a raised minimum version:
@@ -93,6 +106,19 @@ cannot be changed. A password is 8 to 64 characters and is stored as a salted PB
 iterations. Changing it signs out every other device. Deleting the account removes the account, the profile and the
 guild membership; a leader's guild passes to its most senior member and closes when nobody is left. Accounts with a
 login are never pruned as abandoned guests.
+
+A device that is already signed in never sends the password again: it reopens sessions with its own key, so sign-in
+limits only touch a new device. `/v1/logins` allows each address 10 tries, one more every 30 seconds, and the whole
+server 60, one more a second. Each login also allows 10 tries, one more a minute, shared by every address its owner
+has not played from, so guesses spread over many addresses stay slow. A network where one of the account's devices
+opened a session, signed in, chose the login or changed the password since the server started skips that per-login
+count, so strangers guessing a login cannot lock its owner out from home. The server remembers the 8 latest such
+networks per account, in memory only, and forgets them when the password is changed or reset or the account deleted.
+
+Every per-address limit counts an IPv6 /64 as one address and an IPv4-mapped IPv6 address as its IPv4; logs keep the
+full address. At most half the server's CPUs hash or check passwords at once. When all of them are busy, sign-in and
+the account routes answer `503` with `Retry-After: 1` at once instead of queueing, and the client shows that it could
+not reach the server.
 
 There is no self-service recovery. For a player who forgot the password:
 
@@ -127,7 +153,8 @@ is refused and reloads, and answers `{"player_id", "revision"}`.
 
 The same token opens read-only routes that an operator's dashboard polls. They answer JSON, change nothing, and are
 neither logged nor counted as traffic while they succeed. A wrong token spends from a per-address allowance of 10
-guesses, one back every 30 seconds; the right token is never limited.
+guesses, one back every 30 seconds; the right token is never limited, even from an address that has used up its
+guesses, such as a shared outbound address.
 
 | Path | |
 | --- | --- |
@@ -195,6 +222,15 @@ Player routes need `Authorization: Bearer <token>`. Profile uploads, purchases, 
 also need `If-Match: <revision>`. Calls that grant or spend answer `{"revision", "profile", "granted"}`, and the client
 loads that profile in place of its own. A repeated `request_id` replays the first answer without charging again.
 
+Text that players write is one line, as in the client's text fields: player names, guild names, descriptions,
+messages of the day, applications and chat lines refuse control characters such as newlines, NUL and escape, format
+characters such as bidi overrides and isolates and zero-width spaces (a zero-width joiner inside an emoji sequence
+excepted), line and paragraph separators, and blank-looking characters such as the Hangul filler and the blank Braille
+pattern. Player names, guild names and chat lines also need something visible, and a player name cannot start or end
+with a space. A guild name is taken when an existing one reads the same with those characters, variation selectors and
+spaces left out, whatever the case. Text stored before these rules still loads, and a description or message of the day
+sent back unchanged is still accepted. Abuse reports quote stored text and take none of their own.
+
 | Status | Meaning |
 | --- | --- |
 | `401` | wrong secret or expired token; the client opens a new session, and a device whose key was revoked returns to its sign-in screen. `/v1/logins` answers `wrong_credentials` for an unknown login and for a wrong password alike |
@@ -205,6 +241,7 @@ loads that profile in place of its own. A repeated `request_id` replays the firs
 | `428` | missing `If-Match` |
 | `426` | client older than `-min-client-version`; never sent to builds without a version tag |
 | `429` | rate limited, with `Retry-After`; limits are in `internal/api/limits.go` |
+| `503` | every password-hashing slot is busy; retry after `Retry-After` |
 
 ## Economy
 

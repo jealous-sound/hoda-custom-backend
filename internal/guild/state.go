@@ -5,7 +5,8 @@ import (
 	"encoding/hex"
 	"maps"
 	"slices"
-	"strings"
+
+	"github.com/jealous-sound/hoda-custom-backend/internal/playertext"
 )
 
 type Rank int
@@ -150,11 +151,7 @@ func (g *Guild) clone() *Guild {
 	copied.Members = slices.Clone(g.Members)
 	copied.Applications = slices.Clone(g.Applications)
 	copied.ReadThrough = maps.Clone(g.ReadThrough)
-	copied.Messages = make([]Message, len(g.Messages))
-	for i, message := range g.Messages {
-		message.Params = slices.Clone(message.Params)
-		copied.Messages[i] = message
-	}
+	copied.Messages = slices.Clone(g.Messages)
 	return &copied
 }
 
@@ -178,7 +175,7 @@ func (s *State) Guild(id string) *Guild {
 
 func (s *State) GuildNamed(name string) *Guild {
 	for _, g := range s.Guilds {
-		if strings.EqualFold(g.Name, name) {
+		if playertext.SameName(g.Name, name) {
 			return g
 		}
 	}
@@ -249,15 +246,16 @@ func (g *Guild) MessagesAfter(id int64) []Message {
 	return messagesAfter(g.Messages, id)
 }
 
-func (g *Guild) MarkRead(playerID string, through int64) {
+func (g *Guild) MarkRead(playerID string, through int64) (moved bool) {
 	through = min(through, g.LastMessageID())
 	if through <= g.ReadThrough[playerID] {
-		return
+		return false
 	}
 	if g.ReadThrough == nil {
 		g.ReadThrough = map[string]int64{}
 	}
 	g.ReadThrough[playerID] = through
+	return true
 }
 
 func (g *Guild) Unread(playerID string) int {
