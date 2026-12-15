@@ -42,9 +42,9 @@ func gameProfile(t *testing.T, edit func(doc map[string]any)) json.RawMessage {
 		"campaign": map[string]any{"map_index": 0, "node_index": 0, "completions": completions,
 			"node_losses": make([]any, 0)},
 		"nexus": map[string]any{"potions": 2, "potion_max": 10, "keys": []any{0, 0, 0, 0},
-			"run": map[string]any{"event_index": 0, "difficulty_index": 0, "committed": false, "reset": false,
-				"current_node_step": 1, "escrow_gold": 0, "escrow_xp": 0, "escrow_potions": 0,
-				"escrow_units": []any{0, 0, 0, 0, 0, 0, 0}, "nodes": nodes},
+			"run": map[string]any{"event_index": rotatingNexusEvent(t), "difficulty_index": 0,
+				"committed": false, "reset": false, "current_node_step": 1, "escrow_gold": 0, "escrow_xp": 0,
+				"escrow_potions": 0, "escrow_units": []any{0, 0, 0, 0, 0, 0, 0}, "nodes": nodes},
 			"events": map[string]any{"completions": []any{}, "unlocked_at": []any{}, "remaining_runs": []any{}}},
 		"gear": map[string]any{"tomes": 1, "inventory": map[string]any{"templar_longsword": 2},
 			"heroes": []any{}},
@@ -214,6 +214,61 @@ func TestUploadKeepsHonestClientChanges(t *testing.T) {
 	}
 }
 
+func TestUploadCannotActivateARuneThatLeftTheInventory(t *testing.T) {
+	c := mustCatalog(t)
+	leftInventory := []time.Time{ruleNow.Add(-time.Hour), ruleNow.Add(-10 * time.Second), ruleNow.Add(time.Minute)}
+	activatedAt := []time.Time{ruleNow, ruleNow.Add(-20 * time.Second), ruleNow}
+	stored := profile.Record{Profile: gameProfile(t, func(doc map[string]any) {
+		for item, at := range leftInventory {
+			section(doc, "runes")["items"].([]any)[item].(map[string]any)["inventory_expire_at"] = at.Unix()
+		}
+	}), Revision: 1}
+	upload := asMap(t, stored.Profile)
+	activations := make([]float64, len(activatedAt))
+	for item, at := range activatedAt {
+		entry := section(upload, "runes")["items"].([]any)[item].(map[string]any)
+		rune, _ := c.RuneByID(entry["def"].(string))
+		activations[item] = float64(at.Add(time.Duration(rune.DurationMinutes) * time.Minute).Unix())
+		entry["expire_at"] = activations[item]
+	}
+	merged, err := MergeUpload(c, stored, &profile.ServerState{}, reencode(t, upload), ruleNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := asMap(t, merged)
+	for item, entry := range section(doc, "runes")["items"].([]any) {
+		want := activations[item]
+		if leftInventory[item].Before(activatedAt[item]) {
+			want = 0
+		}
+		if expiry := entry.(map[string]any)["expire_at"].(float64); expiry != want {
+			t.Errorf("rune %d left the inventory at %v, was activated at %v and runs until %v, want %v", item,
+				leftInventory[item].Unix(), activatedAt[item].Unix(), expiry, want)
+		}
+	}
+	if number(t, doc, "missions", "counters", statRunesUsed) != 2 {
+		t.Errorf("runes used = %v", section(doc, "missions")["counters"])
+	}
+}
+
+func TestStarterRunesExpireOnTheServerClock(t *testing.T) {
+	c := mustCatalog(t)
+	merged, err := MergeUpload(c, profile.Record{}, &profile.ServerState{}, gameProfile(t, func(doc map[string]any) {
+		for _, item := range section(doc, "runes")["items"].([]any) {
+			item.(map[string]any)["inventory_expire_at"] = 9_999_999_999
+		}
+	}), ruleNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := float64(ruleNow.Add(RuneInventoryLifetime).Unix())
+	for _, item := range section(asMap(t, merged), "runes")["items"].([]any) {
+		if expiry := item.(map[string]any)["inventory_expire_at"].(float64); expiry != want {
+			t.Errorf("starter rune %v leaves the inventory at %v, want %v", item, expiry, want)
+		}
+	}
+}
+
 func TestUploadReturnsASecondCopyOfAnItemOnOneHeroToTheInventory(t *testing.T) {
 	c := mustCatalog(t)
 	stored := profile.Record{Profile: gameProfile(t, nil), Revision: 1}
@@ -233,6 +288,106 @@ func TestUploadReturnsASecondCopyOfAnItemOnOneHeroToTheInventory(t *testing.T) {
 	}
 	if number(t, doc, "gear", "inventory", "templar_longsword") != 1 {
 		t.Errorf("the second copy was not returned: %v", doc["gear"])
+	}
+}
+
+func wornBy(t *testing.T, doc map[string]any) map[float64][]any {
+	t.Helper()
+	worn := map[float64][]any{}
+	for _, entry := range section(doc, "gear")["heroes"].([]any) {
+		object := entry.(map[string]any)
+		id := object["instance_id"].(float64)
+		if _, twice := worn[id]; twice {
+			t.Errorf("hero %v has two gear entries", id)
+		}
+		worn[id] = object["slots"].([]any)
+	}
+	return worn
+}
+
+func TestUploadCannotMintGearThroughHeroesItDoesNotOwn(t *testing.T) {
+	c := mustCatalog(t)
+	stored := profile.Record{Profile: gameProfile(t, nil), Revision: 1}
+	stacked := []any{"templar_longsword", "templar_longsword", "templar_longsword", "templar_longsword"}
+	planted := gameProfile(t, func(doc map[string]any) {
+		next := section(doc, "roster")["next_instance_id"]
+		section(doc, "gear")["heroes"] = []any{
+			map[string]any{"instance_id": 99999, "slots": stacked},
+			map[string]any{"instance_id": next, "slots": stacked},
+		}
+	})
+	merged, err := MergeUpload(c, stored, &profile.ServerState{}, planted, ruleNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := asMap(t, merged)
+	if number(t, doc, "gear", "inventory", "templar_longsword") != 2 {
+		t.Errorf("gear of heroes the player does not own reached the inventory: %v", doc["gear"])
+	}
+	if worn := wornBy(t, doc); len(worn) != 0 {
+		t.Errorf("gear entries for heroes the player does not own were kept: %v", worn)
+	}
+}
+
+func TestStoredGearOfAHeroNoLongerOwnedMintsNothing(t *testing.T) {
+	c := mustCatalog(t)
+	orphaned := func(doc map[string]any) {
+		section(doc, "gear")["heroes"] = []any{map[string]any{"instance_id": 99, "slots": []any{"templar_longsword"}}}
+	}
+	stored := profile.Record{Profile: gameProfile(t, orphaned), Revision: 1}
+	for name, upload := range map[string]json.RawMessage{
+		"kept on the orphan": gameProfile(t, orphaned),
+		"moved to the inventory": gameProfile(t, func(doc map[string]any) {
+			section(doc, "gear", "inventory")["templar_longsword"] = 3
+		}),
+	} {
+		merged, err := MergeUpload(c, stored, &profile.ServerState{}, upload, ruleNow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		doc := asMap(t, merged)
+		if number(t, doc, "gear", "inventory", "templar_longsword") != 2 || len(wornBy(t, doc)) != 0 {
+			t.Errorf("%s: gear = %v", name, doc["gear"])
+		}
+	}
+}
+
+func TestAHeroWithTwoGearEntriesWearsTheFirst(t *testing.T) {
+	c := mustCatalog(t)
+	stored := profile.Record{Profile: gameProfile(t, nil), Revision: 1}
+	doubled := gameProfile(t, func(doc map[string]any) {
+		section(doc, "gear", "inventory")["templar_longsword"] = 0
+		section(doc, "gear")["heroes"] = []any{
+			map[string]any{"instance_id": 1, "slots": []any{"templar_longsword"}},
+			map[string]any{"instance_id": 1, "slots": []any{"", "templar_longsword"}},
+		}
+	})
+	merged, err := MergeUpload(c, stored, &profile.ServerState{}, doubled, ruleNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := asMap(t, merged)
+	worn := wornBy(t, doc)
+	if len(worn) != 1 || len(worn[1]) != 1 || worn[1][0] != "templar_longsword" {
+		t.Errorf("worn = %v", worn)
+	}
+	if number(t, doc, "gear", "inventory", "templar_longsword") != 1 {
+		t.Errorf("the item on the dropped entry was not returned: %v", doc["gear"])
+	}
+}
+
+func TestANewHeroDoesNotPutOnGearLeftAtItsInstance(t *testing.T) {
+	raw := gameProfile(t, func(doc map[string]any) {
+		next := section(doc, "roster")["next_instance_id"]
+		section(doc, "gear")["heroes"] = []any{map[string]any{"instance_id": next, "ascended": true,
+			"prestige_unlocked": true, "slots": []any{"templar_longsword"}}}
+	})
+	doc, result := mustAct(t, raw, &profile.ServerState{}, ActionTutorialReward, `{"reward":"giant"}`)
+	if len(result.Granted.Heroes) != 1 {
+		t.Fatalf("granted = %+v", result.Granted)
+	}
+	if worn, found := wornBy(t, doc)[float64(result.Granted.Heroes[0].InstanceID)]; found {
+		t.Errorf("the new hero wears %v", worn)
 	}
 }
 

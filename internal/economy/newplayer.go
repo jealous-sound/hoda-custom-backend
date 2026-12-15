@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 )
@@ -36,7 +37,7 @@ func newRunNodes() []any {
 	return nodes
 }
 
-func newPlayerEconomy(c *catalog.Catalog, upload document) document {
+func newPlayerEconomy(c *catalog.Catalog, upload document, now time.Time) document {
 	account := document{}
 	account.setInt("level", newPlayerLevel)
 	account.setInt("experience", 0)
@@ -92,7 +93,7 @@ func newPlayerEconomy(c *catalog.Catalog, upload document) document {
 		"missions":    map[string]any{"claimed": []any{}, "counters": map[string]any{}},
 		"roster":      map[string]any(starterRoster(c, upload)),
 		"gear":        map[string]any{"inventory": map[string]any{}, "heroes": []any{}, "tomes": json.Number("0")},
-		"runes":       map[string]any(starterRuneSet(upload)),
+		"runes":       map[string]any(starterRuneSet(upload, now)),
 		renownSection: map[string]any{renownPerksField: map[string]any{}},
 	}
 }
@@ -130,7 +131,7 @@ func starterRoster(c *catalog.Catalog, upload document) document {
 	return result
 }
 
-func starterRuneSet(upload document) document {
+func starterRuneSet(upload document, now time.Time) document {
 	allowed := slices.Clone(starterRunes)
 	runes, _ := upload.optionalSection("runes")
 	items, _ := runes.array("items")
@@ -150,7 +151,7 @@ func starterRuneSet(upload document) document {
 		allowed = slices.Delete(allowed, at, at+1)
 		kept = append(kept, map[string]any{
 			"uuid": object["uuid"], "def": def, "expire_at": json.Number("0"),
-			"inventory_expire_at": object["inventory_expire_at"],
+			"inventory_expire_at": json.Number(strconv.FormatInt(now.Add(RuneInventoryLifetime).Unix(), 10)),
 		})
 		next = max(next, uuid+1)
 	}

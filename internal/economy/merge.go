@@ -51,7 +51,7 @@ func MergeUpload(c *catalog.Catalog, current profile.Record, server *profile.Ser
 			return nil, err
 		}
 	} else {
-		stored = newPlayerEconomy(c, next)
+		stored = newPlayerEconomy(c, next, now)
 		server.RegenAt = now.Unix()
 	}
 	if err := regenerate(stored, regenSince(server), now); err != nil {
@@ -248,7 +248,7 @@ type gearHero struct {
 	ascended, prestige bool
 }
 
-func gearTotals(gear document, instances map[int64]bool) map[string]int64 {
+func gearTotals(gear document, heroes []any) map[string]int64 {
 	totals := map[string]int64{}
 	inventory, _ := gear.optionalSection("inventory")
 	for id, value := range inventory {
@@ -256,17 +256,8 @@ func gearTotals(gear document, instances map[int64]bool) map[string]int64 {
 			totals[id] += count
 		}
 	}
-	heroes, _ := gear.array("heroes")
 	for _, entry := range heroes {
-		object, ok := entry.(map[string]any)
-		if !ok {
-			continue
-		}
-		if instances != nil {
-			if id, err := numberValue(object["instance_id"], "instance_id"); err != nil || !instances[id] {
-				continue
-			}
-		}
+		object, _ := entry.(map[string]any)
 		slots, _ := object["slots"].([]any)
 		for _, slot := range slots {
 			if id, ok := slot.(string); ok && id != "" {
@@ -275,6 +266,25 @@ func gearTotals(gear document, instances map[int64]bool) map[string]int64 {
 		}
 	}
 	return totals
+}
+
+func gearOfOwnedHeroes(gear document, instances map[int64]bool) []any {
+	heroes, _ := gear.array("heroes")
+	owned := []any{}
+	seen := map[int64]bool{}
+	for _, entry := range heroes {
+		object, ok := entry.(map[string]any)
+		if !ok {
+			continue
+		}
+		id, err := numberValue(object["instance_id"], "instance_id")
+		if err != nil || !instances[id] || seen[id] {
+			continue
+		}
+		seen[id] = true
+		owned = append(owned, object)
+	}
+	return owned
 }
 
 func gearHeroFlags(gear document) map[int64]gearHero {
@@ -328,8 +338,11 @@ func keepGear(c *catalog.Catalog, next, stored document, restored map[int64]bool
 		restoreGearOf(gear, storedGear, restored)
 	}
 	instances := rosterInstances(c, next)
-	allowed := gearTotals(storedGear, nil)
-	uploaded := gearTotals(gear, instances)
+	storedWorn := gearOfOwnedHeroes(storedGear, instances)
+	worn := gearOfOwnedHeroes(gear, instances)
+	gear["heroes"] = worn
+	allowed := gearTotals(storedGear, storedWorn)
+	uploaded := gearTotals(gear, worn)
 	forged := false
 	for id, total := range uploaded {
 		if _, known := c.GearIndex(id); !known || total > allowed[id] {
@@ -337,6 +350,7 @@ func keepGear(c *catalog.Catalog, next, stored document, restored map[int64]bool
 			for key, value := range storedGear {
 				copied[key] = value
 			}
+			copied["heroes"] = storedWorn
 			next["gear"] = map[string]any(copied)
 			gear = copied
 			forged = true
@@ -344,7 +358,7 @@ func keepGear(c *catalog.Catalog, next, stored document, restored map[int64]bool
 		}
 	}
 	if !forged {
-		returnUnsoldGear(gear, gearTotals(storedGear, instances), uploaded)
+		returnUnsoldGear(gear, allowed, uploaded)
 	}
 	returnSecondCopies(gear)
 	if value, ok := storedGear["tomes"]; ok {
@@ -411,13 +425,18 @@ func returnSecondCopies(gear document) {
 }
 
 type ownedRune struct {
-	entry               map[string]any
-	idle                bool
-	def                 string
-	expireAt            any
-	inventoryExpireAt   any
-	activated           bool
-	maxActivationExpiry int64
+	entry                        map[string]any
+	idle                         bool
+	def                          string
+	expireAt                     any
+	inventoryExpireAt            any
+	activated                    bool
+	maxActivationExpiry          int64
+	inventoryEndActivationExpiry int64
+}
+
+func (r ownedRune) activatedInInventory(expiry int64) bool {
+	return min(expiry, r.maxActivationExpiry) <= r.inventoryEndActivationExpiry
 }
 
 func keepRunes(c *catalog.Catalog, next, stored document, now time.Time) int64 {
@@ -441,12 +460,14 @@ func keepRunes(c *catalog.Catalog, next, stored document, now time.Time) int64 {
 		def, _ := object["def"].(string)
 		expiry, _ := numberValue(object["expire_at"], "expire_at")
 		rune, _ := c.RuneByID(def)
+		duration := time.Duration(rune.DurationMinutes) * time.Minute
 		inventoryExpiry, _ := numberValue(object["inventory_expire_at"], "inventory_expire_at")
 		owned[uuid] = ownedRune{
 			entry: object, idle: expiry == 0 && inventoryExpiry >= now.Unix(),
 			def: def, expireAt: object["expire_at"], inventoryExpireAt: object["inventory_expire_at"],
-			activated:           expiry != 0,
-			maxActivationExpiry: now.Add(time.Duration(rune.DurationMinutes)*time.Minute + runeActivationSlack).Unix(),
+			activated:                    expiry != 0,
+			maxActivationExpiry:          now.Add(duration + runeActivationSlack).Unix(),
+			inventoryEndActivationExpiry: time.Unix(inventoryExpiry, 0).Add(duration).Unix(),
 		}
 	}
 	items, _ := runes.array("items")
@@ -469,7 +490,7 @@ func keepRunes(c *catalog.Catalog, next, stored document, now time.Time) int64 {
 		switch {
 		case rune.activated:
 			object["expire_at"] = rune.expireAt
-		case err != nil || expiry < 0:
+		case err != nil || expiry < 0 || !rune.activatedInInventory(expiry):
 			object["expire_at"] = json.Number("0")
 		case expiry > rune.maxActivationExpiry:
 			object["expire_at"] = numberArray([]int64{rune.maxActivationExpiry})[0]

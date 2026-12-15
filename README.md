@@ -215,7 +215,11 @@ count. It is also refused when the merged save cannot be read back as a PvP defe
 list of hero instance lists. Otherwise it is merged: the client's copy is kept, but the server's
 values win for account currencies, levels and timers, store counters, Nexus, campaign, missions, expeditions,
 `timed_quests`, PvP, gear, runes, Renown perks, the Vault, the roster's heroes with their progression, and any tutorial step
-already finished. Anything that grants or spends is an
+already finished. Gear is counted only on heroes in the roster, one entry per hero: an entry for any other instance, or
+a second entry for the same hero, is dropped with its items, uploaded or stored, and a hero the server hands out never
+inherits an entry left at its instance. A rune activates only if the activation (`expire_at` less the rune's duration)
+falls before it left the inventory, and starter runes leave the inventory 30 days after the first upload on the
+server's clock. Anything that grants or spends is an
 action, handled in `internal/economy/actions.go`:
 
 - Battles: `battle_start`, `battle`, `pvp_match`, `pvp_defend`
@@ -230,6 +234,15 @@ action, handled in `internal/economy/actions.go`:
 
 Pack rolls, PvP matches and battle seeds are rolled on the server from random state it never sends, so reloading a
 save cannot predict or reroll them.
+
+A Nexus run starts or continues only where the client would offer it. A weekday event (`weekday` in
+`nexus_maps.json`) is open while that weekday is today anywhere from UTC-12 to UTC+14, since the server cannot know
+the player's zone. Events with no weekday and no key rotate as in the client's `NexusEventScheduled`: three at a time,
+moving every `duration` seconds of server time, with 5 minutes of grace after a change; a committed run keeps its event
+after it rotates out. A key event with an `unlock_duration` is open for that long (plus the same grace) after
+`nexus_unlock`; once it lapses, or its weekday ends everywhere, a committed run is expired as in the client and can only
+be reset. Difficulties are not gated, as in the client. `nexus_award` pays only a complete run, the last step won, read
+from the server's own run state; a run lost or left part way is forfeited with `nexus_reset`.
 
 The Proving Grounds ladder pays gems once a week (`ladder_rewards` in `pvp_rules.json`; weeks turn on Monday 00:00
 UTC). The first player request of a new week closes the week that ended: every named player who has fought PvP gets
@@ -265,7 +278,10 @@ before it is added, so results do not depend on the CPU fusing multiply-adds.
 1. `battle_start` sends the squad, its active runes, the enemy and the game changer. The server checks them against its
    own state and data, refusing a mismatch with `squad_changed` or `opponent_changed`. It then spends the energy or
    stamina and answers `{"battle_id", "seed"}`. PvP opponents come only from `pvp_match`. While the tutorial runs, its
-   first two campaign maps refill energy that runs short; no other battle does.
+   first two campaign maps refill energy that runs short, and a `tutorial_outcome` of `victory` or `defeat` picks a
+   seed with that result; no other battle does either. The server counts those battles and allows the 8 the client's
+   main tutorial fights plus 4 for restarts; past that a `tutorial_outcome` gets an ordinary seed and nothing refills.
+   The count starts over with a reset.
 2. `battle` replays the battle and pays the server's result. If the client's claim differs, the battle still settles
    on the replay and the answer is `422 outcome_mismatch`. A battle that is never finished settles at the next
    `battle_start`, which checks its squad against the heroes as they stood before that settlement: the client has not

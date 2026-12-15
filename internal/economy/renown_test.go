@@ -697,7 +697,7 @@ func TestANexusWinRollsTheKeyBeforeTheHeroReward(t *testing.T) {
 	c := mustCatalog(t)
 	const perkRank = 5
 	keyPerk := c.Renown.PerkValue(catalog.RenownKeyPct, perkRank)
-	rewards := c.Nexus[0].Difficulties[0].Nodes[0].RewardRarity
+	rewards := c.Nexus[rotatingNexusEvent(t)].Difficulties[0].Nodes[0].RewardRarity
 	_, squad := strongerProfile(t)
 	raw := edited(t, withEarnedRenown(t, map[string]any{catalog.RenownKeyPct: perkRank}), func(doc map[string]any) {
 		section(doc, "account")["energy"] = 99

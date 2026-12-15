@@ -45,6 +45,7 @@ type ServerState struct {
 	MissionProgress map[string]int64 `json:"mission_progress,omitempty"`
 	BattleDay       int64            `json:"battle_day,omitempty"`
 	Battles         int64            `json:"battles,omitempty"`
+	TutorialBattles int64            `json:"tutorial_battles,omitempty"`
 	Battle          *PendingBattle   `json:"battle,omitempty"`
 	PvpRoll         uint32           `json:"pvp_roll,omitempty"`
 	PvpMatches      int64            `json:"pvp_matches,omitempty"`

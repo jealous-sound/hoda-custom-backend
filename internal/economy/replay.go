@@ -297,34 +297,37 @@ func (p *player) checkEnemy(request BattleStartRequest, enemy battle.Side, chang
 	return nil
 }
 
-func (p *player) battleSeed(request BattleStartRequest, replay battle.Replay) (uint32, error) {
+func (p *player) battleSeed(request BattleStartRequest, replay battle.Replay) (uint32, bool, error) {
 	seed, err := p.seeds()
 	if err != nil {
-		return 0, err
+		return 0, false, err
 	}
 	if request.TutorialOutcome == "" {
-		return seed, nil
+		return seed, false, nil
 	}
 	finished, err := tutorialFinished(p.doc)
 	if err != nil {
-		return 0, err
+		return 0, false, err
 	}
 	victory := request.TutorialOutcome == TutorialVictory
 	if finished || request.Mode != BattleCampaign || request.Map >= tutorialCampaignMaps ||
 		(!victory && request.TutorialOutcome != TutorialDefeat) {
-		return 0, refuse(Unavailable, "no scripted tutorial battle here")
+		return 0, false, refuse(Unavailable, "no scripted tutorial battle here")
+	}
+	if !p.tutorialBattlesLeft() {
+		return seed, false, nil
 	}
 	for attempt := 0; attempt < tutorialSeedAttempts; attempt, seed = attempt+1, seed+1 {
 		replay.Seed = seed
 		outcome, err := p.catalog.Battle.Run(replay)
 		if err != nil {
-			return 0, refuse(Unavailable, "%v", err)
+			return 0, false, refuse(Unavailable, "%v", err)
 		}
 		if outcome.Won == victory {
-			return seed, nil
+			return seed, true, nil
 		}
 	}
-	return seed, nil
+	return seed, true, nil
 }
 
 func campaignEnemy(c *catalog.Catalog, m catalog.CampaignMap, node int) (battle.Side, error) {
