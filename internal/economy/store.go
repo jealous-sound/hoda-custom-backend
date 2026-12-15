@@ -22,6 +22,7 @@ const (
 	voucherOfferPrice       = 1
 	firstRuneUUID           = 1
 	firstInstanceID         = 1
+	lastInstanceID          = math.MaxInt32
 	newHeroLevel            = 1
 	summonedMissionStat     = "summoned"
 	packsSinceLegendary     = "packs_since_legendary"

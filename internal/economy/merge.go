@@ -2,6 +2,7 @@ package economy
 
 import (
 	"encoding/json"
+	"math"
 	"slices"
 	"time"
 
@@ -252,7 +253,7 @@ func gearTotals(gear document, heroes []any) map[string]int64 {
 	totals := map[string]int64{}
 	inventory, _ := gear.optionalSection("inventory")
 	for id, value := range inventory {
-		if count, err := numberValue(value, id); err == nil && count > 0 {
+		if count, readable := gearCount(value); readable && count > 0 {
 			totals[id] += count
 		}
 	}
@@ -268,6 +269,34 @@ func gearTotals(gear document, heroes []any) map[string]int64 {
 	return totals
 }
 
+const maxGearCount = math.MaxInt32
+
+func gearCount(value any) (int64, bool) {
+	count, err := numberValue(value, "gear count")
+	return count, err == nil && count >= 0 && count <= maxGearCount
+}
+
+func gearCountsReadable(gear document) bool {
+	inventory, _ := gear.optionalSection("inventory")
+	for _, value := range inventory {
+		if _, readable := gearCount(value); !readable {
+			return false
+		}
+	}
+	return true
+}
+
+func readableGearCounts(gear document) map[string]any {
+	inventory, _ := gear.optionalSection("inventory")
+	readable := map[string]any{}
+	for id, value := range inventory {
+		if _, ok := gearCount(value); ok {
+			readable[id] = value
+		}
+	}
+	return readable
+}
+
 func gearOfOwnedHeroes(gear document, instances map[int64]bool) []any {
 	heroes, _ := gear.array("heroes")
 	owned := []any{}
@@ -278,7 +307,8 @@ func gearOfOwnedHeroes(gear document, instances map[int64]bool) []any {
 			continue
 		}
 		id, err := numberValue(object["instance_id"], "instance_id")
-		if err != nil || !instances[id] || seen[id] {
+		slots, _ := object["slots"].([]any)
+		if err != nil || !instances[id] || seen[id] || len(slots) > gearSlotsPerHero {
 			continue
 		}
 		seen[id] = true
@@ -343,21 +373,22 @@ func keepGear(c *catalog.Catalog, next, stored document, restored map[int64]bool
 	gear["heroes"] = worn
 	allowed := gearTotals(storedGear, storedWorn)
 	uploaded := gearTotals(gear, worn)
-	forged := false
+	forged := !gearCountsReadable(gear)
 	for id, total := range uploaded {
 		if _, known := c.GearIndex(id); !known || total > allowed[id] {
-			copied := document{}
-			for key, value := range storedGear {
-				copied[key] = value
-			}
-			copied["heroes"] = storedWorn
-			next["gear"] = map[string]any(copied)
-			gear = copied
 			forged = true
-			break
 		}
 	}
-	if !forged {
+	if forged {
+		copied := document{}
+		for key, value := range storedGear {
+			copied[key] = value
+		}
+		copied["heroes"] = storedWorn
+		copied["inventory"] = readableGearCounts(storedGear)
+		next["gear"] = map[string]any(copied)
+		gear = copied
+	} else {
 		returnUnsoldGear(gear, allowed, uploaded)
 	}
 	returnSecondCopies(gear)
