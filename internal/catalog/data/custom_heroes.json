@@ -50,8 +50,8 @@
      "CURSE_HEALTH"
     ]
    },
-   "equipped_rune": "aura_plus25healthpowercurseresist_to_spiritsdemonsinquisitionbluefaction_and_healthpower50_on_ally_death",
-   "equipped_rune_text": "<color=green>+25% Health, Power and curse resist for Spirits, Demons, Inquisition and blue faction (stacking). Gains 50% Health and Power when allies die.</color>",
+   "equipped_rune": "aura_ladder_solas",
+   "equipped_rune_text": "<color=green>+25% Health, Power and curse resist for Spirits, Demons, Inquisition and blue faction (stacking). Gains 50% Health and Power when allies die. On ally hit, gains +10% power and health.</color> <color=red>-15% Power to Demon and Blood Mage enemies. -15% power drain resist to enemies.</color>",
    "target_weight": "",
    "target_weight_text": "",
    "models": {

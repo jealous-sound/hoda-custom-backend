@@ -14,12 +14,12 @@
   },
   "coverage": {
     "catalog_characters": 676,
-    "manifest_characters": 587,
-    "supported_battle_start_stat_clauses": 705,
+    "manifest_characters": 585,
+    "supported_battle_start_stat_clauses": 706,
     "unresolved_battle_start_stat_clauses": 0,
     "supported_power_vs_target_clauses": 3,
     "unresolved_power_vs_target_clauses": 0,
-    "supported_enemy_battle_start_stat_clauses": 78,
+    "supported_enemy_battle_start_stat_clauses": 89,
     "unresolved_enemy_battle_start_stat_clauses": 0,
     "target_weight_descriptions": 173,
     "target_weight_effects": 173
@@ -161,8 +161,8 @@
     {
       "id": "UNIT_ADVISORCULLEN",
       "source": {
-        "equipped_rune_key": "aura_plus20hpcurdrainres_whiteinqadvisor_stack_30dmgresinq_retaliate5all_gain30heal30stunres10all_onhit_min20allresblack",
-        "equipped_rune_text": "<color=green>+20% Health, Power, curse and power drain resist for White Faction, Inquisition, and Advisors (stacking). +30% damage resist for Inquisition. When hit, reverts 5% of damage received, and allies gain 30% power, health and 10% stun resist.</color> <color=red>-20% all effect resists to Black Faction.</color>",
+        "equipped_rune_key": "aura_ladder_advisorcullen",
+        "equipped_rune_text": "<color=green>+20% Health, Power, curse and power drain resist for White Faction, Inquisition, and Advisors (stacking). +30% damage resist for Inquisition. When hit, reverts 5% of damage received, and allies gain 30% power, health and 10% stun resist. Allies gain 30% health on enemy death.</color> <color=red>-20% all effect resists to Black Faction.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -227,8 +227,8 @@
     {
       "id": "UNIT_ADVISORLELIANA",
       "source": {
-        "equipped_rune_key": "aura_plus50ppdraindmgres15crit_inq_chant_drain5_onhit_woundedtgt",
-        "equipped_rune_text": "<color=green>+50% power drain resist, +50% Power, +20% damage resist, and +15% 2X damage chance for Inquisition and Chantry. When attacked, drains 5% enemy power.</color> <color=orange>More likely to attack enemy with lowest % health.</color>",
+        "equipped_rune_key": "aura_ladder_advisorleliana",
+        "equipped_rune_text": "<color=green>+50% power drain resist, +50% Power, +20% damage resist, and +15% 2X damage chance for Inquisition and Chantry. When attacked, drains 5% enemy power. On death, reverts 20% of damage taken. When hit, gains +10% power and grants allies +10% health.</color> <color=red>-25% stun and power drain resists.</color> <color=orange>More likely to attack enemy with lowest % health.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -847,8 +847,8 @@
     {
       "id": "UNIT_APOSTATESOLAS",
       "source": {
-        "equipped_rune_key": "aura_min15pwr_to_circchant_and_min15pwrdrnres_to_enem_and_hppwr15_to_spirelvesbluefact_and_allies_gainpwr_on_allydeath75",
-        "equipped_rune_text": "<color=green>+15% Health and Power for Spirits, Elves and blue faction (stacking). +75% Power for allies on ally death.</color> <color=red>-15% power drain resist to enemies. -15% Power to Circle and Chantry.</color>",
+        "equipped_rune_key": "aura_ladder_apostatesolas",
+        "equipped_rune_text": "<color=green>+15% Health and Power for Spirits, Elves and blue faction (stacking). +75% Power for allies on ally death. When hit, gains 30% power and health, and reverts 15% of damage received.</color> <color=red>-15% power drain resist to enemies. -15% Power to Circle and Chantry.</color>",
         "target_weight_key": "AURA_VERY_ELUSIVE",
         "target_weight_text": "<color=orange>Much less likely to be hit.</color>"
       },
@@ -933,8 +933,8 @@
     {
       "id": "UNIT_ARCANEGARRETTHAWKE",
       "source": {
-        "equipped_rune_key": "aura_plus35healthallies_plus25healthferelden_50slowself_50slowallies_alliesgain50powerallydeath_alliesheal50selfdeath",
-        "equipped_rune_text": "<color=green>+35% Health for allies, +25% for Ferelden (stacks). +100% slow resist for self and +50% for allies. Allies gain a large amount of Power on ally death, and heal a large amount when this hero dies.</color>",
+        "equipped_rune_key": "aura_ladder_arcanegarretthawke",
+        "equipped_rune_text": "<color=green>+35% Health for allies, +25% for Ferelden (stacks). +100% slow resist for self and +50% for allies. Allies gain a large amount of Power on ally death, and heal a large amount when this hero dies. +25% bonus damage vs Blight. Gains 35% Power on ally death.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -1064,8 +1064,8 @@
     {
       "id": "UNIT_ARCANEMARIANHAWKE",
       "source": {
-        "equipped_rune_key": "aura_plus35powerallies_plus25powerferelden_50slowself_50slowallies_alliesgain50powerallydeath_alliesheal50selfdeath",
-        "equipped_rune_text": "<color=green>+35% Power for allies, +25% for Ferelden (stacks). +100% slow resist for self and +50% for allies. Allies gain a large amount of Power on ally death, and heal a large amount when this hero dies.</color>",
+        "equipped_rune_key": "aura_ladder_arcanemarianhawke",
+        "equipped_rune_text": "<color=green>+35% Power for allies, +25% for Ferelden (stacks). +100% slow resist for self and +50% for allies. Allies gain a large amount of Power on ally death, and heal a large amount when this hero dies. +25% bonus damage vs Blight. Gains 35% Power on ally death.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -1276,8 +1276,8 @@
     {
       "id": "UNIT_ARGENT",
       "source": {
-        "equipped_rune_key": "aura_plus35power_to_rogues_35stunresist_to_inquisition_flank",
-        "equipped_rune_text": "<color=green>+35% Power for Rogues. +35% stun resist for Inquisition allies.</color> <color=orange>More likely to attack the back row.</color>",
+        "equipped_rune_key": "aura_ladder_argent",
+        "equipped_rune_text": "<color=green>+35% Power for Rogues. +35% stun resist for Inquisition allies. When hit, allies gain +25% health and power. On any death, drains 15% enemy power.</color> <color=orange>More likely to attack the back row.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -1812,8 +1812,8 @@
     {
       "id": "UNIT_ARVAARAD",
       "source": {
-        "equipped_rune_key": "aura_plus35health_and_power_to_ketojan_and_saarebas_and_plus50_stun_slow_and_powerdrain_resist_for_qunari",
-        "equipped_rune_text": "<color=green>+35% Health and Power to Ketojan and Saarebas. +50% stun, slow, and power drain resist for Qunari allies.</color>",
+        "equipped_rune_key": "aura_ladder_arvaarad",
+        "equipped_rune_text": "<color=green>+35% Health and Power to Ketojan and Saarebas. +50% stun, slow, and power drain resist for Qunari allies.</color> <color=red>-35% stun and curse resist to Inquisition and Mages.</color>",
         "target_weight_key": "AURA_TAUNT",
         "target_weight_text": "<color=orange>More likely to be hit.</color>"
       },
@@ -2120,8 +2120,8 @@
     {
       "id": "UNIT_ATHENRIL",
       "source": {
-        "equipped_rune_key": "aura_plus50healthandpowerandpowerdrainresist_to_elves_and_self_gain_15power_on_ally_hit_and_minus_10power_to_enemies_and_minus_15stunresist_to_enemies",
-        "equipped_rune_text": "<color=green>+50% Health and Power for Elves. +50% power drain resist for Elves. Gains a small amount of Power when allies are attacked.</color> <color=red>-10% Power to enemies. -15% stun resist to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_athenril",
+        "equipped_rune_text": "<color=green>+50% Health and Power for Elves. Gains a small amount of Power when allies are attacked.</color> <color=red>-10% Power to enemies.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -2446,43 +2446,6 @@
       "unresolved": []
     },
     {
-      "id": "UNIT_AVVARGOATCOMMON",
-      "source": {
-        "equipped_rune_key": "aura_plus50health_to_beasts_and_aura_power_drain_resist_100_to_goats",
-        "equipped_rune_text": "<color=green>Grants power drain immunity to Goats. +50% Health for Creatures.</color>",
-        "target_weight_key": "",
-        "target_weight_text": ""
-      },
-      "effects": [
-        {
-          "kind": "stat_percent",
-          "trigger": "battle_start",
-          "stats": [
-            "health"
-          ],
-          "value_pct": 50,
-          "recipient": {
-            "scope": "allies",
-            "include_source": true,
-            "match": {
-              "mode": "any",
-              "terms": [
-                {
-                  "kind": "group",
-                  "value": "Beast"
-                }
-              ]
-            }
-          },
-          "stacking": "additive",
-          "confidence": "explicit",
-          "source_text": "+50% Health for Creatures",
-          "id": "unit_avvargoatcommon_01"
-        }
-      ],
-      "unresolved": []
-    },
-    {
       "id": "UNIT_AVVARGOATEPIC",
       "source": {
         "equipped_rune_key": "aura_plus50health_to_beasts_and_aura_dmg_resist_pct_10_to_goats",
@@ -2522,8 +2485,8 @@
     {
       "id": "UNIT_AVVARGOATLEGENDARY",
       "source": {
-        "equipped_rune_key": "aura_plus25power_to_beasts_and_aura_plus25health_to_beasts_and_health_on_ally_death_50",
-        "equipped_rune_text": "<color=green>Gains health when ally dies. +25% Health and Power for Creatures.</color>",
+        "equipped_rune_key": "aura_ladder_avvargoatlegendary",
+        "equipped_rune_text": "<color=green>Gains health when ally dies. +25% Health and Power for Creatures.</color> <color=red>-50% stun resist to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -2590,43 +2553,6 @@
           "confidence": "explicit",
           "source_text": "+50% Power to Creatures",
           "id": "unit_avvargoatrare_01"
-        }
-      ],
-      "unresolved": []
-    },
-    {
-      "id": "UNIT_AVVARGOATUNCOMMON",
-      "source": {
-        "equipped_rune_key": "aura_plus50health_to_beasts_and_aura_plus_100stunresist_to_goats",
-        "equipped_rune_text": "<color=green> Grants Stun immunity to Goats. +50% Health to Creatures</color>",
-        "target_weight_key": "",
-        "target_weight_text": ""
-      },
-      "effects": [
-        {
-          "kind": "stat_percent",
-          "trigger": "battle_start",
-          "stats": [
-            "health"
-          ],
-          "value_pct": 50,
-          "recipient": {
-            "scope": "allies",
-            "include_source": true,
-            "match": {
-              "mode": "any",
-              "terms": [
-                {
-                  "kind": "group",
-                  "value": "Beast"
-                }
-              ]
-            }
-          },
-          "stacking": "additive",
-          "confidence": "explicit",
-          "source_text": "+50% Health to Creatures",
-          "id": "unit_avvargoatuncommon_01"
         }
       ],
       "unresolved": []
@@ -2752,8 +2678,8 @@
     {
       "id": "UNIT_BATTLEMASTERGARRETTHAWKE",
       "source": {
-        "equipped_rune_key": "aura_35hpally25hpferelden_and_50pwrdrnresselfally_and_20dmgresbonusdmgallyvsblight_and_gain35pwrallydeath_and_bravetarget",
-        "equipped_rune_text": "<color=green>+35% Health for allies, +25% for Ferelden (stacking). +100% power drain resist for self, +50% for allies. +20% damage resist and bonus damage for allies vs Blight. Gains 35% Power on ally death.</color> <color=orange>Much more likely to attack highest Power target.</color>",
+        "equipped_rune_key": "aura_ladder_battlemastergarretthawke",
+        "equipped_rune_text": "<color=green>+35% Health for allies, +25% for Ferelden (stacking). +100% power drain resist for self, +50% for allies. +20% damage resist and bonus damage for allies vs Blight. Gains 35% Power on ally death. +35% Power for allies, +25% for Ferelden (stacking).</color> <color=orange>Much more likely to attack highest Power target.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -2798,6 +2724,47 @@
           "confidence": "explicit",
           "source_text": "+25% Health for Ferelden (stacking)",
           "id": "unit_battlemastergarretthawke_02"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": 35,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+35% Power for allies",
+          "id": "unit_battlemastergarretthawke_03"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": 25,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Ferelden"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+25% Power for Ferelden (stacking)",
+          "id": "unit_battlemastergarretthawke_04"
         }
       ],
       "unresolved": []
@@ -2805,8 +2772,8 @@
     {
       "id": "UNIT_BATTLEMASTERMARIANHAWKE",
       "source": {
-        "equipped_rune_key": "aura_35pwrally25pwrferelden_and_50pwrdrnresselfally_and_20dmgresbonusdmgallyvsblight_and_gain35pwrallydeath_and_bravetarget",
-        "equipped_rune_text": "<color=green>+35% Power for allies, +25% for Ferelden (stacking). +100% power drain resist for self, +50% for allies. +20% damage resist and bonus damage for allies vs Blight. Gains 35% Power on ally death.</color> <color=orange>Much more likely to attack highest Power target.</color>",
+        "equipped_rune_key": "aura_ladder_battlemastermarianhawke",
+        "equipped_rune_text": "<color=green>+35% Power for allies, +25% for Ferelden (stacking). +100% power drain resist for self, +50% for allies. +20% damage resist and bonus damage for allies vs Blight. Gains 35% Power on ally death. +35% Health for allies, +25% for Ferelden (stacking).</color> <color=orange>Much more likely to attack highest Power target.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -2851,6 +2818,47 @@
           "confidence": "explicit",
           "source_text": "+25% Power for Ferelden (stacking)",
           "id": "unit_battlemastermarianhawke_02"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health"
+          ],
+          "value_pct": 35,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+35% Health for allies",
+          "id": "unit_battlemastermarianhawke_03"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health"
+          ],
+          "value_pct": 25,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Ferelden"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+25% Health for Ferelden (stacking)",
+          "id": "unit_battlemastermarianhawke_04"
         }
       ],
       "unresolved": []
@@ -3428,8 +3436,8 @@
     {
       "id": "UNIT_BLIGHTEDFENNEC",
       "source": {
-        "equipped_rune_key": "aura_stealth_15hppwrbst_10hppwrfen_10slwresblkfac_15dmgvsnugs",
-        "equipped_rune_text": "<color=green>Stealth: Attacks without triggering on-hit effects. +15% Health and Power for Creatures, additional +10% for Fennecs. +10% slow resist for black faction. +15% bonus damage vs Nugs.</color>",
+        "equipped_rune_key": "aura_ladder_blightedfennec",
+        "equipped_rune_text": "<color=green>Stealth: Attacks without triggering on-hit effects. +15% Health and Power for Creatures, additional +10% for Fennecs. +10% slow resist for black faction.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -3496,8 +3504,8 @@
     {
       "id": "UNIT_BLIGHTEDHALLA",
       "source": {
-        "equipped_rune_key": "aura_50_defender_p_when_self_hit_30_allies_gain_power_when_self_death_75_plus50h_15pct_dmgresist_to_blight",
-        "equipped_rune_text": "<color=green>+50% Health and +15% damage resist for Blighted. 50% Defender. Gains +30% Power when hit. Grants +75% Power to allies when killed.</color>",
+        "equipped_rune_key": "aura_ladder_blightedhalla",
+        "equipped_rune_text": "<color=green>+50% Health and +15% damage resist for Blighted. 50% Defender. Grants +75% Power to allies when killed.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -3740,8 +3748,8 @@
     {
       "id": "UNIT_BRIALA",
       "source": {
-        "equipped_rune_key": "aura_plus50health_elves_orlesian_stacking_pwgain25_allies_on_enemy_death_and_plus25_stun_slow_pdresist_orlesian_elves_stacking",
-        "equipped_rune_text": "<color=green>+50% Health and +25% stun, slow, and power drain resist for Orlesian and Elves (all stacking). Allies gain 25% power on enemy death.</color>",
+        "equipped_rune_key": "aura_ladder_briala",
+        "equipped_rune_text": "<color=green>+50% Health and +25% stun, slow, and power drain resist for Orlesian and Elves (all stacking). Allies gain 25% power on enemy death. Gains very small Health and Power when an ally is hit.</color> <color=red>-15% power to Nobility.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -3776,6 +3784,30 @@
           "id": "unit_briala_01"
         },
         {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -15,
+          "recipient": {
+            "scope": "enemies",
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Nobility"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-15% power to Nobility",
+          "id": "unit_briala_02"
+        },
+        {
           "kind": "incoming_target_weight",
           "trigger": "target_selection",
           "strength": "less_likely",
@@ -3785,7 +3817,7 @@
           },
           "confidence": "reconstructed",
           "source_text": "Less likely to be hit.",
-          "id": "unit_briala_02"
+          "id": "unit_briala_03"
         }
       ],
       "unresolved": []
@@ -4549,8 +4581,8 @@
     {
       "id": "UNIT_CASSANDRAPENTAGHAST",
       "source": {
-        "equipped_rune_key": "aura_plus35hpnobility_chantry_25stunslowres_chantry_defender50_50bnsdmgvsdragons_all_minus5pwr",
-        "equipped_rune_text": "<color=green>+35% Health and Power for Nobility and Chantry. +25% stun and slow resist to Chantry. +50% Defender. Allies deal +50% bonus damage vs Dragons.</color> <color=red>-5% power to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_cassandrapentaghast",
+        "equipped_rune_text": "<color=green>+35% Health and Power for Nobility and Chantry. +25% stun and slow resist to Chantry.</color> <color=red>-5% power to enemies.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -4618,8 +4650,8 @@
     {
       "id": "UNIT_CHARTER",
       "source": {
-        "equipped_rune_key": "aura_plus30health_power_to_inq_and_gain_health_power_5_on_allyhit_and_plus25_all_resists_and_slow_targeting_for_allies",
-        "equipped_rune_text": "<color=green>+30% Health and Power for Inquisition. Gains very small Health and Power when an ally is hit. +25% stun, slow, power drain, and curse resists.</color> <color=orange>Allies more likely to target slowest enemy.</color>\\n",
+        "equipped_rune_key": "aura_ladder_charter",
+        "equipped_rune_text": "<color=green>+30% Health and Power for Inquisition. Gains very small Health and Power when an ally is hit. +25% stun, slow, power drain, and curse resists.</color> <color=red>-10% 2X damage chance.</color> <color=orange>Allies more likely to target slowest enemy.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -4656,8 +4688,8 @@
     {
       "id": "UNIT_CHASINDGENERAL",
       "source": {
-        "equipped_rune_key": "aura_plus50power_to_outlaw_and_power_on_ally_and_enemy_death_50",
-        "equipped_rune_text": "<color=green> +50% Power to Outlaws. Gains power when any hero dies.</color>",
+        "equipped_rune_key": "aura_ladder_chasindgeneral",
+        "equipped_rune_text": "<color=green>+50% Power to Outlaws. Gains power when any hero dies. When allies attack, allies gain +10% power and +2% bonus damage.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -4840,8 +4872,8 @@
     {
       "id": "UNIT_CHOCOLATENUG",
       "source": {
-        "equipped_rune_key": "aura_plus50power_to_nugs_and_aura_plus50health_to_nugs",
-        "equipped_rune_text": "<color=green> +50% Health and Power to Nugs.</color>",
+        "equipped_rune_key": "aura_ladder_chocolatenug",
+        "equipped_rune_text": "<color=green>+50% Health and Power to Nugs. Grants medium Power to allies when an enemy dies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -4902,8 +4934,8 @@
     {
       "id": "UNIT_COLE",
       "source": {
-        "equipped_rune_key": "aura_30hp_stunimmune_to_inquisition_30hp_red_faction_crit_chance_10_allies",
-        "equipped_rune_text": "<color=green>+30% Health and Power for Inquisition and red faction. Stun immunity for Inquisition. +10% 2X damage chance for allies.</color>",
+        "equipped_rune_key": "aura_ladder_cole",
+        "equipped_rune_text": "<color=green>+30% Health and Power for Inquisition and red faction. Stun immunity for Inquisition. +10% 2X damage chance for allies. On any death, drains 15% enemy power. When hit, allies gain +25% health and power.</color>",
         "target_weight_key": "AURA_VERY_ELUSIVE",
         "target_weight_text": "<color=orange>Much less likely to be hit.</color>"
       },
@@ -5182,8 +5214,8 @@
     {
       "id": "UNIT_CONNORGUERRIN",
       "source": {
-        "equipped_rune_key": "aura_personal_stun_immune_35health_to_demons_dmg_resist10_demons_health_gain_when_ally_hit_10",
-        "equipped_rune_text": "<color=green>+35% Health for Demons. +10% damage resistance for Demons. Gains small Health when an ally is attacked. Immune to stun.</color>",
+        "equipped_rune_key": "aura_ladder_connorguerrin",
+        "equipped_rune_text": "<color=green>+35% Health for Demons. +10% damage resistance for Demons. Gains small Health when an ally is attacked.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -5293,8 +5325,8 @@
     {
       "id": "UNIT_CORRUPTEDSPIDERLING",
       "source": {
-        "equipped_rune_key": "aura_plus35power_to_blighted_and_plus50slowresist_for_blighted_and_plus25_health_and_power_for_csq_and_snowball",
-        "equipped_rune_text": "<color=green>+35% Power and +50% slow resist for Blighted. +25% Health and Power for Corrupted Spider Queen and Snowball.</color>",
+        "equipped_rune_key": "aura_ladder_corruptedspiderling",
+        "equipped_rune_text": "<color=green>+35% Power and +50% slow resist for Blighted. +25% Health and Power for Corrupted Spider Queen and Snowball.</color> <color=red>-15% power and drain resist, and -20% stun and curse health resist to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -5353,6 +5385,21 @@
           "confidence": "explicit",
           "source_text": "+25% Health and Power for Corrupted Spider Queen and Snowball",
           "id": "unit_corruptedspiderling_02"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -15,
+          "recipient": {
+            "scope": "enemies"
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-15% power and drain resist, and -20% stun and curse health resist to enemies",
+          "id": "unit_corruptedspiderling_03"
         }
       ],
       "unresolved": []
@@ -5488,8 +5535,8 @@
     {
       "id": "UNIT_CRETAHL",
       "source": {
-        "equipped_rune_key": "aura_plus40_health_and_power_to_dwarves_and_plus10_health_and_power_to_shabrytol",
-        "equipped_rune_text": "<color=green>+40% Health and Power for Dwarves, additional +10% for the Sha-brytol.</color>",
+        "equipped_rune_key": "aura_ladder_cretahl",
+        "equipped_rune_text": "<color=green>+40% Health and Power for Dwarves, additional +10% for the Sha-brytol. On any hero death, allies heal 30% and gain 15% power. When hit, reverts 10% of damage received, and heals allies +30%.</color> <color=red>-25% stun and power drain resist.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -5905,8 +5952,8 @@
     {
       "id": "UNIT_DALISHLUNARWARRIOR",
       "source": {
-        "equipped_rune_key": "aura_plus25health_and_power_to_elves_and_power_on_ally_and_enemy_death_50_and_aura_slow_resist_100_to_elves",
-        "equipped_rune_text": "<color=green> Gains power when any hero dies. +25% health and power to Elves. Grants Slow immunity to Elves.</color>",
+        "equipped_rune_key": "aura_ladder_dalishlunarwarrior",
+        "equipped_rune_text": "<color=green>Gains power when any hero dies. +25% health and power to Elves.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -6146,8 +6193,8 @@
     {
       "id": "UNIT_DARKREVENANTIV",
       "source": {
-        "equipped_rune_key": "aura_personal_stun_immune_35health_to_demons_dmg_resist10_demons_health_gain_when_ally_hit_10",
-        "equipped_rune_text": "<color=green>+35% Health for Demons. +10% damage resistance for Demons. Gains small Health when an ally is attacked. Immune to stun.</color>",
+        "equipped_rune_key": "aura_ladder_darkrevenantiv",
+        "equipped_rune_text": "<color=green>+35% Health for Demons. Gains small Health when an ally is attacked.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -6183,8 +6230,8 @@
     {
       "id": "UNIT_DAVETH",
       "source": {
-        "equipped_rune_key": "aura_35h_15p_to_blighted_flank_hatred_warden_fear_morrigan_plus35_curseresist_to_blight",
-        "equipped_rune_text": "<color=green>+35% Health, +15% Power, and +35% Curse resist for Blighted.</color> <color=orange>More likely to attack the back row. More likely to attack Wardens. Less likely to attack Morrigan.</color>",
+        "equipped_rune_key": "aura_ladder_daveth",
+        "equipped_rune_text": "<color=green>+35% Health, +15% Power, and +35% Curse resist for Blighted. Gains Power when ally hit.</color> <color=red>-25% power drain resist to Wardens and Blighted.</color> <color=orange>More likely to attack the back row. More likely to attack Wardens. Less likely to attack Morrigan.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -6245,8 +6292,8 @@
     {
       "id": "UNIT_DEEPSTALKERMATRIARCH",
       "source": {
-        "equipped_rune_key": "aura_plus30power_30health_to_beasts_dmg_resist_pct_10_to_beast_stealth",
-        "equipped_rune_text": "<color=green>+30% Health and Power for Creatures. +10% damage resist for Creatures. Stealth: Attacks without triggering on-hit effects.</color>",
+        "equipped_rune_key": "aura_ladder_deepstalkermatriarch",
+        "equipped_rune_text": "<color=green>+30% Health and Power for Creatures. +10% damage resist for Creatures. Stealth: Attacks without triggering on-hit effects.</color> <color=red>-25% stun and power drain resist.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -6333,8 +6380,8 @@
     {
       "id": "UNIT_DIAMONDSHALE",
       "source": {
-        "equipped_rune_key": "aura_plus50h25dmgres50curhres10crit5bnsdmg_dwarf_defender50_heal10all_valfromdam",
-        "equipped_rune_text": "<color=green>+50% Health, +25% damage resist, +50% curse health resist, +10% 2X damage chance, and +5% bonus damage for Dwarves. +50% Defender. Converts 10% of damage received to health for allies.</color>",
+        "equipped_rune_key": "aura_ladder_diamondshale",
+        "equipped_rune_text": "<color=green>+50% Health, +25% damage resist, +50% curse health resist, +10% 2X damage chance, and +5% bonus damage for Dwarves. +50% Defender. Converts 10% of damage received to health for allies.</color> <color=red>-10% Health and Power to Blight enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -6363,6 +6410,31 @@
           "confidence": "explicit",
           "source_text": "+50% Health, +25% damage resist, +50% curse health resist, +10% 2X damage chance, and +5% bonus damage for Dwarves",
           "id": "unit_diamondshale_01"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": -10,
+          "recipient": {
+            "scope": "enemies",
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Blight"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-10% Health and Power to Blight enemies",
+          "id": "unit_diamondshale_02"
         }
       ],
       "unresolved": []
@@ -6937,8 +7009,8 @@
     {
       "id": "UNIT_DRAGONOFTHEELDERONE",
       "source": {
-        "equipped_rune_key": "aura_plus65hp20dr_black_extra25hp5dr_teo_defender50_plus50stundrainres_blight_rl_minus35alleffres",
-        "equipped_rune_text": "<color=green>+65% health, power and +20% damage resist for Black Faction, extra 25% health, power, and 5% damage resist for The Elder One. +50% Defender. +50% stun and power drain resist for Blighted and Red Lyrium.</color> <color=red>-35% all effect resists.</color>",
+        "equipped_rune_key": "aura_ladder_dragonoftheelderone",
+        "equipped_rune_text": "<color=green>+65% health, power and +20% damage resist for Black Faction, extra 25% health, power, and 5% damage resist for The Elder One. +50% Defender. +50% stun and power drain resist for Blighted and Red Lyrium. When hit drains 5% enemy power and reverts 15% of damage taken.</color> <color=red>-35% all effect resists.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -7001,8 +7073,8 @@
     {
       "id": "UNIT_DRAGONTHRALL",
       "source": {
-        "equipped_rune_key": "aura_allies_power_when_self_attacked_and_aura_ally_damage_absorb25_and_minus20stunresist_to_enemies_and_aura_minus20slowresist_to_enemies",
-        "equipped_rune_text": " <color=green>+25% Defender. Allies gain power when hero is attacked.</color> <color=red>Enemy stun and slow resist reduced by 20%.</color>",
+        "equipped_rune_key": "aura_ladder_dragonthrall",
+        "equipped_rune_text": "<color=green>+25% Defender. Allies gain power when hero is attacked.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -7025,8 +7097,8 @@
     {
       "id": "UNIT_DRAKE",
       "source": {
-        "equipped_rune_key": "aura_plus35predfaction_25hpdrake_gain50heal50dragon_selfdeath",
-        "equipped_rune_text": "<color=green>+35% Power for Red faction. +25% Health and Power for Drake. +50% Health and Power for Dragons when this unit dies.</color>",
+        "equipped_rune_key": "aura_ladder_drake",
+        "equipped_rune_text": "<color=green>+35% Power for Red faction. +25% Health and Power for Drake.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -7088,8 +7160,8 @@
     {
       "id": "UNIT_DRUFFALO",
       "source": {
-        "equipped_rune_key": "aura_defender25_and_plus25handp_allies_and_plus40_pdresist_allies",
-        "equipped_rune_text": "<color=green>25% Defender. +25% Health and Power for allies. +40% power drain resist for allies.</color>",
+        "equipped_rune_key": "aura_ladder_druffalo",
+        "equipped_rune_text": "<color=green>25% Defender. +25% Health and Power for allies. +40% power drain resist for allies. On any hero death, allies heal 30% and gain 15% power.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -7208,8 +7280,8 @@
     {
       "id": "UNIT_DUKECYRIL",
       "source": {
-        "equipped_rune_key": "aura_plus50health_40stunresist_40slowresist_to_orlesian_and_plus60power_vs_tallis_hawke_and_plus35power_to_prosper",
-        "equipped_rune_text": "<color=green>+50% Health and +40% stun and slow resist for Orlesians. +60% bonus damage vs Tallis and Hawke. +35% Power for Duke Prosper.</color>",
+        "equipped_rune_key": "aura_ladder_dukecyril",
+        "equipped_rune_text": "<color=green>+50% Health and +40% stun and slow resist for Orlesians. +60% bonus damage vs Tallis and Hawke. +35% Power for Duke Prosper.</color> <color=red>-25% slow and stun resist to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -7393,8 +7465,8 @@
     {
       "id": "UNIT_DUNCAN",
       "source": {
-        "equipped_rune_key": "aura_bonus_damage_vs_blight_and_plus25power_rogues_and_beasts_and_gain_power5_when_ally_hit_and_dmg_resist10_to_wardens_and_defender_low_and_flank",
-        "equipped_rune_text": "<color=green>+25% Power for Rogues and Wardens. +25% damage vs Blighted. Gains Power when ally hit. +10% damage resist for Wardens. Absorbs small AOE damage for allies when also attacked.</color> <color=orange>Usually attacks the back row.</color>",
+        "equipped_rune_key": "aura_ladder_duncan",
+        "equipped_rune_text": "<color=green>+25% Power for Rogues and Wardens. +10% damage resist for Wardens. Absorbs small AOE damage for allies when also attacked.</color> <color=orange>Usually attacks the back row.</color>",
         "target_weight_key": "AURA_VERY_ELUSIVE",
         "target_weight_text": "<color=orange>Much less likely to be hit.</color>"
       },
@@ -7523,8 +7595,8 @@
     {
       "id": "UNIT_EIRIK",
       "source": {
-        "equipped_rune_key": "aura_power_gain_when_enemy_dies_and_plus25health_and_plus25power_to_reavers_and_flank_squad",
-        "equipped_rune_text": "<color=green>+25% Health and Power for Reavers. Gains huge Power when enemy dies.</color> <color=orange>Squad more likely to attack the back row.</color>",
+        "equipped_rune_key": "aura_ladder_eirik",
+        "equipped_rune_text": "<color=green>+25% Health and Power for Reavers. Gains huge Power when enemy dies. +50% stun resist for Reavers.</color> <color=orange>Squad more likely to attack the back row.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -8737,8 +8809,8 @@
     {
       "id": "UNIT_FAIRBANKS",
       "source": {
-        "equipped_rune_key": "aura_plus15_hp_and_30stunslowresist_to_orlesian_whitefaction_stacking_and_allies_plus35_power_damres_vs_outlaws_and_ally_hatred_outlaws",
-        "equipped_rune_text": "<color=green>+15% Health and Power and +30% stun and slow resist for Orlesians and white faction (stacking). Allies are more likely to attack Outlaws, and get +35% damage resist and bonus damage vs Outlaws.</color>",
+        "equipped_rune_key": "aura_ladder_fairbanks",
+        "equipped_rune_text": "<color=green>+15% Health and Power and +30% stun and slow resist for Orlesians and white faction (stacking). Allies are more likely to attack Outlaws, and get +35% damage resist and bonus damage vs Outlaws.</color> <color=red>-10% power.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -8772,6 +8844,21 @@
           "confidence": "explicit",
           "source_text": "+15% Health and Power and +30% stun and slow resist for Orlesians and white faction (stacking)",
           "id": "unit_fairbanks_01"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -10,
+          "recipient": {
+            "scope": "enemies"
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-10% power",
+          "id": "unit_fairbanks_02"
         }
       ],
       "unresolved": []
@@ -8946,8 +9033,8 @@
     {
       "id": "UNIT_FENRIS",
       "source": {
-        "equipped_rune_key": "aura_30hppwrallies_and_50stunresallies_and_minus10pwr_enemy_and_pwrdrn15_enemy_onenemydeath",
-        "equipped_rune_text": "<color=green>+30% Health and Power for allies. +50% stun resist for allies. Drains 15% Power from all enemies on enemy death.</color> <color=red>-10% Power to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_fenris",
+        "equipped_rune_text": "<color=green>+30% Health and Power for allies. Drains 15% Power from all enemies on enemy death.</color> <color=red>-10% Power to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -9052,8 +9139,8 @@
     {
       "id": "UNIT_FERELDANTEYRN",
       "source": {
-        "equipped_rune_key": "aura_plus50h_for_warr_and_plus25bondam_vs_defs_for_allies_and_power75_allydeath_and_plus50cprres_and_minus25_slowres_enemies",
-        "equipped_rune_text": "<color=green>+50% Health for Warriors. +25% bonus damage vs Defenders for allies. Gains 75% Power when an ally dies. +50% curse power resist.</color> <color=red>-25% slow resist to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_fereldanteyrn",
+        "equipped_rune_text": "<color=green>+50% Health for Warriors. Gains 75% Power when an ally dies. +50% curse power resist.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -9127,8 +9214,8 @@
     {
       "id": "UNIT_FERELDENFROSTBACK",
       "source": {
-        "equipped_rune_key": "aura_plus35hpstunresall_doubledragon_gain25heal25dragon_onhit_defender25_heal40_allydeath_bravetargeting",
-        "equipped_rune_text": "<color=green>+35% health, power, and stun resist to allies, double for Dragons and Ferelden. When attacked, grants Dragon allies +25% health and power. +25% Defender. Heals 40% on ally death.</color> <color=orange>More likely to attack the strongest enemy.</color>",
+        "equipped_rune_key": "aura_ladder_fereldenfrostback",
+        "equipped_rune_text": "<color=green>+35% health, power, and stun resist to allies, double for Dragons and Ferelden. When attacked, grants Dragon allies +25% health and power. +25% Defender. Heals 40% on ally death.</color> <color=red>-15% power and power drain resist to Demons and Inquisition.</color> <color=orange>More likely to attack the strongest enemy.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -9179,6 +9266,34 @@
           "confidence": "explicit",
           "source_text": "+35% Health and +35% Power for Dragons and Ferelden",
           "id": "unit_fereldenfrostback_02"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -15,
+          "recipient": {
+            "scope": "enemies",
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Demon"
+                },
+                {
+                  "kind": "group",
+                  "value": "Inquisition"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-15% power and power drain resist to Demons and Inquisition",
+          "id": "unit_fereldenfrostback_03"
         }
       ],
       "unresolved": []
@@ -9421,8 +9536,8 @@
     {
       "id": "UNIT_FLUFFY",
       "source": {
-        "equipped_rune_key": "aura_35h_allies_25p_beasts_slow_50resist_to_beasts_and_mages_50p_allies_self_death",
-        "equipped_rune_text": "<color=green>+35% Health for allies. +25% Power for Creatures. +50% slow resist for Creatures and Mages. Allies gain 50% Power when this hero dies.</color>",
+        "equipped_rune_key": "aura_ladder_fluffy",
+        "equipped_rune_text": "<color=green>+35% Health for allies. +50% slow resist for Creatures and Mages. Allies gain 50% Power when this hero dies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -9442,31 +9557,6 @@
           "confidence": "explicit",
           "source_text": "+35% Health for allies",
           "id": "unit_fluffy_01"
-        },
-        {
-          "kind": "stat_percent",
-          "trigger": "battle_start",
-          "stats": [
-            "power"
-          ],
-          "value_pct": 25,
-          "recipient": {
-            "scope": "allies",
-            "include_source": true,
-            "match": {
-              "mode": "any",
-              "terms": [
-                {
-                  "kind": "group",
-                  "value": "Beast"
-                }
-              ]
-            }
-          },
-          "stacking": "additive",
-          "confidence": "explicit",
-          "source_text": "+25% Power for Creatures",
-          "id": "unit_fluffy_02"
         }
       ],
       "unresolved": []
@@ -9515,8 +9605,8 @@
     {
       "id": "UNIT_FORGEMASTER",
       "source": {
-        "equipped_rune_key": "aura_plus20_hp_for_blight_black_faction_and_plus25_crit_and_powerbomb100",
-        "equipped_rune_text": "<color=green>+20% Health and Power for Blighted and black faction (stacking). +25% 2X Damage chance. Allies gain huge power when this hero dies.</color>",
+        "equipped_rune_key": "aura_ladder_forgemaster",
+        "equipped_rune_text": "<color=green>+20% Health and Power for Blighted and black faction (stacking). +25% 2X Damage chance. Allies gain huge power when this hero dies. When hit, allies gain +15% stun and slow resist.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -9688,8 +9778,8 @@
     {
       "id": "UNIT_GAMORDANSTORMRIDER",
       "source": {
-        "equipped_rune_key": "aura_35hppwr50stunslowresallies_15hppwr5critorles_minus25pwrfer",
-        "equipped_rune_text": "<color=green>+35% Health and Power and +50% slow and stun resist for allies. +15% Health and Power and +5% 2X Damage chance for Orlesians.</color> <color=red>-25% Power to Ferelden.</color>",
+        "equipped_rune_key": "aura_ladder_gamordanstormrider",
+        "equipped_rune_text": "<color=green>+35% Health and Power and +50% slow and stun resist for allies. +15% Health and Power and +5% 2X Damage chance for Orlesians. Drains 10% enemy power when attacked. Allies get 25% damage resist vs Demons and Blighted.</color> <color=red>-25% Power to Ferelden.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -9841,8 +9931,8 @@
     {
       "id": "UNIT_GARAHEL",
       "source": {
-        "equipped_rune_key": "aura_plus70hp_elveswardens_plus50slowstunres_elves_20dmgresbnsdmg_wardens_cursehealthimmuneisseya",
-        "equipped_rune_text": "<color=green>+70% Health and Power for Elves and Wardens. +50% slow and stun resist for Elves. +20% damage resist and bonus damage for Wardens. Curse Health immunity for Isseya.</color>",
+        "equipped_rune_key": "aura_ladder_garahel",
+        "equipped_rune_text": "<color=green>+70% Health and Power for Elves and Wardens. +50% slow and stun resist for Elves. +20% damage resist and bonus damage for Wardens. Curse Health immunity for Isseya.</color> <color=red>-25% slow and power drain resist.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -9883,8 +9973,8 @@
     {
       "id": "UNIT_GASPARDDECHALONS",
       "source": {
-        "equipped_rune_key": "aura_plus50power_to_Orlesian_and_Nobility_aura_plus35_power_vs_EmpressCelene_aura_plus15power_to_warriors_aura_flank",
-        "equipped_rune_text": "<color=green>+50% Power to Orlesians and Nobility. +35% damage vs. Empress Celene. +15% Power to Warriors. </color><color=orange>More likely to attack the back row.</color>",
+        "equipped_rune_key": "aura_ladder_gasparddechalons",
+        "equipped_rune_text": "<color=green>+50% Power to Orlesians and Nobility. +35% damage vs. Empress Celene. +15% Power to Warriors.</color> <color=red>-25% slow and stun resist to enemies.</color> <color=orange>More likely to attack the back row.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -9961,8 +10051,8 @@
     {
       "id": "UNIT_GATEGUARDIAN",
       "source": {
-        "equipped_rune_key": "aura_plus35p_tevinter_75hp__allies_when_self_death_35stun_slow_resist_tevinter_10hp_self_when_ally_hit",
-        "equipped_rune_text": "<color=green>+35% Power for Tevinter. +35% stun and slow resist for Tevinter. Gains small Health and Power when allies are hit. Allies gain massive Health and Power when this hero dies.</color>",
+        "equipped_rune_key": "aura_ladder_gateguardian",
+        "equipped_rune_text": "<color=green>+35% Power for Tevinter. +35% stun and slow resist for Tevinter. Gains small Health and Power when allies are hit.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -10066,8 +10156,8 @@
     {
       "id": "UNIT_GATT",
       "source": {
-        "equipped_rune_key": "aura_plus25hpqunelfchargersstack_20dmgresironbull_20bnsdmgall_vsredlyrium_drain5onhit",
-        "equipped_rune_text": "<color=green>+25% Health and Power for Qunari, Elves, and Bull’s Chargers (stacking). +20% damage resist for Iron Bull. Allies deal +25% bonus damage vs Red Lyrium. When hit, drains 5% power from enemies.</color>",
+        "equipped_rune_key": "aura_ladder_gatt",
+        "equipped_rune_text": "<color=green>+25% Health and Power for Qunari, Elves, and Bull’s Chargers (stacking). +20% damage resist for Iron Bull. Allies deal +25% bonus damage vs Red Lyrium.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -10330,8 +10420,8 @@
     {
       "id": "UNIT_GHASTLEADER",
       "source": {
-        "equipped_rune_key": "aura_allies_gain_power_when_hero_attack_10_and_plus25health_to_beasts_and_flank",
-        "equipped_rune_text": "<color=green>Allies gain a very small amount of Power when this hero is attacked. +25% Health for Creatures.</color> <color=orange>More likely to attack the back row.</color>",
+        "equipped_rune_key": "aura_ladder_ghastleader",
+        "equipped_rune_text": "<color=green>Allies gain a very small amount of Power when this hero is attacked. +25% Health for Creatures. On any death, allies gain +15% power and health.</color> <color=orange>More likely to attack the back row.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -10551,8 +10641,8 @@
     {
       "id": "UNIT_GOLDENNUG",
       "source": {
-        "equipped_rune_key": "aura_plus25health_to_allies_and_plus15power_to_allies_and_plus25powerdrainresist_to_allies_and_alliesgain25power_on_self_death",
-        "equipped_rune_text": "<color=green>+25% Health, +15% Power, and +25% power drain resist for allies. Allies gain a small amount of Power on ally death.</color>",
+        "equipped_rune_key": "aura_ladder_goldennug",
+        "equipped_rune_text": "<color=green>+25% Health, +15% Power, and +25% power drain resist for allies. Allies gain a small amount of Power on ally death. Gains small Health when allies are hit.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -10719,8 +10809,8 @@
     {
       "id": "UNIT_GRANDENCHANTERVIVIENNE",
       "source": {
-        "equipped_rune_key": "aura_plus20healthpowerformagescircleorlesians_and_plus50curseresistallies_and_curseimmuneself_and_minus20stunresistenemies",
-        "equipped_rune_text": "<color=green>+20% Health and Power for Mages, Circle and Orlesians (stacking). Immune to Curse. +50% Curse resist for allies.</color> <color=red>-20% stun resist to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_grandenchantervivienne",
+        "equipped_rune_text": "<color=green>+20% Health and Power for Mages, Circle and Orlesians (stacking). Immune to Curse. +50% Curse resist for allies. On any death, grants allies +50% health.</color> <color=red>-20% stun resist to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -10765,8 +10855,8 @@
     {
       "id": "UNIT_GREATBEAR",
       "source": {
-        "equipped_rune_key": "aura_plus100stunresist_and_plus75powerdrainresist_and_plus50power_and_plus20damageresist_to_rogues_and_beasts",
-        "equipped_rune_text": "<color=green>+100% stun resist, +75% power drain resist, +50% Power, and +20% damage resist for Rogues and Creatures.</color>",
+        "equipped_rune_key": "aura_ladder_greatbear",
+        "equipped_rune_text": "<color=green>+100% stun resist, +75% power drain resist, +50% Power, and +20% damage resist for Rogues and Creatures. Allies gain a small amount of power when this hero is attacked. Heals all allies a medium amount on death.</color>",
         "target_weight_key": "AURA_TAUNT",
         "target_weight_text": "<color=orange>More likely to be hit.</color>"
       },
@@ -10818,8 +10908,8 @@
     {
       "id": "UNIT_GREATDRAGON",
       "source": {
-        "equipped_rune_key": "aura_50hppwrally30curresdoubletheirin_35stunslowresally_15dmgresally_2dmgresallyonselfhit_2pwrdrnselfhit_35defend",
-        "equipped_rune_text": "<color=green>+50% Health and Power and +30% curse resist for allies, double for Theirin family. +35% stun and slow resist and +15% damage resist for allies. Grants 2% damage resist for allies and drains 2% Power from enemies when hit. 35% Defender.</color>",
+        "equipped_rune_key": "aura_ladder_greatdragon",
+        "equipped_rune_text": "<color=green>+50% Health and Power and +30% curse resist for allies, double for Theirin family. +35% stun and slow resist and +15% damage resist for allies. Grants 2% damage resist for allies and drains 2% Power from enemies when hit. 35% Defender.</color> <color=red>-15% power and power drain resist to Demons and Inquisition.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -10894,6 +10984,34 @@
           "confidence": "explicit",
           "source_text": "+50% Health and +50% Power for Theirin family",
           "id": "unit_greatdragon_02"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -15,
+          "recipient": {
+            "scope": "enemies",
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Demon"
+                },
+                {
+                  "kind": "group",
+                  "value": "Inquisition"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-15% power and power drain resist to Demons and Inquisition",
+          "id": "unit_greatdragon_03"
         }
       ],
       "unresolved": []
@@ -10943,8 +11061,8 @@
     {
       "id": "UNIT_GREATERMISTRAL",
       "source": {
-        "equipped_rune_key": "aura_50hpbstsprt_50curresbst_50stunslowresallies_minus20pwrdrnresenmy",
-        "equipped_rune_text": "<color=green>+50% Health for Creatures and Spirits, and +50% curse resist for Creatures. +50% stun and slow resist for allies.</color> <color=red>-35% power drain resist to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_greatermistral",
+        "equipped_rune_text": "<color=green>+50% Health for Creatures and Spirits, and +50% curse resist for Creatures. +50% stun and slow resist for allies. Allies gain +75% health on ally death. When hit, reverts 10% of damage received, and heals allies +30%.</color> <color=red>-35% power drain resist to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -11299,8 +11417,8 @@
     {
       "id": "UNIT_GREYWARDENCARVER",
       "source": {
-        "equipped_rune_key": "aura_ally_damage_absorb_50_and_aura_plus50power_to_wardens_and_power_on_ally_death_50_35_pcurse_wardens",
-        "equipped_rune_text": "<color=green>+50% power to Wardens. +35% Curse Power resist for Wardens. 50% Defender. Gain power on ally death.</color>",
+        "equipped_rune_key": "aura_ladder_greywardencarver",
+        "equipped_rune_text": "<color=green>+50% power to Wardens. +35% Curse Power resist for Wardens. 50% Defender.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -11631,8 +11749,8 @@
     {
       "id": "UNIT_GREYWARDENVELANNA",
       "source": {
-        "equipped_rune_key": "aura_plus60health_elves_and_plus35stunres_allies_extra20_elves_and_plus30dmg_vs_ferelden",
-        "equipped_rune_text": "<color=green>+60% Health for Elves. +35% stun resist for allies, extra 20% for Elves. +30% bonus damage vs Ferelden.</color>",
+        "equipped_rune_key": "aura_ladder_greywardenvelanna",
+        "equipped_rune_text": "<color=green>+60% Health for Elves. +35% stun resist for allies, extra 20% for Elves. +30% bonus damage vs Ferelden.</color> <color=red>-15% power and -50% curse resist to Templars.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -11661,6 +11779,30 @@
           "confidence": "explicit",
           "source_text": "+60% Health for Elves",
           "id": "unit_greywardenvelanna_01"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -15,
+          "recipient": {
+            "scope": "enemies",
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Templar"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-15% power and -50% curse resist to Templars",
+          "id": "unit_greywardenvelanna_02"
         }
       ],
       "unresolved": []
@@ -11668,8 +11810,8 @@
     {
       "id": "UNIT_GREYWARDENWARRIOR",
       "source": {
-        "equipped_rune_key": "aura_ally_damage_absorb_50_and_aura_plus50power_to_wardens_and_power_on_ally_death_50",
-        "equipped_rune_text": "<color=green>+50% Defender. Gain power on ally death. +50% power to Wardens.</color>",
+        "equipped_rune_key": "aura_ladder_greywardenwarrior",
+        "equipped_rune_text": "<color=green>+50% Defender. +50% power to Wardens.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -11743,8 +11885,8 @@
     {
       "id": "UNIT_GUARDIANOFMYTHAL",
       "source": {
-        "equipped_rune_key": "aura_plus50health_power_to_inq_elves_flemeth_and_stun_immunity_and_plus50stunres_allies_and_plus50curshealthres_allies_and_defender25",
-        "equipped_rune_text": "<color=green>+50% Health and Power for Inquisition, Elves, and Flemeth. Immune to stun. +50% stun and curse health resist for allies. 25% Defender.</color>",
+        "equipped_rune_key": "aura_ladder_guardianofmythal",
+        "equipped_rune_text": "<color=green>+50% Health and Power for Inquisition, Elves, and Flemeth. Immune to stun. +50% stun and curse health resist for allies. 25% Defender.</color> <color=red>-25% stun and curse resist.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -12232,8 +12374,8 @@
     {
       "id": "UNIT_HALL",
       "source": {
-        "equipped_rune_key": "aura_plus35power_and_plus50pdresist_and_plus75slowresist_to_inquisition_and_elves",
-        "equipped_rune_text": "<color=green>+35% Power, +50% power drain resist, and +75% slow resist to Inquisition and Elves.</color>",
+        "equipped_rune_key": "aura_ladder_hall",
+        "equipped_rune_text": "<color=green>+35% Power, +50% power drain resist, and +75% slow resist to Inquisition and Elves. Allies gain +35% Power when this hero dies. Inquisition allies gain +10% power when Inquisition allies attack.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -12440,8 +12582,8 @@
     {
       "id": "UNIT_HEROOFRIVERDANE",
       "source": {
-        "equipped_rune_key": "aura_plus10bnsdmgdmgresall_5fereld_stunimm_40curpdresall_x2maric_woundedtgt_min20pwr50stunres",
-        "equipped_rune_text": "<color=green>+10% bonus damage and damage resist for allies, extra +5% for Ferelden. Immune to stun. +40% curse and power drain resist for allies, double for King Maric.</color> <color=orange>More likely to attack enemy with lowest % health.</color> <color=red>-20% power and -50% stun resist.</color>",
+        "equipped_rune_key": "aura_ladder_heroofriverdane",
+        "equipped_rune_text": "<color=green>+10% bonus damage and damage resist for allies, extra +5% for Ferelden. Immune to stun. +40% curse and power drain resist for allies, double for King Maric. Allies gain 30% health on enemy death.</color> <color=red>-20% power and -50% stun resist.</color> <color=orange>More likely to attack enemy with lowest % health.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -12528,8 +12670,8 @@
     {
       "id": "UNIT_HIGHLANDRAVAGER",
       "source": {
-        "equipped_rune_key": "aura_plus50power_to_elves_power_on_ally_death_25_plus400health_power_to_drake_and_minus25_power_to_orlesian",
-        "equipped_rune_text": "<color=green>+50% Power for Elves. +400% Health and Power for Drake. Gains 25% Power on ally death.</color> <color=red>-25% Power to Orlesian enemies.</color>",
+        "equipped_rune_key": "aura_ladder_highlandravager",
+        "equipped_rune_text": "<color=green>+50% Power for Elves. +400% Health and Power for Drake. Gains 25% Power on ally death. When hit, reverts 10% of damage received, and heals allies +30%.</color> <color=red>-25% Power to Orlesian enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -13097,8 +13239,8 @@
     {
       "id": "UNIT_HYBRIS",
       "source": {
-        "equipped_rune_key": "aura_plus15damageresist_and_plus25stunresist_and_slowresist_to_demons_and_allies_gain_small_power_when_hero_attacked",
-        "equipped_rune_text": "<color=green>+15% damage resist. Demons get +25% stun resist and +50% slow resist. Allies gain a small amount of power when hero is attacked.</color>",
+        "equipped_rune_key": "aura_ladder_hybris",
+        "equipped_rune_text": "<color=green>+15% damage resist. Demons get +25% stun resist and +50% slow resist. Allies gain a small amount of power when hero is attacked.</color> <color=red>-35% curse resist.</color>",
         "target_weight_key": "AURA_TAUNT",
         "target_weight_text": "<color=orange>More likely to be hit.</color>"
       },
@@ -13121,8 +13263,8 @@
     {
       "id": "UNIT_ICEGIANT",
       "source": {
-        "equipped_rune_key": "aura_plus75health30power_avvaroutlaw_and_plus50pwrdrnres_avvaroutlaw_and_allygainpwrselfhit_and_healenemydeath_and_gainspwrenemydeath",
-        "equipped_rune_text": "<color=green>+75% Health, +30% Power, and +50% power drain resist for Avvar and Outlaws. Allies gain a very small amount of Power when this hero is attacked. Heals and gains a medium amount of Power on enemy death.</color>",
+        "equipped_rune_key": "aura_ladder_icegiant",
+        "equipped_rune_text": "<color=green>+75% Health, +30% Power, and +50% power drain resist for Avvar and Outlaws. Allies gain a very small amount of Power when this hero is attacked. Heals and gains a medium amount of Power on enemy death. Converts 7% of damage dealt by allies into health and power for allies.</color> <color=red>-50% stun and slow resist to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -13266,8 +13408,8 @@
     {
       "id": "UNIT_INFERNOGOLEM",
       "source": {
-        "equipped_rune_key": "aura_plus25hpdwvbltstack_defender35_50dmgreslost_30bnsdmg_vs_blight_gain5pallyhit_cursepimmune_minus20crit",
-        "equipped_rune_text": "<color=green>+25% Health and Power to Dwarves and Blighted (stacking). +35% Defender. +50% damage resist to The Lost. +30% bonus damage vs Blighted. When allies are hit, gains 5% power.  Immune to curse power.</color> <color=red>-20% 2X damage chance to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_infernogolem",
+        "equipped_rune_text": "<color=green>+25% Health and Power to Dwarves and Blighted (stacking). +50% damage resist to The Lost.</color> <color=red>-20% 2X damage chance to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -13308,8 +13450,8 @@
     {
       "id": "UNIT_INQUISITORAMERIDAN",
       "source": {
-        "equipped_rune_key": "aura_plus50health_elves_plus50power_inq_plus35bondam_seekers_and_defender50_and_plus75cursepowerres_elves_and_allies_heal75_on_enemydeath",
-        "equipped_rune_text": "<color=green>+50% Health for Elves, +50% Power for Inquisition, and +35% bonus damage for Seekers. 50% Defender. +75% curse Power resist for Elves. Allies heal 75% when an enemy dies.</color>",
+        "equipped_rune_key": "aura_ladder_inquisitorameridan",
+        "equipped_rune_text": "<color=green>+50% Health for Elves, +50% Power for Inquisition, and +35% bonus damage for Seekers. 50% Defender. +75% curse Power resist for Elves. Allies heal 75% when an enemy dies.</color> <color=red>-15% Power to Demon and Blood Mage enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -13363,6 +13505,34 @@
           "confidence": "explicit",
           "source_text": "+50% Power for Inquisition",
           "id": "unit_inquisitorameridan_02"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -15,
+          "recipient": {
+            "scope": "enemies",
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Demon"
+                },
+                {
+                  "kind": "group",
+                  "value": "Blood_Mage"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-15% Power to Demon and Blood Mage enemies",
+          "id": "unit_inquisitorameridan_03"
         }
       ],
       "unresolved": []
@@ -13498,8 +13668,8 @@
     {
       "id": "UNIT_ISABELA",
       "source": {
-        "equipped_rune_key": "aura_plus25hp_and_plus50_stunres_for_outlaws_rogues_stacking_and_plus100bonusdamage_vs_qunari",
-        "equipped_rune_text": "<color=green>+25% Health and Power and +50% stun resist for Outlaws and Rogues (stacking). +100% bonus damage vs Qunari.</color>",
+        "equipped_rune_key": "aura_ladder_isabela",
+        "equipped_rune_text": "<color=green>+25% Health and Power and +50% stun resist for Outlaws and Rogues (stacking). +100% bonus damage vs Qunari.</color> <color=red>-50% stun resist to Qunari.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -13987,8 +14157,8 @@
     {
       "id": "UNIT_KATARI",
       "source": {
-        "equipped_rune_key": "aura_plus50health_to_inquisition_and_aura_plus35power_to_red_faction_and_aura_personal_stun_resist_100_and_aura_personal_slow_resist",
-        "equipped_rune_text": "<color=green> +50% Health to Inquisition and +35% Power to Red Faction. Immune to Stun and Slow.</color>",
+        "equipped_rune_key": "aura_ladder_katari",
+        "equipped_rune_text": "<color=green>+50% Health to Inquisition and +35% Power to Red Faction. Immune to Stun and Slow.</color> <color=red>-35% stun and curse resist to Inquisition and Mages.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -14098,8 +14268,8 @@
     {
       "id": "UNIT_KEEPERMARETHARI",
       "source": {
-        "equipped_rune_key": "aura_25hppwr50slowcurseres10dmgreselves",
-        "equipped_rune_text": "<color=green> +25% Health and Power, +50% slow and curse resist, and +10% damage resist for Elves.</color>",
+        "equipped_rune_key": "aura_ladder_keepermarethari",
+        "equipped_rune_text": "<color=green>+25% Health and Power, +50% slow and curse resist, and +10% damage resist for Elves. +75% Power for allies on ally death. When hit, gains 30% power and health, and reverts 15% of damage received.</color> <color=red>-15% curse resist.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -14195,8 +14365,8 @@
     {
       "id": "UNIT_KETOJAN",
       "source": {
-        "equipped_rune_key": "aura_plus35health_and_50power_to_qunari_and_plus50health_and_25power_to_arvaarad_and_plus10damres_to_qunari",
-        "equipped_rune_text": "<color=green>+35% Health and +50% Power to Qunari, and an additional +50% Health and +25% Power to Arvaarad. +10% damage resist to Qunari allies.</color>",
+        "equipped_rune_key": "aura_ladder_ketojan",
+        "equipped_rune_text": "<color=green>+35% Health and +50% Power to Qunari, and an additional +50% Health and +25% Power to Arvaarad. +10% damage resist to Qunari allies. When attacked, heals allies a medium amount.</color> <color=red>-15% Power to Orlesians.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -14300,6 +14470,30 @@
           "confidence": "explicit",
           "source_text": "+50% Health and +25% Power to Arvaarad",
           "id": "unit_ketojan_04"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -15,
+          "recipient": {
+            "scope": "enemies",
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Orlesian"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-15% Power to Orlesians",
+          "id": "unit_ketojan_05"
         }
       ],
       "unresolved": []
@@ -14404,8 +14598,8 @@
     {
       "id": "UNIT_KINGCALENHAD",
       "source": {
-        "equipped_rune_key": "aura_60hppwr25bnsdmg50curresfer_100hppwrallyonselfdeath_60defender_mastaunt",
-        "equipped_rune_text": "<color=green>+60% Health and Power, +25% bonus damage, and +50% curse resist for Ferelden. Allies gain 100% Health and Power when this hero dies. 60% Defender.</color>",
+        "equipped_rune_key": "aura_ladder_kingcalenhad",
+        "equipped_rune_text": "<color=green>+60% Health and Power, +25% bonus damage, and +50% curse resist for Ferelden. Allies gain 100% Health and Power when this hero dies. 60% Defender. Gains small Power when hit.</color> <color=red>-20% Power to black/red faction enemies.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -14437,6 +14631,34 @@
           "id": "unit_kingcalenhad_01"
         },
         {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -20,
+          "recipient": {
+            "scope": "enemies",
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "faction",
+                  "value": "Black"
+                },
+                {
+                  "kind": "faction",
+                  "value": "Red"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-20% Power to black/red faction enemies",
+          "id": "unit_kingcalenhad_02"
+        },
+        {
           "kind": "incoming_target_weight",
           "trigger": "target_selection",
           "strength": "much_more_likely",
@@ -14446,7 +14668,7 @@
           },
           "confidence": "reconstructed",
           "source_text": "Much more likely to be attacked.",
-          "id": "unit_kingcalenhad_02"
+          "id": "unit_kingcalenhad_03"
         }
       ],
       "unresolved": []
@@ -14722,8 +14944,8 @@
     {
       "id": "UNIT_KNIGHT-ENCHANTERVIVIENNE",
       "source": {
-        "equipped_rune_key": "aura_plus35health_and_power_to_mages_orlesian_and_gainspower_and_heals_allies_on_enemydeath",
-        "equipped_rune_text": "<color=green>+35% Health and Power for Mages and Orlesian. Heals allies a medium amount on enemy death. Huge Power gain on enemy death.</color>",
+        "equipped_rune_key": "aura_ladder_knight_enchantervivienne",
+        "equipped_rune_text": "<color=green>+35% Health and Power for Mages and Orlesian. Heals allies a medium amount on enemy death. Huge Power gain on enemy death. When allies attack, allies gain +15% health and stun resist, and +2% bonus damage. +25% damage resist for Orlesians.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -14801,12 +15023,53 @@
     {
       "id": "UNIT_KOLGRIM",
       "source": {
-        "equipped_rune_key": "aura_gain_health_and_gain_power_when_enemy_dies",
-        "equipped_rune_text": "<color=green> Gains health and power when enemy dies.</color>",
+        "equipped_rune_key": "aura_ladder_kolgrim",
+        "equipped_rune_text": "<color=green>Gains health and power when enemy dies. +25% Health and Power for Reavers.</color> <color=red>-15% power to enemies.</color>",
         "target_weight_key": "AURA_TAUNT",
         "target_weight_text": "<color=orange>More likely to be hit.</color>"
       },
       "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 25,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Reavers"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+25% Health and Power for Reavers",
+          "id": "unit_kolgrim_01"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -15,
+          "recipient": {
+            "scope": "enemies"
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-15% power to enemies",
+          "id": "unit_kolgrim_02"
+        },
         {
           "kind": "incoming_target_weight",
           "trigger": "target_selection",
@@ -14817,7 +15080,7 @@
           },
           "confidence": "reconstructed",
           "source_text": "More likely to be hit.",
-          "id": "unit_kolgrim_01"
+          "id": "unit_kolgrim_03"
         }
       ],
       "unresolved": []
@@ -14894,8 +15157,8 @@
     {
       "id": "UNIT_LADYOFTHEFOREST",
       "source": {
-        "equipped_rune_key": "aura_plus50hpbeast_20allresbeastwerewolfstack_retaliate10_gain15hpbeastfromdam_onhit_antiflank",
-        "equipped_rune_text": "<color=green>+50% health and power for Creatures. +20% all effect resists for Creatures and Werewolves (stacking). When hit, reverts 10% of damage received to enemies, and converts 15% of damage received into health and power for Creatures.</color> <color=red>Reduces enemy chance to flank.</color>",
+        "equipped_rune_key": "aura_ladder_ladyoftheforest",
+        "equipped_rune_text": "<color=green>+50% health and power for Creatures. +20% all effect resists for Creatures and Werewolves (stacking). When hit, reverts 10% of damage received to enemies, and converts 15% of damage received into health and power for Creatures. On death, Werewolves gain +50% power.</color> <color=red>Reduces enemy chance to flank.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -14986,8 +15249,8 @@
     {
       "id": "UNIT_LAMBERTVANREEVES",
       "source": {
-        "equipped_rune_key": "aura_25hppwrseektemplars_25defender_10pwronhit_immunitypwrdrn",
-        "equipped_rune_text": "<color=green>+25% Health and Power for Seekers and Templars (stacking). 25% Defender. Gains 10% Power when hit. Immune to power drain.</color>",
+        "equipped_rune_key": "aura_ladder_lambertvanreeves",
+        "equipped_rune_text": "<color=green>+25% Health and Power for Seekers and Templars (stacking). 25% Defender. Gains 10% Power when hit. Immune to power drain. Allies gain +25% power and health on any death.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -15691,8 +15954,8 @@
     {
       "id": "UNIT_LIBRARIAN",
       "source": {
-        "equipped_rune_key": "aura_plus35power_to_demons_slow_resist_100_to_demonsminus35stun_slow_drain_resist_to_enemies_wounded_targeting",
-        "equipped_rune_text": "<color=green>+35% Power and +100% slow resist for Demons.</color> <color=red>-35% Stun, slow, and power drain resist to enemies.</color> <color=orange>More likely to attack the lowest Health target.</color>",
+        "equipped_rune_key": "aura_ladder_librarian",
+        "equipped_rune_text": "<color=green>+35% Power and +100% slow resist for Demons. On death, allies gain +50% power.</color> <color=red>-35% Stun, slow, and power drain resist to enemies.</color> <color=orange>More likely to attack the lowest Health target.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -16459,8 +16722,8 @@
     {
       "id": "UNIT_MADDOX",
       "source": {
-        "equipped_rune_key": "aura_plus50health_to_mages_and_aura_plus100stunresist_to_circle_and_aura_slow_resist_50_to_apostate",
-        "equipped_rune_text": "<color=green> Grants Stun immunity to Circle and Slow immunity to Apostates. +50% Health to Mages.</color>",
+        "equipped_rune_key": "aura_ladder_maddox",
+        "equipped_rune_text": "<color=green>Grants Stun immunity to Circle and Slow immunity to Apostates. +50% Health to Mages. On enemy death, all enemies take 5% of damage received.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -16723,8 +16986,8 @@
     {
       "id": "UNIT_MALIPHANT",
       "source": {
-        "equipped_rune_key": "aura_plus35pct_power_vs_inquisition_and_aura_plus25stunresist_to_orlesians_and_redlyrium",
-        "equipped_rune_text": "<color=green>+35% Power vs Inquisition. +25% slow and stun resist for Orlesians and Red Lyrium.</color>",
+        "equipped_rune_key": "aura_ladder_maliphant",
+        "equipped_rune_text": "<color=green>+35% Power vs Inquisition. +25% slow and stun resist for Orlesians and Red Lyrium. On death, allies gain large Power.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -17085,8 +17348,8 @@
     {
       "id": "UNIT_MHAIRI",
       "source": {
-        "equipped_rune_key": "aura_25h10dmgres_wardens_defender50_25bnsdmgall_vs_blight_minus20stunslowres_enemies",
-        "equipped_rune_text": "<color=green>+25% Health and 10% damage resistance for Wardens. 50% Defender. Allies deal +25% damage vs Blighted.</color> <color=red>-20% stun and slow resist to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_mhairi",
+        "equipped_rune_text": "<color=green>+25% Health and 10% damage resistance for Wardens. 50% Defender.</color> <color=red>-20% stun and slow resist to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -18030,8 +18293,8 @@
     {
       "id": "UNIT_NECROMANCERDORIAN",
       "source": {
-        "equipped_rune_key": "aura_plus30hp_spirits_demons_mages_inq_stack_and_powergain25_on_anydeath_and_drain3power_on_allyhit_and_allygaindamres1_on_selfhit",
-        "equipped_rune_text": "<color=green>+30% Health and Power for Spirits, Demons, Mages, and Inquisition (stacking). Gains 25% Power on enemy or ally death. Drains enemy power 3% when allies are hit. Allies gain 1% damage resist when this hero is hit.</color>",
+        "equipped_rune_key": "aura_ladder_necromancerdorian",
+        "equipped_rune_text": "<color=green>+30% Health and Power for Spirits, Demons, Mages, and Inquisition (stacking). Gains 25% Power on enemy or ally death. Drains enemy power 3% when allies are hit. Allies gain 1% damage resist when this hero is hit. +75% stun resist for Inquisition.</color>",
         "target_weight_key": "AURA_VERY_ELUSIVE",
         "target_weight_text": "<color=orange>Much less likely to be hit.</color>"
       },
@@ -18092,8 +18355,8 @@
     {
       "id": "UNIT_NERIA",
       "source": {
-        "equipped_rune_key": "aura_plus25_hp_elves_inquisition_and_plus25_curseresist_allies_and_plus15_curseresist_elves_inquisition_stacking",
-        "equipped_rune_text": "<color=green>+25% Health and Power for Elves and Inquisition. +25% curse resist for allies, extra 15% for Elves and Inquisition (stacking).</color>",
+        "equipped_rune_key": "aura_ladder_neria",
+        "equipped_rune_text": "<color=green>+25% Health and Power for Elves and Inquisition. +25% curse resist for allies, extra 15% for Elves and Inquisition (stacking). Gains 50% Health and Power when allies die. When hit, gains 30% power and health, and reverts 15% of damage received.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -18134,8 +18397,8 @@
     {
       "id": "UNIT_NIGHTMARE",
       "source": {
-        "equipped_rune_key": "aura_plus50hp_spirits_and_demons_20dmg_resist_demons_pers_stun_immune_p_on_enemy_death_65",
-        "equipped_rune_text": "<color=green>+50% Health and Power for Demons and Spirits. +20% damage resist for Demons. Gains massive Power when an enemy dies. Immune to stun.</color>",
+        "equipped_rune_key": "aura_ladder_nightmare",
+        "equipped_rune_text": "<color=green>+50% Health and Power for Demons and Spirits. +20% damage resist for Demons. Gains massive Power when an enemy dies. Immune to stun. When hit, drains 5% power from all enemies and heals allies 10%.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -18454,8 +18717,8 @@
     {
       "id": "UNIT_NOBLESPIRITOFJUSTINIA",
       "source": {
-        "equipped_rune_key": "aura_plus75health_and_plus25power_for_spirits_and_heals_medium_powergains_small_on_all_deaths_and_plus25dmg_vs_demons_75dmg_vs_nightmare",
-        "equipped_rune_text": "<color=green>+75% Health and +25% Power for Spirits. Heals a medium amount and gains small Power on enemy or ally death. +25% bonus damage vs Demons, extra 50% vs Nightmare.</color>",
+        "equipped_rune_key": "aura_ladder_noblespiritofjustinia",
+        "equipped_rune_text": "<color=green>+75% Health and +25% Power for Spirits. Heals a medium amount and gains small Power on enemy or ally death. +25% bonus damage vs Demons, extra 50% vs Nightmare. Converts 15% of damage dealt or received by allies into ally health.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -18516,8 +18779,8 @@
     {
       "id": "UNIT_NORTHERNHUNTER",
       "source": {
-        "equipped_rune_key": "aura_health_on_ally_death_50_plus50health_to_allies_plus50power_to_white_faction",
-        "equipped_rune_text": "<color=green>Gains 50% Health on ally death. +50% Health to allies. +50% Power to White Faction.</color>",
+        "equipped_rune_key": "aura_ladder_northernhunter",
+        "equipped_rune_text": "<color=green>Gains 50% Health on ally death. +50% Health to allies. +50% Power to White Faction. When hit, reverts 10% of damage received, and heals allies +30%.</color> <color=red>Reduces enemy chance to flank.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -18886,8 +19149,8 @@
     {
       "id": "UNIT_PALA",
       "source": {
-        "equipped_rune_key": "aura_plus50health_to_warriors_and_plus25_stunresist_to_inquisition_and_plus15_damage_vs_demon_for_squad_and_brave_targeting",
-        "equipped_rune_text": "<color=green>+50% Health for Warriors. +25% stun resist for Inquisition. +15% damage vs Demons for allies.</color> <color=orange>Much more likely to attack the highest power enemy.</color>",
+        "equipped_rune_key": "aura_ladder_pala",
+        "equipped_rune_text": "<color=green>+50% Health for Warriors. +25% stun resist for Inquisition. +15% damage vs Demons for allies. Allies gain 50% power and 25% health on ally death.</color> <color=orange>Much more likely to attack the highest power enemy.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -19303,8 +19566,8 @@
     {
       "id": "UNIT_PLAIDEWEAVEDORIAN",
       "source": {
-        "equipped_rune_key": "aura_plus30power_to_white_faction_plus30health_to_blue_faction_dmg_resist_pct_15_vs_demons",
-        "equipped_rune_text": "<color=green>+30% Health for blue faction and +30% Power for white faction allies. +15% damage resist vs Demons for allies.</color>",
+        "equipped_rune_key": "aura_ladder_plaideweavedorian",
+        "equipped_rune_text": "<color=green>+30% Health for blue faction and +30% Power for white faction allies. +15% damage resist vs Demons for allies. On attack, converts 15% of damage dealt into health for allies and power for self.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -19365,8 +19628,8 @@
     {
       "id": "UNIT_PLAIDEWEAVEVIVIENNE",
       "source": {
-        "equipped_rune_key": "aura_plus30health_to_white_faction_plus30power_to_blue_faction_dmg_resist_pct_15_vs_apostates",
-        "equipped_rune_text": "<color=green>+30% Health for white faction and +30% Power for blue faction allies. +15% damage resist vs Apostates for allies.</color>",
+        "equipped_rune_key": "aura_ladder_plaideweavevivienne",
+        "equipped_rune_text": "<color=green>+30% Health for white faction and +30% Power for blue faction allies. +15% damage resist vs Apostates for allies. On attack, converts 15% of damage dealt into health for allies and power for self.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -19591,8 +19854,8 @@
     {
       "id": "UNIT_PRINCEBHELEN",
       "source": {
-        "equipped_rune_key": "aura_plus50power_to_dwarves_and_Flank_and_aura_plus50pct_power_vs_dwarves_personal",
-        "equipped_rune_text": "<color=green>+50% Power to Dwarves. +50% damage vs Dwarves.</color> <color=orange>Usually attacks the back row.</color>",
+        "equipped_rune_key": "aura_ladder_princebhelen",
+        "equipped_rune_text": "<color=green>+50% Power to Dwarves. +50% damage vs Dwarves. Gains small Power when allies are attacked.</color> <color=red>-25% slow and power drain resist.</color> <color=orange>Usually attacks the back row.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -19628,8 +19891,8 @@
     {
       "id": "UNIT_PRINCESEBASTIANVAEL",
       "source": {
-        "equipped_rune_key": "aura_plus35health_and_plus35power_to_nobility_and_chantry",
-        "equipped_rune_text": "<color=green> +35% health and power to Nobility and Chantry</color>",
+        "equipped_rune_key": "aura_ladder_princesebastianvael",
+        "equipped_rune_text": "<color=green>+35% health and power to Nobility and Chantry. When allies attack, allies gain +10% power and slow resist. +75% stun and slow resist.</color> <color=red>-25% slow and power drain resist.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -19670,8 +19933,8 @@
     {
       "id": "UNIT_PROFANE",
       "source": {
-        "equipped_rune_key": "aura_50hp_25allresist_allies_15bnsdmgall_vs_blight_plus15hpself_allattack_minus15p_enemies",
-        "equipped_rune_text": "<color=green>+50% Health, Power, and +25% all effect resists for allies. Allies deal 15% bonus damage vs Blighted. Gains 15% health and power when allies are attacked. </color> <color=red>-15% power to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_profane",
+        "equipped_rune_text": "<color=green>+50% Health, Power, and +25% all effect resists for allies. Allies deal 15% bonus damage vs Blighted.</color> <color=red>-15% power to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -20564,8 +20827,8 @@
     {
       "id": "UNIT_RASAAN",
       "source": {
-        "equipped_rune_key": "aura_50hpqunari_25stunslowcurhresqun_20dmgrestriumvirate_plus20dmgressten_minus10pstunresisabela",
-        "equipped_rune_text": "<color=green>+50% Health and Power, +25% stun, slow, and curse health resist for Qunari. +20% damage resist for Triumvirate, extra +20% for Sten, the Arishok.</color> <color=red>-10% Power and stun resistance for Isabela.</color>",
+        "equipped_rune_key": "aura_ladder_rasaan",
+        "equipped_rune_text": "<color=green>+50% Health and Power, +25% stun, slow, and curse health resist for Qunari. +20% damage resist for Triumvirate, extra +20% for Sten, the Arishok. On any death, allies gain +2% bonus damage and +10% damage resist.</color> <color=red>-10% Power and stun resistance for Isabela.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -20666,8 +20929,8 @@
     {
       "id": "UNIT_REDJENNYSERA",
       "source": {
-        "equipped_rune_key": "aura_damage25_vs_nobility_brave_targeting_slow50_resist_allies_plus35power_35health",
-        "equipped_rune_text": "<color=green>+35% Health and Power for allies. +50% slow resist for allies. +25% damage vs Nobility for allies.</color> <color=orange>Much more likely to attack the highest Power enemy.</color>",
+        "equipped_rune_key": "aura_ladder_redjennysera",
+        "equipped_rune_text": "<color=green>+35% Health and Power for allies. +50% slow resist for allies. +25% damage vs Nobility for allies. On death, reverts 35% of damage received to enemies.</color> <color=red>-10% 2X damage chance.</color> <color=orange>Much more likely to attack the highest Power enemy.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -20695,8 +20958,8 @@
     {
       "id": "UNIT_REDLYRIUMBARTRAND",
       "source": {
-        "equipped_rune_key": "aura_40hppwr30stunres15dmgrlyrium_ex10mer_60stunslowresself_min10hppwrvarr",
-        "equipped_rune_text": "<color=green>+40% Health and Power, +30% stun resist and +15% bonus damage for Red Lyrium, additional +10% for Red Lyrium Meredith. +60% stun and slow resist for self.</color> <color=red>-10% Power to Varric.</color>",
+        "equipped_rune_key": "aura_ladder_redlyriumbartrand",
+        "equipped_rune_text": "<color=green>+40% Health and Power, +30% stun resist and +15% bonus damage for Red Lyrium, additional +10% for Red Lyrium Meredith. +60% stun and slow resist for self. Gains small Power when allies are attacked.</color> <color=red>-10% Power to Varric.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -21112,8 +21375,8 @@
     {
       "id": "UNIT_REDTEMPLARARCHER",
       "source": {
-        "equipped_rune_key": "aura_plus25power_to_red_lyrium_and_aura_slow_resist_100_to_red_lyrium_and_hatred_mage",
-        "equipped_rune_text": "<color=green> Grants slow immunity and +25% Power to Red Lyrium heroes.</color><color=orange> More likely to attack Mages.</color>",
+        "equipped_rune_key": "aura_ladder_redtemplararcher",
+        "equipped_rune_text": "<color=green>Grants slow immunity and +25% Power to Red Lyrium heroes. On death, drains 35% power from enemies.</color> <color=orange>More likely to attack Mages.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -21149,8 +21412,8 @@
     {
       "id": "UNIT_REDTEMPLARGUARD",
       "source": {
-        "equipped_rune_key": "aura_50healthrl_dmgres10self_dmgres10alliesinq_healself10allyhit_healself50allydeath_absorb50_bigtaunt",
-        "equipped_rune_text": "<color=green>+50% Health for Red Lyrium. +10% damage resist. +10% damage resist for allies vs Inquisition. Heals 10% when allies are hit, 50% when an ally dies. 50% Defender.</color>",
+        "equipped_rune_key": "aura_ladder_redtemplarguard",
+        "equipped_rune_text": "<color=green>+50% Health for Red Lyrium. +10% damage resist for allies vs Inquisition. 50% Defender.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -21932,8 +22195,8 @@
     {
       "id": "UNIT_SABOTEURGARRETTHAWKE",
       "source": {
-        "equipped_rune_key": "aura_35hpally_35hpfer_100stunres_50stunresally_20pwrallyonhit_bravetarget",
-        "equipped_rune_text": "<color=green>+35% Health for allies, additional +35% for Ferelden. +100% stun resist (self), +50% for allies. Allies gain a small amount of Power when this hero is hit.</color> <color=orange>More likely to attack the highest Power target.</color>",
+        "equipped_rune_key": "aura_ladder_saboteurgarretthawke",
+        "equipped_rune_text": "<color=green>+35% Health for allies, additional +35% for Ferelden. +100% stun resist (self), +50% for allies. Allies gain a small amount of Power when this hero is hit. Gains 35% Power on ally death.</color> <color=red>-25% slow and power drain resist.</color> <color=orange>More likely to attack the highest Power target.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -21985,8 +22248,8 @@
     {
       "id": "UNIT_SABOTEURMARIANHAWKE",
       "source": {
-        "equipped_rune_key": "aura_35pwrally_35pwrfer_100pwrdrnres_50pwrdrnresally_20allyhealonselfhit_bravetarget",
-        "equipped_rune_text": "<color=green>+35% Power for allies, additional +35% for Ferelden. +100% power drain resist (self), +50% for allies. Allies heal a small amount when this hero is hit.</color> <color=orange>More likely to attack the highest Power target.</color>",
+        "equipped_rune_key": "aura_ladder_saboteurmarianhawke",
+        "equipped_rune_text": "<color=green>+35% Power for allies, additional +35% for Ferelden. +100% power drain resist (self), +50% for allies. Allies heal a small amount when this hero is hit. Gains 35% Power on ally death.</color> <color=red>-25% slow and power drain resist.</color> <color=orange>More likely to attack the highest Power target.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -22038,8 +22301,8 @@
     {
       "id": "UNIT_SALIT",
       "source": {
-        "equipped_rune_key": "aura_plus50stunresist_outlaw_plus25_health_and_power_to_outlaw",
-        "equipped_rune_text": "<color=green>Grants medium stun resist and 25% Health and Power to Outlaw allies.</color>",
+        "equipped_rune_key": "aura_ladder_salit",
+        "equipped_rune_text": "<color=green>Grants medium stun resist and 25% Health and Power to Outlaw allies.</color> <color=red>-20% power drain resist to enemies.</color>",
         "target_weight_key": "AURA_TAUNT",
         "target_weight_text": "<color=orange>More likely to be hit.</color>"
       },
@@ -22088,8 +22351,8 @@
     {
       "id": "UNIT_SAMSON",
       "source": {
-        "equipped_rune_key": "aura_plus50p100drainres_rl_gain20_allyhit_hatredmage",
-        "equipped_rune_text": "<color=green>+50% Power and +100% power drain resistance to Red Lyrium. Gains 20% power when allies are attacked. </color> <color=orange>More likely to attack Mages.</color>",
+        "equipped_rune_key": "aura_ladder_samson",
+        "equipped_rune_text": "<color=green>+50% Power and +100% power drain resistance to Red Lyrium. Gains 20% power when allies are attacked.</color> <color=red>-50% slow resist for Inquisition.</color> <color=orange>More likely to attack Mages.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -22125,8 +22388,8 @@
     {
       "id": "UNIT_SANDYHOWLER",
       "source": {
-        "equipped_rune_key": "aura_plus40hpslowres_beast_red_stack_plus5stunslowdmgresall_onhit_2kdmgred25bnsdmgvsblue_self_red_minus15alleffectres_blue",
-        "equipped_rune_text": "<color=green>40% Health, Power, and slow resist for Creatures and Red Faction (stacking). When hit, allies gain +5% stun, slow, and damage resist. Red Faction and self resist 2000 damage and deal 25% bonus damage vs Blue Faction.</color> <color=red>-15% all effect resists to Blue Faction.</color>",
+        "equipped_rune_key": "aura_ladder_sandyhowler",
+        "equipped_rune_text": "<color=green>40% Health, Power, and slow resist for Creatures and Red Faction (stacking). When hit, allies gain +5% stun, slow, and damage resist. Red Faction and self resist 2000 damage and deal 25% bonus damage vs Blue Faction. Drains 10% enemy power when attacked.</color> <color=red>-15% all effect resists to Blue Faction.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -22167,8 +22430,8 @@
     {
       "id": "UNIT_SANTABLACKWALL",
       "source": {
-        "equipped_rune_key": "aura_plus_25hp_allies_15h_50drain_resist_christmas",
-        "equipped_rune_text": "<color=green>+25% Health and Power for allies. +15% Health and +50% power drain resist for Christmas heroes.</color>",
+        "equipped_rune_key": "aura_ladder_santablackwall",
+        "equipped_rune_text": "<color=green>+25% Health and Power for allies. +15% Health and +50% power drain resist for Christmas heroes. Gain 25% health on any hero death.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -22700,8 +22963,8 @@
     {
       "id": "UNIT_SERA",
       "source": {
-        "equipped_rune_key": "aura_plus25_hp_inquisition_outlaws_stacking_and_plus35_stunresist_allies_and_plus250_hp_per_common_uncommon",
-        "equipped_rune_text": "<color=green>+25% Health and Power for Inquisition and Outlaws (stacking). +35% stun resist for allies. Receives +250% Health and Power per each common/uncommon ally.</color> <color=orange>More likely to attack the back row.</color>",
+        "equipped_rune_key": "aura_ladder_sera",
+        "equipped_rune_text": "<color=green>+25% Health and Power for Inquisition and Outlaws (stacking). +35% stun resist for allies. Receives +250% Health and Power per each common/uncommon ally. On death, reverts 35% of damage received to enemies.</color> <color=orange>More likely to attack the back row.</color>",
         "target_weight_key": "AURA_VERY_ELUSIVE",
         "target_weight_text": "<color=orange>Much less likely to be hit.</color>"
       },
@@ -23338,8 +23601,8 @@
     {
       "id": "UNIT_SHADOWWEREWOLF",
       "source": {
-        "equipped_rune_key": "aura_plus30power_30health_to_beasts_dmg_resist_pct_10_to_beast_stealth",
-        "equipped_rune_text": "<color=green>+30% Health and Power for Creatures. +10% damage resist for Creatures. Stealth: Attacks without triggering on-hit effects.</color>",
+        "equipped_rune_key": "aura_ladder_shadowwerewolf",
+        "equipped_rune_text": "<color=green>+30% Health and Power for Creatures. +10% damage resist for Creatures.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -23425,8 +23688,8 @@
     {
       "id": "UNIT_SHAPERVALTA",
       "source": {
-        "equipped_rune_key": "aura_plus50power_50power_drain_resist_to_dwarf_damage15_resist_25power_vs_blighted_35health_to_renn",
-        "equipped_rune_text": "<color=green>+50% Power and +50% power drain resist for Dwarves. +35% Health for Renn. +15% damage resist and +25% bonus damage vs Blighted for allies.</color>",
+        "equipped_rune_key": "aura_ladder_shapervalta",
+        "equipped_rune_text": "<color=green>+50% Power and +50% power drain resist for Dwarves. +35% Health for Renn. +15% damage resist and +25% bonus damage vs Blighted for allies. Allies gain 50% power and 25% health on ally death.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -23749,8 +24012,8 @@
     {
       "id": "UNIT_SHAPESHIFTERMORRIGANIII",
       "source": {
-        "equipped_rune_key": "aura_75hpall_75pwrdrnresall_25bondmgvsnobility_heal30pwr20hit_pwrdrn10hit",
-        "equipped_rune_text": "<color=green>+75% health, power, and power drain resist for allies. Allies deal 25% bonus damage vs Nobility. Grants allies 30% health and 20% power when hit. Drains 10% power from enemies when this hero is attacked.</color>",
+        "equipped_rune_key": "aura_ladder_shapeshiftermorriganiii",
+        "equipped_rune_text": "<color=green>+75% health, power, and power drain resist for allies. Allies deal 25% bonus damage vs Nobility. Grants allies 30% health and 20% power when hit. Drains 10% power from enemies when this hero is attacked. When allies attack, all enemies receive 3% of damage dealt.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -24091,8 +24354,8 @@
     {
       "id": "UNIT_SIGRUN",
       "source": {
-        "equipped_rune_key": "aura_ally_damage_absorb_25_health_gain_when_ally_hit_10_plus25health_power_to_dwarves_and_minus_power_drain_resist_15_to_enemies",
-        "equipped_rune_text": "<color=green>+25% Health and Power for Dwarves. 25% Defender. Gains 10% Health when allies are hit.</color> <color=red>-15% power drain resist to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_sigrun",
+        "equipped_rune_text": "<color=green>+25% Health and Power for Dwarves. Gains 10% Health when allies are hit.</color> <color=red>-15% power drain resist to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -24415,8 +24678,8 @@
     {
       "id": "UNIT_SNOUFLEUR",
       "source": {
-        "equipped_rune_key": "aura_outlaws_orlesian_25health_25power_allies_gain_power",
-        "equipped_rune_text": "<color=green>+25% Health and Power to Outlaws and Orlesians. When Snoufleur dies, allies gain 100% Power.</color>",
+        "equipped_rune_key": "aura_ladder_snoufleur",
+        "equipped_rune_text": "<color=green>+25% Health and Power to Outlaws and Orlesians. When Snoufleur dies, allies gain 100% Power. When hit, reverts 5% of damage taken to all enemies.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -24638,8 +24901,8 @@
     {
       "id": "UNIT_SOLAS",
       "source": {
-        "equipped_rune_key": "aura_plus25healthpowercurseresist_to_spiritsdemonsinquisitionbluefaction_and_healthpower50_on_ally_death",
-        "equipped_rune_text": "<color=green>+25% Health, Power and curse resist for Spirits, Demons, Inquisition and blue faction (stacking). Gains 50% Health and Power when allies die.</color>",
+        "equipped_rune_key": "aura_ladder_solas",
+        "equipped_rune_text": "<color=green>+25% Health, Power and curse resist for Spirits, Demons, Inquisition and blue faction (stacking). Gains 50% Health and Power when allies die. On ally hit, gains +10% power and health.</color> <color=red>-15% Power to Demon and Blood Mage enemies. -15% power drain resist to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -24681,6 +24944,34 @@
           "confidence": "explicit",
           "source_text": "+25% Health, Power and curse resist for Spirits, Demons, Inquisition and blue faction (stacking)",
           "id": "unit_solas_01"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -15,
+          "recipient": {
+            "scope": "enemies",
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Demon"
+                },
+                {
+                  "kind": "group",
+                  "value": "Blood_Mage"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-15% Power to Demon and Blood Mage enemies",
+          "id": "unit_solas_02"
         }
       ],
       "unresolved": []
@@ -24894,8 +25185,8 @@
     {
       "id": "UNIT_SPIRITOFCOLE",
       "source": {
-        "equipped_rune_key": "aura_dmg_resist_pct_5_self_5_inquisition_flank_plus30hp_inquisition_blue_faction_power_gain_when_ally_hit_10_val_from_dam",
-        "equipped_rune_text": "<color=green>+30% Health and Power for Inquisition and blue faction. +5% damage resist for allies, extra +5% for Inquisition. Converts 10% of damage to allies into Power. Stealth: Attacks without triggering on-hit effects.</color> <color=orange>More likely to attack the back row.</color>",
+        "equipped_rune_key": "aura_ladder_spiritofcole",
+        "equipped_rune_text": "<color=green>+30% Health and Power for Inquisition and blue faction. +5% damage resist for allies, extra +5% for Inquisition. Converts 10% of damage to allies into Power. Stealth: Attacks without triggering on-hit effects. +10% 2X damage chance for allies.</color> <color=orange>More likely to attack the back row.</color>",
         "target_weight_key": "AURA_VERY_ELUSIVE",
         "target_weight_text": "<color=orange>Much less likely to be hit.</color>"
       },
@@ -25405,8 +25696,8 @@
     {
       "id": "UNIT_STENOFTHEBERESAAD",
       "source": {
-        "equipped_rune_key": "aura_plus15health_to_allies_15handp_to_Qunari_health_gain_when_self_hit_10_dmg_resist_pct_10_to_red_faction",
-        "equipped_rune_text": "<color=green>+15% Health for all allies. +15% Health and Power for Qunari. Gains small Health when attacked. +10% damage resist to red faction.</color>",
+        "equipped_rune_key": "aura_ladder_stenoftheberesaad",
+        "equipped_rune_text": "<color=green>+15% Health for all allies. +15% Health and Power for Qunari. Gains small Health when attacked.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -26219,8 +26510,8 @@
     {
       "id": "UNIT_TEMPLARCARVER",
       "source": {
-        "equipped_rune_key": "aura_plus35health_and_plus15pct_dmg_vs_mages_demons_and_health_on_enemy_death_15",
-        "equipped_rune_text": "<color=green>+35% Health to allies. +15% damage vs Mages and Demons for allies. Allies gain 15% Health on enemy death.</color>",
+        "equipped_rune_key": "aura_ladder_templarcarver",
+        "equipped_rune_text": "<color=green>+35% Health to allies. Allies gain 15% Health on enemy death.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -26371,8 +26662,8 @@
     {
       "id": "UNIT_TERROR",
       "source": {
-        "equipped_rune_key": "aura_30hppwrallies_and_50stunresallies_and_minus10pwr_enemy_and_pwrdrn15_enemy_onenemydeath",
-        "equipped_rune_text": "<color=green>+30% Health and Power for allies. +50% stun resist for allies. Drains 15% Power from all enemies on enemy death.</color> <color=red>-10% Power to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_terror",
+        "equipped_rune_text": "<color=green>+30% Health and Power for allies. +50% stun resist for allies. Drains 15% Power from all enemies on enemy death.</color>",
         "target_weight_key": "AURA_VERY_ELUSIVE",
         "target_weight_text": "<color=orange>Much less likely to be hit.</color>"
       },
@@ -26395,21 +26686,6 @@
           "id": "unit_terror_01"
         },
         {
-          "kind": "stat_percent",
-          "trigger": "battle_start",
-          "stats": [
-            "power"
-          ],
-          "value_pct": -10,
-          "recipient": {
-            "scope": "enemies"
-          },
-          "stacking": "additive",
-          "confidence": "explicit",
-          "source_text": "-10% Power to enemies",
-          "id": "unit_terror_02"
-        },
-        {
           "kind": "incoming_target_weight",
           "trigger": "target_selection",
           "strength": "much_less_likely",
@@ -26419,7 +26695,7 @@
           },
           "confidence": "reconstructed",
           "source_text": "Much less likely to be hit.",
-          "id": "unit_terror_03"
+          "id": "unit_terror_02"
         }
       ],
       "unresolved": []
@@ -26620,8 +26896,8 @@
     {
       "id": "UNIT_TEVINTERBATTLEMAGE",
       "source": {
-        "equipped_rune_key": "aura_20p_when_ally_hit_35h_to_mages_minus10p_circles_chantry_power_drain_immune_self",
-        "equipped_rune_text": "<color=green>+35% Health for Mages. Gains small Power when allies are hit. Power drain immunity.</color> <color=red>-10% Power for Circle and Chantry.</color>",
+        "equipped_rune_key": "aura_ladder_tevinterbattlemage",
+        "equipped_rune_text": "<color=green>+35% Health for Mages.</color> <color=red>-10% Power for Circle and Chantry.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -26685,8 +26961,8 @@
     {
       "id": "UNIT_TEVINTERLAETANMAGE",
       "source": {
-        "equipped_rune_key": "aura_30hppwrallies_and_50stunresallies_and_minus10pwr_enemy_and_pwrdrn15_enemy_onenemydeath",
-        "equipped_rune_text": "<color=green>+30% Health and Power for allies. +50% stun resist for allies. Drains 15% Power from all enemies on enemy death.</color> <color=red>-10% Power to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_tevinterlaetanmage",
+        "equipped_rune_text": "<color=green>+30% Health and Power for allies.</color> <color=red>-10% Power to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -27035,8 +27311,8 @@
     {
       "id": "UNIT_THEDARKTHEURGE",
       "source": {
-        "equipped_rune_key": "aura_50hppwrdmn_35dmgallyvsavvdwf_ally25pwrenmydth_ally65hpallydth_ally75pwrhpselfdth",
-        "equipped_rune_text": "<color=green>+50% Health and Power for Demons. +35% bonus damage for allies vs Avvar and Dwarves. Allies gain +25% Power when an enemy dies and +65% Health when an ally dies. Allies gain +75% Health and Power when this hero dies.</color>",
+        "equipped_rune_key": "aura_ladder_thedarktheurge",
+        "equipped_rune_text": "<color=green>+50% Health and Power for Demons. +35% bonus damage for allies vs Avvar and Dwarves. Allies gain +25% Power when an enemy dies and +65% Health when an ally dies. Allies gain +75% Health and Power when this hero dies.</color> <color=red>-50% slow resist.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -27156,8 +27432,8 @@
     {
       "id": "UNIT_THEFIRST",
       "source": {
-        "equipped_rune_key": "aura_plus50power_to_darkspawn_and_dmg_resist_pct10_to_blighted",
-        "equipped_rune_text": "<color=green>+50% Power and +10% damage resist for Blighted.</color>",
+        "equipped_rune_key": "aura_ladder_thefirst",
+        "equipped_rune_text": "<color=green>+50% Power and +10% damage resist for Blighted. Grants +75% Power to allies when killed. When hit, allies gain +15% stun and slow resist.</color>",
         "target_weight_key": "AURA_TAUNT",
         "target_weight_text": "<color=orange>More likely to be hit.</color>"
       },
@@ -27376,8 +27652,8 @@
     {
       "id": "UNIT_THELASTINQUISITOR",
       "source": {
-        "equipped_rune_key": "aura_plus35hp_inquisition_and_plus35cursepowerres_and_pdres_for_inquisition_and_brave_targeting_and_minus15power_demons_bloodmages",
-        "equipped_rune_text": "<color=green>+35% Health, Power, curse Power resist, and power drain resist for Inquisition.</color> <color=orange>More likely to attack the highest power target.</color> <color=red>-15% Power to Demon and Blood Mage enemies.</color> ",
+        "equipped_rune_key": "aura_ladder_thelastinquisitor",
+        "equipped_rune_text": "<color=green>+35% Health, Power, curse Power resist, and power drain resist for Inquisition. Allies heal 75% when an enemy dies. When allies attack, allies gain +15% health and stun resist, and +2% bonus damage. On any death, drains 15% power from all enemies.</color> <color=red>-15% Power to Demon and Blood Mage enemies.</color> <color=orange>More likely to attack the highest power target.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -27614,8 +27890,8 @@
     {
       "id": "UNIT_THEMOTHER",
       "source": {
-        "equipped_rune_key": "aura_minus20_power_to_mages_and_plus35health__plus50power_to_darkspawn_powerdrainresist50_to_darkspawn_aura_50slowresist_to_blighted_and_35stunresist",
-        "equipped_rune_text": "<color=green> +35% health and power to Blighted. +35% power drain, stun, and slow resist to Blighted.</color> <color=red>-20% enemy mage power.</color>",
+        "equipped_rune_key": "aura_ladder_themother",
+        "equipped_rune_text": "<color=green>+35% health and power to Blighted. +35% power drain, stun, and slow resist to Blighted. Allies gain +25% power and health on ally death. Drains 10% power from enemies when this hero is attacked.</color> <color=red>-20% enemy mage power.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -27834,8 +28110,8 @@
     {
       "id": "UNIT_THORNTON",
       "source": {
-        "equipped_rune_key": "aura_plus25health_and_power_to_inquisition_and_hatred_bloodmage",
-        "equipped_rune_text": "<color=green>+25% health and power to Inquisition.</color> <color=orange>More likely to attack Blood Mages.</color>\\n",
+        "equipped_rune_key": "aura_ladder_thornton",
+        "equipped_rune_text": "<color=green>+25% health and power to Inquisition. Allies gain +35% Power when this hero dies. When hit, power drains enemies a very small amount.</color> <color=orange>More likely to attack Blood Mages.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -27968,8 +28244,8 @@
     {
       "id": "UNIT_TORPOR",
       "source": {
-        "equipped_rune_key": "aura_plus10bnsdmg30dmgresall_vs_quick_gain20hp_allhit_slowimmune_quicktarget_minus50slowres",
-        "equipped_rune_text": "<color=green>+10% bonus damage and +30% damage resist for allies vs Quick enemies. Gains 20% health and power when allies are attacked. Immune to slow.</color> <color=orange>More likely to attack the quickest enemy.</color> <color=red>-50% slow resist.</color>",
+        "equipped_rune_key": "aura_ladder_torpor",
+        "equipped_rune_text": "<color=green>+10% bonus damage and +30% damage resist for allies vs Quick enemies. Gains 20% health and power when allies are attacked. Immune to slow. Allies gain +25% power and health on ally death.</color> <color=red>-50% slow resist.</color> <color=orange>More likely to attack the quickest enemy.</color>",
         "target_weight_key": "AURA_MASSIVE_TAUNT",
         "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
       },
@@ -28372,8 +28648,8 @@
     {
       "id": "UNIT_VARRICTETHRAS",
       "source": {
-        "equipped_rune_key": "aura_plus50health_to_inquisition_60power_100resist_powerdrain_to_bianca_and_flank",
-        "equipped_rune_text": "<color=green>+50% Health for Inquisition. +60% Power and +100% power drain resist for Bianca.</color> <color=orange>More likely to attack the back row.</color>",
+        "equipped_rune_key": "aura_ladder_varrictethras",
+        "equipped_rune_text": "<color=green>+50% Health for Inquisition. +60% Power and +100% power drain resist for Bianca. On death, reverts 25% of damage received to enemies.</color> <color=orange>More likely to attack the back row.</color>",
         "target_weight_key": "AURA_ELUSIVE",
         "target_weight_text": "<color=orange>Less likely to be hit.</color>"
       },
@@ -28446,8 +28722,8 @@
     {
       "id": "UNIT_VARTERRAL",
       "source": {
-        "equipped_rune_key": "aura_60hppwrstunreself_5000dmgreself_allyheal25onhit_allypwr100ondth_masstaunt_minus20pwrenmypwrdrn",
-        "equipped_rune_text": "<color=green>+60% Health and Power and stun resist for Elves. Elves resist the first 5,000 damage. Allies heal a moderate amount (25%) when this hero is hit and gain 100% Power when hero dies.</color> <color=red>-20% Power to enemies who power drain.</color>",
+        "equipped_rune_key": "aura_ladder_varterral",
+        "equipped_rune_text": "<color=green>+60% Health and Power and stun resist for Elves. Elves resist the first 5,000 damage.</color> <color=red>-20% Power to enemies who power drain.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -28508,8 +28784,8 @@
     {
       "id": "UNIT_VELANNA",
       "source": {
-        "equipped_rune_key": "aura_25hppwr50slowcurseres10dmgreselves",
-        "equipped_rune_text": "<color=green> +25% Health and Power, +50% slow and curse resist, and +10% damage resist for Elves.</color>",
+        "equipped_rune_key": "aura_ladder_velanna",
+        "equipped_rune_text": "<color=green>+25% Health and Power, +50% slow and curse resist, and +10% damage resist for Elves. Gains health when ally is attacked.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -28976,8 +29252,8 @@
     {
       "id": "UNIT_VISCOUNTVARRIC",
       "source": {
-        "equipped_rune_key": "aura_plus50hp__dwarf_and_nobility_power_gain_when_ally_hit_25_plus25pct_dmg_vs_inquisition_redlyrium",
-        "equipped_rune_text": "<color=green>+50% Health and Power for Nobility and Rogues. +15% bonus damage vs Blighted and Red Lyrium for allies. Gains small Power when allies are attacked.</color>",
+        "equipped_rune_key": "aura_ladder_viscountvarric",
+        "equipped_rune_text": "<color=green>+50% Health and Power for Nobility and Rogues. +15% bonus damage vs Blighted and Red Lyrium for allies. Gains small Power when allies are attacked. On any death, allies gain +15% power and health.</color> <color=red>-25% slow and power drain resist.</color>",
         "target_weight_key": "AURA_VERY_ELUSIVE",
         "target_weight_text": "<color=orange>Much less likely to be hit.</color>"
       },
@@ -29099,8 +29375,8 @@
     {
       "id": "UNIT_WARDEN-COMMANDERSOPHIA",
       "source": {
-        "equipped_rune_key": "aura_35hpcurserestwardferelden_stack_20dmgresbnsdmgall_vs_nobility_allyhatredfereldennobility_minus20pnobility",
-        "equipped_rune_text": "<color=green>+35% Health, Power, and curse resist for Wardens and Ferelden (stacking). 20% bonus damage and damage resist vs Nobility for allies.</color> <color=orange>Allies more likely to attack Ferelden and Nobility.</color> <color=red>-20% power to Nobility.</color>",
+        "equipped_rune_key": "aura_ladder_warden_commandersophia",
+        "equipped_rune_text": "<color=green>+35% Health, Power, and curse resist for Wardens and Ferelden (stacking). 20% bonus damage and damage resist vs Nobility for allies. On death, allies gain +50% power and health. When allies attack, allies gain +15% health, stun, and curse power resist.</color> <color=red>-20% power to Nobility.</color> <color=orange>Allies more likely to attack Ferelden and Nobility.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -29371,8 +29647,8 @@
     {
       "id": "UNIT_WILDSYLVAN",
       "source": {
-        "equipped_rune_key": "aura_20hppwerbeastelvesdemonsstack_25dmgreselves_plus15dmgresmerrill",
-        "equipped_rune_text": "<color=green>+20% Health and Power for Creatures, Elves, and Demons (stacking). +25% damage resist for Elves, additional 15% for Merrill.</color>",
+        "equipped_rune_key": "aura_ladder_wildsylvan",
+        "equipped_rune_text": "<color=green>+20% Health and Power for Creatures, Elves, and Demons (stacking). +25% damage resist for Elves, additional 15% for Merrill. When hit, allies gain +5% damage resist, and drains 10% enemy power.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
@@ -29579,70 +29855,12 @@
     {
       "id": "UNIT_WINTERSENDHARLEQUIN",
       "source": {
-        "equipped_rune_key": "aura_perceptive_20hporlwintstack_10crit_equaltgt_gain5dmgres3bnsdmgself10pwrall_selfhit",
-        "equipped_rune_text": "<color=green>Perceptive: negates stealth. +20% Health and Power for Orlesian and Wintersend allies (stacking). +10% 2X damage chance. Equal chance to attack front or back row. When hit, gain +5% damage resist and +3% bonus damage, and allies gain +10% power.</color>",
+        "equipped_rune_key": "aura_ladder_wintersendharlequin",
+        "equipped_rune_text": "<color=green>Perceptive: negates stealth. +10% 2X damage chance. When hit, gain +5% damage resist and +3% bonus damage, and allies gain +10% power.</color>",
         "target_weight_key": "AURA_VERY_ELUSIVE",
         "target_weight_text": "<color=orange>Much less likely to be hit.</color>"
       },
       "effects": [
-        {
-          "kind": "stat_percent",
-          "trigger": "battle_start",
-          "stats": [
-            "health",
-            "power"
-          ],
-          "value_pct": 20,
-          "recipient": {
-            "scope": "allies",
-            "include_source": true,
-            "match": {
-              "mode": "each",
-              "terms": [
-                {
-                  "kind": "group",
-                  "value": "Orlesian"
-                },
-                {
-                  "kind": "character_id",
-                  "value": "UNIT_WINTERSENDCULLEN"
-                },
-                {
-                  "kind": "character_id",
-                  "value": "UNIT_WINTERSENDDRAGON"
-                },
-                {
-                  "kind": "character_id",
-                  "value": "UNIT_WINTERSENDHALLA"
-                },
-                {
-                  "kind": "character_id",
-                  "value": "UNIT_WINTERSENDHARLEQUIN"
-                },
-                {
-                  "kind": "character_id",
-                  "value": "UNIT_WINTERSENDNUG"
-                },
-                {
-                  "kind": "character_id",
-                  "value": "UNIT_WINTERSENDNUGGALOPE"
-                },
-                {
-                  "kind": "character_id",
-                  "value": "UNIT_WINTERSENDROCKWRAITH"
-                },
-                {
-                  "kind": "character_id",
-                  "value": "UNIT_WINTERSENDVIVIENNE"
-                }
-              ]
-            }
-          },
-          "stacking": "additive",
-          "confidence": "explicit",
-          "source_text": "+20% Health and Power for Orlesian and Wintersend allies (stacking)",
-          "id": "unit_wintersendharlequin_01"
-        },
         {
           "kind": "incoming_target_weight",
           "trigger": "target_selection",
@@ -29653,7 +29871,7 @@
           },
           "confidence": "reconstructed",
           "source_text": "Much less likely to be hit.",
-          "id": "unit_wintersendharlequin_02"
+          "id": "unit_wintersendharlequin_01"
         }
       ],
       "unresolved": []
@@ -29979,8 +30197,8 @@
     {
       "id": "UNIT_XENONTHEANTIQUARIAN",
       "source": {
-        "equipped_rune_key": "aura_allies40hppow_nob10hppow_50cursepowres_res2kperhit_allies20powselfhit_100powondeath_2drnenmonenmhit_minus35allres",
-        "equipped_rune_text": "<color=green>Allies get: +40% Health and Power (extra +10% for Nobility), +50% curse power resist, and resist 2k damage per hit. When hit, power gains allies 20%, 100% on death. When enemies are hit, power drains enemies 2%.</color> <color=red>-35% stun, slow, power drain, and curse resist to enemies.</color>",
+        "equipped_rune_key": "aura_ladder_xenontheantiquarian",
+        "equipped_rune_text": "<color=green>Allies get: +40% Health and Power (extra +10% for Nobility), +50% curse power resist, and resist 2k damage per hit. When hit, power gains allies 20%, 100% on death. When enemies are hit, power drains enemies 2%. Converts 7% of damage dealt by allies into power for allies.</color> <color=red>-35% stun, slow, power drain, and curse resist to enemies.</color>",
         "target_weight_key": "",
         "target_weight_text": ""
       },
