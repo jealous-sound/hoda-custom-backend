@@ -5,7 +5,8 @@ import (
 	"encoding/hex"
 	"maps"
 	"slices"
-	"strings"
+
+	"github.com/jealous-sound/hoda-custom-backend/internal/playertext"
 )
 
 type Rank int
@@ -174,7 +175,7 @@ func (s *State) Guild(id string) *Guild {
 
 func (s *State) GuildNamed(name string) *Guild {
 	for _, g := range s.Guilds {
-		if strings.EqualFold(g.Name, name) {
+		if playertext.SameName(g.Name, name) {
 			return g
 		}
 	}

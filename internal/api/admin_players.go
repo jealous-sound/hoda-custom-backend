@@ -267,12 +267,17 @@ func (s *Server) adminResetPassword(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "no account has this login")
 		return
 	}
+	if errors.Is(err, account.ErrPasswordWorkBusy) {
+		writePasswordWorkBusy(w)
+		return
+	}
 	if err != nil {
 		s.log.Error("admin password reset", "error", err)
 		writeError(w, http.StatusInternalServerError, "could not reset the password")
 		return
 	}
 	s.sessions.CloseAll(reset.PlayerID)
+	s.ownerNetworks.forget(reset.PlayerID)
 	s.log.Info("operator reset a password", "player", reset.PlayerID)
 	writeJSON(w, http.StatusOK, passwordResetReply{PlayerID: reset.PlayerID, Login: reset.Login, Password: reset.Password})
 }
