@@ -7,15 +7,33 @@ import (
 )
 
 const (
-	ExpeditionsFile          = "expeditions.json"
-	ExpeditionPartyCapacity  = 5
-	ExpeditionSlotCapacity   = 5
-	ExpeditionDropGear       = "gear"
-	ExpeditionDropRune       = "rune"
-	ExpeditionDropHero       = "hero"
-	supportedExpeditions     = 1
-	expeditionPercent        = 100
-	expeditionRangeEndpoints = 2
+	ExpeditionsFile           = "expeditions.json"
+	ExpeditionPartyCapacity   = 5
+	ExpeditionSlotCapacity    = 5
+	ExpeditionDailyCapacity   = 2
+	ExpeditionWeeklyCapacity  = 6
+	ExpeditionActiveCapacity  = ExpeditionSlotCapacity + ExpeditionDailyCapacity + ExpeditionWeeklyCapacity
+	ExpeditionDropGear        = "gear"
+	ExpeditionDropRune        = "rune"
+	ExpeditionDropHero        = "hero"
+	supportedExpeditions      = 1
+	expeditionPercent         = 100
+	expeditionRangeEndpoints  = 2
+	expeditionEpochDayMonday  = 3
+	expeditionDaysPerWeek     = 7
+	expeditionSecondsPerDay   = 86400
+	expeditionOverlappingRuns = 2
+	expeditionNoPreviousStep  = ""
+)
+
+type ExpeditionKind int
+
+const (
+	ExpeditionClassic ExpeditionKind = iota
+	ExpeditionStory
+	ExpeditionDaily
+	ExpeditionWeekly
+	ExpeditionMythic
 )
 
 type ExpeditionTrait struct {
@@ -48,6 +66,9 @@ type ExpeditionDrop struct {
 
 type Expedition struct {
 	ID           string
+	Kind         ExpeditionKind
+	Chain        string
+	Previous     string
 	Level        int
 	Duration     time.Duration
 	Party        int
@@ -57,6 +78,14 @@ type Expedition struct {
 	Gems         [expeditionRangeEndpoints]int64
 	HeroXP       int64
 	Drops        []ExpeditionDrop
+}
+
+func (e Expedition) UsesSlot() bool {
+	return e.Kind != ExpeditionDaily && e.Kind != ExpeditionWeekly
+}
+
+func (e Expedition) Periodic() bool {
+	return !e.UsesSlot()
 }
 
 func (e Expedition) HeroDropLimit() int {
@@ -72,8 +101,61 @@ func (e Expedition) HeroDropLimit() int {
 type ExpeditionRules struct {
 	SlotLevels      []int
 	GreatSuccessPct int64
+	DailyPicks      int
+	WeeklyPicks     int
 	List            []Expedition
+	Daily           []string
+	Weekly          []string
+	Chains          []string
 	index           map[string]int
+}
+
+func ExpeditionDay(at int64) int64 {
+	if at >= 0 {
+		return at / expeditionSecondsPerDay
+	}
+	return (at+1)/expeditionSecondsPerDay - 1
+}
+
+func ExpeditionWeek(at int64) int64 {
+	return (ExpeditionDay(at) + expeditionEpochDayMonday) / expeditionDaysPerWeek
+}
+
+func ExpeditionPeriod(kind ExpeditionKind, at int64) int64 {
+	if kind == ExpeditionWeekly {
+		return ExpeditionWeek(at)
+	}
+	return ExpeditionDay(at)
+}
+
+func rotation(pool []string, picks int, period int64) []string {
+	if len(pool) == 0 || picks <= 0 {
+		return nil
+	}
+	start := int((period*int64(picks))%int64(len(pool))+int64(len(pool))) % len(pool)
+	offered := make([]string, 0, picks)
+	for i := range picks {
+		offered = append(offered, pool[(start+i)%len(pool)])
+	}
+	return offered
+}
+
+func (r ExpeditionRules) DailyOffer(at int64) []string {
+	return rotation(r.Daily, r.DailyPicks, ExpeditionDay(at)+expeditionEpochDayMonday)
+}
+
+func (r ExpeditionRules) WeeklyOffer(at int64) []string {
+	return rotation(r.Weekly, r.WeeklyPicks, ExpeditionWeek(at))
+}
+
+func (r ExpeditionRules) Offered(expedition Expedition, at int64) bool {
+	switch expedition.Kind {
+	case ExpeditionDaily:
+		return slices.Contains(r.DailyOffer(at), expedition.ID)
+	case ExpeditionWeekly:
+		return slices.Contains(r.WeeklyOffer(at), expedition.ID)
+	}
+	return true
 }
 
 func (r ExpeditionRules) Slots(level int) int {
@@ -125,6 +207,7 @@ type rawExpedition struct {
 	Gems         []int64              `json:"gems"`
 	HeroXP       int64                `json:"hero_xp"`
 	Drops        []rawExpeditionDrop  `json:"drops"`
+	Chain        string               `json:"chain"`
 }
 
 func (c *Catalog) parseExpeditionTrait(raw rawExpeditionTrait) (ExpeditionTrait, error) {
@@ -215,12 +298,90 @@ func (c *Catalog) parseExpedition(raw rawExpedition) (Expedition, error) {
 	return expedition, nil
 }
 
+type rawExpeditionChain struct {
+	ID string `json:"id"`
+}
+
+func (c *Catalog) addExpedition(raw rawExpedition, kind ExpeditionKind) error {
+	expedition, err := c.parseExpedition(raw)
+	if err != nil {
+		return fmt.Errorf("%s expedition %q: %w", ExpeditionsFile, raw.ID, err)
+	}
+	if _, duplicate := c.Expeditions.index[expedition.ID]; duplicate {
+		return fmt.Errorf("%s repeats expedition %s", ExpeditionsFile, expedition.ID)
+	}
+	expedition.Kind = kind
+	c.Expeditions.index[expedition.ID] = len(c.Expeditions.List)
+	c.Expeditions.List = append(c.Expeditions.List, expedition)
+	return nil
+}
+
+func (c *Catalog) addStory(chains []rawExpeditionChain, story []rawExpedition) error {
+	last := map[string]string{}
+	for _, chain := range chains {
+		if chain.ID == "" || slices.Contains(c.Expeditions.Chains, chain.ID) {
+			return fmt.Errorf("%s chain %q is blank or repeated", ExpeditionsFile, chain.ID)
+		}
+		c.Expeditions.Chains = append(c.Expeditions.Chains, chain.ID)
+		last[chain.ID] = expeditionNoPreviousStep
+	}
+	for _, raw := range story {
+		previous, known := last[raw.Chain]
+		if !known {
+			return fmt.Errorf("%s story %q names unknown chain %q", ExpeditionsFile, raw.ID, raw.Chain)
+		}
+		if err := c.addExpedition(raw, ExpeditionStory); err != nil {
+			return err
+		}
+		added := &c.Expeditions.List[len(c.Expeditions.List)-1]
+		added.Chain, added.Previous = raw.Chain, previous
+		last[raw.Chain] = raw.ID
+	}
+	for chain, tail := range last {
+		if tail == expeditionNoPreviousStep {
+			return fmt.Errorf("%s chain %q has no chapters", ExpeditionsFile, chain)
+		}
+	}
+	return nil
+}
+
+func periodSeconds(kind ExpeditionKind) int64 {
+	if kind == ExpeditionWeekly {
+		return expeditionDaysPerWeek * expeditionSecondsPerDay
+	}
+	return expeditionSecondsPerDay
+}
+
+func (c *Catalog) addPeriodic(pool []rawExpedition, picks, capacity int, kind ExpeditionKind) ([]string, error) {
+	if len(pool) > 0 && (picks < 1 || picks*expeditionOverlappingRuns > capacity || picks > len(pool)) {
+		return nil, fmt.Errorf("%s offers %d of %d periodic expeditions", ExpeditionsFile, picks, len(pool))
+	}
+	ids := make([]string, 0, len(pool))
+	for _, raw := range pool {
+		if err := c.addExpedition(raw, kind); err != nil {
+			return nil, err
+		}
+		if added := c.Expeditions.List[len(c.Expeditions.List)-1]; int64(added.Duration.Seconds()) > periodSeconds(kind) {
+			return nil, fmt.Errorf("%s expedition %s outlasts its period", ExpeditionsFile, raw.ID)
+		}
+		ids = append(ids, raw.ID)
+	}
+	return ids, nil
+}
+
 func (c *Catalog) loadExpeditions(read func(name string) ([]byte, error)) error {
 	var raw struct {
-		Version         int             `json:"version"`
-		SlotLevels      []int           `json:"slot_levels"`
-		GreatSuccessPct int64           `json:"great_success_pct"`
-		Expeditions     []rawExpedition `json:"expeditions"`
+		Version         int                  `json:"version"`
+		SlotLevels      []int                `json:"slot_levels"`
+		GreatSuccessPct int64                `json:"great_success_pct"`
+		DailyPicks      int                  `json:"daily_picks"`
+		WeeklyPicks     int                  `json:"weekly_picks"`
+		Expeditions     []rawExpedition      `json:"expeditions"`
+		Chains          []rawExpeditionChain `json:"chains"`
+		Story           []rawExpedition      `json:"story"`
+		Daily           []rawExpedition      `json:"daily"`
+		Weekly          []rawExpedition      `json:"weekly"`
+		Mythic          []rawExpedition      `json:"mythic"`
 	}
 	if err := decodeFile(read, ExpeditionsFile, &raw); err != nil {
 		return err
@@ -232,18 +393,30 @@ func (c *Catalog) loadExpeditions(read func(name string) ([]byte, error)) error 
 		return fmt.Errorf("%s has %d slot levels", ExpeditionsFile, len(raw.SlotLevels))
 	}
 	c.Expeditions = ExpeditionRules{
-		SlotLevels: raw.SlotLevels, GreatSuccessPct: raw.GreatSuccessPct, index: map[string]int{},
+		SlotLevels: raw.SlotLevels, GreatSuccessPct: raw.GreatSuccessPct, DailyPicks: raw.DailyPicks,
+		WeeklyPicks: raw.WeeklyPicks, index: map[string]int{},
 	}
 	for _, entry := range raw.Expeditions {
-		expedition, err := c.parseExpedition(entry)
-		if err != nil {
-			return fmt.Errorf("%s expedition %q: %w", ExpeditionsFile, entry.ID, err)
+		if err := c.addExpedition(entry, ExpeditionClassic); err != nil {
+			return err
 		}
-		if _, duplicate := c.Expeditions.index[expedition.ID]; duplicate {
-			return fmt.Errorf("%s repeats expedition %s", ExpeditionsFile, expedition.ID)
+	}
+	if err := c.addStory(raw.Chains, raw.Story); err != nil {
+		return err
+	}
+	var err error
+	if c.Expeditions.Daily, err = c.addPeriodic(raw.Daily, raw.DailyPicks, ExpeditionDailyCapacity,
+		ExpeditionDaily); err != nil {
+		return err
+	}
+	if c.Expeditions.Weekly, err = c.addPeriodic(raw.Weekly, raw.WeeklyPicks, ExpeditionWeeklyCapacity,
+		ExpeditionWeekly); err != nil {
+		return err
+	}
+	for _, entry := range raw.Mythic {
+		if err := c.addExpedition(entry, ExpeditionMythic); err != nil {
+			return err
 		}
-		c.Expeditions.index[expedition.ID] = len(c.Expeditions.List)
-		c.Expeditions.List = append(c.Expeditions.List, expedition)
 	}
 	return nil
 }

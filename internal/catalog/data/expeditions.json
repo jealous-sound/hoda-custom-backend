@@ -2,6 +2,8 @@
  "version": 1,
  "slot_levels": [3, 8, 15, 25, 40],
  "great_success_pct": 50,
+ "daily_picks": 1,
+ "weekly_picks": 3,
  "expeditions": [
   {
    "id": "lothering",
@@ -174,6 +176,1353 @@
    "drops": [
     {"kind": "hero", "chance": 100, "weights": {"Epic": 85, "Legendary": 15}},
     {"kind": "gear", "chance": 50, "min_rarity": 3, "max_rarity": 5}
+   ]
+  }
+ ],
+ "chains": [
+  {"id": "fifth_blight", "name_key": "HODA_EXPEDITION_CHAIN_FIFTH_BLIGHT_NAME"},
+  {"id": "tales_of_ferelden", "name_key": "HODA_EXPEDITION_CHAIN_TALES_OF_FERELDEN_NAME"},
+  {"id": "awakening", "name_key": "HODA_EXPEDITION_CHAIN_AWAKENING_NAME"},
+  {"id": "kirkwall", "name_key": "HODA_EXPEDITION_CHAIN_KIRKWALL_NAME"},
+  {"id": "herald", "name_key": "HODA_EXPEDITION_CHAIN_HERALD_NAME"},
+  {"id": "dread_wolf", "name_key": "HODA_EXPEDITION_CHAIN_DREAD_WOLF_NAME"},
+  {"id": "ages_of_thedas", "name_key": "HODA_EXPEDITION_CHAIN_AGES_OF_THEDAS_NAME"}
+ ],
+ "story": [
+  {
+   "id": "fb_ostagar",
+   "name_key": "HODA_EXPEDITION_FB_OSTAGAR_NAME",
+   "description_key": "HODA_EXPEDITION_FB_OSTAGAR_DESCRIPTION",
+   "art": "gui/expeditions/fifth_blight.png",
+   "level": 3,
+   "minutes": 20,
+   "party": 1,
+   "requirements": [],
+   "bonus": {"group": "Warden", "count": 1},
+   "gold": [150, 200],
+   "gems": [1, 1],
+   "hero_xp": 40,
+   "drops": [],
+   "chain": "fifth_blight"
+  },
+  {
+   "id": "fb_korcari_wilds",
+   "name_key": "HODA_EXPEDITION_FB_KORCARI_WILDS_NAME",
+   "description_key": "HODA_EXPEDITION_FB_KORCARI_WILDS_DESCRIPTION",
+   "art": "gui/expeditions/fifth_blight.png",
+   "level": 4,
+   "minutes": 30,
+   "party": 1,
+   "requirements": [],
+   "bonus": {"group": "Apostate", "count": 1},
+   "gold": [200, 260],
+   "gems": [1, 1],
+   "hero_xp": 50,
+   "drops": [
+    {"kind": "gear", "chance": 30, "min_rarity": 1, "max_rarity": 1}
+   ],
+   "chain": "fifth_blight"
+  },
+  {
+   "id": "fb_broken_circle",
+   "name_key": "HODA_EXPEDITION_FB_BROKEN_CIRCLE_NAME",
+   "description_key": "HODA_EXPEDITION_FB_BROKEN_CIRCLE_DESCRIPTION",
+   "art": "gui/expeditions/fade_rift.png",
+   "level": 5,
+   "minutes": 45,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Circle", "count": 1},
+   "gold": [300, 390],
+   "gems": [1, 1],
+   "hero_xp": 60,
+   "drops": [
+    {"kind": "rune", "chance": 40, "min_rarity": 1, "max_rarity": 2}
+   ],
+   "chain": "fifth_blight"
+  },
+  {
+   "id": "fb_redcliffe",
+   "name_key": "HODA_EXPEDITION_FB_REDCLIFFE_NAME",
+   "description_key": "HODA_EXPEDITION_FB_REDCLIFFE_DESCRIPTION",
+   "art": "gui/expeditions/hinterlands.png",
+   "level": 6,
+   "minutes": 60,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Ferelden", "count": 1},
+   "gold": [400, 520],
+   "gems": [2, 2],
+   "hero_xp": 80,
+   "drops": [
+    {"kind": "gear", "chance": 40, "min_rarity": 1, "max_rarity": 2}
+   ],
+   "chain": "fifth_blight"
+  },
+  {
+   "id": "fb_brecilian_forest",
+   "name_key": "HODA_EXPEDITION_FB_BRECILIAN_FOREST_NAME",
+   "description_key": "HODA_EXPEDITION_FB_BRECILIAN_FOREST_DESCRIPTION",
+   "art": "gui/expeditions/arbor_wilds.png",
+   "level": 7,
+   "minutes": 90,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Werewolves", "count": 1},
+   "gold": [500, 650],
+   "gems": [2, 2],
+   "hero_xp": 100,
+   "drops": [
+    {"kind": "rune", "chance": 50, "min_rarity": 1, "max_rarity": 2}
+   ],
+   "chain": "fifth_blight"
+  },
+  {
+   "id": "fb_orzammar",
+   "name_key": "HODA_EXPEDITION_FB_ORZAMMAR_NAME",
+   "description_key": "HODA_EXPEDITION_FB_ORZAMMAR_DESCRIPTION",
+   "art": "gui/expeditions/deep_roads.png",
+   "level": 8,
+   "minutes": 120,
+   "party": 3,
+   "requirements": [],
+   "bonus": {"group": "Dwarf", "count": 1},
+   "gold": [700, 910],
+   "gems": [2, 2],
+   "hero_xp": 120,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 1, "max_rarity": 3}
+   ],
+   "chain": "fifth_blight"
+  },
+  {
+   "id": "fb_urn_of_ashes",
+   "name_key": "HODA_EXPEDITION_FB_URN_OF_ASHES_NAME",
+   "description_key": "HODA_EXPEDITION_FB_URN_OF_ASHES_DESCRIPTION",
+   "art": "gui/expeditions/frostbacks.png",
+   "level": 9,
+   "minutes": 180,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 1}],
+   "bonus": {"group": "Chantry", "count": 1},
+   "gold": [900, 1170],
+   "gems": [3, 3],
+   "hero_xp": 150,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "fifth_blight"
+  },
+  {
+   "id": "fb_denerim",
+   "name_key": "HODA_EXPEDITION_FB_DENERIM_NAME",
+   "description_key": "HODA_EXPEDITION_FB_DENERIM_DESCRIPTION",
+   "art": "gui/expeditions/fifth_blight.png",
+   "level": 10,
+   "minutes": 240,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 1}],
+   "bonus": {"group": "Warden", "count": 2},
+   "gold": [1200, 1560],
+   "gems": [5, 5],
+   "hero_xp": 200,
+   "drops": [
+    {"kind": "hero", "chance": 100, "weights": {"Uncommon": 40, "Rare": 60}},
+    {"kind": "gear", "chance": 50, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "fifth_blight"
+  },
+  {
+   "id": "tf_honnleath",
+   "name_key": "HODA_EXPEDITION_TF_HONNLEATH_NAME",
+   "description_key": "HODA_EXPEDITION_TF_HONNLEATH_DESCRIPTION",
+   "art": "gui/expeditions/lothering.png",
+   "level": 8,
+   "minutes": 60,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Golem", "count": 1},
+   "gold": [500, 650],
+   "gems": [2, 2],
+   "hero_xp": 100,
+   "drops": [
+    {"kind": "gear", "chance": 40, "min_rarity": 1, "max_rarity": 2}
+   ],
+   "chain": "tales_of_ferelden"
+  },
+  {
+   "id": "tf_soldiers_peak",
+   "name_key": "HODA_EXPEDITION_TF_SOLDIERS_PEAK_NAME",
+   "description_key": "HODA_EXPEDITION_TF_SOLDIERS_PEAK_DESCRIPTION",
+   "art": "gui/expeditions/tales_of_ferelden.png",
+   "level": 9,
+   "minutes": 90,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Demon", "count": 1},
+   "gold": [650, 840],
+   "gems": [2, 2],
+   "hero_xp": 120,
+   "drops": [
+    {"kind": "rune", "chance": 50, "min_rarity": 1, "max_rarity": 2}
+   ],
+   "chain": "tales_of_ferelden"
+  },
+  {
+   "id": "tf_return_to_ostagar",
+   "name_key": "HODA_EXPEDITION_TF_RETURN_TO_OSTAGAR_NAME",
+   "description_key": "HODA_EXPEDITION_TF_RETURN_TO_OSTAGAR_DESCRIPTION",
+   "art": "gui/expeditions/fifth_blight.png",
+   "level": 10,
+   "minutes": 120,
+   "party": 3,
+   "requirements": [],
+   "bonus": {"group": "Nobility", "count": 1},
+   "gold": [800, 1040],
+   "gems": [3, 3],
+   "hero_xp": 140,
+   "drops": [
+    {"kind": "gear", "chance": 50, "min_rarity": 1, "max_rarity": 3}
+   ],
+   "chain": "tales_of_ferelden"
+  },
+  {
+   "id": "tf_lelianas_song",
+   "name_key": "HODA_EXPEDITION_TF_LELIANAS_SONG_NAME",
+   "description_key": "HODA_EXPEDITION_TF_LELIANAS_SONG_DESCRIPTION",
+   "art": "gui/expeditions/tales_of_ferelden.png",
+   "level": 11,
+   "minutes": 150,
+   "party": 3,
+   "requirements": [],
+   "bonus": {"group": "Orlesian", "count": 1},
+   "gold": [950, 1240],
+   "gems": [3, 3],
+   "hero_xp": 160,
+   "drops": [
+    {"kind": "rune", "chance": 50, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "tales_of_ferelden"
+  },
+  {
+   "id": "tf_amgarrak",
+   "name_key": "HODA_EXPEDITION_TF_AMGARRAK_NAME",
+   "description_key": "HODA_EXPEDITION_TF_AMGARRAK_DESCRIPTION",
+   "art": "gui/expeditions/deep_roads.png",
+   "level": 12,
+   "minutes": 180,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 1}],
+   "bonus": {"group": "Dwarf", "count": 2},
+   "gold": [1100, 1430],
+   "gems": [3, 3],
+   "hero_xp": 180,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "tales_of_ferelden"
+  },
+  {
+   "id": "tf_witch_hunt",
+   "name_key": "HODA_EXPEDITION_TF_WITCH_HUNT_NAME",
+   "description_key": "HODA_EXPEDITION_TF_WITCH_HUNT_DESCRIPTION",
+   "art": "gui/expeditions/dread_wolf.png",
+   "level": 14,
+   "minutes": 240,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 1}],
+   "bonus": {"group": "Mage", "count": 2},
+   "gold": [1500, 1950],
+   "gems": [6, 6],
+   "hero_xp": 220,
+   "drops": [
+    {"kind": "hero", "chance": 100, "weights": {"Rare": 60, "Epic": 40}},
+    {"kind": "rune", "chance": 50, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "tales_of_ferelden"
+  },
+  {
+   "id": "aw_vigils_keep",
+   "name_key": "HODA_EXPEDITION_AW_VIGILS_KEEP_NAME",
+   "description_key": "HODA_EXPEDITION_AW_VIGILS_KEEP_DESCRIPTION",
+   "art": "gui/expeditions/awakening.png",
+   "level": 12,
+   "minutes": 120,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 1}],
+   "bonus": {"group": "Warden", "count": 1},
+   "gold": [800, 1040],
+   "gems": [3, 3],
+   "hero_xp": 150,
+   "drops": [
+    {"kind": "gear", "chance": 50, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "awakening"
+  },
+  {
+   "id": "aw_amaranthine",
+   "name_key": "HODA_EXPEDITION_AW_AMARANTHINE_NAME",
+   "description_key": "HODA_EXPEDITION_AW_AMARANTHINE_DESCRIPTION",
+   "art": "gui/expeditions/awakening.png",
+   "level": 13,
+   "minutes": 150,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 1}],
+   "bonus": {"group": "Outlaw", "count": 1},
+   "gold": [950, 1240],
+   "gems": [3, 3],
+   "hero_xp": 170,
+   "drops": [
+    {"kind": "rune", "chance": 50, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "awakening"
+  },
+  {
+   "id": "aw_wending_wood",
+   "name_key": "HODA_EXPEDITION_AW_WENDING_WOOD_NAME",
+   "description_key": "HODA_EXPEDITION_AW_WENDING_WOOD_DESCRIPTION",
+   "art": "gui/expeditions/hinterlands.png",
+   "level": 14,
+   "minutes": 180,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 1}],
+   "bonus": {"group": "Elves", "count": 1},
+   "gold": [1100, 1430],
+   "gems": [3, 3],
+   "hero_xp": 190,
+   "drops": [
+    {"kind": "gear", "chance": 50, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "awakening"
+  },
+  {
+   "id": "aw_silverite_mine",
+   "name_key": "HODA_EXPEDITION_AW_SILVERITE_MINE_NAME",
+   "description_key": "HODA_EXPEDITION_AW_SILVERITE_MINE_DESCRIPTION",
+   "art": "gui/expeditions/deep_roads.png",
+   "level": 15,
+   "minutes": 210,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 1}],
+   "bonus": {"group": "Blight", "count": 1},
+   "gold": [1300, 1690],
+   "gems": [4, 4],
+   "hero_xp": 220,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "awakening"
+  },
+  {
+   "id": "aw_blackmarsh",
+   "name_key": "HODA_EXPEDITION_AW_BLACKMARSH_NAME",
+   "description_key": "HODA_EXPEDITION_AW_BLACKMARSH_DESCRIPTION",
+   "art": "gui/expeditions/fade_rift.png",
+   "level": 16,
+   "minutes": 240,
+   "party": 4,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Spirit", "count": 1},
+   "gold": [1500, 1950],
+   "gems": [4, 4],
+   "hero_xp": 250,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "awakening"
+  },
+  {
+   "id": "aw_kal_hirol",
+   "name_key": "HODA_EXPEDITION_AW_KAL_HIROL_NAME",
+   "description_key": "HODA_EXPEDITION_AW_KAL_HIROL_DESCRIPTION",
+   "art": "gui/expeditions/deep_roads.png",
+   "level": 17,
+   "minutes": 300,
+   "party": 4,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "LegionOfTheDead", "count": 1},
+   "gold": [1800, 2340],
+   "gems": [5, 5],
+   "hero_xp": 280,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 2, "max_rarity": 4}
+   ],
+   "chain": "awakening"
+  },
+  {
+   "id": "aw_siege_of_amaranthine",
+   "name_key": "HODA_EXPEDITION_AW_SIEGE_OF_AMARANTHINE_NAME",
+   "description_key": "HODA_EXPEDITION_AW_SIEGE_OF_AMARANTHINE_DESCRIPTION",
+   "art": "gui/expeditions/awakening.png",
+   "level": 18,
+   "minutes": 360,
+   "party": 4,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Ferelden", "count": 2},
+   "gold": [2000, 2600],
+   "gems": [5, 5],
+   "hero_xp": 300,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 2, "max_rarity": 4}
+   ],
+   "chain": "awakening"
+  },
+  {
+   "id": "aw_drakes_fall",
+   "name_key": "HODA_EXPEDITION_AW_DRAKES_FALL_NAME",
+   "description_key": "HODA_EXPEDITION_AW_DRAKES_FALL_DESCRIPTION",
+   "art": "gui/expeditions/awakening.png",
+   "level": 20,
+   "minutes": 480,
+   "party": 4,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Warden", "count": 2},
+   "gold": [2500, 3250],
+   "gems": [8, 8],
+   "hero_xp": 350,
+   "drops": [
+    {"kind": "hero", "chance": 100, "weights": {"Rare": 50, "Epic": 50}},
+    {"kind": "gear", "chance": 50, "min_rarity": 2, "max_rarity": 4}
+   ],
+   "chain": "awakening"
+  },
+  {
+   "id": "kw_flight_from_lothering",
+   "name_key": "HODA_EXPEDITION_KW_FLIGHT_FROM_LOTHERING_NAME",
+   "description_key": "HODA_EXPEDITION_KW_FLIGHT_FROM_LOTHERING_DESCRIPTION",
+   "art": "gui/expeditions/lothering.png",
+   "level": 18,
+   "minutes": 180,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Ferelden", "count": 1},
+   "gold": [1200, 1560],
+   "gems": [4, 4],
+   "hero_xp": 200,
+   "drops": [
+    {"kind": "gear", "chance": 50, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "kirkwall"
+  },
+  {
+   "id": "kw_wounded_coast",
+   "name_key": "HODA_EXPEDITION_KW_WOUNDED_COAST_NAME",
+   "description_key": "HODA_EXPEDITION_KW_WOUNDED_COAST_DESCRIPTION",
+   "art": "gui/expeditions/storm_coast.png",
+   "level": 19,
+   "minutes": 240,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Qunari", "count": 1},
+   "gold": [1400, 1820],
+   "gems": [4, 4],
+   "hero_xp": 230,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "kirkwall"
+  },
+  {
+   "id": "kw_sundermount",
+   "name_key": "HODA_EXPEDITION_KW_SUNDERMOUNT_NAME",
+   "description_key": "HODA_EXPEDITION_KW_SUNDERMOUNT_DESCRIPTION",
+   "art": "gui/expeditions/arbor_wilds.png",
+   "level": 20,
+   "minutes": 270,
+   "party": 4,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Elves", "count": 1},
+   "gold": [1600, 2080],
+   "gems": [4, 4],
+   "hero_xp": 260,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ],
+   "chain": "kirkwall"
+  },
+  {
+   "id": "kw_deep_roads_expedition",
+   "name_key": "HODA_EXPEDITION_KW_DEEP_ROADS_EXPEDITION_NAME",
+   "description_key": "HODA_EXPEDITION_KW_DEEP_ROADS_EXPEDITION_DESCRIPTION",
+   "art": "gui/expeditions/deep_roads.png",
+   "level": 21,
+   "minutes": 300,
+   "party": 4,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Dwarf", "count": 1},
+   "gold": [1800, 2340],
+   "gems": [5, 5],
+   "hero_xp": 290,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 2, "max_rarity": 4}
+   ],
+   "chain": "kirkwall"
+  },
+  {
+   "id": "kw_bone_pit",
+   "name_key": "HODA_EXPEDITION_KW_BONE_PIT_NAME",
+   "description_key": "HODA_EXPEDITION_KW_BONE_PIT_DESCRIPTION",
+   "art": "gui/expeditions/kirkwall.png",
+   "level": 22,
+   "minutes": 360,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "FreeMarches", "count": 1},
+   "gold": [2100, 2730],
+   "gems": [5, 5],
+   "hero_xp": 320,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 2, "max_rarity": 4}
+   ],
+   "chain": "kirkwall"
+  },
+  {
+   "id": "kw_demands_of_the_qun",
+   "name_key": "HODA_EXPEDITION_KW_DEMANDS_OF_THE_QUN_NAME",
+   "description_key": "HODA_EXPEDITION_KW_DEMANDS_OF_THE_QUN_DESCRIPTION",
+   "art": "gui/expeditions/kirkwall.png",
+   "level": 23,
+   "minutes": 420,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Outlaw", "count": 2},
+   "gold": [2400, 3120],
+   "gems": [6, 6],
+   "hero_xp": 360,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "kirkwall"
+  },
+  {
+   "id": "kw_gallows",
+   "name_key": "HODA_EXPEDITION_KW_GALLOWS_NAME",
+   "description_key": "HODA_EXPEDITION_KW_GALLOWS_DESCRIPTION",
+   "art": "gui/expeditions/kirkwall.png",
+   "level": 24,
+   "minutes": 480,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Templar", "count": 1},
+   "gold": [2800, 3640],
+   "gems": [6, 6],
+   "hero_xp": 400,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "kirkwall"
+  },
+  {
+   "id": "kw_last_straw",
+   "name_key": "HODA_EXPEDITION_KW_LAST_STRAW_NAME",
+   "description_key": "HODA_EXPEDITION_KW_LAST_STRAW_DESCRIPTION",
+   "art": "gui/expeditions/kirkwall.png",
+   "level": 26,
+   "minutes": 600,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Apostate", "count": 2},
+   "gold": [3500, 4550],
+   "gems": [10, 10],
+   "hero_xp": 450,
+   "drops": [
+    {"kind": "hero", "chance": 100, "weights": {"Rare": 40, "Epic": 55, "Legendary": 5}},
+    {"kind": "rune", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "kirkwall"
+  },
+  {
+   "id": "hr_breach",
+   "name_key": "HODA_EXPEDITION_HR_BREACH_NAME",
+   "description_key": "HODA_EXPEDITION_HR_BREACH_DESCRIPTION",
+   "art": "gui/expeditions/herald.png",
+   "level": 25,
+   "minutes": 240,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Seeker", "count": 1},
+   "gold": [2000, 2600],
+   "gems": [5, 5],
+   "hero_xp": 300,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 2, "max_rarity": 4}
+   ],
+   "chain": "herald"
+  },
+  {
+   "id": "hr_crossroads",
+   "name_key": "HODA_EXPEDITION_HR_CROSSROADS_NAME",
+   "description_key": "HODA_EXPEDITION_HR_CROSSROADS_DESCRIPTION",
+   "art": "gui/expeditions/hinterlands.png",
+   "level": 26,
+   "minutes": 300,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Inquisition", "count": 1},
+   "gold": [2300, 2990],
+   "gems": [5, 5],
+   "hero_xp": 340,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "herald"
+  },
+  {
+   "id": "hr_hushed_whispers",
+   "name_key": "HODA_EXPEDITION_HR_HUSHED_WHISPERS_NAME",
+   "description_key": "HODA_EXPEDITION_HR_HUSHED_WHISPERS_DESCRIPTION",
+   "art": "gui/expeditions/fade_rift.png",
+   "level": 27,
+   "minutes": 360,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Tevinter", "count": 1},
+   "gold": [2600, 3380],
+   "gems": [6, 6],
+   "hero_xp": 380,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "herald"
+  },
+  {
+   "id": "hr_champions_of_the_just",
+   "name_key": "HODA_EXPEDITION_HR_CHAMPIONS_OF_THE_JUST_NAME",
+   "description_key": "HODA_EXPEDITION_HR_CHAMPIONS_OF_THE_JUST_DESCRIPTION",
+   "art": "gui/expeditions/tales_of_ferelden.png",
+   "level": 28,
+   "minutes": 420,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Templar", "count": 1},
+   "gold": [2900, 3770],
+   "gems": [6, 6],
+   "hero_xp": 420,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "herald"
+  },
+  {
+   "id": "hr_haven_burns",
+   "name_key": "HODA_EXPEDITION_HR_HAVEN_BURNS_NAME",
+   "description_key": "HODA_EXPEDITION_HR_HAVEN_BURNS_DESCRIPTION",
+   "art": "gui/expeditions/herald.png",
+   "level": 29,
+   "minutes": 480,
+   "party": 5,
+   "requirements": [{"rarity": "Epic", "count": 2}],
+   "bonus": {"group": "Inquisition", "count": 2},
+   "gold": [3200, 4160],
+   "gems": [7, 7],
+   "hero_xp": 460,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "herald"
+  },
+  {
+   "id": "hr_adamant",
+   "name_key": "HODA_EXPEDITION_HR_ADAMANT_NAME",
+   "description_key": "HODA_EXPEDITION_HR_ADAMANT_DESCRIPTION",
+   "art": "gui/expeditions/western_approach.png",
+   "level": 30,
+   "minutes": 540,
+   "party": 5,
+   "requirements": [{"rarity": "Epic", "count": 2}],
+   "bonus": {"group": "Warden", "count": 2},
+   "gold": [3600, 4680],
+   "gems": [7, 7],
+   "hero_xp": 500,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "herald"
+  },
+  {
+   "id": "hr_winter_palace",
+   "name_key": "HODA_EXPEDITION_HR_WINTER_PALACE_NAME",
+   "description_key": "HODA_EXPEDITION_HR_WINTER_PALACE_DESCRIPTION",
+   "art": "gui/expeditions/orlais.png",
+   "level": 32,
+   "minutes": 600,
+   "party": 5,
+   "requirements": [{"rarity": "Epic", "count": 2}],
+   "bonus": {"group": "Orlesian", "count": 2},
+   "gold": [4100, 5330],
+   "gems": [8, 8],
+   "hero_xp": 550,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "herald"
+  },
+  {
+   "id": "hr_doom_upon_all",
+   "name_key": "HODA_EXPEDITION_HR_DOOM_UPON_ALL_NAME",
+   "description_key": "HODA_EXPEDITION_HR_DOOM_UPON_ALL_DESCRIPTION",
+   "art": "gui/expeditions/herald.png",
+   "level": 34,
+   "minutes": 720,
+   "party": 5,
+   "requirements": [{"rarity": "Epic", "count": 2}],
+   "bonus": {"group": "Mage", "count": 2},
+   "gold": [5000, 6500],
+   "gems": [12, 12],
+   "hero_xp": 600,
+   "drops": [
+    {"kind": "hero", "chance": 100, "weights": {"Epic": 80, "Legendary": 20}},
+    {"kind": "gear", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "herald"
+  },
+  {
+   "id": "dw_exalted_council",
+   "name_key": "HODA_EXPEDITION_DW_EXALTED_COUNCIL_NAME",
+   "description_key": "HODA_EXPEDITION_DW_EXALTED_COUNCIL_DESCRIPTION",
+   "art": "gui/expeditions/orlais.png",
+   "level": 35,
+   "minutes": 360,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 2}],
+   "bonus": {"group": "Nobility", "count": 1},
+   "gold": [3000, 3900],
+   "gems": [6, 6],
+   "hero_xp": 450,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "dread_wolf"
+  },
+  {
+   "id": "dw_qunari_in_the_palace",
+   "name_key": "HODA_EXPEDITION_DW_QUNARI_IN_THE_PALACE_NAME",
+   "description_key": "HODA_EXPEDITION_DW_QUNARI_IN_THE_PALACE_DESCRIPTION",
+   "art": "gui/expeditions/orlais.png",
+   "level": 37,
+   "minutes": 480,
+   "party": 5,
+   "requirements": [{"rarity": "Epic", "count": 2}],
+   "bonus": {"group": "Qunari", "count": 1},
+   "gold": [3600, 4680],
+   "gems": [7, 7],
+   "hero_xp": 500,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 3, "max_rarity": 4}
+   ],
+   "chain": "dread_wolf"
+  },
+  {
+   "id": "dw_beyond_the_eluvian",
+   "name_key": "HODA_EXPEDITION_DW_BEYOND_THE_ELUVIAN_NAME",
+   "description_key": "HODA_EXPEDITION_DW_BEYOND_THE_ELUVIAN_DESCRIPTION",
+   "art": "gui/expeditions/dread_wolf.png",
+   "level": 39,
+   "minutes": 600,
+   "party": 5,
+   "requirements": [{"rarity": "Epic", "count": 3}],
+   "bonus": {"group": "Elves", "count": 2},
+   "gold": [4200, 5460],
+   "gems": [7, 7],
+   "hero_xp": 560,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 3, "max_rarity": 5}
+   ],
+   "chain": "dread_wolf"
+  },
+  {
+   "id": "dw_darvaarad",
+   "name_key": "HODA_EXPEDITION_DW_DARVAARAD_NAME",
+   "description_key": "HODA_EXPEDITION_DW_DARVAARAD_DESCRIPTION",
+   "art": "gui/expeditions/deep_roads.png",
+   "level": 41,
+   "minutes": 720,
+   "party": 5,
+   "requirements": [{"rarity": "Epic", "count": 3}],
+   "bonus": {"group": "Rogue", "count": 2},
+   "gold": [4800, 6240],
+   "gems": [8, 8],
+   "hero_xp": 620,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 3, "max_rarity": 5}
+   ],
+   "chain": "dread_wolf"
+  },
+  {
+   "id": "dw_dragons_breath",
+   "name_key": "HODA_EXPEDITION_DW_DRAGONS_BREATH_NAME",
+   "description_key": "HODA_EXPEDITION_DW_DRAGONS_BREATH_DESCRIPTION",
+   "art": "gui/expeditions/dread_wolf.png",
+   "level": 43,
+   "minutes": 780,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 1}, {"rarity": "Epic", "count": 3}],
+   "bonus": {"group": "Mage", "count": 2},
+   "gold": [5400, 7020],
+   "gems": [9, 9],
+   "hero_xp": 680,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 3, "max_rarity": 5}
+   ],
+   "chain": "dread_wolf"
+  },
+  {
+   "id": "dw_fen_harel",
+   "name_key": "HODA_EXPEDITION_DW_FEN_HAREL_NAME",
+   "description_key": "HODA_EXPEDITION_DW_FEN_HAREL_DESCRIPTION",
+   "art": "gui/expeditions/dread_wolf.png",
+   "level": 45,
+   "minutes": 900,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 1}, {"rarity": "Epic", "count": 3}],
+   "bonus": {"group": "Inquisition", "count": 2},
+   "gold": [6000, 7800],
+   "gems": [14, 14],
+   "hero_xp": 750,
+   "drops": [
+    {"kind": "hero", "chance": 100, "weights": {"Epic": 70, "Legendary": 30}},
+    {"kind": "rune", "chance": 60, "min_rarity": 4, "max_rarity": 5}
+   ],
+   "chain": "dread_wolf"
+  },
+  {
+   "id": "ag_fall_of_arlathan",
+   "name_key": "HODA_EXPEDITION_AG_FALL_OF_ARLATHAN_NAME",
+   "description_key": "HODA_EXPEDITION_AG_FALL_OF_ARLATHAN_DESCRIPTION",
+   "art": "gui/expeditions/arbor_wilds.png",
+   "level": 50,
+   "minutes": 480,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 1}, {"rarity": "Epic", "count": 2}],
+   "bonus": {"group": "Elves", "count": 2},
+   "gold": [4000, 5200],
+   "gems": [8, 8],
+   "hero_xp": 600,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 3, "max_rarity": 5}
+   ],
+   "chain": "ages_of_thedas"
+  },
+  {
+   "id": "ag_golden_city",
+   "name_key": "HODA_EXPEDITION_AG_GOLDEN_CITY_NAME",
+   "description_key": "HODA_EXPEDITION_AG_GOLDEN_CITY_DESCRIPTION",
+   "art": "gui/expeditions/ages_of_thedas.png",
+   "level": 52,
+   "minutes": 600,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 1}, {"rarity": "Epic", "count": 2}],
+   "bonus": {"group": "Tevinter", "count": 2},
+   "gold": [4500, 5850],
+   "gems": [8, 8],
+   "hero_xp": 650,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 4, "max_rarity": 5}
+   ],
+   "chain": "ages_of_thedas"
+  },
+  {
+   "id": "ag_weisshaupt",
+   "name_key": "HODA_EXPEDITION_AG_WEISSHAUPT_NAME",
+   "description_key": "HODA_EXPEDITION_AG_WEISSHAUPT_DESCRIPTION",
+   "art": "gui/expeditions/western_approach.png",
+   "level": 55,
+   "minutes": 720,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 1}, {"rarity": "Epic", "count": 3}],
+   "bonus": {"group": "Warden", "count": 2},
+   "gold": [5000, 6500],
+   "gems": [9, 9],
+   "hero_xp": 700,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 4, "max_rarity": 5}
+   ],
+   "chain": "ages_of_thedas"
+  },
+  {
+   "id": "ag_silent_plains",
+   "name_key": "HODA_EXPEDITION_AG_SILENT_PLAINS_NAME",
+   "description_key": "HODA_EXPEDITION_AG_SILENT_PLAINS_DESCRIPTION",
+   "art": "gui/expeditions/ages_of_thedas.png",
+   "level": 58,
+   "minutes": 840,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 1}, {"rarity": "Epic", "count": 3}],
+   "bonus": {"group": "Warrior", "count": 3},
+   "gold": [5500, 7150],
+   "gems": [9, 9],
+   "hero_xp": 760,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 4, "max_rarity": 5}
+   ],
+   "chain": "ages_of_thedas"
+  },
+  {
+   "id": "ag_valarian_fields",
+   "name_key": "HODA_EXPEDITION_AG_VALARIAN_FIELDS_NAME",
+   "description_key": "HODA_EXPEDITION_AG_VALARIAN_FIELDS_DESCRIPTION",
+   "art": "gui/expeditions/lothering.png",
+   "level": 61,
+   "minutes": 900,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 2}],
+   "bonus": {"group": "Chantry", "count": 2},
+   "gold": [6000, 7800],
+   "gems": [10, 10],
+   "hero_xp": 820,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 4, "max_rarity": 5}
+   ],
+   "chain": "ages_of_thedas"
+  },
+  {
+   "id": "ag_pyre_at_minrathous",
+   "name_key": "HODA_EXPEDITION_AG_PYRE_AT_MINRATHOUS_NAME",
+   "description_key": "HODA_EXPEDITION_AG_PYRE_AT_MINRATHOUS_DESCRIPTION",
+   "art": "gui/expeditions/tevinter.png",
+   "level": 64,
+   "minutes": 1020,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 2}],
+   "bonus": {"group": "Nobility", "count": 2},
+   "gold": [6500, 8450],
+   "gems": [10, 10],
+   "hero_xp": 880,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 4, "max_rarity": 5}
+   ],
+   "chain": "ages_of_thedas"
+  },
+  {
+   "id": "ag_march_on_the_dales",
+   "name_key": "HODA_EXPEDITION_AG_MARCH_ON_THE_DALES_NAME",
+   "description_key": "HODA_EXPEDITION_AG_MARCH_ON_THE_DALES_DESCRIPTION",
+   "art": "gui/expeditions/orlais.png",
+   "level": 67,
+   "minutes": 1080,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 2}],
+   "bonus": {"group": "Orlesian", "count": 2},
+   "gold": [7000, 9100],
+   "gems": [11, 11],
+   "hero_xp": 940,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 4, "max_rarity": 5}
+   ],
+   "chain": "ages_of_thedas"
+  },
+  {
+   "id": "ag_ayesleigh",
+   "name_key": "HODA_EXPEDITION_AG_AYESLEIGH_NAME",
+   "description_key": "HODA_EXPEDITION_AG_AYESLEIGH_DESCRIPTION",
+   "art": "gui/expeditions/ages_of_thedas.png",
+   "level": 70,
+   "minutes": 1200,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 2}, {"rarity": "Epic", "count": 4}],
+   "bonus": {"group": "Warden", "count": 3},
+   "gold": [8000, 10400],
+   "gems": [18, 18],
+   "hero_xp": 1000,
+   "drops": [
+    {"kind": "hero", "chance": 100, "weights": {"Epic": 60, "Legendary": 40}},
+    {"kind": "gear", "chance": 60, "min_rarity": 4, "max_rarity": 5}
+   ],
+   "chain": "ages_of_thedas"
+  }
+ ],
+ "daily": [
+  {
+   "id": "dl_elfroot",
+   "name_key": "HODA_EXPEDITION_DL_ELFROOT_NAME",
+   "description_key": "HODA_EXPEDITION_DL_ELFROOT_DESCRIPTION",
+   "art": "gui/expeditions/hinterlands.png",
+   "level": 3,
+   "minutes": 60,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Inquisition", "count": 1},
+   "gold": [400, 600],
+   "gems": [3, 5],
+   "hero_xp": 120,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ]
+  },
+  {
+   "id": "dl_chantry_board",
+   "name_key": "HODA_EXPEDITION_DL_CHANTRY_BOARD_NAME",
+   "description_key": "HODA_EXPEDITION_DL_CHANTRY_BOARD_DESCRIPTION",
+   "art": "gui/expeditions/lothering.png",
+   "level": 3,
+   "minutes": 60,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Chantry", "count": 1},
+   "gold": [400, 600],
+   "gems": [3, 5],
+   "hero_xp": 120,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 1, "max_rarity": 3}
+   ]
+  },
+  {
+   "id": "dl_druffalo",
+   "name_key": "HODA_EXPEDITION_DL_DRUFFALO_NAME",
+   "description_key": "HODA_EXPEDITION_DL_DRUFFALO_DESCRIPTION",
+   "art": "gui/expeditions/hinterlands.png",
+   "level": 3,
+   "minutes": 90,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Beast", "count": 1},
+   "gold": [400, 600],
+   "gems": [3, 5],
+   "hero_xp": 120,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 1, "max_rarity": 3}
+   ]
+  },
+  {
+   "id": "dl_darktown",
+   "name_key": "HODA_EXPEDITION_DL_DARKTOWN_NAME",
+   "description_key": "HODA_EXPEDITION_DL_DARKTOWN_DESCRIPTION",
+   "art": "gui/expeditions/kirkwall.png",
+   "level": 3,
+   "minutes": 90,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "FreeMarches", "count": 1},
+   "gold": [400, 600],
+   "gems": [3, 5],
+   "hero_xp": 120,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ]
+  },
+  {
+   "id": "dl_merchant_caravan",
+   "name_key": "HODA_EXPEDITION_DL_MERCHANT_CARAVAN_NAME",
+   "description_key": "HODA_EXPEDITION_DL_MERCHANT_CARAVAN_DESCRIPTION",
+   "art": "gui/expeditions/frostbacks.png",
+   "level": 3,
+   "minutes": 120,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Dwarf", "count": 1},
+   "gold": [400, 600],
+   "gems": [3, 5],
+   "hero_xp": 120,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ]
+  },
+  {
+   "id": "dl_close_rifts",
+   "name_key": "HODA_EXPEDITION_DL_CLOSE_RIFTS_NAME",
+   "description_key": "HODA_EXPEDITION_DL_CLOSE_RIFTS_DESCRIPTION",
+   "art": "gui/expeditions/fade_rift.png",
+   "level": 3,
+   "minutes": 120,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Mage", "count": 1},
+   "gold": [400, 600],
+   "gems": [3, 5],
+   "hero_xp": 120,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ]
+  },
+  {
+   "id": "dl_pilgrims_road",
+   "name_key": "HODA_EXPEDITION_DL_PILGRIMS_ROAD_NAME",
+   "description_key": "HODA_EXPEDITION_DL_PILGRIMS_ROAD_DESCRIPTION",
+   "art": "gui/expeditions/frostbacks.png",
+   "level": 3,
+   "minutes": 120,
+   "party": 2,
+   "requirements": [],
+   "bonus": {"group": "Templar", "count": 1},
+   "gold": [400, 600],
+   "gems": [3, 5],
+   "hero_xp": 120,
+   "drops": [
+    {"kind": "gear", "chance": 60, "min_rarity": 2, "max_rarity": 3}
+   ]
+  }
+ ],
+ "weekly": [
+  {
+   "id": "wk_red_lyrium",
+   "name_key": "HODA_EXPEDITION_WK_RED_LYRIUM_NAME",
+   "description_key": "HODA_EXPEDITION_WK_RED_LYRIUM_DESCRIPTION",
+   "art": "gui/expeditions/deep_roads.png",
+   "level": 10,
+   "minutes": 480,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Carta", "count": 1},
+   "gold": [1500, 2500],
+   "gems": [8, 12],
+   "hero_xp": 350,
+   "drops": [
+    {"kind": "rune", "chance": 70, "min_rarity": 3, "max_rarity": 4},
+    {"kind": "gear", "chance": 50, "min_rarity": 2, "max_rarity": 4}
+   ]
+  },
+  {
+   "id": "wk_venatori",
+   "name_key": "HODA_EXPEDITION_WK_VENATORI_NAME",
+   "description_key": "HODA_EXPEDITION_WK_VENATORI_DESCRIPTION",
+   "art": "gui/expeditions/western_approach.png",
+   "level": 10,
+   "minutes": 600,
+   "party": 4,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Inquisition", "count": 2},
+   "gold": [1500, 2500],
+   "gems": [8, 12],
+   "hero_xp": 350,
+   "drops": [
+    {"kind": "gear", "chance": 70, "min_rarity": 2, "max_rarity": 4},
+    {"kind": "hero", "chance": 40, "weights": {"Rare": 70, "Epic": 30}}
+   ]
+  },
+  {
+   "id": "wk_avvar_raid",
+   "name_key": "HODA_EXPEDITION_WK_AVVAR_RAID_NAME",
+   "description_key": "HODA_EXPEDITION_WK_AVVAR_RAID_DESCRIPTION",
+   "art": "gui/expeditions/frostbacks.png",
+   "level": 10,
+   "minutes": 720,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Avvar", "count": 1},
+   "gold": [1500, 2500],
+   "gems": [8, 12],
+   "hero_xp": 350,
+   "drops": [
+    {"kind": "rune", "chance": 70, "min_rarity": 3, "max_rarity": 4},
+    {"kind": "gear", "chance": 50, "min_rarity": 3, "max_rarity": 4}
+   ]
+  },
+  {
+   "id": "wk_high_dragon",
+   "name_key": "HODA_EXPEDITION_WK_HIGH_DRAGON_NAME",
+   "description_key": "HODA_EXPEDITION_WK_HIGH_DRAGON_DESCRIPTION",
+   "art": "gui/expeditions/storm_coast.png",
+   "level": 10,
+   "minutes": 720,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Reavers", "count": 1},
+   "gold": [1500, 2500],
+   "gems": [8, 12],
+   "hero_xp": 350,
+   "drops": [
+    {"kind": "gear", "chance": 70, "min_rarity": 3, "max_rarity": 4},
+    {"kind": "hero", "chance": 40, "weights": {"Rare": 60, "Epic": 40}}
+   ]
+  },
+  {
+   "id": "wk_crows_contract",
+   "name_key": "HODA_EXPEDITION_WK_CROWS_CONTRACT_NAME",
+   "description_key": "HODA_EXPEDITION_WK_CROWS_CONTRACT_DESCRIPTION",
+   "art": "gui/expeditions/orlais.png",
+   "level": 10,
+   "minutes": 600,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Rogue", "count": 2},
+   "gold": [1500, 2500],
+   "gems": [8, 12],
+   "hero_xp": 350,
+   "drops": [
+    {"kind": "rune", "chance": 70, "min_rarity": 3, "max_rarity": 4},
+    {"kind": "gear", "chance": 50, "min_rarity": 2, "max_rarity": 4}
+   ]
+  },
+  {
+   "id": "wk_red_templar_quarry",
+   "name_key": "HODA_EXPEDITION_WK_RED_TEMPLAR_QUARRY_NAME",
+   "description_key": "HODA_EXPEDITION_WK_RED_TEMPLAR_QUARRY_DESCRIPTION",
+   "art": "gui/expeditions/emprise_du_lion.png",
+   "level": 10,
+   "minutes": 840,
+   "party": 5,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Templar", "count": 1},
+   "gold": [1500, 2500],
+   "gems": [8, 12],
+   "hero_xp": 350,
+   "drops": [
+    {"kind": "gear", "chance": 70, "min_rarity": 3, "max_rarity": 4},
+    {"kind": "rune", "chance": 50, "min_rarity": 3, "max_rarity": 4}
+   ]
+  },
+  {
+   "id": "wk_legion_patrol",
+   "name_key": "HODA_EXPEDITION_WK_LEGION_PATROL_NAME",
+   "description_key": "HODA_EXPEDITION_WK_LEGION_PATROL_DESCRIPTION",
+   "art": "gui/expeditions/deep_roads.png",
+   "level": 10,
+   "minutes": 720,
+   "party": 4,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "LegionOfTheDead", "count": 1},
+   "gold": [1500, 2500],
+   "gems": [8, 12],
+   "hero_xp": 350,
+   "drops": [
+    {"kind": "rune", "chance": 70, "min_rarity": 3, "max_rarity": 4},
+    {"kind": "hero", "chance": 40, "weights": {"Rare": 60, "Epic": 40}}
+   ]
+  },
+  {
+   "id": "wk_blades_of_hessarian",
+   "name_key": "HODA_EXPEDITION_WK_BLADES_OF_HESSARIAN_NAME",
+   "description_key": "HODA_EXPEDITION_WK_BLADES_OF_HESSARIAN_DESCRIPTION",
+   "art": "gui/expeditions/storm_coast.png",
+   "level": 10,
+   "minutes": 600,
+   "party": 3,
+   "requirements": [{"rarity": "Rare", "count": 2}],
+   "bonus": {"group": "Outlaw", "count": 2},
+   "gold": [1500, 2500],
+   "gems": [8, 12],
+   "hero_xp": 350,
+   "drops": [
+    {"kind": "gear", "chance": 70, "min_rarity": 2, "max_rarity": 4},
+    {"kind": "rune", "chance": 50, "min_rarity": 3, "max_rarity": 4}
+   ]
+  },
+  {
+   "id": "wk_apostate_hunt",
+   "name_key": "HODA_EXPEDITION_WK_APOSTATE_HUNT_NAME",
+   "description_key": "HODA_EXPEDITION_WK_APOSTATE_HUNT_DESCRIPTION",
+   "art": "gui/expeditions/kirkwall.png",
+   "level": 10,
+   "minutes": 840,
+   "party": 5,
+   "requirements": [{"rarity": "Epic", "count": 1}],
+   "bonus": {"group": "Circle", "count": 1},
+   "gold": [1500, 2500],
+   "gems": [8, 12],
+   "hero_xp": 350,
+   "drops": [
+    {"kind": "gear", "chance": 70, "min_rarity": 3, "max_rarity": 4},
+    {"kind": "rune", "chance": 50, "min_rarity": 3, "max_rarity": 4}
+   ]
+  }
+ ],
+ "mythic": [
+  {
+   "id": "my_titans_heart",
+   "name_key": "HODA_EXPEDITION_MY_TITANS_HEART_NAME",
+   "description_key": "HODA_EXPEDITION_MY_TITANS_HEART_DESCRIPTION",
+   "art": "gui/expeditions/titans_heart.png",
+   "level": 45,
+   "minutes": 720,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 1}, {"rarity": "Epic", "count": 2}],
+   "bonus": {"group": "Dwarf", "count": 2},
+   "gold": [3500, 4500],
+   "gems": [10, 14],
+   "hero_xp": 700,
+   "drops": [
+    {"kind": "gear", "chance": 40, "min_rarity": 4, "max_rarity": 5},
+    {"kind": "rune", "chance": 50, "min_rarity": 4, "max_rarity": 5}
+   ]
+  },
+  {
+   "id": "my_forbidden_oasis",
+   "name_key": "HODA_EXPEDITION_MY_FORBIDDEN_OASIS_NAME",
+   "description_key": "HODA_EXPEDITION_MY_FORBIDDEN_OASIS_DESCRIPTION",
+   "art": "gui/expeditions/forbidden_oasis.png",
+   "level": 55,
+   "minutes": 840,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 1}, {"rarity": "Epic", "count": 3}],
+   "bonus": {"group": "Spirit", "count": 2},
+   "gold": [4000, 5000],
+   "gems": [12, 16],
+   "hero_xp": 800,
+   "drops": [
+    {"kind": "rune", "chance": 60, "min_rarity": 4, "max_rarity": 5},
+    {"kind": "hero", "chance": 30, "weights": {"Epic": 85, "Legendary": 15}}
+   ]
+  },
+  {
+   "id": "my_nightmare",
+   "name_key": "HODA_EXPEDITION_MY_NIGHTMARE_NAME",
+   "description_key": "HODA_EXPEDITION_MY_NIGHTMARE_DESCRIPTION",
+   "art": "gui/expeditions/nightmare.png",
+   "level": 65,
+   "minutes": 960,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 2}],
+   "bonus": {"group": "Warden", "count": 2},
+   "gold": [4500, 5500],
+   "gems": [14, 18],
+   "hero_xp": 900,
+   "drops": [
+    {"kind": "gear", "chance": 50, "min_rarity": 4, "max_rarity": 5},
+    {"kind": "rune", "chance": 50, "min_rarity": 5, "max_rarity": 5}
+   ]
+  },
+  {
+   "id": "my_well_of_sorrows",
+   "name_key": "HODA_EXPEDITION_MY_WELL_OF_SORROWS_NAME",
+   "description_key": "HODA_EXPEDITION_MY_WELL_OF_SORROWS_DESCRIPTION",
+   "art": "gui/expeditions/well_of_sorrows.png",
+   "level": 75,
+   "minutes": 1080,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 2}, {"rarity": "Epic", "count": 4}],
+   "bonus": {"group": "Elves", "count": 3},
+   "gold": [5000, 6500],
+   "gems": [16, 22],
+   "hero_xp": 1000,
+   "drops": [
+    {"kind": "hero", "chance": 100, "weights": {"Epic": 60, "Legendary": 40}},
+    {"kind": "gear", "chance": 40, "min_rarity": 4, "max_rarity": 5}
+   ]
+  },
+  {
+   "id": "my_lusacan",
+   "name_key": "HODA_EXPEDITION_MY_LUSACAN_NAME",
+   "description_key": "HODA_EXPEDITION_MY_LUSACAN_DESCRIPTION",
+   "art": "gui/expeditions/lusacan.png",
+   "level": 85,
+   "minutes": 1200,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 3}],
+   "bonus": {"group": "LegionOfTheDead", "count": 1},
+   "gold": [6000, 7500],
+   "gems": [18, 26],
+   "hero_xp": 1100,
+   "drops": [
+    {"kind": "gear", "chance": 50, "min_rarity": 4, "max_rarity": 6},
+    {"kind": "rune", "chance": 60, "min_rarity": 5, "max_rarity": 6}
+   ]
+  },
+  {
+   "id": "my_razikale",
+   "name_key": "HODA_EXPEDITION_MY_RAZIKALE_NAME",
+   "description_key": "HODA_EXPEDITION_MY_RAZIKALE_DESCRIPTION",
+   "art": "gui/expeditions/razikale.png",
+   "level": 95,
+   "minutes": 1440,
+   "party": 5,
+   "requirements": [{"rarity": "Legendary", "count": 3}, {"rarity": "Epic", "count": 5}],
+   "bonus": {"group": "Dragon", "count": 2},
+   "gold": [7000, 9000],
+   "gems": [22, 32],
+   "hero_xp": 1200,
+   "drops": [
+    {"kind": "hero", "chance": 100, "weights": {"Epic": 40, "Legendary": 60}},
+    {"kind": "gear", "chance": 40, "min_rarity": 4, "max_rarity": 6}
    ]
   }
  ]

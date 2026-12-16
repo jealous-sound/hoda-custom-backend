@@ -24,7 +24,7 @@ var serverOwnedSections = map[string][]string{
 	"nexus":            {"potions", "potion_max", "keys", "events"},
 	"campaign":         {"completions", "node_losses"},
 	"missions":         {"claimed", "counters"},
-	expeditionsSection: {expeditionsActive},
+	expeditionsSection: {expeditionsActive, expeditionsCompleted, expeditionsPeriodStarts},
 	questsSection:      questSectionFields,
 	renownSection:      {renownPerksField},
 	vaultSection:       vaultFields,
