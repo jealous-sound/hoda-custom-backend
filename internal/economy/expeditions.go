@@ -9,8 +9,10 @@ import (
 )
 
 const (
-	expeditionsSection = "expeditions"
-	expeditionsActive  = "active"
+	expeditionsSection      = "expeditions"
+	expeditionsActive       = "active"
+	expeditionsCompleted    = "completed"
+	expeditionsPeriodStarts = "period_starts"
 )
 
 type activeExpedition struct {
@@ -57,6 +59,88 @@ func storeExpeditions(doc document, active []activeExpedition) error {
 		})
 	}
 	section[expeditionsActive] = entries
+	return nil
+}
+
+func readCompletedExpeditions(doc document) []string {
+	section, _ := doc.optionalSection(expeditionsSection)
+	items, _ := section.array(expeditionsCompleted)
+	completed := make([]string, 0, len(items))
+	for _, item := range items {
+		if id, ok := item.(string); ok && id != "" && !slices.Contains(completed, id) {
+			completed = append(completed, id)
+		}
+	}
+	return completed
+}
+
+func storeCompletedExpeditions(doc document, completed []string) error {
+	section, err := doc.section(expeditionsSection)
+	if err != nil {
+		return refuse(BadProfile, "%v", err)
+	}
+	items := make([]any, 0, len(completed))
+	for _, id := range completed {
+		items = append(items, id)
+	}
+	section[expeditionsCompleted] = items
+	return nil
+}
+
+func readPeriodStarts(doc document) map[string]int64 {
+	section, _ := doc.optionalSection(expeditionsSection)
+	stored, _ := section.optionalSection(expeditionsPeriodStarts)
+	starts := map[string]int64{}
+	for id, value := range stored {
+		if at, err := numberValue(value, id); err == nil {
+			starts[id] = at
+		}
+	}
+	return starts
+}
+
+func storePeriodStarts(doc document, starts map[string]int64) error {
+	section, err := doc.section(expeditionsSection)
+	if err != nil {
+		return refuse(BadProfile, "%v", err)
+	}
+	stored := map[string]any{}
+	for id, at := range starts {
+		stored[id] = json.Number(strconv.FormatInt(at, 10))
+	}
+	section[expeditionsPeriodStarts] = stored
+	return nil
+}
+
+func startedThisPeriod(expedition catalog.Expedition, starts map[string]int64, now int64) bool {
+	at, started := starts[expedition.ID]
+	return started && catalog.ExpeditionPeriod(expedition.Kind, at) == catalog.ExpeditionPeriod(expedition.Kind, now)
+}
+
+func (p *player) partiesInSlots(active []activeExpedition) int {
+	used := 0
+	for _, entry := range active {
+		if expedition, known := p.catalog.Expedition(entry.ID); !known || expedition.UsesSlot() {
+			used++
+		}
+	}
+	return used
+}
+
+func (p *player) expeditionOpen(expedition catalog.Expedition) error {
+	rules := p.catalog.Expeditions
+	now := p.now.Unix()
+	if p.account.Level < expedition.Level || rules.Slots(p.account.Level) == 0 || !rules.Offered(expedition, now) {
+		return refuse(Unavailable, "expedition %q is not open", expedition.ID)
+	}
+	completed := readCompletedExpeditions(p.doc)
+	if expedition.Kind == catalog.ExpeditionStory && (slices.Contains(completed, expedition.ID) ||
+		expedition.Previous != "" && !slices.Contains(completed, expedition.Previous)) {
+		return refuse(Unavailable, "chapter %q is not open", expedition.ID)
+	}
+	if expedition.Periodic() && startedThisPeriod(expedition, readPeriodStarts(p.doc), now) {
+		return refuse(AlreadyFull, "%s already went out this period", expedition.ID)
+	}
 	return nil
 }
 
@@ -123,12 +207,14 @@ func (p *player) expeditionParty(expedition catalog.Expedition, instances []int6
 
 func (p *player) StartExpedition(request ExpeditionRequest) (BattleResult, error) {
 	expedition, ok := p.catalog.Expedition(request.Expedition)
-	rules := p.catalog.Expeditions
-	if !ok || p.account.Level < expedition.Level || rules.Slots(p.account.Level) == 0 {
+	if !ok {
 		return BattleResult{}, refuse(Unavailable, "expedition %q is not open", request.Expedition)
 	}
+	if err := p.expeditionOpen(expedition); err != nil {
+		return BattleResult{}, err
+	}
 	active := readExpeditions(p.doc)
-	if len(active) >= rules.Slots(p.account.Level) {
+	if expedition.UsesSlot() && p.partiesInSlots(active) >= p.catalog.Expeditions.Slots(p.account.Level) {
 		return BattleResult{}, refuse(AlreadyFull, "every expedition party is out")
 	}
 	if slices.ContainsFunc(active, func(a activeExpedition) bool { return a.ID == expedition.ID }) {
@@ -144,6 +230,13 @@ func (p *player) StartExpedition(request ExpeditionRequest) (BattleResult, error
 	if err := p.countQuests(questCount{catalog.QuestStatExpeditionsSent, 1}); err != nil {
 		return BattleResult{}, err
 	}
+	if expedition.Periodic() {
+		starts := readPeriodStarts(p.doc)
+		starts[expedition.ID] = p.now.Unix()
+		if err := storePeriodStarts(p.doc, starts); err != nil {
+			return BattleResult{}, err
+		}
+	}
 	return BattleResult{}, storeExpeditions(p.doc, active)
 }
 
@@ -152,6 +245,14 @@ func (p *player) RecallExpedition(request ExpeditionRequest) (BattleResult, erro
 	index := slices.IndexFunc(active, func(a activeExpedition) bool { return a.ID == request.Expedition })
 	if index < 0 {
 		return BattleResult{}, refuse(Unavailable, "no %q under way", request.Expedition)
+	}
+	if expedition, known := p.catalog.Expedition(request.Expedition); known && expedition.Periodic() &&
+		startedThisPeriod(expedition, readPeriodStarts(p.doc), p.now.Unix()) {
+		starts := readPeriodStarts(p.doc)
+		delete(starts, expedition.ID)
+		if err := storePeriodStarts(p.doc, starts); err != nil {
+			return BattleResult{}, err
+		}
 	}
 	return BattleResult{}, storeExpeditions(p.doc, slices.Delete(active, index, index+1))
 }
@@ -247,8 +348,8 @@ func (p *player) payExpedition(expedition catalog.Expedition, claimed activeExpe
 }
 
 func (p *player) ClaimExpeditions(request ExpeditionClaimRequest) (BattleResult, error) {
-	if len(request.Expeditions) == 0 || len(request.Expeditions) > catalog.ExpeditionSlotCapacity {
-		return BattleResult{}, refuse(Unavailable, "claim 1-%d expeditions", catalog.ExpeditionSlotCapacity)
+	if len(request.Expeditions) == 0 || len(request.Expeditions) > catalog.ExpeditionActiveCapacity {
+		return BattleResult{}, refuse(Unavailable, "claim 1-%d expeditions", catalog.ExpeditionActiveCapacity)
 	}
 	active := readExpeditions(p.doc)
 	claimed := make([]activeExpedition, 0, len(request.Expeditions))
@@ -266,11 +367,18 @@ func (p *player) ClaimExpeditions(request ExpeditionClaimRequest) (BattleResult,
 		return BattleResult{}, refuse(InventoryFull, "roster has no room for %d heroes", heroRoom)
 	}
 	result := BattleResult{}
+	completed := readCompletedExpeditions(p.doc)
 	for _, entry := range claimed {
 		expedition, _ := p.catalog.Expedition(entry.ID)
 		if err := p.payExpedition(expedition, entry, &result); err != nil {
 			return BattleResult{}, err
 		}
+		if expedition.Kind == catalog.ExpeditionStory && !slices.Contains(completed, expedition.ID) {
+			completed = append(completed, expedition.ID)
+		}
+	}
+	if err := storeCompletedExpeditions(p.doc, completed); err != nil {
+		return BattleResult{}, err
 	}
 	remaining := slices.DeleteFunc(active, func(a activeExpedition) bool {
 		return slices.Contains(request.Expeditions, a.ID)
