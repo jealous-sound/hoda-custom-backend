@@ -2,7 +2,6 @@ package guild
 
 import (
 	"cmp"
-	"maps"
 	"slices"
 	"strconv"
 )
@@ -50,9 +49,10 @@ func (b BossBar) cleared(active int, dealt int64) int {
 }
 
 type BossHit struct {
-	Week   int64
-	Damage int64
-	Now    int64
+	Week      int64
+	WeekStart int64
+	Damage    int64
+	Now       int64
 }
 
 type BossRecord struct {
@@ -67,11 +67,11 @@ type BossRecord struct {
 }
 
 type BossEntry struct {
-	GuildID string `json:"guild_id"`
-	Name    string `json:"name"`
-	Icon    int    `json:"icon"`
-	Active  int    `json:"active"`
-	Cleared int    `json:"cleared"`
+	GuildID   string `json:"guild_id"`
+	Name      string `json:"name"`
+	Icon      int    `json:"icon"`
+	Active    int    `json:"active"`
+	Announced int    `json:"cleared"`
 }
 
 type BossWeek struct {
@@ -102,14 +102,44 @@ func (w *BossWeek) entry(guildID string) *BossEntry {
 	return nil
 }
 
-func (w *BossWeek) guildDamage(guildID string, memberCap int64) int64 {
-	var total int64
+type bossTally struct {
+	dealt        int64
+	contributors int
+}
+
+func (t *bossTally) add(record *BossRecord, memberCap int64) {
+	t.dealt += min(record.GuildDamage, memberCap)
+	t.contributors++
+}
+
+func (w *BossWeek) tallies(memberCap int64) map[string]bossTally {
+	tallies := make(map[string]bossTally, len(w.Entries))
 	for _, record := range w.Records {
-		if record.Guild == guildID {
-			total += min(record.GuildDamage, memberCap)
+		if record.Guild != "" {
+			tally := tallies[record.Guild]
+			tally.add(record, memberCap)
+			tallies[record.Guild] = tally
 		}
 	}
-	return total
+	return tallies
+}
+
+func (w *BossWeek) tally(guildID string, memberCap int64) bossTally {
+	var tally bossTally
+	for _, record := range w.Records {
+		if record.Guild == guildID {
+			tally.add(record, memberCap)
+		}
+	}
+	return tally
+}
+
+func (e *BossEntry) standing(tally bossTally, bar BossBar) BossStanding {
+	active := max(e.Active, tally.contributors)
+	return BossStanding{
+		GuildID: e.GuildID, Name: e.Name, Icon: e.Icon, Cleared: bar.cleared(active, tally.dealt),
+		Dealt: tally.dealt, Health: bar.Health(active), Active: active,
+	}
 }
 
 func (s *State) bossWeek(week int64) *BossWeek {
@@ -124,6 +154,9 @@ func (s *State) bossWeek(week int64) *BossWeek {
 func (s *State) openBossWeek(week int64) *BossWeek {
 	if w := s.bossWeek(week); w != nil {
 		return w
+	}
+	if len(s.BossWeeks) >= BossWeeksKept && week < s.BossWeeks[0].Week {
+		return nil
 	}
 	w := &BossWeek{Week: week, Entries: []*BossEntry{}, Records: map[string]*BossRecord{}}
 	s.BossWeeks = append(s.BossWeeks, w)
@@ -144,8 +177,16 @@ func (g *Guild) activeMembers(since int64) int {
 	return max(active, 1)
 }
 
+func (g *Guild) memberSince(playerID string, since int64) bool {
+	member, found := g.Member(playerID)
+	return found && member.JoinedAt <= since
+}
+
 func (s *State) CreditBoss(p Player, hit BossHit, bar BossBar) {
 	w := s.openBossWeek(hit.Week)
+	if w == nil {
+		return
+	}
 	record := w.Records[p.ID]
 	if record == nil {
 		record = &BossRecord{}
@@ -158,7 +199,7 @@ func (s *State) CreditBoss(p Player, hit BossHit, bar BossBar) {
 	record.Best = max(record.Best, hit.Damage)
 	record.Attacks++
 	g := s.GuildOf(p.ID)
-	if g == nil {
+	if g == nil || !g.memberSince(p.ID, hit.WeekStart) {
 		return
 	}
 	if record.Guild == "" {
@@ -174,15 +215,15 @@ func (s *State) CreditBoss(p Player, hit BossHit, bar BossBar) {
 	}
 	entry.Name, entry.Icon = g.Name, g.Icon
 	record.GuildDamage += hit.Damage
-	cleared := bar.cleared(entry.Active, w.guildDamage(g.ID, bar.MemberCap()))
-	for tier := entry.Cleared + 1; tier <= cleared; tier++ {
+	cleared := entry.standing(w.tally(g.ID, bar.MemberCap()), bar).Cleared
+	for tier := entry.Announced + 1; tier <= cleared; tier++ {
 		if tier == len(bar.TierPcts) {
 			g.postProjectEvent(hit.Now, bossSlainEvent, plain(p.Name))
 		} else {
 			g.postProjectEvent(hit.Now, bossTierEvent, plain(p.Name), plain(strconv.Itoa(tier)))
 		}
 	}
-	entry.Cleared = max(entry.Cleared, cleared)
+	entry.Announced = max(entry.Announced, cleared)
 }
 
 type BossStanding struct {
@@ -201,12 +242,10 @@ func (s BossStanding) HealthLeft() int64 {
 }
 
 func (w *BossWeek) standings(bar BossBar) []BossStanding {
+	tallies := w.tallies(bar.MemberCap())
 	standings := make([]BossStanding, 0, len(w.Entries))
 	for _, entry := range w.Entries {
-		standings = append(standings, BossStanding{
-			GuildID: entry.GuildID, Name: entry.Name, Icon: entry.Icon, Cleared: entry.Cleared,
-			Dealt: w.guildDamage(entry.GuildID, bar.MemberCap()), Health: bar.Health(entry.Active), Active: entry.Active,
-		})
+		standings = append(standings, entry.standing(tallies[entry.GuildID], bar))
 	}
 	slices.SortStableFunc(standings, func(a, b BossStanding) int {
 		if order := cmp.Compare(b.Cleared, a.Cleared); order != 0 {
@@ -268,7 +307,7 @@ func (s *State) BossWeeksOf(playerID string) []int64 {
 	return weeks
 }
 
-func (s *State) BossTiersCleared(week int64, playerID string) int {
+func (s *State) BossTiersCleared(week int64, playerID string, bar BossBar) int {
 	w := s.bossWeek(week)
 	if w == nil {
 		return 0
@@ -278,7 +317,7 @@ func (s *State) BossTiersCleared(week int64, playerID string) int {
 		return 0
 	}
 	if entry := w.entry(record.Guild); entry != nil {
-		return entry.Cleared
+		return entry.standing(w.tally(record.Guild, bar.MemberCap()), bar).Cleared
 	}
 	return 0
 }
@@ -307,11 +346,15 @@ func (s *State) BossMembers(week int64, guildID string) []BossContribution {
 		}
 	}
 	if w != nil {
-		for _, id := range slices.Sorted(maps.Keys(w.Records)) {
-			record := w.Records[id]
-			if listed[id] || record.Guild != guildID {
-				continue
+		former := []string{}
+		for id, record := range w.Records {
+			if record.Guild == guildID && !listed[id] {
+				former = append(former, id)
 			}
+		}
+		slices.Sort(former)
+		for _, id := range former {
+			record := w.Records[id]
 			contributions = append(contributions, BossContribution{
 				PlayerID: id, Name: record.Name, Damage: record.GuildDamage, Attacks: record.Attacks,
 			})
@@ -339,7 +382,7 @@ func (s *State) bossRecordFor(w *BossWeek, playerID, guildID string) *BossRecord
 func (s *State) BossActive(week int64, guildID string, now int64, bar BossBar) int {
 	if w := s.bossWeek(week); w != nil {
 		if entry := w.entry(guildID); entry != nil {
-			return entry.Active
+			return entry.standing(w.tally(guildID, bar.MemberCap()), bar).Active
 		}
 	}
 	if g := s.Guild(guildID); g != nil {
@@ -360,7 +403,7 @@ func (c BossClaim) Empty() bool {
 
 type BossReach func(damage int64) int
 
-func (s *State) BossClaimable(week int64, playerID string, milestones BossReach, tiersOpen bool) BossClaim {
+func (s *State) BossClaimable(week int64, playerID string, milestones BossReach, tiersOpen bool, bar BossBar) BossClaim {
 	w := s.bossWeek(week)
 	if w == nil || w.Records[playerID] == nil {
 		return BossClaim{Week: week}
@@ -371,13 +414,15 @@ func (s *State) BossClaimable(week int64, playerID string, milestones BossReach,
 		MilestonesTo: max(record.MilestonesPaid, milestones(record.Damage)), TiersTo: record.TiersPaid,
 	}
 	if tiersOpen && record.Attacks > 0 {
-		claim.TiersTo = max(record.TiersPaid, s.BossTiersCleared(week, playerID))
+		claim.TiersTo = max(record.TiersPaid, s.BossTiersCleared(week, playerID, bar))
 	}
 	return claim
 }
 
-func (s *State) ClaimBoss(week int64, playerID string, milestones BossReach, tiersOpen bool) (BossClaim, bool) {
-	claim := s.BossClaimable(week, playerID, milestones, tiersOpen)
+func (s *State) ClaimBoss(
+	week int64, playerID string, milestones BossReach, tiersOpen bool, bar BossBar,
+) (BossClaim, bool) {
+	claim := s.BossClaimable(week, playerID, milestones, tiersOpen, bar)
 	if claim.Empty() {
 		return claim, false
 	}

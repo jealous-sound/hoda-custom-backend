@@ -1,6 +1,9 @@
 package guild
 
-import "testing"
+import (
+	"encoding/json"
+	"testing"
+)
 
 const (
 	bossWeek   = int64(2976)
@@ -14,7 +17,7 @@ func reachEvery(step int64) BossReach {
 }
 
 func bossHit(damage, now int64) BossHit {
-	return BossHit{Week: bossWeek, Damage: damage, Now: now}
+	return BossHit{Week: bossWeek, WeekStart: start, Damage: damage, Now: now}
 }
 
 func bossEvents(g *Guild, event string) []Message {
@@ -59,16 +62,20 @@ func TestTheBlowThatEmptiesTheBarSlaysTheBoss(t *testing.T) {
 	}
 }
 
-func TestBossActiveMembersAreCountedAtTheGuildsFirstAttack(t *testing.T) {
+func TestBossHealthCountsActiveMembersAndEveryMemberWhoAttacks(t *testing.T) {
 	s, g := guildWithOfficer(t)
 	later := start + activeDays + 100
 	g.see(leader, later)
 	s.CreditBoss(leader, bossHit(50, later), testBar)
-	g.see(officer, later+5)
-	s.CreditBoss(officer, bossHit(50, later+10), testBar)
 	standing, _ := s.BossGuild(bossWeek, g.ID, testBar)
 	if standing.Active != 1 || standing.Health != 1000 {
 		t.Fatalf("standing = %+v, want only the leader who logged in this week", standing)
+	}
+	g.see(officer, later+5)
+	s.CreditBoss(officer, bossHit(50, later+10), testBar)
+	standing, _ = s.BossGuild(bossWeek, g.ID, testBar)
+	if standing.Active != 2 || standing.Health != 2000 {
+		t.Fatalf("standing = %+v, want the officer who attacked counted too", standing)
 	}
 	if got := testBar.Health(0); got != 1000 {
 		t.Fatalf("an empty guild still faces one member's share, got %d", got)
@@ -132,21 +139,21 @@ func TestBossRewardsPayOnceAndTierChestsWaitForTheWeekEnd(t *testing.T) {
 	s, _ := guildWithOfficer(t)
 	s.CreditBoss(leader, bossHit(250, start+10), testBar)
 	s.CreditBoss(officer, bossHit(100, start+20), testBar)
-	claim, found := s.ClaimBoss(bossWeek, leader.ID, reachEvery(100), false)
+	claim, found := s.ClaimBoss(bossWeek, leader.ID, reachEvery(100), false, testBar)
 	if !found || claim.MilestonesFrom != 0 || claim.MilestonesTo != 2 || claim.TiersTo != 0 {
 		t.Fatalf("claim during the week = %+v", claim)
 	}
-	if _, found := s.ClaimBoss(bossWeek, leader.ID, reachEvery(100), false); found {
+	if _, found := s.ClaimBoss(bossWeek, leader.ID, reachEvery(100), false, testBar); found {
 		t.Fatal("milestones paid twice")
 	}
-	claim, found = s.ClaimBoss(bossWeek, leader.ID, reachEvery(100), true)
+	claim, found = s.ClaimBoss(bossWeek, leader.ID, reachEvery(100), true, testBar)
 	if !found || claim.MilestonesTo != 2 || claim.TiersFrom != 0 || claim.TiersTo != 1 {
 		t.Fatalf("claim after the week = %+v", claim)
 	}
-	if _, found := s.ClaimBoss(bossWeek, member.ID, reachEvery(100), true); found {
+	if _, found := s.ClaimBoss(bossWeek, member.ID, reachEvery(100), true, testBar); found {
 		t.Fatal("a member who never attacked got the guild's chests")
 	}
-	if _, found := s.ClaimBoss(bossWeek, leader.ID, reachEvery(100), true); found {
+	if _, found := s.ClaimBoss(bossWeek, leader.ID, reachEvery(100), true, testBar); found {
 		t.Fatal("tier chests paid twice")
 	}
 }
@@ -154,15 +161,96 @@ func TestBossRewardsPayOnceAndTierChestsWaitForTheWeekEnd(t *testing.T) {
 func TestBossKeepsTheRecentWeeksApartFromClones(t *testing.T) {
 	s, _ := guildWithOfficer(t)
 	for week := range int64(BossWeeksKept + 2) {
-		s.CreditBoss(leader, BossHit{Week: week, Damage: 10, Now: start}, testBar)
+		s.CreditBoss(leader, BossHit{Week: week, WeekStart: start, Damage: 10, Now: start}, testBar)
 	}
 	if len(s.BossWeeks) != BossWeeksKept || s.BossWeeks[0].Week != 2 {
 		t.Fatalf("kept %d weeks from week %d", len(s.BossWeeks), s.BossWeeks[0].Week)
 	}
 	copied := s.clone()
 	copied.BossWeeks[0].Records[leader.ID].Damage = 99
-	copied.BossWeeks[0].Entries[0].Cleared = 9
-	if s.BossRecord(2, leader.ID).Damage != 10 || s.BossWeeks[0].Entries[0].Cleared != 0 {
+	copied.BossWeeks[0].Entries[0].Announced = 9
+	if s.BossRecord(2, leader.ID).Damage != 10 || s.BossWeeks[0].Entries[0].Announced != 0 {
 		t.Fatal("a clone shares boss tallies")
 	}
+}
+
+func TestBossDamageCountsOnlyForMembersFromBeforeTheWeek(t *testing.T) {
+	s, g := guildWithOfficer(t)
+	s.CreditBoss(leader, bossHit(1500, start+10), testBar)
+	s.CreditBoss(officer, bossHit(1500, start+20), testBar)
+	latecomer := Player{ID: "latecomer", Name: "Sebastian", Level: 9}
+	must(t, s.Join(latecomer, g.ID, "", start+30))
+	s.CreditBoss(latecomer, bossHit(5, start+40), testBar)
+	record := s.BossRecord(bossWeek, latecomer.ID)
+	if record.Damage != 5 || record.Attacks != 1 || record.Guild != "" || record.GuildDamage != 0 {
+		t.Fatalf("latecomer record = %+v, want personal damage only", record)
+	}
+	if claim, _ := s.ClaimBoss(bossWeek, latecomer.ID, reachEvery(100), true, testBar); claim.TiersTo != 0 {
+		t.Fatalf("a member who joined during the week claimed %+v", claim)
+	}
+	if claim, _ := s.ClaimBoss(bossWeek, leader.ID, reachEvery(100), true, testBar); claim.TiersTo != 3 {
+		t.Fatalf("leader claim = %+v, want all 3 chests", claim)
+	}
+}
+
+func TestBossDamageNeverFollowsAMoveToAnotherGuild(t *testing.T) {
+	s, _ := guildWithOfficer(t)
+	rival, err := s.Create(Player{ID: "rival", Name: "Anders", Level: 9}, openSettings("Mages"), start)
+	must(t, err)
+	must(t, s.Leave(member, start+20))
+	must(t, s.Join(member, rival.ID, "", start+30))
+	s.CreditBoss(member, bossHit(400, start+40), testBar)
+	if _, found := s.BossGuild(bossWeek, rival.ID, testBar); found {
+		t.Fatal("a hit landed for a guild joined during the week")
+	}
+	if record := s.BossRecord(bossWeek, member.ID); record.Guild != "" || record.Damage != 400 {
+		t.Fatalf("record = %+v", record)
+	}
+}
+
+func TestBossChestsCloseAgainWhenMoreMembersAttack(t *testing.T) {
+	s, g := guildWithOfficer(t)
+	later := start + activeDays + 100
+	g.see(leader, later)
+	s.CreditBoss(leader, bossHit(1000, later), testBar)
+	if standing, _ := s.BossGuild(bossWeek, g.ID, testBar); standing.Cleared != 3 {
+		t.Fatalf("one active member's share = %+v", standing)
+	}
+	s.CreditBoss(officer, bossHit(1, later+10), testBar)
+	s.CreditBoss(member, bossHit(1, later+20), testBar)
+	standing, _ := s.BossGuild(bossWeek, g.ID, testBar)
+	if standing.Active != 3 || standing.Health != 3000 || standing.Cleared != 2 {
+		t.Fatalf("standing = %+v, want three shares with 1002 dealt", standing)
+	}
+	if claim, _ := s.ClaimBoss(bossWeek, member.ID, reachEvery(100), true, testBar); claim.TiersTo != 2 {
+		t.Fatalf("member claim = %+v, want the 2 chests the three shares cleared", claim)
+	}
+	if slain := bossEvents(g, bossSlainEvent); len(slain) != 1 {
+		t.Fatalf("slain events = %+v", slain)
+	}
+}
+
+func TestBossHitForAWeekNoLongerKeptChangesNothing(t *testing.T) {
+	s, g := guildWithOfficer(t)
+	for week := range int64(BossWeeksKept) {
+		s.CreditBoss(leader, BossHit{Week: week + 10, WeekStart: start, Damage: 1, Now: start}, testBar)
+	}
+	messages := len(g.Messages)
+	s.CreditBoss(officer, BossHit{Week: 2, WeekStart: start, Damage: 3000, Now: start}, testBar)
+	if len(s.BossWeeks) != BossWeeksKept || s.BossWeeks[0].Week != 10 || len(g.Messages) != messages {
+		t.Fatalf("weeks from %d, %d new messages", s.BossWeeks[0].Week, len(g.Messages)-messages)
+	}
+}
+
+func TestNullBossRowsAreDroppedOnLoad(t *testing.T) {
+	var s State
+	raw := `{"boss_weeks":[null,{"week":3,"guilds":[null,{"guild_id":"g"}],"players":{"a":null,"b":{"damage":4}}}]}`
+	if err := json.Unmarshal([]byte(raw), &s); err != nil {
+		t.Fatal(err)
+	}
+	s.normalize()
+	if len(s.BossWeeks) != 1 || len(s.BossWeeks[0].Entries) != 1 || len(s.BossWeeks[0].Records) != 1 {
+		t.Fatalf("boss weeks = %+v", s.BossWeeks)
+	}
+	_ = s.clone()
 }
