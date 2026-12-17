@@ -37,7 +37,7 @@ starts with the local game's progress. Logging out in the game leaves the next r
 | Flag | Default | |
 | --- | --- | --- |
 | `-addr` | `127.0.0.1:8787` | listen address |
-| `-data` | `runtime` | accounts, profiles, `guilds.json`, `reports.jsonl`, `maintenance.json`, `activity.json`, `play.json`, `ladder_week.json` |
+| `-data` | `runtime` | accounts, profiles, `guilds.json`, `guild_boss_weeks/`, `reports.jsonl`, `maintenance.json`, `activity.json`, `play.json`, `ladder_week.json` |
 | `-seed-profile`, `-seed-player` | unset, `local` | imports a client save for one player |
 | `-open-unregistered` | off | lets players without an account, such as a seeded `local`, open sessions |
 | `-session-idle` | `24h` | unused session tokens expire after this |
@@ -74,6 +74,11 @@ guild and polling its chat only note when a member was last seen and how far the
 memory and reach the file with the next guild change, once a minute, and when the server stops, so a crash loses at
 most a minute of them. Notices handed to a player and an idle leader's guild passing to another member are saved at
 once.
+
+The guild boss keeps each of its last six weeks in `guild_boss_weeks/<week>.json`, apart from `guilds.json`. Only a
+boss hit or a boss claim rewrites a week, and only its own; other guild changes never copy or save boss records. A
+server that finds `boss_weeks` in an older `guilds.json` moves them into that folder when it starts. A week already in
+the folder wins over the copy.
 
 ## Maintenance
 

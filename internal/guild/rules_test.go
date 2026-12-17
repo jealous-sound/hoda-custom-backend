@@ -27,14 +27,14 @@ func expectCode(t *testing.T, err error, code Code) {
 	}
 }
 
-func must(t *testing.T, err error) {
+func must(t testing.TB, err error) {
 	t.Helper()
 	if err != nil {
 		t.Fatal(err)
 	}
 }
 
-func guildWithOfficer(t *testing.T) (*State, *Guild) {
+func guildWithOfficer(t testing.TB) (*State, *Guild) {
 	t.Helper()
 	s := newState()
 	g, err := s.Create(leader, openSettings("Champions"), start)

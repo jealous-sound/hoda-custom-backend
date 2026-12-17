@@ -51,6 +51,8 @@ type ServerState struct {
 	PvpMatches      int64            `json:"pvp_matches,omitempty"`
 	PvpMatch        *PvpMatch        `json:"pvp_match,omitempty"`
 	LadderWeekPaid  int64            `json:"ladder_week_paid,omitempty"`
+	BossDay         int64            `json:"boss_day,omitempty"`
+	BossAttacks     int              `json:"boss_attacks,omitempty"`
 	BattleChecks    BattleChecks     `json:"battle_checks,omitzero"`
 }
 

@@ -289,6 +289,16 @@ func (g *Guild) postEvent(now int64, event string, params ...EventParam) {
 	})
 }
 
+func (g *Guild) postProjectEvent(now int64, event string, params ...EventParam) {
+	g.post(Message{
+		Time:   now,
+		Title:  "HODA_GUILD_CHAT_EVENT_" + event + "_TITLE",
+		Text:   "HODA_GUILD_CHAT_EVENT_" + event + "_MESSAGE",
+		Rank:   RankNotMember,
+		Params: params,
+	})
+}
+
 func plain(text string) EventParam {
 	return EventParam{Text: text}
 }
