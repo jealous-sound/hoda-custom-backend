@@ -110,14 +110,11 @@ type State struct {
 	Guilds     []*Guild            `json:"guilds"`
 	Notices    map[string][]Notice `json:"notices"`
 	Onslaughts []*Onslaught        `json:"onslaughts"`
-	BossWeeks  []*BossWeek         `json:"boss_weeks"`
 	World      WorldChat           `json:"world"`
 }
 
 func newState() *State {
-	return &State{
-		Guilds: []*Guild{}, Notices: map[string][]Notice{}, Onslaughts: []*Onslaught{}, BossWeeks: []*BossWeek{},
-	}
+	return &State{Guilds: []*Guild{}, Notices: map[string][]Notice{}, Onslaughts: []*Onslaught{}}
 }
 
 func (s *State) normalize() {
@@ -130,27 +127,12 @@ func (s *State) normalize() {
 	if s.Onslaughts == nil {
 		s.Onslaughts = []*Onslaught{}
 	}
-	s.BossWeeks = slices.DeleteFunc(s.BossWeeks, func(w *BossWeek) bool { return w == nil })
-	if s.BossWeeks == nil {
-		s.BossWeeks = []*BossWeek{}
-	}
-	for _, w := range s.BossWeeks {
-		w.Entries = slices.DeleteFunc(w.Entries, func(entry *BossEntry) bool { return entry == nil })
-		if w.Entries == nil {
-			w.Entries = []*BossEntry{}
-		}
-		if w.Records == nil {
-			w.Records = map[string]*BossRecord{}
-		}
-		maps.DeleteFunc(w.Records, func(_ string, record *BossRecord) bool { return record == nil })
-	}
 }
 
 func (s *State) clone() *State {
 	copied := &State{
 		Guilds: make([]*Guild, 0, len(s.Guilds)), Notices: make(map[string][]Notice, len(s.Notices)),
-		Onslaughts: make([]*Onslaught, 0, len(s.Onslaughts)), BossWeeks: make([]*BossWeek, 0, len(s.BossWeeks)),
-		World: s.World.clone(),
+		Onslaughts: make([]*Onslaught, 0, len(s.Onslaughts)), World: s.World.clone(),
 	}
 	for _, g := range s.Guilds {
 		copied.Guilds = append(copied.Guilds, g.clone())
@@ -160,9 +142,6 @@ func (s *State) clone() *State {
 	}
 	for _, o := range s.Onslaughts {
 		copied.Onslaughts = append(copied.Onslaughts, o.clone())
-	}
-	for _, w := range s.BossWeeks {
-		copied.BossWeeks = append(copied.BossWeeks, w.clone())
 	}
 	return copied
 }

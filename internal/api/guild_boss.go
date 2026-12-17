@@ -62,10 +62,10 @@ func (s *Server) bossMilestones(damage int64) int {
 	return s.catalog.GuildBoss.MilestonesReached(damage)
 }
 
-func (s *Server) bossClaimables(state *guild.State, player string, current int64) []bossClaimable {
+func (s *Server) bossClaimables(boss *guild.BossWeeks, player string, current int64) []bossClaimable {
 	claimables := []bossClaimable{}
-	for _, week := range state.BossWeeksOf(player) {
-		claim := state.BossClaimable(week, player, s.bossMilestones, week < current, s.bossBar())
+	for _, week := range boss.WeeksOf(player) {
+		claim := boss.Claimable(week, player, s.bossMilestones, week < current, s.bossBar())
 		if claim.Empty() {
 			continue
 		}
@@ -96,12 +96,12 @@ func (s *Server) guildBossBoard(w http.ResponseWriter, _ *http.Request, player s
 		MemberCap:   bar.MemberCap(), Tiers: []int64{},
 		Members: []guild.BossContribution{}, Guilds: []guild.BossStanding{},
 	}
-	s.guilds.View(func(state *guild.State) {
-		reply.Me = state.BossRecord(week, player)
-		standings := state.BossStandings(week, bar)
+	s.guilds.ViewBoss(func(state *guild.State, boss *guild.BossWeeks) {
+		reply.Me = boss.Record(week, player)
+		standings := boss.Standings(week, bar)
 		reply.TotalGuilds = len(standings)
 		reply.Guilds = standings[:min(len(standings), guild.BossLeaderboardLimit)]
-		reply.Claimable = s.bossClaimables(state, player, week)
+		reply.Claimable = s.bossClaimables(boss, player, week)
 		g := state.GuildOf(player)
 		if g == nil {
 			return
@@ -114,10 +114,10 @@ func (s *Server) guildBossBoard(w http.ResponseWriter, _ *http.Request, player s
 		if mine := slices.IndexFunc(standings, func(g guild.BossStanding) bool { return g.GuildID == guildID }); mine >= 0 {
 			reply.Guild = &standings[mine]
 		}
-		reply.Active = state.BossActive(week, guildID, now, bar)
+		reply.Active = boss.Active(state, week, guildID, now, bar)
 		reply.Health = bar.Health(reply.Active)
 		reply.Tiers = bar.Thresholds(reply.Active)
-		reply.Members = state.BossMembers(week, guildID)
+		reply.Members = boss.Members(state, week, guildID)
 	})
 	writeJSON(w, http.StatusOK, reply)
 }
@@ -147,20 +147,20 @@ func (s *Server) claimGuildBoss(w http.ResponseWriter, r *http.Request, player s
 		}
 		return func(record *profile.Record) (any, error) {
 			var result economy.BattleResult
-			err := s.guilds.Update(func(state *guild.State) error {
-				current := s.catalog.GuildBoss.Week(s.now().Unix())
-				claim, found := state.ClaimBoss(request.Week, player, s.bossMilestones, request.Week < current, s.bossBar())
-				if !found {
-					return &economy.Refusal{Code: economy.AlreadyClaimed, Message: "no unclaimed guild boss rewards"}
-				}
-				next, granted, err := economy.ClaimGuildAward(s.catalog, record.Profile, &record.Server,
-					s.bossReward(claim), 0, s.now(), s.luck)
-				if err != nil {
-					return err
-				}
-				record.Profile, result = next, granted
-				return nil
-			})
+			current := s.catalog.GuildBoss.Week(s.now().Unix())
+			claimed, err := s.guilds.ClaimBoss(request.Week, player, s.bossMilestones, request.Week < current,
+				s.bossBar(), func(claim guild.BossClaim) error {
+					next, granted, err := economy.ClaimGuildAward(s.catalog, record.Profile, &record.Server,
+						s.bossReward(claim), 0, s.now(), s.luck)
+					if err != nil {
+						return err
+					}
+					record.Profile, result = next, granted
+					return nil
+				})
+			if err == nil && !claimed {
+				err = &economy.Refusal{Code: economy.AlreadyClaimed, Message: "no unclaimed guild boss rewards"}
+			}
 			return result, err
 		}, nil
 	})
@@ -190,10 +190,7 @@ func (s *Server) creditGuildBoss(record *profile.Record, playerID string, result
 		Week: result.Boss.Week, WeekStart: s.catalog.GuildBoss.WeekStart(result.Boss.Week),
 		Damage: result.Boss.Damage, Now: s.now().Unix(),
 	}
-	return s.guilds.Update(func(state *guild.State) error {
-		state.CreditBoss(p, hit, s.bossBar())
-		return nil
-	})
+	return s.guilds.CreditBoss(p, hit, s.bossBar())
 }
 
 type adminGuildBossReply struct {
@@ -209,9 +206,9 @@ func (s *Server) adminGuildBoss(w http.ResponseWriter, _ *http.Request) {
 	now := s.now().Unix()
 	week := rules.Week(now)
 	reply := adminGuildBossReply{ServerTime: now, Week: week, Boss: rules.BossFor(week).Unit.ID}
-	s.guilds.View(func(state *guild.State) {
-		reply.Guilds = state.BossStandings(week, s.bossBar())
-		reply.Players = state.BossPlayers(week)
+	s.guilds.ViewBoss(func(_ *guild.State, boss *guild.BossWeeks) {
+		reply.Guilds = boss.Standings(week, s.bossBar())
+		reply.Players = boss.Players(week)
 	})
 	writeJSON(w, http.StatusOK, reply)
 }
