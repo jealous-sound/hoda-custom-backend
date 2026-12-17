@@ -124,9 +124,18 @@ func (h *harness) fightBoss(player, token string, revision int64, id string, see
 	return bossFight{revision: finished.Revision, outcome: outcome, hit: finished.Granted.Boss}
 }
 
+func (h *harness) guildFromLastWeek(t *testing.T) (leader, ally, guildID string) {
+	t.Helper()
+	rules := &h.catalog().GuildBoss
+	*h.now = time.Unix(rules.WeekStart(rules.Week(fixedNow.Unix()))-3600, 0)
+	leader, ally, guildID = h.guildWithAlly(t)
+	*h.now = fixedNow
+	return leader, ally, guildID
+}
+
 func TestGuildBossAttacksDrainTheGuildsHealthByTheReplayedDamage(t *testing.T) {
 	h := newHarness(t)
-	leader, ally, _ := h.guildWithAlly(t)
+	leader, ally, _ := h.guildFromLastWeek(t)
 	rules := &h.catalog().GuildBoss
 	before := h.bossBoard("local", leader)
 	if !before.InGuild || before.AttacksLeft != rules.AttacksPerDay || before.Guild != nil ||
@@ -175,7 +184,7 @@ func TestGuildBossNeedsAGuild(t *testing.T) {
 
 func TestGuildBossMilestonesPayNowAndTierChestsAfterTheWeek(t *testing.T) {
 	h := newHarness(t)
-	leader, ally, _ := h.guildWithAlly(t)
+	leader, ally, _ := h.guildFromLastWeek(t)
 	rules := &h.catalog().GuildBoss
 	revision, allyRevision := int64(2), int64(1)
 	for attack := range rules.AttacksPerDay {
@@ -234,4 +243,44 @@ func clearedBy(thresholds []int64, damage int64) int {
 		}
 	}
 	return cleared
+}
+
+func TestGuildBossDamageFromAMemberWhoJoinedThisWeekStaysPersonal(t *testing.T) {
+	h := newHarness(t)
+	_, _, guildID := h.guildFromLastWeek(t)
+	latecomer := h.guildPlayer("late", "Sebastian", 9, 10)
+	response, body := h.do("POST", "/v1/players/late/guilds/"+guildID+"/join", latecomer, "", `{}`)
+	expectStatus(t, response, body, http.StatusOK)
+	fight := h.fightBoss("late", latecomer, 1, "late-boss", 41)
+	board := h.bossBoard("late", latecomer)
+	if board.Me.Damage != fight.hit.Damage || board.Me.GuildDamage != 0 || board.Guild != nil {
+		t.Fatalf("latecomer board = %+v, want %d personal damage and no guild credit", board, fight.hit.Damage)
+	}
+	*h.now = time.Unix(board.WeekEnd, 0)
+	for _, claimable := range h.bossBoard("late", latecomer).Claimable {
+		if claimable.Tiers != 0 {
+			t.Fatalf("latecomer claimable = %+v", claimable)
+		}
+	}
+}
+
+func TestGuildBossFightsLeaveTheBattleDamageMissionAlone(t *testing.T) {
+	h := newHarness(t)
+	leader, _, _ := h.guildFromLastWeek(t)
+	h.fightBoss("local", leader, 2, "boss-mission", 51)
+	record, err := h.profiles.Get("local")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stored struct {
+		Missions struct {
+			Counters map[string]float64 `json:"counters"`
+		} `json:"missions"`
+	}
+	if err := json.Unmarshal(record.Profile, &stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored.Missions.Counters["battle_damage"] != 0 || stored.Missions.Counters["battle_days"] != 1 {
+		t.Fatalf("counters = %v", stored.Missions.Counters)
+	}
 }

@@ -130,16 +130,19 @@ func (s *State) normalize() {
 	if s.Onslaughts == nil {
 		s.Onslaughts = []*Onslaught{}
 	}
+	s.BossWeeks = slices.DeleteFunc(s.BossWeeks, func(w *BossWeek) bool { return w == nil })
 	if s.BossWeeks == nil {
 		s.BossWeeks = []*BossWeek{}
 	}
 	for _, w := range s.BossWeeks {
+		w.Entries = slices.DeleteFunc(w.Entries, func(entry *BossEntry) bool { return entry == nil })
 		if w.Entries == nil {
 			w.Entries = []*BossEntry{}
 		}
 		if w.Records == nil {
 			w.Records = map[string]*BossRecord{}
 		}
+		maps.DeleteFunc(w.Records, func(_ string, record *BossRecord) bool { return record == nil })
 	}
 }
 

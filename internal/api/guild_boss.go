@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
@@ -64,7 +65,7 @@ func (s *Server) bossMilestones(damage int64) int {
 func (s *Server) bossClaimables(state *guild.State, player string, current int64) []bossClaimable {
 	claimables := []bossClaimable{}
 	for _, week := range state.BossWeeksOf(player) {
-		claim := state.BossClaimable(week, player, s.bossMilestones, week < current)
+		claim := state.BossClaimable(week, player, s.bossMilestones, week < current, s.bossBar())
 		if claim.Empty() {
 			continue
 		}
@@ -110,8 +111,8 @@ func (s *Server) guildBossBoard(w http.ResponseWriter, _ *http.Request, player s
 		if reply.Me.Guild != "" {
 			guildID = reply.Me.Guild
 		}
-		if mine, found := state.BossGuild(week, guildID, bar); found {
-			reply.Guild = &mine
+		if mine := slices.IndexFunc(standings, func(g guild.BossStanding) bool { return g.GuildID == guildID }); mine >= 0 {
+			reply.Guild = &standings[mine]
 		}
 		reply.Active = state.BossActive(week, guildID, now, bar)
 		reply.Health = bar.Health(reply.Active)
@@ -148,7 +149,7 @@ func (s *Server) claimGuildBoss(w http.ResponseWriter, r *http.Request, player s
 			var result economy.BattleResult
 			err := s.guilds.Update(func(state *guild.State) error {
 				current := s.catalog.GuildBoss.Week(s.now().Unix())
-				claim, found := state.ClaimBoss(request.Week, player, s.bossMilestones, request.Week < current)
+				claim, found := state.ClaimBoss(request.Week, player, s.bossMilestones, request.Week < current, s.bossBar())
 				if !found {
 					return &economy.Refusal{Code: economy.AlreadyClaimed, Message: "no unclaimed guild boss rewards"}
 				}
@@ -185,7 +186,10 @@ func (s *Server) creditGuildBoss(record *profile.Record, playerID string, result
 	if err != nil {
 		return nil
 	}
-	hit := guild.BossHit{Week: result.Boss.Week, Damage: result.Boss.Damage, Now: s.now().Unix()}
+	hit := guild.BossHit{
+		Week: result.Boss.Week, WeekStart: s.catalog.GuildBoss.WeekStart(result.Boss.Week),
+		Damage: result.Boss.Damage, Now: s.now().Unix(),
+	}
 	return s.guilds.Update(func(state *guild.State) error {
 		state.CreditBoss(p, hit, s.bossBar())
 		return nil

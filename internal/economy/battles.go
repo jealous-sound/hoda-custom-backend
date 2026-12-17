@@ -232,7 +232,7 @@ func (p *player) settlePending() (BattleResult, error) {
 	if err != nil {
 		return BattleResult{}, err
 	}
-	p.recordBattleFacts(outcome)
+	p.recordBattleFacts(outcome, pending.Mode != BattleGuildBoss)
 	questWon := outcome.Won && pending.Mode != BattleGuildBoss
 	if err := p.recordQuestBattle(pending.Mode, questWon, outcome.Crits, outcome.FactionHit); err != nil {
 		return BattleResult{}, err
