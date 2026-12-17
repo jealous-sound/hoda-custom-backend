@@ -274,7 +274,6 @@ func (st *tierStats) healthAt(level int) int {
 
 type character struct {
 	id             string
-	basedOn        string
 	rarity         rarity
 	originalRarity rarity
 	stars          int
@@ -291,16 +290,8 @@ type character struct {
 	stats          [tierCount]tierStats
 }
 
-func (c *character) dataID() string {
-	if c.basedOn != "" {
-		return c.basedOn
-	}
-	return c.id
-}
-
 type rawCharacter struct {
 	ID          string   `json:"id"`
-	BasedOn     string   `json:"based_on"`
 	Rarity      string   `json:"rarity"`
 	Original    string   `json:"original_rarity"`
 	Stars       int      `json:"stars"`
@@ -328,7 +319,7 @@ type rawCharacter struct {
 
 func (raw rawCharacter) parse() *character {
 	c := &character{
-		id: raw.ID, basedOn: raw.BasedOn, rarity: parseRarity(raw.Rarity), stars: raw.Stars, giant: raw.Giant,
+		id: raw.ID, rarity: parseRarity(raw.Rarity), stars: raw.Stars, giant: raw.Giant,
 		speed: parseSpeed(raw.Speed), faction: parseFaction(raw.Faction), gearSlots: raw.GearSlots,
 		prestige: raw.Prestige, maxTier: ParseTier(raw.MaxTier),
 	}

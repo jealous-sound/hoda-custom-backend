@@ -1,6 +1,7 @@
 {
   "version": 1,
   "source": "client-additional-data/characters.json",
+  "custom_source": "data/custom_heroes.json",
   "reference_source": ".claude/skills/hoda-reference/data/characters.json",
   "conventions": {
     "percent_unit": "whole percentage points",
@@ -13,16 +14,16 @@
     "target_weight_note": "Multipliers are reconstructed because exact retired-server weights are unavailable."
   },
   "coverage": {
-    "catalog_characters": 676,
-    "manifest_characters": 587,
-    "supported_battle_start_stat_clauses": 705,
+    "catalog_characters": 685,
+    "manifest_characters": 596,
+    "supported_battle_start_stat_clauses": 714,
     "unresolved_battle_start_stat_clauses": 0,
     "supported_power_vs_target_clauses": 3,
     "unresolved_power_vs_target_clauses": 0,
     "supported_enemy_battle_start_stat_clauses": 78,
     "unresolved_enemy_battle_start_stat_clauses": 0,
-    "target_weight_descriptions": 173,
-    "target_weight_effects": 173
+    "target_weight_descriptions": 176,
+    "target_weight_effects": 176
   },
   "characters": [
     {
@@ -3663,6 +3664,56 @@
       "unresolved": []
     },
     {
+      "id": "UNIT_BLIGHTMOTHER",
+      "source": {
+        "equipped_rune_key": "aura_plus50hp_cows_stacking_drainimmune_sunhorn_cinderhoof_fadeborn_defender50_25dmgres_cows",
+        "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Power drain immunity for Sunhorn Heifer, Cinderhoof and Fadeborn Heifer. 50% Defender. +25% damage resist for Cows.</color>",
+        "target_weight_key": "AURA_TAUNT",
+        "target_weight_text": "<color=orange>More likely to be hit.</color>"
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 50,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Cow"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+50% Health and Power for Cows (stacking)",
+          "id": "unit_blightmother_01"
+        },
+        {
+          "kind": "incoming_target_weight",
+          "trigger": "target_selection",
+          "strength": "more_likely",
+          "value_multiplier": 2.0,
+          "recipient": {
+            "scope": "self"
+          },
+          "confidence": "reconstructed",
+          "source_text": "More likely to be hit.",
+          "id": "unit_blightmother_02"
+        }
+      ],
+      "unresolved": []
+    },
+    {
       "id": "UNIT_BLUENUGLYSWEATER",
       "source": {
         "equipped_rune_key": "aura_damage_resist_10pct_to_beasts_and_spirits_and_plus25health_to_giants",
@@ -3733,6 +3784,44 @@
           "confidence": "explicit",
           "source_text": "+50% Health and Power to Dwarves",
           "id": "unit_branka_01"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_BRECILIANLONGHORN",
+      "source": {
+        "equipped_rune_key": "aura_plus25hp_cows_stacking_plus15bnsdmg_cows",
+        "equipped_rune_text": "<color=green>+25% Health and Power for Cows (stacking). +15% bonus damage for Cows.</color>",
+        "target_weight_key": "",
+        "target_weight_text": ""
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 25,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Cow"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+25% Health and Power for Cows (stacking)",
+          "id": "unit_brecilianlonghorn_01"
         }
       ],
       "unresolved": []
@@ -4895,6 +4984,44 @@
           "confidence": "reconstructed",
           "source_text": "Much less likely to be hit.",
           "id": "unit_cillian_01"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_CINDERHOOF",
+      "source": {
+        "equipped_rune_key": "aura_plus50hp_cows_stacking_slowimmune_sunhorn_fadeborn_blightmother_25bnsdmg_cows_gain20power_onhit",
+        "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Slow immunity for Sunhorn Heifer, Fadeborn Heifer and Blightmother. +25% bonus damage for Cows. Gains 20% Power when hit.</color>",
+        "target_weight_key": "",
+        "target_weight_text": ""
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 50,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Cow"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+50% Health and Power for Cows (stacking)",
+          "id": "unit_cinderhoof_01"
         }
       ],
       "unresolved": []
@@ -8735,6 +8862,44 @@
       "unresolved": []
     },
     {
+      "id": "UNIT_FADEBORNHEIFER",
+      "source": {
+        "equipped_rune_key": "aura_plus50hp_cows_stacking_curseimmune_sunhorn_cinderhoof_blightmother_75stuncurseres_allies_drain5_onhit",
+        "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Curse immunity for Sunhorn Heifer, Cinderhoof and Blightmother. +75% stun and curse resist for allies. When hit, drains 5% power from all enemies.</color>",
+        "target_weight_key": "",
+        "target_weight_text": ""
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 50,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Cow"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+50% Health and Power for Cows (stacking)",
+          "id": "unit_fadebornheifer_01"
+        }
+      ],
+      "unresolved": []
+    },
+    {
       "id": "UNIT_FAIRBANKS",
       "source": {
         "equipped_rune_key": "aura_plus15_hp_and_30stunslowresist_to_orlesian_whitefaction_stacking_and_allies_plus35_power_damres_vs_outlaws_and_ally_hatred_outlaws",
@@ -12433,6 +12598,56 @@
           "confidence": "explicit",
           "source_text": "+20% health and power for allies, Mages and Black Faction (stacking)",
           "id": "unit_harvesterorsino_03"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_HERDLORD",
+      "source": {
+        "equipped_rune_key": "aura_plus50hp_cows_stacking_defender50_50effres_cows",
+        "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). 50% Defender. +50% all effect resist for Cows.</color>",
+        "target_weight_key": "AURA_MASSIVE_TAUNT",
+        "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 50,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Cow"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+50% Health and Power for Cows (stacking)",
+          "id": "unit_herdlord_01"
+        },
+        {
+          "kind": "incoming_target_weight",
+          "trigger": "target_selection",
+          "strength": "much_more_likely",
+          "value_multiplier": 4.0,
+          "recipient": {
+            "scope": "self"
+          },
+          "confidence": "reconstructed",
+          "source_text": "Much more likely to be attacked.",
+          "id": "unit_herdlord_02"
         }
       ],
       "unresolved": []
@@ -16267,6 +16482,44 @@
       "unresolved": []
     },
     {
+      "id": "UNIT_LYRIUMCOW",
+      "source": {
+        "equipped_rune_key": "aura_plus35hp_cows_stacking_50pdres_allies_gain10power_onhit",
+        "equipped_rune_text": "<color=green>+35% Health and Power for Cows (stacking). +50% power drain resist for allies. Gains 10% Power when hit.</color>",
+        "target_weight_key": "",
+        "target_weight_text": ""
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 35,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Cow"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+35% Health and Power for Cows (stacking)",
+          "id": "unit_lyriumcow_01"
+        }
+      ],
+      "unresolved": []
+    },
+    {
       "id": "UNIT_LYRIUMFENRIS",
       "source": {
         "equipped_rune_key": "aura_plus60hstunres30dmgres_elffreemarch_gain25p10curresall_onhit_gain5ppdres_allyattack_minus15pcurres_doubletev",
@@ -19114,6 +19367,56 @@
           "confidence": "explicit",
           "source_text": "-10% power and -25% stun, slow, drain, and curse resist to enemies",
           "id": "unit_parvollenbanner_02"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_PASTURECOW",
+      "source": {
+        "equipped_rune_key": "aura_plus15hp_cows_stacking_defender25",
+        "equipped_rune_text": "<color=green>+15% Health and Power for Cows (stacking). 25% Defender.</color>",
+        "target_weight_key": "AURA_TAUNT",
+        "target_weight_text": "<color=orange>More likely to be hit.</color>"
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 15,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Cow"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+15% Health and Power for Cows (stacking)",
+          "id": "unit_pasturecow_01"
+        },
+        {
+          "kind": "incoming_target_weight",
+          "trigger": "target_selection",
+          "strength": "more_likely",
+          "value_multiplier": 2.0,
+          "recipient": {
+            "scope": "self"
+          },
+          "confidence": "reconstructed",
+          "source_text": "More likely to be hit.",
+          "id": "unit_pasturecow_02"
         }
       ],
       "unresolved": []
@@ -25648,6 +25951,44 @@
       "unresolved": []
     },
     {
+      "id": "UNIT_SUNHORNHEIFER",
+      "source": {
+        "equipped_rune_key": "aura_plus50hp_cows_stacking_stunimmune_cinderhoof_fadeborn_blightmother_stunimmune_allies_heal50_enemydeath",
+        "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Stun immunity for Cinderhoof, Fadeborn Heifer and Blightmother. Immune to stun. Allies heal 50% when an enemy dies.</color>",
+        "target_weight_key": "",
+        "target_weight_text": ""
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 50,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Cow"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+50% Health and Power for Cows (stacking)",
+          "id": "unit_sunhornheifer_01"
+        }
+      ],
+      "unresolved": []
+    },
+    {
       "id": "UNIT_SUNSHINE",
       "source": {
         "equipped_rune_key": "aura_plus25hpallfreemarchstack_15dmgcurreshawkefamily_75stunslowresself_feartemplar",
@@ -28501,6 +28842,56 @@
           "confidence": "explicit",
           "source_text": "-20% Power to enemies who power drain",
           "id": "unit_varterral_02"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_VEILWARDEN",
+      "source": {
+        "equipped_rune_key": "aura_plus25healthpowercurseresist_to_spiritsdemonsinquisitionbluefaction_and_healthpower50_on_ally_death",
+        "equipped_rune_text": "<color=green>+25% Health, Power and curse resist for Spirits, Demons, Inquisition and blue faction (stacking). Gains 50% Health and Power when allies die.</color>",
+        "target_weight_key": "",
+        "target_weight_text": ""
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 25,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "each",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Spirit"
+                },
+                {
+                  "kind": "group",
+                  "value": "Demon"
+                },
+                {
+                  "kind": "group",
+                  "value": "Inquisition"
+                },
+                {
+                  "kind": "faction",
+                  "value": "Blue"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+25% Health, Power and curse resist for Spirits, Demons, Inquisition and blue faction (stacking)",
+          "id": "unit_veilwarden_01"
         }
       ],
       "unresolved": []

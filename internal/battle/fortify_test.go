@@ -15,7 +15,7 @@ func bonusFor(t *testing.T, parent Unit, child FortifyChild) fortifyBonus {
 	t.Helper()
 	d := loadTestData(t)
 	h := buildPlayerHero(t, d, parent)
-	bonus, err := d.fortifyBonus(h, d.consume[h.def.dataID()].archetype, child)
+	bonus, err := d.fortifyBonus(h, d.consume[h.def.id].archetype, child)
 	if err != nil {
 		t.Fatal(err)
 	}
