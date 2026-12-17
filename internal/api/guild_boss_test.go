@@ -37,9 +37,12 @@ type guildBossBoard struct {
 		Damage int64  `json:"damage"`
 	} `json:"members"`
 	Claimable []struct {
-		Week       int64 `json:"week"`
-		Milestones int   `json:"milestones"`
-		Tiers      int   `json:"tiers"`
+		Week           int64 `json:"week"`
+		Boss           int   `json:"boss"`
+		MilestonesFrom int   `json:"milestones_from"`
+		Milestones     int   `json:"milestones"`
+		TiersFrom      int   `json:"tiers_from"`
+		Tiers          int   `json:"tiers"`
 	} `json:"claimable"`
 }
 
@@ -186,6 +189,9 @@ func TestGuildBossMilestonesPayNowAndTierChestsAfterTheWeek(t *testing.T) {
 	if len(board.Claimable) != 1 || board.Claimable[0].Milestones == 0 || board.Claimable[0].Tiers != 0 {
 		t.Fatalf("claimable during the week = %+v (%d damage)", board.Claimable, board.Me.Damage)
 	}
+	if board.Claimable[0].Boss != board.Boss || board.Claimable[0].MilestonesFrom != 0 {
+		t.Fatalf("claimable during the week = %+v, want boss %d from the first milestone", board.Claimable, board.Boss)
+	}
 	milestones := board.Claimable[0].Milestones
 	var wantGems int64
 	for _, milestone := range rules.Milestones[:milestones] {
@@ -214,6 +220,9 @@ func TestGuildBossMilestonesPayNowAndTierChestsAfterTheWeek(t *testing.T) {
 	}
 	if len(after.Claimable) != 1 || after.Claimable[0].Tiers != board.Guild.Cleared {
 		t.Fatalf("claimable after the week = %+v, want %d tiers", after.Claimable, board.Guild.Cleared)
+	}
+	if left := after.Claimable[0]; left.Boss != board.Boss || left.TiersFrom != 0 || left.Milestones != 0 {
+		t.Fatalf("claimable after the week = %+v, want only boss %d's chests", left, board.Boss)
 	}
 }
 

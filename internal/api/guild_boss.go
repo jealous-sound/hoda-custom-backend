@@ -17,9 +17,12 @@ const (
 )
 
 type bossClaimable struct {
-	Week       int64 `json:"week"`
-	Milestones int   `json:"milestones"`
-	Tiers      int   `json:"tiers"`
+	Week           int64 `json:"week"`
+	Boss           int   `json:"boss"`
+	MilestonesFrom int   `json:"milestones_from"`
+	Milestones     int   `json:"milestones"`
+	TiersFrom      int   `json:"tiers_from"`
+	Tiers          int   `json:"tiers"`
 }
 
 type guildBossReply struct {
@@ -66,7 +69,9 @@ func (s *Server) bossClaimables(state *guild.State, player string, current int64
 			continue
 		}
 		claimables = append(claimables, bossClaimable{
-			Week: week, Milestones: claim.MilestonesTo - claim.MilestonesFrom, Tiers: claim.TiersTo - claim.TiersFrom,
+			Week: week, Boss: s.catalog.GuildBoss.BossIndex(week),
+			MilestonesFrom: claim.MilestonesFrom, Milestones: claim.MilestonesTo - claim.MilestonesFrom,
+			TiersFrom: claim.TiersFrom, Tiers: claim.TiersTo - claim.TiersFrom,
 		})
 	}
 	return claimables
