@@ -110,11 +110,14 @@ type State struct {
 	Guilds     []*Guild            `json:"guilds"`
 	Notices    map[string][]Notice `json:"notices"`
 	Onslaughts []*Onslaught        `json:"onslaughts"`
+	BossWeeks  []*BossWeek         `json:"boss_weeks"`
 	World      WorldChat           `json:"world"`
 }
 
 func newState() *State {
-	return &State{Guilds: []*Guild{}, Notices: map[string][]Notice{}, Onslaughts: []*Onslaught{}}
+	return &State{
+		Guilds: []*Guild{}, Notices: map[string][]Notice{}, Onslaughts: []*Onslaught{}, BossWeeks: []*BossWeek{},
+	}
 }
 
 func (s *State) normalize() {
@@ -127,12 +130,24 @@ func (s *State) normalize() {
 	if s.Onslaughts == nil {
 		s.Onslaughts = []*Onslaught{}
 	}
+	if s.BossWeeks == nil {
+		s.BossWeeks = []*BossWeek{}
+	}
+	for _, w := range s.BossWeeks {
+		if w.Entries == nil {
+			w.Entries = []*BossEntry{}
+		}
+		if w.Records == nil {
+			w.Records = map[string]*BossRecord{}
+		}
+	}
 }
 
 func (s *State) clone() *State {
 	copied := &State{
 		Guilds: make([]*Guild, 0, len(s.Guilds)), Notices: make(map[string][]Notice, len(s.Notices)),
-		Onslaughts: make([]*Onslaught, 0, len(s.Onslaughts)), World: s.World.clone(),
+		Onslaughts: make([]*Onslaught, 0, len(s.Onslaughts)), BossWeeks: make([]*BossWeek, 0, len(s.BossWeeks)),
+		World: s.World.clone(),
 	}
 	for _, g := range s.Guilds {
 		copied.Guilds = append(copied.Guilds, g.clone())
@@ -142,6 +157,9 @@ func (s *State) clone() *State {
 	}
 	for _, o := range s.Onslaughts {
 		copied.Onslaughts = append(copied.Onslaughts, o.clone())
+	}
+	for _, w := range s.BossWeeks {
+		copied.BossWeeks = append(copied.BossWeeks, w.clone())
 	}
 	return copied
 }
@@ -284,6 +302,16 @@ func (g *Guild) postEvent(now int64, event string, params ...EventParam) {
 		Time:   now,
 		Title:  "GUILD_CHAT_EVENT_" + event + "_TITLE",
 		Text:   "GUILD_CHAT_EVENT_" + event + "_MESSAGE",
+		Rank:   RankNotMember,
+		Params: params,
+	})
+}
+
+func (g *Guild) postProjectEvent(now int64, event string, params ...EventParam) {
+	g.post(Message{
+		Time:   now,
+		Title:  "HODA_GUILD_CHAT_EVENT_" + event + "_TITLE",
+		Text:   "HODA_GUILD_CHAT_EVENT_" + event + "_MESSAGE",
 		Rank:   RankNotMember,
 		Params: params,
 	})

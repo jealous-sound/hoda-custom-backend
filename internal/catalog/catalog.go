@@ -198,6 +198,7 @@ type Catalog struct {
 	Renown           RenownRules
 	Vault            VaultRules
 	ChallengeDrops   ChallengeDrops
+	GuildBoss        GuildBossRules
 	Battle           *battle.Data
 
 	packIndex    map[string]int
@@ -624,6 +625,9 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 		return nil, err
 	}
 	c.Battle = battleData
+	if err := c.loadGuildBoss(read); err != nil {
+		return nil, err
+	}
 	return c, nil
 }
 

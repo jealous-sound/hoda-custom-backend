@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "week": {
+    "period_seconds": 604800,
+    "epoch_offset_seconds": 172800
+  },
+  "attacks_per_day": 3,
+  "active_days": 7,
+  "member_share": 20000000,
+  "member_cap_pct": 150,
+  "bosses": [
+    {
+      "unit": "UNIT_GREATERRAGEDEMON",
+      "tier": "IV",
+      "level": 90,
+      "health_pct": 14915732,
+      "power_pct": 500,
+      "favoured": {
+        "text_key": "HODA_GUILD_BOSS_FAVOURED_WARDENS_TEMPLARS",
+        "effects": [
+          {
+            "groups": [
+              "Warden"
+            ],
+            "factions": [],
+            "units": [],
+            "health_pct": 0,
+            "power_pct": 50
+          },
+          {
+            "groups": [
+              "Templar"
+            ],
+            "factions": [],
+            "units": [],
+            "health_pct": 0,
+            "power_pct": 50
+          }
+        ]
+      }
+    },
+    {
+      "unit": "UNIT_THEMOTHER",
+      "tier": "IV",
+      "level": 95,
+      "health_pct": 7662735,
+      "power_pct": 0,
+      "favoured": {
+        "text_key": "HODA_GUILD_BOSS_FAVOURED_DWARVES_QUNARI",
+        "effects": [
+          {
+            "groups": [
+              "Dwarf"
+            ],
+            "factions": [],
+            "units": [],
+            "health_pct": 0,
+            "power_pct": 50
+          },
+          {
+            "groups": [
+              "Qunari"
+            ],
+            "factions": [],
+            "units": [],
+            "health_pct": 0,
+            "power_pct": 50
+          }
+        ]
+      }
+    },
+    {
+      "unit": "UNIT_ABYSSALHIGHDRAGON",
+      "tier": "IV",
+      "level": 95,
+      "health_pct": 6778904,
+      "power_pct": 0,
+      "favoured": {
+        "text_key": "HODA_GUILD_BOSS_FAVOURED_FERELDEN_ELVES",
+        "effects": [
+          {
+            "groups": [
+              "Ferelden"
+            ],
+            "factions": [],
+            "units": [],
+            "health_pct": 0,
+            "power_pct": 50
+          },
+          {
+            "groups": [
+              "Elves"
+            ],
+            "factions": [],
+            "units": [],
+            "health_pct": 0,
+            "power_pct": 50
+          }
+        ]
+      }
+    },
+    {
+      "unit": "UNIT_ICEGIANT",
+      "tier": "IV",
+      "level": 95,
+      "health_pct": 17464969,
+      "power_pct": 500,
+      "favoured": {
+        "text_key": "HODA_GUILD_BOSS_FAVOURED_INQUISITION_CIRCLE",
+        "effects": [
+          {
+            "groups": [
+              "Inquisition"
+            ],
+            "factions": [],
+            "units": [],
+            "health_pct": 0,
+            "power_pct": 50
+          },
+          {
+            "groups": [
+              "Circle"
+            ],
+            "factions": [],
+            "units": [],
+            "health_pct": 0,
+            "power_pct": 50
+          }
+        ]
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "damage": 100000,
+      "gold": 2000,
+      "gems": 0,
+      "prizes": []
+    },
+    {
+      "damage": 300000,
+      "gold": 0,
+      "gems": 5,
+      "prizes": []
+    },
+    {
+      "damage": 1000000,
+      "gold": 4000,
+      "gems": 0,
+      "prizes": []
+    },
+    {
+      "damage": 5000000,
+      "gold": 0,
+      "gems": 10,
+      "prizes": []
+    },
+    {
+      "damage": 15000000,
+      "gold": 0,
+      "gems": 0,
+      "prizes": [
+        {
+          "kind": "tome",
+          "id": "tome",
+          "count": 1,
+          "icon": ""
+        }
+      ]
+    },
+    {
+      "damage": 50000000,
+      "gold": 0,
+      "gems": 20,
+      "prizes": []
+    },
+    {
+      "damage": 200000000,
+      "gold": 0,
+      "gems": 15,
+      "prizes": [
+        {
+          "kind": "voucher",
+          "id": "iron",
+          "count": 1,
+          "icon": "cache:tex.Voucher_IronPack",
+          "index": 3
+        }
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "health_pct": 6,
+      "gold": 0,
+      "gems": 10,
+      "prizes": []
+    },
+    {
+      "health_pct": 14,
+      "gold": 3000,
+      "gems": 0,
+      "prizes": []
+    },
+    {
+      "health_pct": 26,
+      "gold": 0,
+      "gems": 15,
+      "prizes": []
+    },
+    {
+      "health_pct": 40,
+      "gold": 0,
+      "gems": 0,
+      "prizes": [
+        {
+          "kind": "tome",
+          "id": "tome",
+          "count": 1,
+          "icon": ""
+        }
+      ]
+    },
+    {
+      "health_pct": 58,
+      "gold": 0,
+      "gems": 25,
+      "prizes": []
+    },
+    {
+      "health_pct": 78,
+      "gold": 0,
+      "gems": 0,
+      "prizes": [
+        {
+          "kind": "voucher",
+          "id": "iron",
+          "count": 1,
+          "icon": "cache:tex.Voucher_IronPack",
+          "index": 3
+        }
+      ]
+    },
+    {
+      "health_pct": 100,
+      "gold": 0,
+      "gems": 40,
+      "prizes": [
+        {
+          "kind": "voucher",
+          "id": "iron",
+          "count": 1,
+          "icon": "cache:tex.Voucher_IronPack",
+          "index": 3
+        }
+      ]
+    }
+  ]
+}

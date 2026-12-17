@@ -23,6 +23,7 @@ const (
 	adminTrafficPath    = "/admin/traffic"
 	adminPlayersPath    = "/admin/players"
 	adminGuildsPath     = "/admin/guilds"
+	adminGuildBossPath  = "/admin/guild-boss"
 	adminWorldChatPath  = "/admin/chat/world"
 	adminReportsPath    = "/admin/reports"
 	adminLoginsPath     = "/admin/logins"
@@ -63,6 +64,7 @@ func (s *Server) adminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/reset", s.administered(s.adminResetPlayer))
 	mux.HandleFunc("GET "+adminGuildsPath, s.administered(s.adminGuilds))
 	mux.HandleFunc("GET "+adminGuildsPath+"/{guild}", s.administered(s.adminGuild))
+	mux.HandleFunc("GET "+adminGuildBossPath, s.administered(s.adminGuildBoss))
 	mux.HandleFunc("GET "+adminWorldChatPath, s.administered(s.adminWorldChat))
 	mux.HandleFunc("GET "+adminReportsPath, s.administered(s.adminReports))
 	mux.HandleFunc("PUT "+adminLoginsPath+"/{login}/password", s.administered(s.adminResetPassword))
