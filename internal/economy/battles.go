@@ -63,6 +63,7 @@ type BattleResult struct {
 	Settled     *BattleResult     `json:"settled,omitempty"`
 	TrophyDelta int               `json:"trophy_delta,omitempty"`
 	Match       *profile.PvpMatch `json:"match,omitempty"`
+	Boss        *BossHit          `json:"boss,omitempty"`
 	Strike      *Strike           `json:"-"`
 }
 
@@ -100,6 +101,8 @@ func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
 		start, err = p.startPvp(request)
 	case BattleNexus:
 		start, err = p.startNexus(request)
+	case BattleGuildBoss:
+		start, err = p.startGuildBoss()
 	default:
 		return BattleResult{}, refuse(Unavailable, "no battle mode %q", request.Mode)
 	}
@@ -164,6 +167,9 @@ func (p *player) spendForBattle(request BattleStartRequest, start *battleStart) 
 		return p.account.spendEnergy(cost)
 	case BattlePvp:
 		return p.account.spendStamina(pvpStaminaCost)
+	case BattleGuildBoss:
+		p.spendBossAttack()
+		return nil
 	}
 	return p.commitNexusStep(request, start)
 }
@@ -220,12 +226,15 @@ func (p *player) settlePending() (BattleResult, error) {
 		result, err = p.settlePvp(pending, outcome)
 	case BattleNexus:
 		result, err = p.settleNexus(pending, outcome)
+	case BattleGuildBoss:
+		result = p.settleGuildBoss(pending, outcome)
 	}
 	if err != nil {
 		return BattleResult{}, err
 	}
 	p.recordBattleFacts(outcome)
-	if err := p.recordQuestBattle(pending.Mode, outcome.Won, outcome.Crits, outcome.FactionHit); err != nil {
+	questWon := outcome.Won && pending.Mode != BattleGuildBoss
+	if err := p.recordQuestBattle(pending.Mode, questWon, outcome.Crits, outcome.FactionHit); err != nil {
 		return BattleResult{}, err
 	}
 	result.Won = outcome.Won

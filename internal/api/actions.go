@@ -192,6 +192,7 @@ func (s *Server) refill(w http.ResponseWriter, r *http.Request, player string) {
 type genericActionBody struct {
 	Action string `json:"action"`
 	Duel   string `json:"duel"`
+	Mode   string `json:"mode"`
 }
 
 func (s *Server) playerAction(w http.ResponseWriter, r *http.Request, player string) {
@@ -209,6 +210,9 @@ func (s *Server) playerAction(w http.ResponseWriter, r *http.Request, player str
 			}
 			if standingsErr != nil {
 				return nil, standingsErr
+			}
+			if err := s.checkBossFighter(player, request); err != nil {
+				return nil, err
 			}
 			next, result, err := economy.ActWith(s.catalog, record.Profile, &record.Server, request.Action, body,
 				s.now(), economy.Env{
@@ -250,11 +254,16 @@ func (s *Server) landStrike(attacker string, strike economy.Strike) {
 }
 
 func (s *Server) creditBattle(record *profile.Record, player string, result economy.BattleResult) error {
-	if err := s.creditOnslaught(record, player, result); err != nil {
-		return err
-	}
-	if result.Settled != nil {
-		return s.creditOnslaught(record, player, *result.Settled)
+	for _, credited := range []*economy.BattleResult{&result, result.Settled} {
+		if credited == nil {
+			continue
+		}
+		if err := s.creditOnslaught(record, player, *credited); err != nil {
+			return err
+		}
+		if err := s.creditGuildBoss(record, player, *credited); err != nil {
+			return err
+		}
 	}
 	return nil
 }
