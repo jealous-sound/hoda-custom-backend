@@ -9566,7 +9566,7 @@
   "name_key": "HODA_NEXUS_EVENT_SECRET_COW_LEVEL_TITLE",
   "kind": "map",
   "subtitle": "NEXUS_EVENT_TYPE_KEY_TITLE",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_Nuggalope",
   "prefab": "nexus_map3_pre",
   "node_count": 6,
   "highlight_color": [
