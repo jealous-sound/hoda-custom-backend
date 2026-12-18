@@ -256,5 +256,6 @@ func (s *Server) erasePlayer(player string) error {
 	}
 	s.sessions.CloseAll(player)
 	s.ownerNetworks.forget(player)
+	s.activity.Forget(player)
 	return nil
 }
