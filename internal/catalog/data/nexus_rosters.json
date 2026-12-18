@@ -18989,6 +18989,722 @@
      ]
     }
    ]
+  },
+  {
+   "campaign": "Medium_Nexus_Event_SecretCowLevel_Map_01",
+   "family": "Secret_Cow_Level",
+   "difficulty": "Medium",
+   "prefab": "nexus_map3_pre",
+   "theme": "The Secret Cow Level (env.bg_grasslands_01): a herd of cows, rarer and fiercer at every difficulty, led at the end by the giant Herdlord.",
+   "nodes": [
+    {
+     "step": 1,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_PASTURECOW",
+       "tier": "III",
+       "level": 25
+      },
+      {
+       "id": "UNIT_PASTURECOW",
+       "tier": "III",
+       "level": 25
+      },
+      {
+       "id": "UNIT_PASTURECOW",
+       "tier": "III",
+       "level": 25
+      },
+      {
+       "id": "UNIT_PASTURECOW",
+       "tier": "III",
+       "level": 25
+      },
+      null
+     ]
+    },
+    {
+     "step": 2,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_PASTURECOW",
+       "tier": "IV",
+       "level": 30
+      },
+      {
+       "id": "UNIT_PASTURECOW",
+       "tier": "IV",
+       "level": 30
+      },
+      {
+       "id": "UNIT_PASTURECOW",
+       "tier": "IV",
+       "level": 30
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "II",
+       "level": 35
+      },
+      null
+     ]
+    },
+    {
+     "step": 3,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_PASTURECOW",
+       "tier": "IV",
+       "level": 30
+      },
+      {
+       "id": "UNIT_PASTURECOW",
+       "tier": "IV",
+       "level": 30
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "II",
+       "level": 35
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "II",
+       "level": 35
+      },
+      null
+     ]
+    },
+    {
+     "step": 4,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_PASTURECOW",
+       "tier": "IV",
+       "level": 30
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "III",
+       "level": 40
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "III",
+       "level": 40
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "III",
+       "level": 40
+      },
+      null
+     ]
+    },
+    {
+     "step": 5,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "III",
+       "level": 40
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "III",
+       "level": 40
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "III",
+       "level": 40
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "III",
+       "level": 40
+      },
+      null
+     ]
+    },
+    {
+     "step": 6,
+     "authenticity": "custom",
+     "boss": true,
+     "roster": [
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "II",
+       "level": 55
+      },
+      {
+       "id": "UNIT_HERDLORD",
+       "tier": "I",
+       "level": 75
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "campaign": "Hard_Nexus_Event_SecretCowLevel_Map_01",
+   "family": "Secret_Cow_Level",
+   "difficulty": "Hard",
+   "prefab": "nexus_map3_pre",
+   "theme": "The Secret Cow Level (env.bg_grasslands_01): a herd of cows, rarer and fiercer at every difficulty, led at the end by the giant Herdlord.",
+   "nodes": [
+    {
+     "step": 1,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      null
+     ]
+    },
+    {
+     "step": 2,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "II",
+       "level": 55
+      },
+      null
+     ]
+    },
+    {
+     "step": 3,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "III",
+       "level": 60
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "III",
+       "level": 60
+      },
+      null
+     ]
+    },
+    {
+     "step": 4,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_BRECILIANLONGHORN",
+       "tier": "IV",
+       "level": 45
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "III",
+       "level": 60
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "III",
+       "level": 60
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "III",
+       "level": 60
+      },
+      null
+     ]
+    },
+    {
+     "step": 5,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      null
+     ]
+    },
+    {
+     "step": 6,
+     "authenticity": "custom",
+     "boss": true,
+     "roster": [
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_SUNHORNHEIFER",
+       "tier": "I",
+       "level": 80
+      },
+      {
+       "id": "UNIT_HERDLORD",
+       "tier": "II",
+       "level": 80
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "campaign": "Insane_Nexus_Event_SecretCowLevel_Map_01",
+   "family": "Secret_Cow_Level",
+   "difficulty": "Insane",
+   "prefab": "nexus_map3_pre",
+   "theme": "The Secret Cow Level (env.bg_grasslands_01): a herd of cows, rarer and fiercer at every difficulty, led at the end by the giant Herdlord.",
+   "nodes": [
+    {
+     "step": 1,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      null
+     ]
+    },
+    {
+     "step": 2,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "I",
+       "level": 80
+      },
+      null
+     ]
+    },
+    {
+     "step": 3,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "I",
+       "level": 80
+      },
+      {
+       "id": "UNIT_BLIGHTMOTHER",
+       "tier": "I",
+       "level": 80
+      },
+      null
+     ]
+    },
+    {
+     "step": 4,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_LYRIUMCOW",
+       "tier": "IV",
+       "level": 65
+      },
+      {
+       "id": "UNIT_SUNHORNHEIFER",
+       "tier": "I",
+       "level": 80
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "I",
+       "level": 80
+      },
+      {
+       "id": "UNIT_FADEBORNHEIFER",
+       "tier": "I",
+       "level": 80
+      },
+      null
+     ]
+    },
+    {
+     "step": 5,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_SUNHORNHEIFER",
+       "tier": "II",
+       "level": 85
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "II",
+       "level": 85
+      },
+      {
+       "id": "UNIT_FADEBORNHEIFER",
+       "tier": "II",
+       "level": 85
+      },
+      {
+       "id": "UNIT_BLIGHTMOTHER",
+       "tier": "II",
+       "level": 85
+      },
+      null
+     ]
+    },
+    {
+     "step": 6,
+     "authenticity": "custom",
+     "boss": true,
+     "roster": [
+      {
+       "id": "UNIT_SUNHORNHEIFER",
+       "tier": "II",
+       "level": 85
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "II",
+       "level": 85
+      },
+      {
+       "id": "UNIT_FADEBORNHEIFER",
+       "tier": "II",
+       "level": 85
+      },
+      {
+       "id": "UNIT_BLIGHTMOTHER",
+       "tier": "II",
+       "level": 85
+      },
+      {
+       "id": "UNIT_HERDLORD",
+       "tier": "I",
+       "level": 75
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "campaign": "Nightmare_Nexus_Event_SecretCowLevel_Map_01",
+   "family": "Secret_Cow_Level",
+   "difficulty": "Nightmare",
+   "prefab": "nexus_map3_pre",
+   "theme": "The Secret Cow Level (env.bg_grasslands_01): a herd of cows, rarer and fiercer at every difficulty, led at the end by the giant Herdlord.",
+   "nodes": [
+    {
+     "step": 1,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_SUNHORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_FADEBORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_BLIGHTMOTHER",
+       "tier": "IV",
+       "level": 95
+      },
+      null
+     ]
+    },
+    {
+     "step": 2,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_SUNHORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_FADEBORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_BLIGHTMOTHER",
+       "tier": "IV",
+       "level": 95
+      },
+      null
+     ]
+    },
+    {
+     "step": 3,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_SUNHORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_FADEBORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_BLIGHTMOTHER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_HERDLORD",
+       "tier": "IV",
+       "level": 95
+      }
+     ]
+    },
+    {
+     "step": 4,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_SUNHORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_FADEBORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_BLIGHTMOTHER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_HERDLORD",
+       "tier": "IV",
+       "level": 95
+      }
+     ]
+    },
+    {
+     "step": 5,
+     "authenticity": "custom",
+     "roster": [
+      {
+       "id": "UNIT_SUNHORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_FADEBORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_BLIGHTMOTHER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_HERDLORD",
+       "tier": "IV",
+       "level": 95
+      }
+     ]
+    },
+    {
+     "step": 6,
+     "authenticity": "custom",
+     "boss": true,
+     "roster": [
+      {
+       "id": "UNIT_SUNHORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_CINDERHOOF",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_FADEBORNHEIFER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_BLIGHTMOTHER",
+       "tier": "IV",
+       "level": 95
+      },
+      {
+       "id": "UNIT_HERDLORD",
+       "tier": "IV",
+       "level": 95
+      }
+     ]
+    }
+   ]
   }
  ]
 }

@@ -130,7 +130,7 @@ func (d *Data) buildHero(u Unit, heroBuild bool) (*hero, error) {
 		return nil, fmt.Errorf("unit %s cannot stand in slot %d at tier %s", u.ID, u.Slot, u.Tier)
 	}
 	h.recipe = d.recipeFor(def.ability.key, def.ability.mechanics)
-	h.passives = d.passives[def.dataID()]
+	h.passives = d.passives[def.id]
 	h.gear[heroAuraSource] = d.heroAuras[def.id]
 	if err := d.wearGear(h, u); err != nil {
 		return nil, err
@@ -143,7 +143,7 @@ func (d *Data) buildHero(u Unit, heroBuild bool) (*hero, error) {
 			h.stats[t].maxLevel += ascensionBonusLevels
 		}
 	}
-	profile, ok := d.consume[def.dataID()]
+	profile, ok := d.consume[def.id]
 	if !ok {
 		return nil, fmt.Errorf("unit %s has no consume profile", u.ID)
 	}

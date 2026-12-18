@@ -415,6 +415,53 @@ func TestTheWispDailyRewardsOnlyWispsUpToLegendary(t *testing.T) {
 	}
 }
 
+func TestTheCowLevelRewardsOnlyItsOwnCowsAndNoOtherPoolDoes(t *testing.T) {
+	c := mustDefault(t)
+	const cowPool = "cows"
+	var cowLevel *NexusEvent
+	for index := range c.Nexus {
+		if c.Nexus[index].RewardHeroPool != "" {
+			if cowLevel != nil {
+				t.Fatalf("%s and %s both reward from a hero pool", cowLevel.ID, c.Nexus[index].ID)
+			}
+			cowLevel = &c.Nexus[index]
+		}
+	}
+	if cowLevel == nil || cowLevel.ID != "SecretCowLevel" || cowLevel.RewardHeroPool != cowPool || cowLevel.RewardsWisps {
+		t.Fatalf("the hero pool event is %+v, want SecretCowLevel rewarding cows", cowLevel)
+	}
+	legendaryCows := 0
+	for _, shown := range []Rarity{RarityCommon, RarityRare, RarityEpic, RarityLegendary} {
+		pool := c.NexusEventRewardPool(cowLevel, shown)
+		if len(pool) == 0 {
+			t.Errorf("no cow is shown at rarity %d", shown)
+		}
+		for _, index := range pool {
+			hero := c.Heroes[index]
+			if hero.RewardPool != cowPool || hero.OriginalRarity != shown || !hero.Obtainable || hero.Giant {
+				t.Errorf("%s shown at %d is in the rarity %d cow pool", hero.ID, hero.OriginalRarity, shown)
+			}
+			if shown == RarityLegendary {
+				legendaryCows++
+			}
+		}
+	}
+	if legendaryCows != 4 {
+		t.Errorf("%d Legendary cows can drop, want 4", legendaryCows)
+	}
+	for _, hero := range c.Heroes {
+		if hero.RewardPool != cowPool {
+			continue
+		}
+		index := c.heroIndex[hero.ID]
+		for rarity := RarityCommon; rarity <= RarityLegendary; rarity++ {
+			if slices.Contains(c.RarityPool(rarity), index) || slices.Contains(c.NexusRewardPool(rarity, AnyFaction), index) {
+				t.Errorf("%s is in the default pool at rarity %d", hero.ID, rarity)
+			}
+		}
+	}
+}
+
 func TestKeyedEventsRewardOnlyTheHeroesTheyList(t *testing.T) {
 	c := mustDefault(t)
 	listing := map[string]bool{"BanishedPlane": true, "Giants2302": true, "GiantWisps2304": true}

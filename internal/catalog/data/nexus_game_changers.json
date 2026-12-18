@@ -321,5 +321,20 @@
         "power_pct": 150
       }
     ]
+  },
+  {
+    "event": "SecretCowLevel",
+    "text_key": "HODA_NEXUS_GAME_CHANGER_PLUS100HEALTH_PLUS100POWER_TO_COWS",
+    "effects": [
+      {
+        "groups": [
+          "Cow"
+        ],
+        "factions": [],
+        "units": [],
+        "health_pct": 100,
+        "power_pct": 100
+      }
+    ]
   }
 ]

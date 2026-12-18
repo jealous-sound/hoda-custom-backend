@@ -2,8 +2,825 @@
  "version": 1,
  "characters": [
   {
+   "id": "UNIT_BLIGHTMOTHER",
+   "based_on": "UNIT_DRUFFALO",
+   "stats_from": "UNIT_THEELDERONE",
+   "name": "Blightmother",
+   "icon": {
+    "I": "tex.c_blightmother_t1_pt",
+    "II": "tex.c_blightmother_t2_pt",
+    "III": "tex.c_blightmother_t3_pt",
+    "IV": "tex.c_blightmother_t4_pt"
+   },
+   "rarity": "Legendary",
+   "stars": 3,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Slow",
+   "faction": "Black",
+   "faction_id": 17,
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "groups_en": [
+    "Cows",
+    "Creatures"
+   ],
+   "faction_en": "Black",
+   "specialties": [
+    "ATTACKCOLUMN",
+    "DEFENDER",
+    "HEAL",
+    "PERCEPTIVE",
+    "ATTACKROW",
+    "CURSEPOWER",
+    "MULTIATTACK",
+    "LEVY",
+    "ATTACKFRIENDLY",
+    "RETALIATE",
+    "CURSEHEALTH",
+    "POWERGAIN"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": true,
+   "ability": {
+    "key": "attack_row_curse_gain50_attackcolumn_levy25_attackself_3dmg",
+    "text": "Attacks a row and curses, gains 50% power, then attacks a column with 25% levy. Attacks self for 3% damage.",
+    "target": "Row",
+    "mechanics": [
+     "ATTACK",
+     "CURSE_POWER",
+     "CURSE_HEALTH",
+     "GAIN_POWER_SELF",
+     "MULTIATTACK",
+     "LEVY",
+     "DAMAGE_SELF"
+    ]
+   },
+   "equipped_rune": "aura_plus50hp_cows_stacking_drainimmune_sunhorn_cinderhoof_fadeborn_defender50_25dmgres_cows",
+   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Power drain immunity for Sunhorn Heifer, Cinderhoof and Fadeborn Heifer. 50% Defender. +25% damage resist for Cows.</color>",
+   "target_weight": "AURA_TAUNT",
+   "target_weight_text": "<color=orange>More likely to be hit.</color>",
+   "models": {
+    "I": "unit.c_blightmother_t1_pre",
+    "II": "unit.c_blightmother_t2_pre",
+    "III": "unit.c_blightmother_t3_pre",
+    "IV": "unit.c_blightmother_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 243,
+     "max_power": 619,
+     "base_health": 2290,
+     "max_health": 5721,
+     "max_level": 80,
+     "max_fortify_power": 1725,
+     "max_fortify_health": 15962
+    },
+    "II": {
+     "base_power": 305,
+     "max_power": 774,
+     "base_health": 2868,
+     "max_health": 7148,
+     "max_level": 85,
+     "max_fortify_power": 2162,
+     "max_fortify_health": 19947
+    },
+    "III": {
+     "base_power": 350,
+     "max_power": 892,
+     "base_health": 3296,
+     "max_health": 8240,
+     "max_level": 90,
+     "max_fortify_power": 2490,
+     "max_fortify_health": 22988
+    },
+    "IV": {
+     "base_power": 427,
+     "max_power": 1005,
+     "base_health": 3800,
+     "max_health": 9462,
+     "max_level": 95,
+     "max_fortify_power": 2806,
+     "max_fortify_health": 26398
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Мать Мора",
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_BRECILIANLONGHORN",
+   "based_on": "UNIT_DRUFFALO",
+   "stats_from": "UNIT_BARTRANDTETHRAS",
+   "name": "Brecilian Longhorn",
+   "icon": {
+    "I": "tex.c_brecilianlonghorn_t1_pt",
+    "II": "tex.c_brecilianlonghorn_t2_pt",
+    "III": "tex.c_brecilianlonghorn_t3_pt",
+    "IV": "tex.c_brecilianlonghorn_t4_pt"
+   },
+   "rarity": "Rare",
+   "stars": 0,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Normal",
+   "faction": "Red",
+   "faction_id": 4,
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "groups_en": [
+    "Cows",
+    "Creatures"
+   ],
+   "faction_en": "Red",
+   "specialties": [
+    "ATTACKSINGLE",
+    "STUN"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": true,
+   "ability": {
+    "key": "ABILITY_DAMAGE_ONE_STUN50",
+    "text": "Attacks a single target with a 50% chance to stun.",
+    "target": "One",
+    "mechanics": [
+     "ATTACK",
+     "STUN"
+    ]
+   },
+   "equipped_rune": "aura_plus25hp_cows_stacking_plus15bnsdmg_cows",
+   "equipped_rune_text": "<color=green>+25% Health and Power for Cows (stacking). +15% bonus damage for Cows.</color>",
+   "target_weight": "",
+   "target_weight_text": "",
+   "models": {
+    "I": "unit.c_brecilianlonghorn_t1_pre",
+    "II": "unit.c_brecilianlonghorn_t2_pre",
+    "III": "unit.c_brecilianlonghorn_t3_pre",
+    "IV": "unit.c_brecilianlonghorn_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 236,
+     "max_power": 584,
+     "base_health": 820,
+     "max_health": 2038,
+     "max_level": 30,
+     "max_fortify_power": 1630,
+     "max_fortify_health": 5685
+    },
+    "II": {
+     "base_power": 284,
+     "max_power": 726,
+     "base_health": 985,
+     "max_health": 2447,
+     "max_level": 35,
+     "max_fortify_power": 2025,
+     "max_fortify_health": 6825
+    },
+    "III": {
+     "base_power": 332,
+     "max_power": 839,
+     "base_health": 1152,
+     "max_health": 2868,
+     "max_level": 40,
+     "max_fortify_power": 2340,
+     "max_fortify_health": 8000
+    },
+    "IV": {
+     "base_power": 375,
+     "max_power": 947,
+     "base_health": 1305,
+     "max_health": 3285,
+     "max_level": 45,
+     "max_fortify_power": 2640,
+     "max_fortify_health": 9165
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Rare",
+   "name_ru": "Бресилианский Длиннорог",
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_CINDERHOOF",
+   "based_on": "UNIT_DRUFFALO",
+   "stats_from": "UNIT_ARCANEGARRETTHAWKE",
+   "name": "Cinderhoof",
+   "icon": {
+    "I": "tex.c_cinderhoof_t1_pt",
+    "II": "tex.c_cinderhoof_t2_pt",
+    "III": "tex.c_cinderhoof_t3_pt",
+    "IV": "tex.c_cinderhoof_t4_pt"
+   },
+   "rarity": "Legendary",
+   "stars": 3,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Normal",
+   "faction": "Red",
+   "faction_id": 4,
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "groups_en": [
+    "Cows",
+    "Creatures"
+   ],
+   "faction_en": "Red",
+   "specialties": [
+    "HEAL",
+    "ATTACKSINGLE",
+    "LEVY",
+    "CURSEHEALTH",
+    "POWERGAIN"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": true,
+   "ability": {
+    "key": "attack_one_levy35_cursehealth_all_heal25gain25allies",
+    "text": "Attacks one enemy with 35% levy and curses health of all enemies. Grants allies 25% health and power.",
+    "target": "One",
+    "mechanics": [
+     "ATTACK",
+     "CURSE_HEALTH",
+     "HEAL_ALLIES",
+     "GAIN_POWER_ALLIES",
+     "LEVY"
+    ]
+   },
+   "equipped_rune": "aura_plus50hp_cows_stacking_slowimmune_sunhorn_fadeborn_blightmother_25bnsdmg_cows_gain20power_onhit",
+   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Slow immunity for Sunhorn Heifer, Fadeborn Heifer and Blightmother. +25% bonus damage for Cows. Gains 20% Power when hit.</color>",
+   "target_weight": "",
+   "target_weight_text": "",
+   "models": {
+    "I": "unit.c_cinderhoof_t1_pre",
+    "II": "unit.c_cinderhoof_t2_pre",
+    "III": "unit.c_cinderhoof_t3_pre",
+    "IV": "unit.c_cinderhoof_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 658,
+     "max_power": 1833,
+     "base_health": 1501,
+     "max_health": 4133,
+     "max_level": 80,
+     "max_fortify_power": 5112,
+     "max_fortify_health": 11529
+    },
+    "II": {
+     "base_power": 825,
+     "max_power": 2286,
+     "base_health": 1880,
+     "max_health": 5168,
+     "max_level": 85,
+     "max_fortify_power": 6377,
+     "max_fortify_health": 14421
+    },
+    "III": {
+     "base_power": 948,
+     "max_power": 2631,
+     "base_health": 2161,
+     "max_health": 5963,
+     "max_level": 90,
+     "max_fortify_power": 7343,
+     "max_fortify_health": 16635
+    },
+    "IV": {
+     "base_power": 1088,
+     "max_power": 2995,
+     "base_health": 2493,
+     "max_health": 6826,
+     "max_level": 95,
+     "max_fortify_power": 8355,
+     "max_fortify_health": 19044
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Пепельное Копыто",
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_FADEBORNHEIFER",
+   "based_on": "UNIT_DRUFFALO",
+   "stats_from": "UNIT_ASHA'BELLANAR",
+   "name": "Fadeborn Heifer",
+   "icon": {
+    "I": "tex.c_fadebornheifer_t1_pt",
+    "II": "tex.c_fadebornheifer_t2_pt",
+    "III": "tex.c_fadebornheifer_t3_pt",
+    "IV": "tex.c_fadebornheifer_t4_pt"
+   },
+   "rarity": "Legendary",
+   "stars": 3,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Normal",
+   "faction": "Blue",
+   "faction_id": 8,
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "groups_en": [
+    "Cows",
+    "Creatures"
+   ],
+   "faction_en": "Blue",
+   "specialties": [
+    "STUN",
+    "ATTACKALL",
+    "POWERDRAIN",
+    "HEAL",
+    "CURSEPOWER",
+    "RETALIATE",
+    "POWERGAIN",
+    "CURSEHEALTH"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": true,
+   "ability": {
+    "key": "attack_all_drain50_stun35curse35_heal40gain40all",
+    "text": "Attacks all enemies, drains 50% power, with 35% chance each to stun and/or curse power and health. Grants allies 40% health and power.",
+    "target": "All",
+    "mechanics": [
+     "ATTACK",
+     "POWER_DRAIN",
+     "STUN",
+     "CURSE_POWER",
+     "CURSE_HEALTH",
+     "HEAL_ALLIES",
+     "GAIN_POWER_ALLIES"
+    ]
+   },
+   "equipped_rune": "aura_plus50hp_cows_stacking_curseimmune_sunhorn_cinderhoof_blightmother_75stuncurseres_allies_drain5_onhit",
+   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Curse immunity for Sunhorn Heifer, Cinderhoof and Blightmother. +75% stun and curse resist for allies. When hit, drains 5% power from all enemies.</color>",
+   "target_weight": "",
+   "target_weight_text": "",
+   "models": {
+    "I": "unit.c_fadebornheifer_t1_pre",
+    "II": "unit.c_fadebornheifer_t2_pre",
+    "III": "unit.c_fadebornheifer_t3_pre",
+    "IV": "unit.c_fadebornheifer_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 209,
+     "max_power": 585,
+     "base_health": 1539,
+     "max_health": 4218,
+     "max_level": 80,
+     "max_fortify_power": 1633,
+     "max_fortify_health": 11770
+    },
+    "II": {
+     "base_power": 261,
+     "max_power": 731,
+     "base_health": 1927,
+     "max_health": 5320,
+     "max_level": 85,
+     "max_fortify_power": 2041,
+     "max_fortify_health": 14841
+    },
+    "III": {
+     "base_power": 301,
+     "max_power": 844,
+     "base_health": 2215,
+     "max_health": 6072,
+     "max_level": 90,
+     "max_fortify_power": 2358,
+     "max_fortify_health": 16940
+    },
+    "IV": {
+     "base_power": 374,
+     "max_power": 951,
+     "base_health": 2548,
+     "max_health": 6998,
+     "max_level": 95,
+     "max_fortify_power": 2651,
+     "max_fortify_health": 19521
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Рождённая Тенью",
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_HERDLORD",
+   "based_on": "UNIT_DRUFFALO",
+   "stats_from": "UNIT_ARCHDEMONURTHEMIEL",
+   "name": "The Herdlord",
+   "icon": {
+    "I": "tex.c_herdlord_t1_pt",
+    "II": "tex.c_herdlord_t2_pt",
+    "III": "tex.c_herdlord_t3_pt",
+    "IV": "tex.c_herdlord_t4_pt"
+   },
+   "rarity": "Legendary",
+   "stars": 3,
+   "role": "Attack",
+   "giant": true,
+   "speed": "Slow",
+   "faction": "Large",
+   "faction_id": 0,
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "groups_en": [
+    "Cows",
+    "Creatures"
+   ],
+   "faction_en": "Giant",
+   "specialties": [
+    "ATTACKALL",
+    "TAUNT",
+    "DEFENDER"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": false,
+   "ability": {
+    "key": "damage_all_heal_all_twice",
+    "text": "Attacks all enemies and heals a medium amount.",
+    "target": "All",
+    "mechanics": [
+     "ATTACK",
+     "HEAL_SELF"
+    ]
+   },
+   "equipped_rune": "aura_plus50hp_cows_stacking_defender50_50effres_cows",
+   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). 50% Defender. +50% all effect resist for Cows.</color>",
+   "target_weight": "AURA_MASSIVE_TAUNT",
+   "target_weight_text": "<color=orange>Much more likely to be attacked.</color>",
+   "models": {
+    "I": "unit.c_herdlord_t1_pre",
+    "II": "unit.c_herdlord_t2_pre",
+    "III": "unit.c_herdlord_t3_pre",
+    "IV": "unit.c_herdlord_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 275,
+     "max_power": 681,
+     "base_health": 2944,
+     "max_health": 7357,
+     "max_level": 80,
+     "max_fortify_power": 1900,
+     "max_fortify_health": 20525
+    },
+    "II": {
+     "base_power": 321,
+     "max_power": 804,
+     "base_health": 3449,
+     "max_health": 8632,
+     "max_level": 85,
+     "max_fortify_power": 2245,
+     "max_fortify_health": 24085
+    },
+    "III": {
+     "base_power": 370,
+     "max_power": 935,
+     "base_health": 3970,
+     "max_health": 9937,
+     "max_level": 90,
+     "max_fortify_power": 2610,
+     "max_fortify_health": 27725
+    },
+    "IV": {
+     "base_power": 428,
+     "max_power": 1063,
+     "base_health": 4547,
+     "max_health": 11399,
+     "max_level": 95,
+     "max_fortify_power": 2965,
+     "max_fortify_health": 31805
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Владыка Стада",
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_LYRIUMCOW",
+   "based_on": "UNIT_DRUFFALO",
+   "stats_from": "UNIT_FIRSTENCHANTERORSINO",
+   "name": "Lyrium Cow",
+   "icon": {
+    "I": "tex.c_lyriumcow_t1_pt",
+    "II": "tex.c_lyriumcow_t2_pt",
+    "III": "tex.c_lyriumcow_t3_pt",
+    "IV": "tex.c_lyriumcow_t4_pt"
+   },
+   "rarity": "Epic",
+   "stars": 0,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Slow",
+   "faction": "Blue",
+   "faction_id": 8,
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "groups_en": [
+    "Cows",
+    "Creatures"
+   ],
+   "faction_en": "Blue",
+   "specialties": [
+    "ATTACKALL",
+    "POWERDRAIN",
+    "POWERGAIN"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": true,
+   "ability": {
+    "key": "ABILITY_DAMAGE_ALL_AND_DRAINPOWER",
+    "text": "Attacks and drains Power from all enemies.",
+    "target": "All",
+    "mechanics": [
+     "ATTACK",
+     "POWER_DRAIN"
+    ]
+   },
+   "equipped_rune": "aura_plus35hp_cows_stacking_50pdres_allies_gain10power_onhit",
+   "equipped_rune_text": "<color=green>+35% Health and Power for Cows (stacking). +50% power drain resist for allies. Gains 10% Power when hit.</color>",
+   "target_weight": "",
+   "target_weight_text": "",
+   "models": {
+    "I": "unit.c_lyriumcow_t1_pre",
+    "II": "unit.c_lyriumcow_t2_pre",
+    "III": "unit.c_lyriumcow_t3_pre",
+    "IV": "unit.c_lyriumcow_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 188,
+     "max_power": 482,
+     "base_health": 1855,
+     "max_health": 4648,
+     "max_level": 50,
+     "max_fortify_power": 1345,
+     "max_fortify_health": 12970
+    },
+    "II": {
+     "base_power": 226,
+     "max_power": 550,
+     "base_health": 2226,
+     "max_health": 5574,
+     "max_level": 55,
+     "max_fortify_power": 1535,
+     "max_fortify_health": 15550
+    },
+    "III": {
+     "base_power": 264,
+     "max_power": 677,
+     "base_health": 2604,
+     "max_health": 6498,
+     "max_level": 60,
+     "max_fortify_power": 1890,
+     "max_fortify_health": 18130
+    },
+    "IV": {
+     "base_power": 307,
+     "max_power": 755,
+     "base_health": 2943,
+     "max_health": 7423,
+     "max_level": 65,
+     "max_fortify_power": 2105,
+     "max_fortify_health": 20710
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Epic",
+   "name_ru": "Лириумная Бурёнка",
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_PASTURECOW",
+   "based_on": "UNIT_DRUFFALO",
+   "stats_from": "UNIT_LEGIONNAIREWARRIOR",
+   "name": "Pasture Cow",
+   "icon": {
+    "I": "tex.c_pasturecow_t1_pt",
+    "II": "tex.c_pasturecow_t2_pt",
+    "III": "tex.c_pasturecow_t3_pt",
+    "IV": "tex.c_pasturecow_t4_pt"
+   },
+   "rarity": "Common",
+   "stars": 0,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Normal",
+   "faction": "White",
+   "faction_id": 2,
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "groups_en": [
+    "Cows",
+    "Creatures"
+   ],
+   "faction_en": "White",
+   "specialties": [
+    "ATTACKSINGLE",
+    "DEFENDER"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": true,
+   "ability": {
+    "key": "ABILITY_DAMAGE_ONE",
+    "text": "Attacks one enemy.",
+    "target": "One",
+    "mechanics": [
+     "ATTACK"
+    ]
+   },
+   "equipped_rune": "aura_plus15hp_cows_stacking_defender25",
+   "equipped_rune_text": "<color=green>+15% Health and Power for Cows (stacking). 25% Defender.</color>",
+   "target_weight": "AURA_TAUNT",
+   "target_weight_text": "<color=orange>More likely to be hit.</color>",
+   "models": {
+    "I": "unit.c_pasturecow_t1_pre",
+    "II": "unit.c_pasturecow_t2_pre",
+    "III": "unit.c_pasturecow_t3_pre",
+    "IV": "unit.c_pasturecow_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 70,
+     "max_power": 182,
+     "base_health": 231,
+     "max_health": 581,
+     "max_level": 15,
+     "max_fortify_power": 510,
+     "max_fortify_health": 1620
+    },
+    "II": {
+     "base_power": 88,
+     "max_power": 221,
+     "base_health": 289,
+     "max_health": 726,
+     "max_level": 20,
+     "max_fortify_power": 615,
+     "max_fortify_health": 2025
+    },
+    "III": {
+     "base_power": 105,
+     "max_power": 273,
+     "base_health": 347,
+     "max_health": 875,
+     "max_level": 25,
+     "max_fortify_power": 760,
+     "max_fortify_health": 2440
+    },
+    "IV": {
+     "base_power": 135,
+     "max_power": 309,
+     "base_health": 407,
+     "max_health": 1016,
+     "max_level": 30,
+     "max_fortify_power": 860,
+     "max_fortify_health": 2835
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Common",
+   "name_ru": "Пастбищная Бурёнка",
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_SUNHORNHEIFER",
+   "based_on": "UNIT_DRUFFALO",
+   "stats_from": "UNIT_HEROOFRIVERDANE",
+   "name": "Sunhorn Heifer",
+   "icon": {
+    "I": "tex.c_sunhornheifer_t1_pt",
+    "II": "tex.c_sunhornheifer_t2_pt",
+    "III": "tex.c_sunhornheifer_t3_pt",
+    "IV": "tex.c_sunhornheifer_t4_pt"
+   },
+   "rarity": "Legendary",
+   "stars": 3,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Slow",
+   "faction": "White",
+   "faction_id": 2,
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "groups_en": [
+    "Cows",
+    "Creatures"
+   ],
+   "faction_en": "White",
+   "specialties": [
+    "ASSASSIN",
+    "STUN",
+    "TAUNT",
+    "ATTACKSINGLE",
+    "LEVY"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": true,
+   "ability": {
+    "key": "attack_one_levy50_stun_crit5all_bnsdmg3all_assassinate15",
+    "text": "Attacks a single target with +50% Levy, and stuns. Allies gain +5% 2X damage chance and +3% bonus damage. 15% chance to assassinate a single target.",
+    "target": "One",
+    "mechanics": [
+     "ATTACK",
+     "STUN",
+     "LEVY",
+     "ASSASSINATE",
+     "GAIN_CRIT_ALLIES",
+     "GAIN_DAMAGE_ALLIES"
+    ]
+   },
+   "equipped_rune": "aura_plus50hp_cows_stacking_stunimmune_cinderhoof_fadeborn_blightmother_stunimmune_allies_heal50_enemydeath",
+   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Stun immunity for Cinderhoof, Fadeborn Heifer and Blightmother. Immune to stun. Allies heal 50% when an enemy dies.</color>",
+   "target_weight": "",
+   "target_weight_text": "",
+   "models": {
+    "I": "unit.c_sunhornheifer_t1_pre",
+    "II": "unit.c_sunhornheifer_t2_pre",
+    "III": "unit.c_sunhornheifer_t3_pre",
+    "IV": "unit.c_sunhornheifer_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 635,
+     "max_power": 1574,
+     "base_health": 3652,
+     "max_health": 9153,
+     "max_level": 80,
+     "max_fortify_power": 4393,
+     "max_fortify_health": 25536
+    },
+    "II": {
+     "base_power": 795,
+     "max_power": 1995,
+     "base_health": 4576,
+     "max_health": 11466,
+     "max_level": 85,
+     "max_fortify_power": 5566,
+     "max_fortify_health": 31987
+    },
+    "III": {
+     "base_power": 913,
+     "max_power": 2271,
+     "base_health": 5259,
+     "max_health": 13135,
+     "max_level": 90,
+     "max_fortify_power": 6336,
+     "max_fortify_health": 36645
+    },
+    "IV": {
+     "base_power": 1063,
+     "max_power": 2622,
+     "base_health": 6026,
+     "max_health": 15097,
+     "max_level": 95,
+     "max_fortify_power": 7314,
+     "max_fortify_health": 42119
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Солнцерогая Бурёнка",
+   "reward_pool": "cows"
+  },
+  {
    "id": "UNIT_VEILWARDEN",
    "based_on": "UNIT_SOLAS",
+   "stats_from": "UNIT_SOLAS",
    "name": "Veilwarden Ithriel",
    "icon": {
     "I": "tex.em_mw_veilwarden_t1_pt",

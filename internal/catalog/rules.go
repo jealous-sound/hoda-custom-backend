@@ -86,6 +86,7 @@ type NexusEvent struct {
 	UnlockKeyQty   int
 	RewardFactions Faction
 	RewardsWisps   bool
+	RewardHeroPool string
 	RewardHeroes   []int
 	Weekly         bool
 	Weekday        time.Weekday
@@ -516,6 +517,8 @@ func nexusRewardWords(raw rawNexusEvent) string {
 		return "hero on its own list"
 	case raw.RewardPool == wispRewardPool:
 		return "wisp"
+	case raw.RewardPool != "":
+		return "obtainable " + raw.RewardPool + " hero"
 	case raw.RewardFaction != "":
 		return raw.RewardFaction + " hero below Legendary"
 	default:
@@ -563,13 +566,17 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 			event.RewardFactions = faction
 		}
 		if raw.RewardPool != "" {
-			if raw.RewardPool != wispRewardPool {
+			if raw.RewardPool != wispRewardPool && !c.hasHeroPool(raw.RewardPool) {
 				return fmt.Errorf("nexus %s rewards from an unknown pool %q", raw.ID, raw.RewardPool)
 			}
 			if raw.RewardFaction != "" {
 				return fmt.Errorf("nexus %s rewards both a faction and the %s pool", raw.ID, raw.RewardPool)
 			}
-			event.RewardsWisps = true
+			if raw.RewardPool == wispRewardPool {
+				event.RewardsWisps = true
+			} else {
+				event.RewardHeroPool = raw.RewardPool
+			}
 		}
 		if len(raw.RewardHeroes) > 0 {
 			if raw.RewardFaction != "" || raw.RewardPool != "" {
