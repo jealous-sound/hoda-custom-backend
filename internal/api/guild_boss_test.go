@@ -24,15 +24,18 @@ type guildBossBoard struct {
 		MilestonesPaid int   `json:"milestones_paid"`
 	} `json:"me"`
 	Guild *struct {
-		Damage  int64 `json:"damage"`
-		Health  int64 `json:"health"`
-		Cleared int   `json:"tiers"`
-		Active  int   `json:"active"`
+		LevelDealt  int64 `json:"damage"`
+		LevelHealth int64 `json:"health"`
+		Chests      int   `json:"tiers"`
+		Level       int   `json:"level"`
+		Dealt       int64 `json:"dealt"`
+		Active      int   `json:"active"`
 	} `json:"guild"`
-	Health    int64   `json:"health"`
-	MemberCap int64   `json:"member_cap"`
-	Tiers     []int64 `json:"tiers"`
-	Members   []struct {
+	FirstLevelHealth int64   `json:"health"`
+	LevelGrowthPct   int64   `json:"level_growth_pct"`
+	ChestMinAttacks  int     `json:"chest_min_attacks"`
+	ChestThresholds  []int64 `json:"tiers"`
+	Members          []struct {
 		ID     string `json:"id"`
 		Damage int64  `json:"damage"`
 	} `json:"members"`
@@ -134,13 +137,14 @@ func (h *harness) guildFromLastWeek(t *testing.T) (leader, ally, guildID string)
 }
 
 func TestGuildBossAttacksDrainTheGuildsHealthByTheReplayedDamage(t *testing.T) {
-	h := newHarness(t)
+	h := newHarnessWith(t, Config{OpenUnregistered: true, AdminToken: testAdminToken})
 	leader, ally, _ := h.guildFromLastWeek(t)
 	rules := &h.catalog().GuildBoss
 	before := h.bossBoard("local", leader)
 	if !before.InGuild || before.AttacksLeft != rules.AttacksPerDay || before.Guild != nil ||
-		before.Health != rules.MemberShare*2 || before.MemberCap != rules.MemberShare*rules.MemberCapPct/100 ||
-		len(before.Tiers) != len(rules.Tiers) || before.Tiers[len(before.Tiers)-1] != before.Health {
+		before.FirstLevelHealth != rules.LevelShare*2 || before.LevelGrowthPct != rules.LevelGrowthPct ||
+		before.ChestMinAttacks != rules.ChestMinAttacks || len(before.ChestThresholds) != len(rules.Chests) ||
+		before.ChestThresholds[0] != before.FirstLevelHealth {
 		t.Fatalf("board before = %+v", before)
 	}
 	fightHealth := rules.BossFor(before.Week).Health
@@ -157,10 +161,23 @@ func TestGuildBossAttacksDrainTheGuildsHealthByTheReplayedDamage(t *testing.T) {
 	expectStatus(t, response, body, http.StatusUnprocessableEntity)
 
 	board := h.bossBoard("local", leader)
+	level, dealt, health := levelOf(before.FirstLevelHealth, before.LevelGrowthPct, damage)
 	if board.AttacksLeft != 0 || board.Me.Damage != damage || board.Me.GuildDamage != damage ||
-		board.Me.Attacks != 3 || board.Guild == nil || board.Guild.Damage != min(damage, board.MemberCap) ||
-		board.Guild.Health != before.Health || board.Guild.Active != 2 {
-		t.Fatalf("board after = %+v, want %d damage", board, damage)
+		board.Me.Attacks != 3 || board.Guild == nil || board.Guild.Dealt != damage || board.Guild.Level != level ||
+		board.Guild.LevelDealt != dealt || board.Guild.LevelHealth != health || board.Guild.Active != 2 {
+		t.Fatalf("board after = %+v, want %d damage on level %d", board, damage, level)
+	}
+	var admin struct {
+		Records []struct {
+			ID      string `json:"id"`
+			Damage  int64  `json:"damage"`
+			Attacks int    `json:"attacks"`
+		} `json:"records"`
+	}
+	h.adminRead(adminGuildBossPath, &admin)
+	if len(admin.Records) != 1 || admin.Records[0].ID != "local" || admin.Records[0].Damage != damage ||
+		admin.Records[0].Attacks != 3 {
+		t.Fatalf("admin boss records = %+v", admin.Records)
 	}
 	if len(board.Members) != 2 || board.Members[0].ID != "local" || h.bossBoard("ally", ally).Guild == nil {
 		t.Fatalf("members = %+v", board.Members)
@@ -182,7 +199,7 @@ func TestGuildBossNeedsAGuild(t *testing.T) {
 	}
 }
 
-func TestGuildBossMilestonesPayNowAndTierChestsAfterTheWeek(t *testing.T) {
+func TestGuildBossMilestonesPayNowAndGuildChestsAfterTheWeek(t *testing.T) {
 	h := newHarness(t)
 	leader, ally, _ := h.guildFromLastWeek(t)
 	rules := &h.catalog().GuildBoss
@@ -192,8 +209,8 @@ func TestGuildBossMilestonesPayNowAndTierChestsAfterTheWeek(t *testing.T) {
 		allyRevision = h.fightBoss("ally", ally, allyRevision, fmt.Sprintf("ally-%d", attack), uint32(31+attack)).revision
 	}
 	board := h.bossBoard("local", leader)
-	if board.Guild == nil || board.Guild.Cleared == 0 || board.Guild.Cleared != clearedBy(board.Tiers, board.Guild.Damage) {
-		t.Fatalf("two members' attacks should clear a chest: %+v of %v", board.Guild, board.Tiers)
+	if board.Guild == nil || board.Guild.Chests == 0 || board.Guild.Chests != openedBy(board.ChestThresholds, board.Guild.Dealt) {
+		t.Fatalf("two members' attacks should open a chest: %+v of %v", board.Guild, board.ChestThresholds)
 	}
 	if len(board.Claimable) != 1 || board.Claimable[0].Milestones == 0 || board.Claimable[0].Tiers != 0 {
 		t.Fatalf("claimable during the week = %+v (%d damage)", board.Claimable, board.Me.Damage)
@@ -227,22 +244,32 @@ func TestGuildBossMilestonesPayNowAndTierChestsAfterTheWeek(t *testing.T) {
 	if after.Week != board.Week+1 || after.Me.Damage != 0 {
 		t.Fatalf("the next week = %+v", after)
 	}
-	if len(after.Claimable) != 1 || after.Claimable[0].Tiers != board.Guild.Cleared {
-		t.Fatalf("claimable after the week = %+v, want %d tiers", after.Claimable, board.Guild.Cleared)
+	if len(after.Claimable) != 1 || after.Claimable[0].Tiers != board.Guild.Chests {
+		t.Fatalf("claimable after the week = %+v, want %d chests", after.Claimable, board.Guild.Chests)
 	}
 	if left := after.Claimable[0]; left.Boss != board.Boss || left.TiersFrom != 0 || left.Milestones != 0 {
 		t.Fatalf("claimable after the week = %+v, want only boss %d's chests", left, board.Boss)
 	}
 }
 
-func clearedBy(thresholds []int64, damage int64) int {
-	cleared := 0
+func openedBy(thresholds []int64, damage int64) int {
+	opened := 0
 	for _, threshold := range thresholds {
 		if damage >= threshold {
-			cleared++
+			opened++
 		}
 	}
-	return cleared
+	return opened
+}
+
+func levelOf(firstHealth, growthPct, damage int64) (level int, dealt, health int64) {
+	level, dealt, health = 1, damage, firstHealth
+	for dealt >= health {
+		dealt -= health
+		level++
+		health = health * growthPct / 100
+	}
+	return level, dealt, health
 }
 
 func TestGuildBossDamageFromAMemberWhoJoinedThisWeekStaysPersonal(t *testing.T) {

@@ -1,13 +1,14 @@
 {
-  "version": 1,
+  "version": 2,
   "week": {
     "period_seconds": 604800,
     "epoch_offset_seconds": 172800
   },
   "attacks_per_day": 3,
   "active_days": 7,
-  "member_share": 20000000,
-  "member_cap_pct": 150,
+  "level_share": 1000000,
+  "level_growth_pct": 200,
+  "chest_min_attacks": 3,
   "bosses": [
     {
       "unit": "UNIT_GREATERRAGEDEMON",
@@ -189,27 +190,23 @@
       ]
     }
   ],
-  "tiers": [
+  "chests": [
     {
-      "health_pct": 6,
       "gold": 0,
       "gems": 10,
       "prizes": []
     },
     {
-      "health_pct": 14,
       "gold": 3000,
       "gems": 0,
       "prizes": []
     },
     {
-      "health_pct": 26,
       "gold": 0,
       "gems": 15,
       "prizes": []
     },
     {
-      "health_pct": 40,
       "gold": 0,
       "gems": 0,
       "prizes": [
@@ -222,13 +219,11 @@
       ]
     },
     {
-      "health_pct": 58,
       "gold": 0,
       "gems": 25,
       "prizes": []
     },
     {
-      "health_pct": 78,
       "gold": 0,
       "gems": 0,
       "prizes": [
@@ -242,7 +237,6 @@
       ]
     },
     {
-      "health_pct": 100,
       "gold": 0,
       "gems": 40,
       "prizes": [

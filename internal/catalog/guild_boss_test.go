@@ -60,10 +60,12 @@ func TestMilestonesCountEveryDamageThresholdPassed(t *testing.T) {
 	}
 }
 
-func TestTheLastShippedGuildChestIsTheKill(t *testing.T) {
-	pcts := mustDefault(t).GuildBoss.TierPcts()
-	if len(pcts) == 0 || pcts[len(pcts)-1] != guildBossKillPct {
-		t.Fatalf("tier health percentages %v do not end at the kill", pcts)
+func TestShippedGuildBossLevelsGrowAndPayAChestEach(t *testing.T) {
+	rules := mustDefault(t).GuildBoss
+	if len(rules.Chests) == 0 || rules.LevelShare < guildBossMinLevelShare ||
+		rules.LevelGrowthPct < guildBossMinLevelGrowth || rules.ChestMinAttacks <= 0 {
+		t.Fatalf("shipped levels: share %d, growth %d%%, %d chests from %d attacks", rules.LevelShare,
+			rules.LevelGrowthPct, len(rules.Chests), rules.ChestMinAttacks)
 	}
 }
 
@@ -76,10 +78,11 @@ func TestABrokenGuildBossTableIsRejected(t *testing.T) {
 		name, refusedFor string
 		edit             func(table map[string]any)
 	}{
-		{"another version", "version 2", func(table map[string]any) { table["version"] = 2 }},
+		{"another version", "version 1", func(table map[string]any) { table["version"] = 1 }},
 		{"no attacks", "attacks_per_day", func(table map[string]any) { table["attacks_per_day"] = 0 }},
-		{"no share", "member_share", func(table map[string]any) { delete(table, "member_share") }},
-		{"cap under a share", "below one share", func(table map[string]any) { table["member_cap_pct"] = 99 }},
+		{"no chest attacks", "chest_min_attacks", func(table map[string]any) { delete(table, "chest_min_attacks") }},
+		{"no share", "level_share", func(table map[string]any) { delete(table, "level_share") }},
+		{"flat levels", "level_growth_pct", func(table map[string]any) { table["level_growth_pct"] = 105 }},
 		{"no bosses", "no bosses", func(table map[string]any) { table["bosses"] = []any{} }},
 		{"over the ceiling", "ceiling", func(table map[string]any) { boss(table)["health_pct"] = 99999999 }},
 		{"wrong tier", "tier IV", func(table map[string]any) { boss(table)["tier"] = "III" }},
@@ -89,15 +92,12 @@ func TestABrokenGuildBossTableIsRejected(t *testing.T) {
 		{"falling milestone", "milestone 1", func(table map[string]any) {
 			table["milestones"].([]any)[1].(map[string]any)["damage"] = 1
 		}},
-		{"no tiers", "no tiers", func(table map[string]any) { table["tiers"] = []any{} }},
-		{"tier past the kill", "tier 6", func(table map[string]any) {
-			table["tiers"].([]any)[6].(map[string]any)["health_pct"] = 101
-		}},
-		{"no kill tier", "last tier must be the kill", func(table map[string]any) {
-			table["tiers"].([]any)[6].(map[string]any)["health_pct"] = 99
+		{"no chests", "no chests", func(table map[string]any) { table["chests"] = []any{} }},
+		{"negative chest", "chest 2 has negative pay", func(table map[string]any) {
+			table["chests"].([]any)[2].(map[string]any)["gems"] = -1
 		}},
 		{"unknown prize", "unknown kind", func(table map[string]any) {
-			table["tiers"].([]any)[0].(map[string]any)["prizes"] = []any{map[string]any{"kind": "pet", "count": 1}}
+			table["chests"].([]any)[0].(map[string]any)["prizes"] = []any{map[string]any{"kind": "pet", "count": 1}}
 		}},
 	}
 	for _, c := range broken {

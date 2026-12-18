@@ -27,23 +27,24 @@ type bossClaimable struct {
 }
 
 type guildBossReply struct {
-	Week          int64                    `json:"week"`
-	WeekEnd       int64                    `json:"week_end"`
-	NextDay       int64                    `json:"next_day"`
-	Boss          int                      `json:"boss"`
-	AttacksLeft   int                      `json:"attacks_left"`
-	AttacksPerDay int                      `json:"attacks_per_day"`
-	InGuild       bool                     `json:"in_guild"`
-	Me            guild.BossRecord         `json:"me"`
-	Guild         *guild.BossStanding      `json:"guild"`
-	Active        int                      `json:"active"`
-	Health        int64                    `json:"health"`
-	MemberCap     int64                    `json:"member_cap"`
-	Tiers         []int64                  `json:"tiers"`
-	Members       []guild.BossContribution `json:"members"`
-	TotalGuilds   int                      `json:"total_guilds"`
-	Guilds        []guild.BossStanding     `json:"guilds"`
-	Claimable     []bossClaimable          `json:"claimable"`
+	Week             int64                    `json:"week"`
+	WeekEnd          int64                    `json:"week_end"`
+	NextDay          int64                    `json:"next_day"`
+	Boss             int                      `json:"boss"`
+	AttacksLeft      int                      `json:"attacks_left"`
+	AttacksPerDay    int                      `json:"attacks_per_day"`
+	InGuild          bool                     `json:"in_guild"`
+	Me               guild.BossRecord         `json:"me"`
+	Guild            *guild.BossStanding      `json:"guild"`
+	Active           int                      `json:"active"`
+	FirstLevelHealth int64                    `json:"health"`
+	LevelGrowthPct   int64                    `json:"level_growth_pct"`
+	ChestMinAttacks  int                      `json:"chest_min_attacks"`
+	ChestThresholds  []int64                  `json:"tiers"`
+	Members          []guild.BossContribution `json:"members"`
+	TotalGuilds      int                      `json:"total_guilds"`
+	Guilds           []guild.BossStanding     `json:"guilds"`
+	Claimable        []bossClaimable          `json:"claimable"`
 }
 
 type guildBossClaimBody struct {
@@ -53,8 +54,8 @@ type guildBossClaimBody struct {
 func (s *Server) bossBar() guild.BossBar {
 	rules := &s.catalog.GuildBoss
 	return guild.BossBar{
-		MemberShare: rules.MemberShare, MemberCapPct: rules.MemberCapPct, TierPcts: rules.TierPcts(),
-		ActiveWindow: rules.ActiveDays * secondsPerDay,
+		LevelShare: rules.LevelShare, LevelGrowthPct: rules.LevelGrowthPct, Chests: len(rules.Chests),
+		ChestMinAttacks: rules.ChestMinAttacks, ActiveWindow: rules.ActiveDays * secondsPerDay,
 	}
 }
 
@@ -92,8 +93,8 @@ func (s *Server) guildBossBoard(w http.ResponseWriter, _ *http.Request, player s
 	reply := guildBossReply{
 		Week: week, WeekEnd: rules.WeekStart(week + 1), NextDay: (now/secondsPerDay + 1) * secondsPerDay,
 		Boss: rules.BossIndex(week), AttacksPerDay: rules.AttacksPerDay,
-		AttacksLeft: economy.BossAttacksLeft(&record.Server, rules.AttacksPerDay, now),
-		MemberCap:   bar.MemberCap(), Tiers: []int64{},
+		AttacksLeft:    economy.BossAttacksLeft(&record.Server, rules.AttacksPerDay, now),
+		LevelGrowthPct: bar.LevelGrowthPct, ChestMinAttacks: bar.ChestMinAttacks, ChestThresholds: []int64{},
 		Members: []guild.BossContribution{}, Guilds: []guild.BossStanding{},
 	}
 	s.guilds.ViewBoss(func(state *guild.State, boss *guild.BossWeeks) {
@@ -115,8 +116,8 @@ func (s *Server) guildBossBoard(w http.ResponseWriter, _ *http.Request, player s
 			reply.Guild = &standings[mine]
 		}
 		reply.Active = boss.Active(state, week, guildID, now, bar)
-		reply.Health = bar.Health(reply.Active)
-		reply.Tiers = bar.Thresholds(reply.Active)
+		reply.FirstLevelHealth = bar.FirstLevelHealth(reply.Active)
+		reply.ChestThresholds = bar.ChestThresholds(reply.Active)
 		reply.Members = boss.Members(state, week, guildID)
 	})
 	writeJSON(w, http.StatusOK, reply)
@@ -134,7 +135,7 @@ func (s *Server) bossReward(claim guild.BossClaim) catalog.PvpReward {
 		add(rules.Milestones[i].PvpReward)
 	}
 	for i := claim.TiersFrom; i < claim.TiersTo; i++ {
-		add(rules.Tiers[i].PvpReward)
+		add(rules.Chests[i])
 	}
 	return total
 }
@@ -194,11 +195,12 @@ func (s *Server) creditGuildBoss(record *profile.Record, playerID string, result
 }
 
 type adminGuildBossReply struct {
-	ServerTime int64                `json:"server_time"`
-	Week       int64                `json:"week"`
-	Boss       string               `json:"boss"`
-	Guilds     []guild.BossStanding `json:"guilds"`
-	Players    int                  `json:"players"`
+	ServerTime int64                    `json:"server_time"`
+	Week       int64                    `json:"week"`
+	Boss       string                   `json:"boss"`
+	Guilds     []guild.BossStanding     `json:"guilds"`
+	Players    int                      `json:"players"`
+	Records    []guild.BossPlayerRecord `json:"records"`
 }
 
 func (s *Server) adminGuildBoss(w http.ResponseWriter, _ *http.Request) {
@@ -209,6 +211,7 @@ func (s *Server) adminGuildBoss(w http.ResponseWriter, _ *http.Request) {
 	s.guilds.ViewBoss(func(_ *guild.State, boss *guild.BossWeeks) {
 		reply.Guilds = boss.Standings(week, s.bossBar())
 		reply.Players = boss.Players(week)
+		reply.Records = boss.PlayerRecords(week)
 	})
 	writeJSON(w, http.StatusOK, reply)
 }

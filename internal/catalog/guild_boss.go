@@ -9,11 +9,12 @@ import (
 
 const (
 	GuildBossFile      = "guild_boss.json"
-	supportedGuildBoss = 1
+	supportedGuildBoss = 2
 
-	GuildBossMaxHealth = 700_000_000
-	GuildBossUnitTier  = "IV"
-	guildBossKillPct   = 100
+	GuildBossMaxHealth      = 700_000_000
+	GuildBossUnitTier       = "IV"
+	guildBossMinLevelShare  = 1000
+	guildBossMinLevelGrowth = 110
 )
 
 type GuildBoss struct {
@@ -33,21 +34,17 @@ type GuildBossMilestone struct {
 	PvpReward
 }
 
-type GuildBossTier struct {
-	HealthPct int64 `json:"health_pct"`
-	PvpReward
-}
-
 type GuildBossRules struct {
 	PeriodSeconds      int64
 	EpochOffsetSeconds int64
 	AttacksPerDay      int
 	ActiveDays         int64
-	MemberShare        int64
-	MemberCapPct       int64
+	LevelShare         int64
+	LevelGrowthPct     int64
+	ChestMinAttacks    int
 	Bosses             []GuildBoss
 	Milestones         []GuildBossMilestone
-	Tiers              []GuildBossTier
+	Chests             []PvpReward
 }
 
 func (r *GuildBossRules) Week(at int64) int64 {
@@ -76,14 +73,6 @@ func (r *GuildBossRules) MilestonesReached(damage int64) int {
 	return reached
 }
 
-func (r *GuildBossRules) TierPcts() []int64 {
-	pcts := make([]int64, len(r.Tiers))
-	for i, tier := range r.Tiers {
-		pcts[i] = tier.HealthPct
-	}
-	return pcts
-}
-
 type rawGuildBoss struct {
 	Unit      string `json:"unit"`
 	Tier      string `json:"tier"`
@@ -103,13 +92,14 @@ func (c *Catalog) loadGuildBoss(read func(name string) ([]byte, error)) error {
 			PeriodSeconds      int64 `json:"period_seconds"`
 			EpochOffsetSeconds int64 `json:"epoch_offset_seconds"`
 		} `json:"week"`
-		AttacksPerDay int                  `json:"attacks_per_day"`
-		ActiveDays    int64                `json:"active_days"`
-		MemberShare   int64                `json:"member_share"`
-		MemberCapPct  int64                `json:"member_cap_pct"`
-		Bosses        []rawGuildBoss       `json:"bosses"`
-		Milestones    []GuildBossMilestone `json:"milestones"`
-		Tiers         []GuildBossTier      `json:"tiers"`
+		AttacksPerDay   int                  `json:"attacks_per_day"`
+		ActiveDays      int64                `json:"active_days"`
+		LevelShare      int64                `json:"level_share"`
+		LevelGrowthPct  int64                `json:"level_growth_pct"`
+		ChestMinAttacks int                  `json:"chest_min_attacks"`
+		Bosses          []rawGuildBoss       `json:"bosses"`
+		Milestones      []GuildBossMilestone `json:"milestones"`
+		Chests          []PvpReward          `json:"chests"`
 	}
 	if err := decodeFile(read, GuildBossFile, &raw); err != nil {
 		return err
@@ -118,17 +108,20 @@ func (c *Catalog) loadGuildBoss(read func(name string) ([]byte, error)) error {
 		return fmt.Errorf("%s version %d, want %d", GuildBossFile, raw.Version, supportedGuildBoss)
 	}
 	if raw.Week.PeriodSeconds <= 0 || raw.Week.EpochOffsetSeconds < 0 || raw.AttacksPerDay <= 0 ||
-		raw.ActiveDays <= 0 || raw.MemberShare <= 0 {
-		return fmt.Errorf("%s needs a positive week, attacks_per_day, active_days and member_share", GuildBossFile)
+		raw.ActiveDays <= 0 || raw.ChestMinAttacks <= 0 {
+		return fmt.Errorf("%s needs a positive week, attacks_per_day, active_days and chest_min_attacks", GuildBossFile)
 	}
-	if raw.MemberCapPct < guildBossKillPct {
-		return fmt.Errorf("%s member_cap_pct %d is below one share, so no guild could slay the boss", GuildBossFile,
-			raw.MemberCapPct)
+	if raw.LevelShare < guildBossMinLevelShare {
+		return fmt.Errorf("%s level_share %d is below %d", GuildBossFile, raw.LevelShare, guildBossMinLevelShare)
+	}
+	if raw.LevelGrowthPct < guildBossMinLevelGrowth {
+		return fmt.Errorf("%s level_growth_pct %d is below %d, so the levels barely grow", GuildBossFile,
+			raw.LevelGrowthPct, guildBossMinLevelGrowth)
 	}
 	rules := GuildBossRules{
 		PeriodSeconds: raw.Week.PeriodSeconds, EpochOffsetSeconds: raw.Week.EpochOffsetSeconds,
-		AttacksPerDay: raw.AttacksPerDay, ActiveDays: raw.ActiveDays, MemberShare: raw.MemberShare,
-		MemberCapPct: raw.MemberCapPct,
+		AttacksPerDay: raw.AttacksPerDay, ActiveDays: raw.ActiveDays, LevelShare: raw.LevelShare,
+		LevelGrowthPct: raw.LevelGrowthPct, ChestMinAttacks: raw.ChestMinAttacks,
 	}
 	if len(raw.Bosses) == 0 {
 		return fmt.Errorf("%s has no bosses", GuildBossFile)
@@ -143,10 +136,10 @@ func (c *Catalog) loadGuildBoss(read func(name string) ([]byte, error)) error {
 	if err := c.checkGuildBossMilestones(raw.Milestones); err != nil {
 		return err
 	}
-	if err := c.checkGuildBossTiers(raw.Tiers); err != nil {
+	if err := c.checkGuildBossChests(raw.Chests); err != nil {
 		return err
 	}
-	rules.Milestones, rules.Tiers = raw.Milestones, raw.Tiers
+	rules.Milestones, rules.Chests = raw.Milestones, raw.Chests
 	c.GuildBoss = rules
 	return nil
 }
@@ -202,23 +195,14 @@ func (c *Catalog) checkGuildBossMilestones(milestones []GuildBossMilestone) erro
 	return nil
 }
 
-func (c *Catalog) checkGuildBossTiers(tiers []GuildBossTier) error {
-	if len(tiers) == 0 {
-		return fmt.Errorf("%s has no tiers", GuildBossFile)
+func (c *Catalog) checkGuildBossChests(chests []PvpReward) error {
+	if len(chests) == 0 {
+		return fmt.Errorf("%s has no chests", GuildBossFile)
 	}
-	var previous int64
-	for index, tier := range tiers {
-		if tier.HealthPct <= previous || tier.HealthPct > guildBossKillPct {
-			return fmt.Errorf("%s tier %d needs a health_pct above the tier before and at most %d", GuildBossFile,
-				index, guildBossKillPct)
-		}
-		if err := c.checkGuildBossPay("tier", index, tier.PvpReward); err != nil {
+	for index, chest := range chests {
+		if err := c.checkGuildBossPay("chest", index, chest); err != nil {
 			return err
 		}
-		previous = tier.HealthPct
-	}
-	if previous != guildBossKillPct {
-		return fmt.Errorf("%s last tier must be the kill at health_pct %d", GuildBossFile, guildBossKillPct)
 	}
 	return nil
 }

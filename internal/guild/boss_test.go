@@ -2,6 +2,7 @@ package guild
 
 import (
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -13,7 +14,7 @@ const (
 	activeDays = int64(7 * 86400)
 )
 
-var testBar = BossBar{MemberShare: 1000, MemberCapPct: 150, TierPcts: []int64{10, 25, 100}, ActiveWindow: activeDays}
+var testBar = BossBar{LevelShare: 1000, LevelGrowthPct: 200, Chests: 3, ChestMinAttacks: 1, ActiveWindow: activeDays}
 
 func reachEvery(step int64) BossReach {
 	return func(damage int64) int { return int(min(damage/step, 3)) }
@@ -99,8 +100,13 @@ func (f *bossFixture) weeks() (weeks []int64) {
 
 func (f *bossFixture) claim(playerID string, tiersOpen bool) (BossClaim, bool) {
 	f.t.Helper()
+	return f.claimWith(testBar, playerID, tiersOpen)
+}
+
+func (f *bossFixture) claimWith(bar BossBar, playerID string, tiersOpen bool) (BossClaim, bool) {
+	f.t.Helper()
 	var paid BossClaim
-	claimed, err := f.store.ClaimBoss(bossWeek, playerID, reachEvery(100), tiersOpen, testBar,
+	claimed, err := f.store.ClaimBoss(bossWeek, playerID, reachEvery(100), tiersOpen, bar,
 		func(claim BossClaim) error {
 			paid = claim
 			return nil
@@ -126,35 +132,51 @@ func (f *bossFixture) events(event string) []Message {
 	return events
 }
 
-func TestBossDamageDrainsTheGuildsSharedHealth(t *testing.T) {
+func TestBossDamageBeatsLevelsThatDoubleInHealth(t *testing.T) {
 	f := newBossFixture(t)
 	f.hit(leader, bossHit(200, start+10))
 	standing, found := f.standing(f.guild)
-	if !found || standing.Active != 3 || standing.Health != 3000 || standing.Dealt != 200 ||
-		standing.HealthLeft() != 2800 || standing.Cleared != 0 {
+	if !found || standing.Active != 3 || standing.Level != 1 || standing.LevelHealth != 3000 ||
+		standing.LevelDealt != 200 || standing.Dealt != 200 || standing.Chests != 0 {
 		t.Fatalf("standing = %+v", standing)
 	}
-	f.hit(officer, bossHit(600, start+20))
+	f.hit(officer, bossHit(3000, start+20))
 	standing, _ = f.standing(f.guild)
-	if standing.Cleared != 2 || standing.Dealt != 800 || standing.HealthLeft() != 2200 {
-		t.Fatalf("800 of 3000 health over chests at 300 and 750: %+v", standing)
+	if standing.Level != 2 || standing.LevelHealth != 6000 || standing.LevelDealt != 200 || standing.Chests != 1 {
+		t.Fatalf("3200 dealt beats the 3000 of level 1 and carries 200 into level 2: %+v", standing)
 	}
-	if events := f.events(bossTierEvent); len(events) != 2 || events[1].Params[1].Text != "2" {
-		t.Fatalf("tier events = %+v", events)
+	f.hit(member, bossHit(15000, start+30))
+	standing, _ = f.standing(f.guild)
+	if standing.Level != 3 || standing.LevelHealth != 12000 || standing.LevelDealt != 9200 || standing.Dealt != 18200 {
+		t.Fatalf("18200 dealt is 9200 into level 3: %+v", standing)
+	}
+	events := f.events(bossLevelEvent)
+	if len(events) != 2 || events[0].Params[0].Text != officer.Name || events[0].Params[1].Text != "1" ||
+		events[1].Params[0].Text != member.Name || events[1].Params[1].Text != "2" {
+		t.Fatalf("level events = %+v", events)
 	}
 }
 
-func TestTheBlowThatEmptiesTheBarSlaysTheBoss(t *testing.T) {
+func TestOneBigHitBeatsSeveralLevelsAndKeepsTheRest(t *testing.T) {
 	f := newBossFixture(t)
-	f.hit(leader, bossHit(1500, start+10))
-	f.hit(officer, bossHit(1500, start+20))
+	f.hit(leader, bossHit(100000, start+10))
 	standing, _ := f.standing(f.guild)
-	if standing.Cleared != 3 || standing.HealthLeft() != 0 {
-		t.Fatalf("standing = %+v", standing)
+	if standing.Level != 6 || standing.LevelHealth != 96000 || standing.LevelDealt != 7000 || standing.Chests != 3 {
+		t.Fatalf("100000 dealt beats 3000+6000+12000+24000+48000 and is 7000 into level 6: %+v", standing)
 	}
-	slain := f.events(bossSlainEvent)
-	if len(slain) != 1 || slain[0].Params[0].Text != officer.Name || len(f.events(bossTierEvent)) != 2 {
-		t.Fatalf("slain events = %+v", slain)
+	if events := f.events(bossLevelEvent); len(events) != 1 || events[0].Params[1].Text != "5" {
+		t.Fatalf("one hit should post one event naming the top level beaten: %+v", events)
+	}
+}
+
+func TestALevelTooBigForInt64IsNeverBeaten(t *testing.T) {
+	bar := BossBar{LevelShare: math.MaxInt64 / 2, LevelGrowthPct: 200, Chests: 3}
+	level := bar.Level(1, math.MaxInt64)
+	if level.Number != 2 || level.Health != math.MaxInt64 || level.HealthLeft() <= 0 {
+		t.Fatalf("level = %+v", level)
+	}
+	if thresholds := bar.ChestThresholds(1); thresholds[1] < thresholds[0] {
+		t.Fatalf("thresholds wrapped: %v", thresholds)
 	}
 }
 
@@ -164,23 +186,23 @@ func TestBossHealthCountsActiveMembersAndEveryMemberWhoAttacks(t *testing.T) {
 	f.see(leader, later)
 	f.hit(leader, bossHit(50, later))
 	standing, _ := f.standing(f.guild)
-	if standing.Active != 1 || standing.Health != 1000 {
+	if standing.Active != 1 || standing.LevelHealth != 1000 {
 		t.Fatalf("standing = %+v, want only the leader who logged in this week", standing)
 	}
 	f.see(officer, later+5)
 	f.hit(officer, bossHit(50, later+10))
 	standing, _ = f.standing(f.guild)
-	if standing.Active != 2 || standing.Health != 2000 {
+	if standing.Active != 2 || standing.LevelHealth != 2000 {
 		t.Fatalf("standing = %+v, want the officer who attacked counted too", standing)
 	}
-	if got := testBar.Health(0); got != 1000 {
+	if got := testBar.FirstLevelHealth(0); got != 1000 {
 		t.Fatalf("an empty guild still faces one member's share, got %d", got)
 	}
-	if got := testBar.Health(45); got != 1000*MaxMembers {
+	if got := testBar.FirstLevelHealth(45); got != 1000*MaxMembers {
 		t.Fatalf("a full guild caps at %d members, got %d", MaxMembers, got)
 	}
-	if got := testBar.Thresholds(1); got[0] != 100 || got[2] != 1000 {
-		t.Fatalf("thresholds = %v", got)
+	if got := testBar.ChestThresholds(1); !slices.Equal(got, []int64{1000, 3000, 7000}) {
+		t.Fatalf("chest thresholds = %v", got)
 	}
 }
 
@@ -205,35 +227,41 @@ func TestBossDamageCountsForTheFirstGuildOfTheWeekOnly(t *testing.T) {
 	}
 }
 
-func TestEachMembersDamageCountsUpToTheirCap(t *testing.T) {
+func TestEveryPointOfAMembersDamageCountsForTheGuild(t *testing.T) {
 	f := newBossFixture(t)
 	f.hit(leader, bossHit(1200, start+10))
 	f.hit(leader, bossHit(900, start+20))
 	f.hit(member, bossHit(30, start+30))
 	standing, _ := f.standing(f.guild)
-	if standing.Dealt != 1530 {
-		t.Fatalf("guild damage = %d, want the leader capped at 1500 plus 30", standing.Dealt)
+	if standing.Dealt != 2130 || standing.LevelDealt != 2130 {
+		t.Fatalf("standing = %+v, want all 2130 damage on the bar", standing)
 	}
-	if f.record(leader.ID).Damage != 2100 {
-		t.Fatal("the cap trimmed personal damage")
+	members := f.members(f.guild)
+	if members[0].PlayerID != leader.ID || members[0].Damage != 2100 || members[1].Damage != 30 {
+		t.Fatalf("members = %+v, want rows that add up to the bar", members)
 	}
 }
 
-func TestBossGuildsRankByChestsThenTheShareOfHealthTaken(t *testing.T) {
+func TestBossGuildsRankByLevelThenTheShareOfTheLevelTaken(t *testing.T) {
 	f := newBossFixture(t)
 	small := f.create(Player{ID: "rival", Name: "Anders", Level: 9}, "Mages")
 	f.hit(leader, bossHit(250, start+10))
 	f.hit(Player{ID: "rival", Name: "Anders"}, bossHit(240, start+20))
 	standings := f.standings()
 	if len(standings) != 2 || standings[0].GuildID != small || standings[1].GuildID != f.guild {
-		t.Fatalf("standings = %+v, want the one-member guild first with 24%% of its health taken", standings)
+		t.Fatalf("standings = %+v, want the one-member guild first with 24%% of its level taken", standings)
+	}
+	f.hit(officer, bossHit(2800, start+30))
+	standings = f.standings()
+	if standings[0].GuildID != f.guild || standings[0].Level != 2 {
+		t.Fatalf("standings = %+v, want the guild on level 2 first", standings)
 	}
 }
 
-func TestBossRewardsPayOnceAndTierChestsWaitForTheWeekEnd(t *testing.T) {
+func TestBossRewardsPayOnceAndGuildChestsWaitForTheWeekEnd(t *testing.T) {
 	f := newBossFixture(t)
 	f.hit(leader, bossHit(250, start+10))
-	f.hit(officer, bossHit(100, start+20))
+	f.hit(officer, bossHit(2850, start+20))
 	claim, found := f.claim(leader.ID, false)
 	if !found || claim.MilestonesFrom != 0 || claim.MilestonesTo != 2 || claim.TiersTo != 0 {
 		t.Fatalf("claim during the week = %+v", claim)
@@ -249,13 +277,27 @@ func TestBossRewardsPayOnceAndTierChestsWaitForTheWeekEnd(t *testing.T) {
 		t.Fatal("a member who never attacked got the guild's chests")
 	}
 	if _, found := f.claim(leader.ID, true); found {
-		t.Fatal("tier chests paid twice")
+		t.Fatal("guild chests paid twice")
+	}
+}
+
+func TestGuildChestsWaitForAMembersMinimumAttacks(t *testing.T) {
+	f := newBossFixture(t)
+	gated := testBar
+	gated.ChestMinAttacks = 2
+	f.hit(leader, bossHit(3500, start+10))
+	if claim, _ := f.claimWith(gated, leader.ID, true); claim.TiersTo != 0 {
+		t.Fatalf("claim after one attack = %+v, want no guild chests", claim)
+	}
+	f.hit(leader, bossHit(10, start+20))
+	if claim, found := f.claimWith(gated, leader.ID, true); !found || claim.TiersTo != 1 {
+		t.Fatalf("claim after two attacks = %+v, want the chest level 1 opened", claim)
 	}
 }
 
 func TestABossClaimThatCannotPayLeavesTheRewardsUnclaimed(t *testing.T) {
 	f := newBossFixture(t)
-	f.hit(leader, bossHit(350, start+10))
+	f.hit(leader, bossHit(3500, start+10))
 	refused := errors.New("roster full")
 	_, err := f.store.ClaimBoss(bossWeek, leader.ID, reachEvery(100), true, testBar,
 		func(BossClaim) error { return refused })
@@ -319,8 +361,8 @@ func TestAFailedBossSaveLeavesTheLiveTalliesAlone(t *testing.T) {
 
 func TestBossDamageCountsOnlyForMembersFromBeforeTheWeek(t *testing.T) {
 	f := newBossFixture(t)
-	f.hit(leader, bossHit(1500, start+10))
-	f.hit(officer, bossHit(1500, start+20))
+	f.hit(leader, bossHit(10000, start+10))
+	f.hit(officer, bossHit(11000, start+20))
 	latecomer := Player{ID: "latecomer", Name: "Sebastian", Level: 9}
 	f.change(func(s *State) error { return s.Join(latecomer, f.guild, "", start+30) })
 	f.hit(latecomer, bossHit(5, start+40))
@@ -354,21 +396,21 @@ func TestBossChestsCloseAgainWhenMoreMembersAttack(t *testing.T) {
 	f := newBossFixture(t)
 	later := start + activeDays + 100
 	f.see(leader, later)
-	f.hit(leader, bossHit(1000, later))
-	if standing, _ := f.standing(f.guild); standing.Cleared != 3 {
-		t.Fatalf("one active member's share = %+v", standing)
+	f.hit(leader, bossHit(3000, later))
+	if standing, _ := f.standing(f.guild); standing.Level != 3 || standing.Chests != 2 {
+		t.Fatalf("one active member's levels = %+v", standing)
 	}
 	f.hit(officer, bossHit(1, later+10))
 	f.hit(member, bossHit(1, later+20))
 	standing, _ := f.standing(f.guild)
-	if standing.Active != 3 || standing.Health != 3000 || standing.Cleared != 2 {
-		t.Fatalf("standing = %+v, want three shares with 1002 dealt", standing)
+	if standing.Active != 3 || standing.LevelHealth != 6000 || standing.Chests != 1 {
+		t.Fatalf("standing = %+v, want three shares with 3002 dealt", standing)
 	}
-	if claim, _ := f.claim(member.ID, true); claim.TiersTo != 2 {
-		t.Fatalf("member claim = %+v, want the 2 chests the three shares cleared", claim)
+	if claim, _ := f.claim(member.ID, true); claim.TiersTo != 1 {
+		t.Fatalf("member claim = %+v, want the 1 chest the three shares opened", claim)
 	}
-	if slain := f.events(bossSlainEvent); len(slain) != 1 {
-		t.Fatalf("slain events = %+v", slain)
+	if events := f.events(bossLevelEvent); len(events) != 1 || events[0].Params[1].Text != "2" {
+		t.Fatalf("level events = %+v", events)
 	}
 }
 
