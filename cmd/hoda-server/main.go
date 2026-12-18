@@ -44,8 +44,8 @@ const (
 )
 
 const (
-	defaultClientReleases      = "https://api.github.com/repos/jealous-sound/hoda-custom-client/releases/latest"
-	defaultClientReleasesEvery = 15 * time.Minute
+	defaultClientReleases      = "https://github.com/jealous-sound/hoda-custom-client/releases/latest/download/client-update.json"
+	defaultClientReleasesEvery = time.Minute
 	defaultClientDownloadURL   = "https://hodareborn.com/#download"
 	clientReleasesTimeout      = 10 * time.Second
 )
@@ -92,7 +92,7 @@ func parseOptions() options {
 	flag.StringVar(&o.minimumClient, "min-client-version", "",
 		"answer 426 Upgrade Required to clients older than this tag, such as v0.5.0; empty lets every version in")
 	flag.StringVar(&o.clientReleases, "client-releases", defaultClientReleases,
-		"GitHub latest-release URL whose tag is the newest client version; empty turns the lookup off")
+		"URL of the latest release's signed client-update.json, whose version is the newest client; empty turns the lookup off")
 	flag.DurationVar(&o.releasesEvery, "client-releases-every", defaultClientReleasesEvery,
 		"how often to look up the newest client release")
 	flag.StringVar(&o.clientDownload, "client-download-url", defaultClientDownloadURL,

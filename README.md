@@ -44,7 +44,7 @@ starts with the local game's progress. Logging out in the game leaves the next r
 | `-guest-idle`, `-prune-every` | `336h`, `1h` | deletes guests that never named themselves or finished the tutorial; `0` keeps them |
 | `-trust-cf-connecting-ip` | off | takes the visitor address from `CF-Connecting-IP`; only behind Railway's edge |
 | `-min-client-version` | empty | sends `426 Upgrade Required` to older clients |
-| `-client-releases`, `-client-releases-every` | the client repo's latest release, `15m` | source of `latest` in `/v1/client` |
+| `-client-releases`, `-client-releases-every` | the latest client release's `client-update.json`, `1m` | source of `latest` in `/v1/client`; the same signed file the client installs from, served outside GitHub's API rate limit |
 | `-client-download-url` | `https://hodareborn.com/#download` | the page the client opens to update |
 | `-web-origins` | `https://hodareborn.com` | comma-separated origins whose pages may call `/v1/` from a browser; empty turns CORS off |
 
