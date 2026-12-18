@@ -77,9 +77,9 @@ func (s *Store) CreditBoss(p Player, hit BossHit, bar BossBar) error {
 	if working == nil {
 		return nil
 	}
-	if clears := working.credit(s.state, p, hit, bar); clears.any() {
+	if levels := working.credit(s.state, p, hit, bar); levels.any() {
 		if err := s.updateLocked(func(state *State) error {
-			state.announceBoss(clears)
+			state.announceBoss(levels)
 			return nil
 		}); err != nil {
 			return err
