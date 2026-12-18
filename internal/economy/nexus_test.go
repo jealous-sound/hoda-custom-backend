@@ -102,6 +102,40 @@ func TestTheWispDailyAwardHandsOutOnlyWispsLegendaryIncluded(t *testing.T) {
 	}
 }
 
+func TestTheBanishedPlaneAwardHandsOutOnlyItsListedHeroes(t *testing.T) {
+	c := mustCatalog(t)
+	plane := nexusEventNamed(t, "BanishedPlane")
+	listed := c.Nexus[plane].RewardHeroes
+	raw := gameProfile(t, func(doc map[string]any) {
+		run := section(doc, "nexus", "run")
+		completeNexusRun(t, run, plane)
+		units := make([]any, catalog.RarityMythic+1)
+		for rarity := range units {
+			units[rarity] = 0
+		}
+		for rarity := catalog.RarityCommon; rarity <= catalog.RarityLegendary; rarity++ {
+			units[rarity] = 1
+		}
+		run["escrow_units"] = units
+	})
+	for seed := uint32(1); seed <= 20; seed++ {
+		server := &profile.ServerState{StoreRNG: seed}
+		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{Luck: steadyLuck})
+		if err != nil {
+			t.Fatalf("seed %d: nexus_award: %v", seed, err)
+		}
+		if len(result.Granted.Heroes) != int(catalog.RarityLegendary-catalog.RarityCommon+1) {
+			t.Fatalf("seed %d: granted %v, want one hero per rarity", seed, result.Granted.Heroes)
+		}
+		for n, granted := range result.Granted.Heroes {
+			index := slices.IndexFunc(listed, func(hero int) bool { return c.Heroes[hero].ID == granted.ID })
+			if shown := catalog.RarityCommon + catalog.Rarity(n); index < 0 || c.Heroes[listed[index]].OriginalRarity != shown {
+				t.Errorf("seed %d: the Banished Plane handed out %s for a rarity %d roll", seed, granted.ID, shown)
+			}
+		}
+	}
+}
+
 func TestANexusAwardHandsOutHeroesAtTheRarityTheyAreShownAt(t *testing.T) {
 	c := mustCatalog(t)
 	escrowed := []catalog.Rarity{

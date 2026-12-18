@@ -8,7 +8,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/jealous-sound/hoda-custom-backend/internal/activity"
 	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
@@ -166,8 +168,20 @@ func (h *harness) guestSession(guest createPlayerResponse) (*http.Response, stri
 	return h.do("POST", "/v1/sessions", "", "", `{"player_id":"`+guest.PlayerID+`","secret":"`+guest.Secret+`"}`)
 }
 
+func expectActivityForgotten(t *testing.T, tracker *activity.Tracker, player string) {
+	t.Helper()
+	if _, played := tracker.Played()[player]; played {
+		t.Errorf("%s still has play time", player)
+	}
+	if slices.ContainsFunc(tracker.Sightings(), func(p activity.Presence) bool { return p.PlayerID == player }) {
+		t.Errorf("%s is still seen", player)
+	}
+}
+
 func TestAnOperatorRemovesAPlayerAndTheirLadderPlace(t *testing.T) {
-	h := newHarnessWith(t, Config{AdminToken: testAdminToken})
+	var h *harness
+	tracker := activity.NewTracker(func() time.Time { return *h.now })
+	h = newHarnessWith(t, Config{AdminToken: testAdminToken, Activity: tracker})
 	viewer, cheater := h.createGuest(), h.createGuest()
 	var tokens []string
 	for i, guest := range []createPlayerResponse{viewer, cheater} {
@@ -191,7 +205,18 @@ func TestAnOperatorRemovesAPlayerAndTheirLadderPlace(t *testing.T) {
 		t.Fatalf("a removal without the admin token was accepted: %s", body)
 	}
 
+	h.playOn(cheater.PlayerID, tokens[1], "")
+	h.pass(time.Minute)
+	h.playOn(cheater.PlayerID, tokens[1], "")
+	if _, played := tracker.Played()[cheater.PlayerID]; !played {
+		t.Fatal("the cheater's play was not tracked before the removal")
+	}
+
 	h.adminPost(removal, `{"reason":"forged trophies"}`, http.StatusOK)
+	expectActivityForgotten(t, tracker, cheater.PlayerID)
+	if _, listed := h.listedPlayers()[cheater.PlayerID]; listed {
+		t.Fatal("the removed player is still listed")
+	}
 	if _, err := h.profiles.Get(cheater.PlayerID); !errors.Is(err, profile.ErrNotFound) {
 		t.Fatalf("the removed player's profile is still stored: %v", err)
 	}

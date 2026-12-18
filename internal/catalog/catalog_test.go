@@ -462,6 +462,61 @@ func TestTheCowLevelRewardsOnlyItsOwnCowsAndNoOtherPoolDoes(t *testing.T) {
 	}
 }
 
+func TestKeyedEventsRewardOnlyTheHeroesTheyList(t *testing.T) {
+	c := mustDefault(t)
+	listing := map[string]bool{"BanishedPlane": true, "Giants2302": true, "GiantWisps2304": true}
+	for index := range c.Nexus {
+		event := &c.Nexus[index]
+		if listing[event.ID] != (len(event.RewardHeroes) > 0) {
+			t.Errorf("%s lists %d reward heroes", event.ID, len(event.RewardHeroes))
+		}
+		if len(event.RewardHeroes) == 0 {
+			continue
+		}
+		reachable := 0
+		for shown := RarityCommon; shown <= RarityMythic; shown++ {
+			for _, hero := range c.NexusEventRewardPool(event, shown) {
+				if !slices.Contains(event.RewardHeroes, hero) || c.Heroes[hero].OriginalRarity != shown {
+					t.Errorf("%s hands out %s at %d off its list", event.ID, c.Heroes[hero].ID, shown)
+				}
+				reachable++
+			}
+		}
+		if reachable != len(event.RewardHeroes) || !slices.IsSorted(event.RewardHeroes) {
+			t.Errorf("%s reaches %d of its %d listed heroes", event.ID, reachable, len(event.RewardHeroes))
+		}
+	}
+
+	decode := func(fields string) []rawNexusEvent {
+		var events []rawNexusEvent
+		raw := `[{"id":"Test",` + fields + `,"difficulties":[{"id":"Hard_Test","nodes":[{"reward_rarity":[1, 5]}]}]}]`
+		if err := json.Unmarshal([]byte(raw), &events); err != nil {
+			t.Fatal(err)
+		}
+		return events
+	}
+	const goats = `"reward_heroes":["UNIT_AVVARGOATCOMMON","UNIT_AVVARGOATLEGENDARY"`
+	fresh := *c
+	fresh.Nexus = nil
+	if err := fresh.parseNexus(decode(goats + `]`)); err != nil || len(fresh.Nexus[0].RewardHeroes) != 2 {
+		t.Errorf("an event listing a Common and a Legendary goat loaded with %v", err)
+	}
+	for fields, refusal := range map[string]string{
+		goats + `,"UNIT_NOBODY"]`:                     "no hero the game hands out",
+		goats + `,"UNIT_MYTHICGIANTWISP"]`:            "no hero the game hands out",
+		goats + `,"UNIT_AVVARGOATCOMMON"]`:            "twice",
+		goats + `],"reward_faction":"Red"`:            "both its own hero list",
+		goats + `],"reward_pool":"wisps"`:             "both its own hero list",
+		`"reward_heroes":["UNIT_AVVARGOATLEGENDARY"]`: "rolls rarity 1",
+	} {
+		fresh := *c
+		fresh.Nexus = nil
+		if err := fresh.parseNexus(decode(fields)); err == nil || !strings.Contains(err.Error(), refusal) {
+			t.Errorf("an event with %s loaded with %v", fields, err)
+		}
+	}
+}
+
 func TestWeeklyLadderGemsFollowTheOriginalBrackets(t *testing.T) {
 	rewards := &mustDefault(t).Pvp.LadderRewards
 	for rank, want := range map[int]int{

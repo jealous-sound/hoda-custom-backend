@@ -44,7 +44,7 @@ starts with the local game's progress. Logging out in the game leaves the next r
 | `-guest-idle`, `-prune-every` | `336h`, `1h` | deletes guests that never named themselves or finished the tutorial; `0` keeps them |
 | `-trust-cf-connecting-ip` | off | takes the visitor address from `CF-Connecting-IP`; only behind Railway's edge |
 | `-min-client-version` | empty | sends `426 Upgrade Required` to older clients |
-| `-client-releases`, `-client-releases-every` | the client repo's latest release, `15m` | source of `latest` in `/v1/client` |
+| `-client-releases`, `-client-releases-every` | the latest client release's `client-update.json`, `1m` | source of `latest` in `/v1/client`; the same signed file the client installs from, served outside GitHub's API rate limit |
 | `-client-download-url` | `https://hodareborn.com/#download` | the page the client opens to update |
 | `-web-origins` | `https://hodareborn.com` | comma-separated origins whose pages may call `/v1/` from a browser; empty turns CORS off |
 
@@ -108,9 +108,9 @@ playing. Besides the device it was created on, an account keeps its 8 latest sig
 
 A login is 3 to 24 characters of `A-Z a-z 0-9 . _ -`, starts with a letter or digit, is unique whatever its case, and
 cannot be changed. A password is 8 to 64 characters and is stored as a salted PBKDF2-HMAC-SHA256 hash of 600,000
-iterations. Changing it signs out every other device. Deleting the account removes the account, the profile and the
-guild membership; a leader's guild passes to its most senior member and closes when nobody is left. Accounts with a
-login are never pruned as abandoned guests.
+iterations. Changing it signs out every other device. Deleting the account removes the account, the profile, the
+guild membership and the player's online record and play time; a leader's guild passes to its most senior member and
+closes when nobody is left. Accounts with a login are never pruned as abandoned guests.
 
 A device that is already signed in never sends the password again: it reopens sessions with its own key, so sign-in
 limits only touch a new device. `/v1/logins` allows each address 10 tries, one more every 30 seconds, and the whole
@@ -145,8 +145,9 @@ uploading, and both are logged.
   roster for any heroes.
 
 `POST /admin/players/{id}/removal` with `{"reason"}` deletes a player outright, as their own account deletion would:
-profile, account and device keys, guild place, open sessions. It answers `{"player_id", "removed": true}`, logs the
-reason, and drops them from both ladders on their next read. Use it for accounts built from forged saves.
+profile, account and device keys, guild place, open sessions, online record and play time. It answers
+`{"player_id", "removed": true}`, logs the reason, and drops them from both ladders on their next read. Use it for
+accounts built from forged saves.
 `POST /admin/players/{id}/reset` with `{"reason"}` keeps the account, its login and guild place but starts the save
 over: the server merges the stored save as a new player's first upload, so level, currencies, heroes beyond the
 starters, gear, runes, campaign, Nexus, PvP and the running event go back to the start while the name, squads and
@@ -185,7 +186,7 @@ is `web`, `macos`, `windows` or `linux` (`other` for anything else). A client wi
 one platform while they come less than 5 minutes apart; a longer gap or a change of platform starts a new session.
 Online clients poll at least once a minute, so this tracks time in the game, and Local Game is never counted. Totals per
 player and platform (seconds, sessions, first and last request) live in `play.json`, written with the activity
-sample; pruned guests leave it.
+sample; pruned guests, removed players and deleted accounts leave it.
 
 ## Client data
 
@@ -273,6 +274,11 @@ action, handled in `internal/economy/actions.go`:
 - Nexus: `nexus_unlock`, `nexus_award`, `nexus_reset`
 - Rewards: `mission_claim`, `pvp_event_claim`, `pvp_ladder_claim` with `{"week"}`, `tutorial_reward`
 - Items: `gear_sell`, `gear_prestige`, `rune_prestige`, `rune_craft`
+
+Each player starts at most 30 battles at once, then one more every 10 seconds, 360 an hour; the busiest real players
+start under 200. A `battle_start` past that gets `429` with `Retry-After` and changes nothing; the client treats it as
+an unreachable server and sends it again with the same `request_id`. A resent `request_id` and a start refused for a
+stale revision do not count. Limited starts are listed in `/admin/traffic` with the code `rate_limited`.
 
 Pack rolls, PvP matches and battle seeds are rolled on the server from random state it never sends, so reloading a
 save cannot predict or reroll them. Every purchase, action, operator grant and guild award starts its rolls from fresh
