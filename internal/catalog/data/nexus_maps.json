@@ -4,7 +4,7 @@
   "name_key": "NEXUS_EVENT_DANARIUS_CHASE_TITLE_KEY",
   "kind": "chase",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_Maddox",
   "prefab": "nexus_map2_pre",
   "node_count": 6,
   "highlight_color": [
@@ -337,7 +337,7 @@
   "name_key": "NEXUS_EVENT_ELVEN_MAGES_TITLE_KEY",
   "kind": "chase",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_SophiaDryden",
   "prefab": "nexus_map2_pre",
   "node_count": 5,
   "highlight_color": [
@@ -596,7 +596,7 @@
   "name_key": "NEXUS_EVENT_ELVEN_ROGUES_TITLE_KEY",
   "kind": "chase",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_CrowZevran",
   "prefab": "nexus_map3_pre",
   "node_count": 6,
   "highlight_color": [
@@ -1481,7 +1481,7 @@
   "name_key": "NEXUS_EVENT_MASKED_MAYHEM_TITLE_KEY",
   "kind": "chase",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_Harlequin",
   "prefab": "SnexusVR_map11_pre",
   "node_count": 5,
   "highlight_color": [
@@ -2503,7 +2503,7 @@
   "name_key": "NEXUS_EVENT_WINTER_WARDENLAND_TITLE_KEY",
   "kind": "chase",
   "subtitle": "Nexus_Seasonal_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_GreyWardenSigrun",
   "prefab": "nexus_map1_pre",
   "node_count": 8,
   "highlight_color": [
@@ -3020,7 +3020,7 @@
   "name_key": "NEXUS_EVENT_WOODLAND_CRITTERS_TITLE_KEY",
   "kind": "chase",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_GoldenNug",
   "prefab": "nexus_map2_pre",
   "node_count": 5,
   "highlight_color": [
@@ -3399,7 +3399,7 @@
   "name_key": "HODA_NEXUS_EVENT_WOODLAND_SPIRITS_TITLE",
   "kind": "chase",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_SpiritOfJustinia",
   "prefab": "nexus_map2_pre",
   "node_count": 5,
   "highlight_color": [
@@ -3719,7 +3719,7 @@
   "name_key": "NEXUS_EVENT_DREAM_MADE_REALITY_TITLE_KEY",
   "kind": "boss",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_Varric",
   "prefab": "nexus_map2_pre",
   "node_count": 5,
   "highlight_color": [
@@ -4038,7 +4038,7 @@
   "name_key": "NEXUS_THE_BREACH_OPENS_NOVEMBER_20_TITLE_KEY",
   "kind": "boss",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_LordWoolsley",
   "prefab": "SnexusB_map10_pre",
   "node_count": 6,
   "highlight_color": [
@@ -4310,7 +4310,7 @@
   "name_key": "HODA_NEXUS_EVENT_BREACH_OPENS_AGAIN_TITLE",
   "kind": "boss",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_Hybris",
   "prefab": "SnexusB_map10_pre",
   "node_count": 6,
   "highlight_color": [
@@ -4646,7 +4646,7 @@
   "name_key": "NEXUS_EVENT_HALLOWEEN_2015_BOSS_TITLE_KEY",
   "kind": "boss",
   "subtitle": "Nexus_Seasonal_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_GaxkangTheUnbound_nostats",
   "prefab": "SnexusFH_map7_pre",
   "node_count": 6,
   "highlight_color": [
@@ -5351,7 +5351,7 @@
   "name_key": "NEXUS_EVENT_LAST_STRAW_GAUNTLET_TITLE_KEY",
   "kind": "gauntlet",
   "subtitle": "Nexus_Gauntlet_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_Caladrius",
   "prefab": "SnexusAD_map5_pre",
   "node_count": 4,
   "highlight_color": [
@@ -5821,7 +5821,7 @@
   "name_key": "NEXUS_EVENT_THANKSGIVING_TITLE_KEY",
   "kind": "raid",
   "subtitle": "Nexus_Raid_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_SerPounceAlot",
   "prefab": "nexus_map2_pre",
   "node_count": 1,
   "highlight_color": [
@@ -5909,7 +5909,7 @@
   "name_key": "NEXUS_EVENT_ANVIL_OF_THE_VOID_TITLE_KEY",
   "kind": "map",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_ShaleAmethyst",
   "prefab": "SnexusAV_map3_pre",
   "node_count": 5,
   "highlight_color": [
@@ -6321,6 +6321,7 @@
   "kind": "map",
   "subtitle": "NEXUS_EVENT_TYPE_KEY_TITLE",
   "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_art": "gui/nexus_events/banished_plane.png",
   "reward_heroes": [
    "UNIT_AVVARGOATCOMMON",
    "UNIT_AVVARGOATUNCOMMON",
@@ -6742,7 +6743,7 @@
   "name_key": "NEXUS_EVENT_GIANT_WISP_TITLE_KEY",
   "kind": "map",
   "subtitle": "NEXUS_EVENT_TYPE_KEY_TITLE",
-  "hub_image": "tex.NexusEvent_Wisp",
+  "hub_image": "tex.Interstitial_GiantWisps",
   "reward_heroes": [
    "UNIT_COMMONGIANTWISP",
    "UNIT_UNCOMMONGIANTWISP",
@@ -6847,7 +6848,7 @@
   "name_key": "NEXUS_EVENT_GIANT_TITLE_KEY",
   "kind": "map",
   "subtitle": "NEXUS_EVENT_TYPE_KEY_TITLE",
-  "hub_image": "tex.Interstitial_GiantWisps",
+  "hub_image": "tex.Interstitial_AbyssalHighDragon",
   "reward_heroes": [
    "UNIT_OGRE",
    "UNIT_SYLVAN",
@@ -6989,7 +6990,7 @@
   "name_key": "NEXUS_EVENT_WESTERN_APPROACH_INQUISITION_RISING_TITLE_KEY",
   "kind": "map",
   "subtitle": "Limited_Time_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_IronBull",
   "prefab": "SnexusWA_map13_pre",
   "node_count": 5,
   "highlight_color": [
@@ -7833,7 +7834,7 @@
   "name_key": "EVENT_NEXUS_PUZZLE_PHNT_EVENT_TITLE_KEY",
   "kind": "puzzle",
   "subtitle": "Nexus_Puzzle_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_image": "tex.Interstitial_CorruptedSpiderQueen_new",
   "prefab": "nexus_map6_pre",
   "node_count": 6,
   "highlight_color": [
@@ -9029,6 +9030,7 @@
   "weekday": 5,
   "subtitle": "Nexus_Daily_Event_Loc_Key",
   "hub_image": "tex.Interstitial_GenericAnnouncement",
+  "hub_art": "gui/nexus_events/friday_multifaction.png",
   "prefab": "nexus_map6_pre",
   "node_count": 5,
   "highlight_color": [
