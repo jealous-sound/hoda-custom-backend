@@ -321,6 +321,15 @@ func (c *Catalog) NexusEventRewardPool(event *NexusEvent, shown Rarity) []int {
 	if event == nil {
 		return c.NexusRewardPool(shown, AnyFaction)
 	}
+	if len(event.RewardHeroes) > 0 {
+		var pool []int
+		for _, index := range event.RewardHeroes {
+			if c.Heroes[index].OriginalRarity == shown {
+				pool = append(pool, index)
+			}
+		}
+		return pool
+	}
 	if event.RewardsWisps {
 		if shown < RarityCommon || shown > RarityMythic {
 			return nil
