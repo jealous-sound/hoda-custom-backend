@@ -98,7 +98,7 @@ func (s *Server) guildBossBoard(w http.ResponseWriter, _ *http.Request, player s
 		Members: []guild.BossContribution{}, Guilds: []guild.BossStanding{},
 	}
 	s.guilds.ViewBoss(func(state *guild.State, boss *guild.BossWeeks) {
-		reply.Me = boss.Record(week, player)
+		reply.Me = boss.Record(week, player).CountingOnlyGuildAttacks()
 		standings := boss.Standings(week, bar)
 		reply.TotalGuilds = len(standings)
 		reply.Guilds = standings[:min(len(standings), guild.BossLeaderboardLimit)]
@@ -115,7 +115,7 @@ func (s *Server) guildBossBoard(w http.ResponseWriter, _ *http.Request, player s
 		if mine := slices.IndexFunc(standings, func(g guild.BossStanding) bool { return g.GuildID == guildID }); mine >= 0 {
 			reply.Guild = &standings[mine]
 		}
-		reply.Active = boss.Active(state, week, guildID, now, bar)
+		reply.Active = boss.Active(state, week, rules.WeekStart(week), guildID, now, bar)
 		reply.FirstLevelHealth = bar.FirstLevelHealth(reply.Active)
 		reply.ChestThresholds = bar.ChestThresholds(reply.Active)
 		reply.Members = boss.Members(state, week, guildID)

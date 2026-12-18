@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"maps"
 	"slices"
+	"unicode/utf8"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/playertext"
 )
@@ -173,7 +174,16 @@ func (s *State) Guild(id string) *Guild {
 	return nil
 }
 
+const searchedNameRuneLimit = 4 * MaxNameRunes
+
+func SearchableName(name string) bool {
+	return len(name) <= utf8.UTFMax*searchedNameRuneLimit && utf8.RuneCountInString(name) <= searchedNameRuneLimit
+}
+
 func (s *State) GuildNamed(name string) *Guild {
+	if !SearchableName(name) {
+		return nil
+	}
 	for _, g := range s.Guilds {
 		if playertext.SameName(g.Name, name) {
 			return g

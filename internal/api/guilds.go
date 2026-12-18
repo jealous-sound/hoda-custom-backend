@@ -211,6 +211,9 @@ func (s *Server) changeGuilds(w http.ResponseWriter, playerID string, change gui
 	now := s.now().Unix()
 	var reply guildStateReply
 	err := s.guilds.Update(func(state *guild.State) error {
+		if err := s.refuseDeletedPlayer(p.ID); err != nil {
+			return err
+		}
 		state.Touch(p, now)
 		if err := change(state, p, now); err != nil {
 			return err
@@ -275,6 +278,10 @@ func (s *Server) recommendedGuilds(w http.ResponseWriter, _ *http.Request, playe
 func (s *Server) searchGuilds(w http.ResponseWriter, r *http.Request, _ string) {
 	reply := guildListReply{Guilds: []guildSummary{}}
 	name := r.URL.Query().Get("name")
+	if !guild.SearchableName(name) {
+		writeJSON(w, http.StatusOK, reply)
+		return
+	}
 	s.guilds.View(func(state *guild.State) {
 		if found := state.GuildNamed(name); found != nil {
 			reply.Guilds = append(reply.Guilds, summarize(found))
@@ -367,9 +374,19 @@ func (s *Server) changeGuildSettings(w http.ResponseWriter, r *http.Request, pla
 	})
 }
 
+func (s *Server) refuseDeletedPlayer(playerID string) error {
+	if !s.profiles.Exists(playerID) {
+		return &guild.Refusal{Code: guild.PlayerNotFound, Message: "player " + playerID + " no longer exists"}
+	}
+	return nil
+}
+
 func (s *Server) acceptGuildApplication(w http.ResponseWriter, r *http.Request, player string) {
 	member := r.PathValue("member")
 	s.changeGuilds(w, player, func(state *guild.State, p guild.Player, now int64) error {
+		if err := s.refuseDeletedPlayer(member); err != nil {
+			return err
+		}
 		return state.Accept(p, member, now)
 	})
 }

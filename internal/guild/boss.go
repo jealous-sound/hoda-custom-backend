@@ -86,6 +86,7 @@ type BossRecord struct {
 	GuildDamage    int64  `json:"guild_damage"`
 	Best           int64  `json:"best"`
 	Attacks        int    `json:"attacks"`
+	GuildAttacks   int    `json:"guild_attacks"`
 	MilestonesPaid int    `json:"milestones_paid"`
 	TiersPaid      int    `json:"tiers_paid"`
 }
@@ -117,6 +118,15 @@ func (w *BossWeek) normalize() {
 		w.Records = map[string]*BossRecord{}
 	}
 	maps.DeleteFunc(w.Records, func(_ string, record *BossRecord) bool { return record == nil })
+	for _, record := range w.Records {
+		record.countAttacksCreditedBeforeGuildAttacksWereKept()
+	}
+}
+
+func (r *BossRecord) countAttacksCreditedBeforeGuildAttacksWereKept() {
+	if r.Guild != "" && r.GuildAttacks == 0 {
+		r.GuildAttacks = r.Attacks
+	}
 }
 
 func (w *BossWeek) clone() *BossWeek {
@@ -226,10 +236,10 @@ func (b *BossWeeks) put(w *BossWeek) (dropped []int64) {
 	return dropped
 }
 
-func (g *Guild) activeMembers(since int64) int {
+func (g *Guild) activeMembers(since, weekStart int64) int {
 	active := 0
 	for _, m := range g.Members {
-		if m.LastLogin >= since {
+		if m.LastLogin >= since && m.JoinedAt <= weekStart {
 			active++
 		}
 	}
@@ -274,9 +284,10 @@ func (w *BossWeek) credit(s *State, p Player, hit BossHit, bar BossBar) bossLeve
 	if p.Name != "" {
 		record.Name = p.Name
 	}
+	record.GuildAttacks++
 	entry := w.entry(g.ID)
 	if entry == nil {
-		entry = &BossEntry{GuildID: g.ID, Active: g.activeMembers(hit.Now - bar.ActiveWindow)}
+		entry = &BossEntry{GuildID: g.ID, Active: g.activeMembers(hit.Now-bar.ActiveWindow, hit.WeekStart)}
 		w.Entries = append(w.Entries, entry)
 	}
 	entry.Name, entry.Icon = g.Name, g.Icon
@@ -350,6 +361,11 @@ func (b *BossWeeks) Standing(week int64, guildID string, bar BossBar) (BossStand
 		}
 	}
 	return BossStanding{}, false
+}
+
+func (r BossRecord) CountingOnlyGuildAttacks() BossRecord {
+	r.Attacks = r.GuildAttacks
+	return r
 }
 
 func (b *BossWeeks) Record(week int64, playerID string) BossRecord {
@@ -427,7 +443,7 @@ func (b *BossWeeks) Members(s *State, week int64, guildID string) []BossContribu
 		for _, m := range g.Members {
 			c := BossContribution{PlayerID: m.PlayerID, Name: m.Name, RenownRank: m.RenownRank, VaultTier: m.VaultTier}
 			if record := w.recordFor(m.PlayerID, guildID); record != nil {
-				c.Damage, c.Attacks = record.GuildDamage, record.Attacks
+				c.Damage, c.Attacks = record.GuildDamage, record.GuildAttacks
 			}
 			contributions = append(contributions, c)
 			listed[m.PlayerID] = true
@@ -444,7 +460,7 @@ func (b *BossWeeks) Members(s *State, week int64, guildID string) []BossContribu
 		for _, id := range former {
 			record := w.Records[id]
 			contributions = append(contributions, BossContribution{
-				PlayerID: id, Name: record.Name, Damage: record.GuildDamage, Attacks: record.Attacks,
+				PlayerID: id, Name: record.Name, Damage: record.GuildDamage, Attacks: record.GuildAttacks,
 			})
 		}
 	}
@@ -467,14 +483,14 @@ func (w *BossWeek) recordFor(playerID, guildID string) *BossRecord {
 	return nil
 }
 
-func (b *BossWeeks) Active(s *State, week int64, guildID string, now int64, bar BossBar) int {
+func (b *BossWeeks) Active(s *State, week, weekStart int64, guildID string, now int64, bar BossBar) int {
 	if w := b.week(week); w != nil {
 		if entry := w.entry(guildID); entry != nil {
 			return entry.standing(w.tally(guildID), bar).Active
 		}
 	}
 	if g := s.Guild(guildID); g != nil {
-		return g.activeMembers(now - bar.ActiveWindow)
+		return g.activeMembers(now-bar.ActiveWindow, weekStart)
 	}
 	return 1
 }
@@ -501,7 +517,7 @@ func (b *BossWeeks) Claimable(week int64, playerID string, milestones BossReach,
 		Week: week, MilestonesFrom: record.MilestonesPaid, TiersFrom: record.TiersPaid,
 		MilestonesTo: max(record.MilestonesPaid, milestones(record.Damage)), TiersTo: record.TiersPaid,
 	}
-	if tiersOpen && record.Attacks >= bar.ChestMinAttacks {
+	if tiersOpen && record.GuildAttacks >= bar.ChestMinAttacks {
 		claim.TiersTo = max(record.TiersPaid, w.chestsOpened(playerID, bar))
 	}
 	return claim

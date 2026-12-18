@@ -191,6 +191,14 @@ func (s *Store) Get(playerID string) (Record, error) {
 	return s.read(playerID)
 }
 
+func (s *Store) Exists(playerID string) bool {
+	if !ValidPlayerID(playerID) {
+		return false
+	}
+	_, err := os.Stat(s.path(playerID))
+	return err == nil
+}
+
 func (s *Store) read(playerID string) (Record, error) {
 	data, err := os.ReadFile(s.path(playerID))
 	if errors.Is(err, os.ErrNotExist) {

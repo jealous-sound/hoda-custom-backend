@@ -64,6 +64,10 @@ func (s *Server) runAction(
 		writeError(w, http.StatusBadRequest, "request_id must be 8-64 letters, digits, '-' or '_'")
 		return false
 	}
+	if name == namedInBody && !economy.KnownAction(envelope.Action) {
+		writeError(w, http.StatusBadRequest, "unknown action")
+		return false
+	}
 	apply, err := decode(body)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -220,11 +224,11 @@ func (s *Server) playerAction(w http.ResponseWriter, r *http.Request, player str
 			return nil, errors.New(`body must be {"request_id", "action", ...}`)
 		}
 		duels := playerDuels{server: s, player: player, rivals: s.duelRivals(body)}
-		standings, standingsErr := s.eventRivalsFor(player, request.Action)
 		return func(record *profile.Record) (any, error) {
 			if err := s.heldForMaintenance(request.Action); err != nil {
 				return nil, err
 			}
+			standings, standingsErr := s.eventRivalsFor(player, request.Action)
 			if standingsErr != nil {
 				return nil, standingsErr
 			}

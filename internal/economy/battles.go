@@ -210,6 +210,7 @@ func (p *player) settlePending() (BattleResult, error) {
 	pending := *p.server.Battle
 	p.server.Battle = nil
 	p.fighters = nil
+	p.fieldedRunes = pending.Replay.Player.Runes
 	for _, unit := range pending.Replay.Player.Units {
 		p.fighters = append(p.fighters, unit.InstanceID)
 	}

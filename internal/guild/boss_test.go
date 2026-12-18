@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -427,4 +428,56 @@ func TestBossHitForAWeekNoLongerKeptChangesNothing(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(f.dir, bossWeeksDirName, "2.json")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("a week no longer kept was written: %v", err)
 	}
+}
+
+func TestGuildChestsCountOnlyTheAttacksTheGuildWasCredited(t *testing.T) {
+	f := newBossFixture(t)
+	gated := testBar
+	gated.ChestMinAttacks = 2
+	rival := f.create(Player{ID: "rival", Name: "Anders", Level: 9}, "Mages")
+	f.hit(member, bossHit(3500, start+10))
+	f.change(func(s *State) error { return s.Leave(member, start+20) })
+	f.change(func(s *State) error { return s.Join(member, rival, "", start+30) })
+	f.hit(member, bossHit(10, start+40))
+	if record := f.record(member.ID); record.Attacks != 2 || record.GuildAttacks != 1 {
+		t.Fatalf("record = %+v, want two attacks with one credited to the guild", record)
+	}
+	if claim, _ := f.claimWith(gated, member.ID, true); claim.TiersTo != 0 {
+		t.Fatalf("an attack from another guild opened chests: %+v", claim)
+	}
+}
+
+func TestBossHealthLeavesOutMembersWhoJoinedDuringTheWeek(t *testing.T) {
+	baseline := newBossFixture(t)
+	baseline.hit(leader, bossHit(10, start+40))
+	want, _ := baseline.standing(baseline.guild)
+	f := newBossFixture(t)
+	for index := range 5 {
+		joiner := Player{ID: "joiner-" + string(rune('a'+index)), Name: "Joiner", Level: 9}
+		f.change(func(s *State) error { return s.Join(joiner, f.guild, "", start+20) })
+	}
+	f.hit(leader, bossHit(10, start+40))
+	if standing, _ := f.standing(f.guild); standing.Active != want.Active || standing.LevelHealth != want.LevelHealth {
+		t.Fatalf("standing = %+v, want %+v without the members who joined during the week", standing, want)
+	}
+}
+
+func TestABossWeekSavedBeforeGuildAttacksWereKeptCountsItsCreditedAttacks(t *testing.T) {
+	f := newBossFixture(t)
+	f.hit(leader, bossHit(3500, start+10))
+	path := filepath.Join(f.dir, bossWeeksDirName, "2976.json")
+	data, err := os.ReadFile(path)
+	must(t, err)
+	older := []byte(strings.ReplaceAll(string(data), `"guild_attacks":1,`, ""))
+	if string(older) == string(data) {
+		t.Fatalf("no guild_attacks field to drop in %s", data)
+	}
+	must(t, os.WriteFile(path, older, 0o600))
+	reopened, err := NewStore(f.dir)
+	must(t, err)
+	reopened.ViewBoss(func(_ *State, b *BossWeeks) {
+		if record := b.Record(bossWeek, leader.ID); record.GuildAttacks != 1 {
+			t.Fatalf("record = %+v, want its one credited attack", record)
+		}
+	})
 }

@@ -360,3 +360,42 @@ func TestExpeditionRecallGivesThePeriodBack(t *testing.T) {
 		t.Errorf("a recalled weekly stayed spent: %v", err)
 	}
 }
+
+func TestARecalledExpeditionDoesNotCountAsSent(t *testing.T) {
+	raw := expeditionProfile(t, 5, nil)
+	server := &profile.ServerState{}
+	doc := asMap(t, raw)
+	for range 3 {
+		doc, _ = mustAct(t, reencode(t, doc), server, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[3,4]}`)
+		doc, _ = mustAct(t, reencode(t, doc), server, ActionExpeditionRecall, `{"expedition":"storm_coast"}`)
+	}
+	for _, period := range []string{questFieldDaily, questFieldWeekly} {
+		if sent := questCounts(doc, period)[catalog.QuestStatExpeditionsSent]; sent != nil {
+			t.Errorf("%s expeditions sent = %v after three recalls", period, sent)
+		}
+	}
+	doc, _ = mustAct(t, reencode(t, doc), server, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[3,4]}`)
+	if sent := questCounts(doc, questFieldDaily)[catalog.QuestStatExpeditionsSent]; sent != float64(1) {
+		t.Errorf("expeditions sent = %v, want the one still out", sent)
+	}
+}
+
+func TestAnAwayHeroInASquadDoesNotDefend(t *testing.T) {
+	raw := expeditionProfile(t, 5, nil)
+	doc, _ := mustAct(t, raw, &profile.ServerState{}, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[3,4]}`)
+	stored := reencode(t, doc)
+	upload := asMap(t, stored)
+	upload["squads"] = []any{[]any{3, 1, nil, nil, nil}, []any{4, nil, nil, nil, nil}}
+	merged := merge(t, stored, reencode(t, upload), &profile.ServerState{})
+	if squads := merged["squads"].([]any); squads[1].([]any)[0] != float64(4) {
+		t.Fatalf("squads = %v, want the upload kept as the client sent it", squads)
+	}
+	defender, err := DuelOpponentFrom(mustCatalog(t), "", reencode(t, merged), ruleNow, LadderDefence)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(defender.Units) != 1 || defender.Units[0].Slot != 1 {
+		t.Errorf("defenders = %+v, want only hero 1 from the event squad, since squad 2 holds only an away hero",
+			defender.Units)
+	}
+}

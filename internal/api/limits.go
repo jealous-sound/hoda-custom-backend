@@ -11,6 +11,7 @@ import (
 
 type Limits struct {
 	AccountsPerAddress     ratelimit.Rule
+	AccountsPerAllocation  ratelimit.Rule
 	AccountsTotal          ratelimit.Rule
 	SessionsPerAddress     ratelimit.Rule
 	RequestsPerPlayer      ratelimit.Rule
@@ -20,6 +21,7 @@ type Limits struct {
 	ReportsPerPlayer       ratelimit.Rule
 	AdminGuessesPerAddress ratelimit.Rule
 	SignInsPerAddress      ratelimit.Rule
+	SignInsPerAllocation   ratelimit.Rule
 	SignInsPerLogin        ratelimit.Rule
 	SignInsTotal           ratelimit.Rule
 	PasswordsPerPlayer     ratelimit.Rule
@@ -28,6 +30,7 @@ type Limits struct {
 func DefaultLimits() Limits {
 	return Limits{
 		AccountsPerAddress:     ratelimit.Rule{Burst: 10, Every: 6 * time.Minute},
+		AccountsPerAllocation:  ratelimit.Rule{Burst: 10, Every: 6 * time.Minute},
 		AccountsTotal:          ratelimit.Rule{Burst: 120, Every: 10 * time.Second},
 		SessionsPerAddress:     ratelimit.Rule{Burst: 30, Every: 10 * time.Second},
 		RequestsPerPlayer:      ratelimit.Rule{Burst: 60, Every: 100 * time.Millisecond},
@@ -37,6 +40,7 @@ func DefaultLimits() Limits {
 		ReportsPerPlayer:       ratelimit.Rule{Burst: 5, Every: 12 * time.Minute},
 		AdminGuessesPerAddress: ratelimit.Rule{Burst: 10, Every: 30 * time.Second},
 		SignInsPerAddress:      ratelimit.Rule{Burst: 10, Every: 30 * time.Second},
+		SignInsPerAllocation:   ratelimit.Rule{Burst: 10, Every: 30 * time.Second},
 		SignInsPerLogin:        ratelimit.Rule{Burst: 10, Every: time.Minute},
 		SignInsTotal:           ratelimit.Rule{Burst: 60, Every: time.Second},
 		PasswordsPerPlayer:     ratelimit.Rule{Burst: 10, Every: 30 * time.Second},
@@ -45,6 +49,7 @@ func DefaultLimits() Limits {
 
 type limiters struct {
 	accountsByAddress     *ratelimit.Limiter
+	accountsByAllocation  *ratelimit.Limiter
 	accountsTotal         *ratelimit.Limiter
 	sessionsByAddress     *ratelimit.Limiter
 	requestsByPlayer      *ratelimit.Limiter
@@ -54,6 +59,7 @@ type limiters struct {
 	reportsByPlayer       *ratelimit.Limiter
 	adminGuessesByAddress *ratelimit.Limiter
 	signInsByAddress      *ratelimit.Limiter
+	signInsByAllocation   *ratelimit.Limiter
 	signInsByLogin        *ratelimit.Limiter
 	signInsTotal          *ratelimit.Limiter
 	passwordsByPlayer     *ratelimit.Limiter
@@ -62,6 +68,7 @@ type limiters struct {
 func newLimiters(limits Limits, now func() time.Time) limiters {
 	return limiters{
 		accountsByAddress:     ratelimit.New(limits.AccountsPerAddress, now),
+		accountsByAllocation:  ratelimit.New(limits.AccountsPerAllocation, now),
 		accountsTotal:         ratelimit.New(limits.AccountsTotal, now),
 		sessionsByAddress:     ratelimit.New(limits.SessionsPerAddress, now),
 		requestsByPlayer:      ratelimit.New(limits.RequestsPerPlayer, now),
@@ -71,6 +78,7 @@ func newLimiters(limits Limits, now func() time.Time) limiters {
 		reportsByPlayer:       ratelimit.New(limits.ReportsPerPlayer, now),
 		adminGuessesByAddress: ratelimit.New(limits.AdminGuessesPerAddress, now),
 		signInsByAddress:      ratelimit.New(limits.SignInsPerAddress, now),
+		signInsByAllocation:   ratelimit.New(limits.SignInsPerAllocation, now),
 		signInsByLogin:        ratelimit.New(limits.SignInsPerLogin, now),
 		signInsTotal:          ratelimit.New(limits.SignInsTotal, now),
 		passwordsByPlayer:     ratelimit.New(limits.PasswordsPerPlayer, now),

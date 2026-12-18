@@ -82,7 +82,7 @@ type summarizedSections struct {
 		FeesPaid     float64 `json:"fees_paid"`
 	} `json:"vault"`
 	Tutorial *struct {
-		Complete bool `json:"complete"`
+		Complete json.RawMessage `json:"complete"`
 	} `json:"tutorial"`
 }
 
@@ -112,7 +112,7 @@ func Summarize(record Record) Summary {
 	summary.readDefence(sections.Squads, sections.Roster.Starters, sections.Roster.Additions)
 	summary.PacksOpened = int(sections.Store.OpenedTotal)
 	savedBeforeTutorialExisted := sections.Tutorial == nil
-	summary.TutorialComplete = savedBeforeTutorialExisted || sections.Tutorial.Complete
+	summary.TutorialComplete = savedBeforeTutorialExisted || string(sections.Tutorial.Complete) == "true"
 	summary.Event = record.Server.PvpEvent
 	summary.EventResults = slices.Clone(record.Server.PvpResults)
 	summary.BattleChecks = record.Server.BattleChecks

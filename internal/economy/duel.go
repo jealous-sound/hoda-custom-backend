@@ -74,8 +74,28 @@ type duelProfile struct {
 	Pvp struct {
 		Trophies int `json:"trophies"`
 	} `json:"pvp"`
-	Renown json.RawMessage `json:"renown"`
-	Vault  lockedVault     `json:"vault"`
+	Renown      json.RawMessage `json:"renown"`
+	Vault       lockedVault     `json:"vault"`
+	Expeditions struct {
+		Active []struct {
+			Heroes []int64 `json:"heroes"`
+		} `json:"active"`
+	} `json:"expeditions"`
+}
+
+func (d *duelProfile) heroesAtHome() map[int64]storedHero {
+	units := map[int64]storedHero{}
+	for _, list := range [][]storedHero{d.Roster.Starters, d.Roster.Additions} {
+		for _, entry := range list {
+			units[entry.InstanceID] = entry
+		}
+	}
+	for _, expedition := range d.Expeditions.Active {
+		for _, instance := range expedition.Heroes {
+			delete(units, instance)
+		}
+	}
+	return units
 }
 
 func (d *duelProfile) sideRenown(rules *catalog.RenownRules) *battle.SideRenown {
@@ -109,12 +129,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 	if opponent.Name == "" {
 		opponent.Name = playerID
 	}
-	units := map[int64]storedHero{}
-	for _, list := range [][]storedHero{stored.Roster.Starters, stored.Roster.Additions} {
-		for _, entry := range list {
-			units[entry.InstanceID] = entry
-		}
-	}
+	units := stored.heroesAtHome()
 	squad := stored.defendingSquad(defence, units)
 	if squad >= len(stored.Squads) {
 		return opponent, nil

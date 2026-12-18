@@ -230,8 +230,9 @@ func (p *player) settleNexus(pending profile.PendingBattle, outcome battle.Outco
 	eventIndex, _, difficulty, err := p.activeDifficulty(n)
 	current := int(n.int(n.run, "current_node_step"))
 	result := BattleResult{Escrowed: true, RunStep: int64(current)}
-	if err != nil || eventIndex != pending.Event || int(n.int(n.run, "difficulty_index")) != pending.Difficulty ||
-		current != pending.Step || pending.Step < 1 || pending.Step > len(difficulty.Nodes) {
+	if err != nil || !n.run.boolField("committed") || eventIndex != pending.Event ||
+		int(n.int(n.run, "difficulty_index")) != pending.Difficulty || current != pending.Step || pending.Step < 1 ||
+		pending.Step > len(difficulty.Nodes) {
 		return result, nil
 	}
 	progress := n.nodes[pending.Step-1]
@@ -290,12 +291,20 @@ func (n *nexusState) resetRun() {
 	}
 }
 
+func (p *player) endNexusRun(n *nexusState) {
+	if p.server.Battle != nil && p.server.Battle.Mode == BattleNexus {
+		p.server.Battle = nil
+		p.server.BattleChecks.Abandon()
+	}
+	n.resetRun()
+}
+
 func (p *player) ResetNexusRun() (BattleResult, error) {
 	n, err := p.loadNexus()
 	if err != nil {
 		return BattleResult{}, err
 	}
-	n.resetRun()
+	p.endNexusRun(n)
 	return BattleResult{}, nil
 }
 
@@ -355,7 +364,7 @@ func (p *player) AwardNexusRun() (BattleResult, error) {
 		rows[eventIndex] = numberArray(values)
 		n.events["completions"] = rows
 	}
-	n.resetRun()
+	p.endNexusRun(n)
 	result.Granted = p.granted
 	return result, nil
 }
@@ -372,6 +381,10 @@ func (p *player) UnlockNexusEvent(request NexusUnlockRequest) (BattleResult, err
 	n, err := p.loadNexus()
 	if err != nil {
 		return BattleResult{}, err
+	}
+	if runs := n.arrayValues("remaining_runs", catalog.NexusMaxEvents)[request.Event]; event.MaxRuns > 0 &&
+		runs > 0 && !n.unlockLapsed(request.Event, &event, p.now) {
+		return BattleResult{}, refuse(Unavailable, "%s still has %d runs", event.ID, runs)
 	}
 	if event.UnlockKey != 0 {
 		key := event.UnlockKey - catalog.NexusKeyFirstID

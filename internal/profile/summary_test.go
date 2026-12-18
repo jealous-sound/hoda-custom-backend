@@ -104,3 +104,12 @@ func TestSummaryKnowsTheBannersOfTheRunningAndFinishedEvents(t *testing.T) {
 		}
 	}
 }
+
+func TestATutorialFlagThatIsNotTrueLeavesTheSummaryReadable(t *testing.T) {
+	store := newSummaryStore(t)
+	put(t, store, "hawke", 0, `{"account":{"name":"Hawke","level":3},"tutorial":{"complete":1}}`)
+	listed := summaries(t, store)
+	if len(listed) != 1 || listed[0].Unreadable || listed[0].Name != "Hawke" || listed[0].TutorialComplete {
+		t.Fatalf("summaries = %+v, want Hawke readable with the tutorial unfinished", listed)
+	}
+}

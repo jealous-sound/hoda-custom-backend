@@ -254,6 +254,9 @@ func (p *player) RecallExpedition(request ExpeditionRequest) (BattleResult, erro
 			return BattleResult{}, err
 		}
 	}
+	if err := p.takeBackQuestCount(catalog.QuestStatExpeditionsSent, active[index].StartedAt); err != nil {
+		return BattleResult{}, err
+	}
 	return BattleResult{}, storeExpeditions(p.doc, slices.Delete(active, index, index+1))
 }
 

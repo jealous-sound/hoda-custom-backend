@@ -427,3 +427,15 @@ func TestTrophiesHeldForAWeekCountOnTheServer(t *testing.T) {
 		t.Errorf("500 trophies held for 8 days: %v", err)
 	}
 }
+
+func TestUploadCannotDropANamedPlayersName(t *testing.T) {
+	stored := gameProfile(t, func(doc map[string]any) { section(doc, "account")["name"] = "Hawke" })
+	nameless := gameProfile(t, nil)
+	if doc := merge(t, stored, nameless, &profile.ServerState{}); section(doc, "account")["name"] != "Hawke" {
+		t.Errorf("an upload without a name dropped the stored one: %v", section(doc, "account")["name"])
+	}
+	renamed := gameProfile(t, func(doc map[string]any) { section(doc, "account")["name"] = "Garrett" })
+	if doc := merge(t, stored, renamed, &profile.ServerState{}); section(doc, "account")["name"] != "Garrett" {
+		t.Errorf("a rename was not kept: %v", section(doc, "account")["name"])
+	}
+}

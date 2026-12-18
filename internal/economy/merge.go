@@ -65,6 +65,7 @@ func MergeUpload(c *catalog.Catalog, current profile.Record, server *profile.Ser
 	keepNexusRun(next, stored)
 	if returning {
 		keepFinishedTutorialSteps(next, stored)
+		keepPlayerName(next, stored)
 	}
 	restored := keepRoster(c, next, stored)
 	keepGear(c, next, stored, restored)
@@ -105,6 +106,18 @@ func keepFields(next, stored document, section string, fields []string) {
 		} else {
 			delete(to, field)
 		}
+	}
+}
+
+func keepPlayerName(next, stored document) {
+	storedAccount, _ := stored.optionalSection("account")
+	storedName, _ := storedAccount["name"].(string)
+	account, err := next.section("account")
+	if storedName == "" || err != nil {
+		return
+	}
+	if name, _ := account["name"].(string); name == "" {
+		account["name"] = storedName
 	}
 }
 
