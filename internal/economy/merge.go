@@ -68,6 +68,7 @@ func MergeUpload(c *catalog.Catalog, current profile.Record, server *profile.Ser
 		keepPlayerName(next, stored)
 	}
 	restored := keepRoster(c, next, stored)
+	keepAwayHeroesOutOfSquads(next)
 	keepGear(c, next, stored, restored)
 	if activations := keepRunes(c, next, stored, now); activations > 0 {
 		if err := addMissionCounter(next, statRunesUsed, activations); err != nil {
@@ -105,6 +106,19 @@ func keepFields(next, stored document, section string, fields []string) {
 			to[field] = value
 		} else {
 			delete(to, field)
+		}
+	}
+}
+
+func keepAwayHeroesOutOfSquads(next document) {
+	away := awayHeroes(next)
+	squads, _ := next["squads"].([]any)
+	for _, squad := range squads {
+		cells, _ := squad.([]any)
+		for slot, cell := range cells {
+			if instance, err := numberValue(cell, "squad cell"); err == nil && away[instance] {
+				cells[slot] = nil
+			}
 		}
 	}
 }

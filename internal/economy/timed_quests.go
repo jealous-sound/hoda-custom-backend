@@ -219,6 +219,27 @@ func (p *player) countQuests(counts ...questCount) error {
 	return countQuests(p.doc, p.now, counts...)
 }
 
+func (q *questState) takeBack(stat string, countedAt int64) {
+	countedIn := [questPeriods]bool{
+		questDaily: questDay(countedAt) == q.day, questWeekly: questWeek(countedAt) == q.week,
+	}
+	for period := range questPeriods {
+		if countedIn[period] && q.counts[period][stat] > 0 {
+			q.counts[period][stat]--
+		}
+	}
+}
+
+func (p *player) takeBackQuestCount(stat string, countedAt int64) error {
+	q, err := loadQuests(p.doc, p.now)
+	if err != nil {
+		return err
+	}
+	q.takeBack(stat, countedAt)
+	q.store()
+	return nil
+}
+
 func boolCount(value bool) int64 {
 	if value {
 		return 1
