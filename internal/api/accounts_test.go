@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jealous-sound/hoda-custom-backend/internal/activity"
 	"github.com/jealous-sound/hoda-custom-backend/internal/guild"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 	"github.com/jealous-sound/hoda-custom-backend/internal/ratelimit"
@@ -310,7 +311,9 @@ func (h *harness) storeProfile(d device, name string) {
 }
 
 func TestDeletingAnAccountNeedsItsPasswordAndRemovesThePlayer(t *testing.T) {
-	h := newHarnessWith(t, Config{})
+	var h *harness
+	tracker := activity.NewTracker(func() time.Time { return *h.now })
+	h = newHarnessWith(t, Config{Activity: tracker})
 	hawke := h.registeredDevice("Hawke")
 	h.storeProfile(hawke, "Hawke")
 	laptop := h.signedInDevice("Hawke", hawkePassword)
@@ -330,8 +333,10 @@ func TestDeletingAnAccountNeedsItsPasswordAndRemovesThePlayer(t *testing.T) {
 		t.Fatalf("a refused deletion removed the profile: %v", err)
 	}
 
+	h.playOn(hawke.player, hawke.token, "")
 	response, body = h.account(hawke, "/delete", `{"password":"`+hawkePassword+`"}`)
 	expectStatus(t, response, body, http.StatusOK)
+	expectActivityForgotten(t, tracker, hawke.player)
 	if _, err := h.profiles.Get(hawke.player); !errors.Is(err, profile.ErrNotFound) {
 		t.Fatalf("profile of a deleted account: %v", err)
 	}

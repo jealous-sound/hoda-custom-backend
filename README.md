@@ -108,9 +108,9 @@ playing. Besides the device it was created on, an account keeps its 8 latest sig
 
 A login is 3 to 24 characters of `A-Z a-z 0-9 . _ -`, starts with a letter or digit, is unique whatever its case, and
 cannot be changed. A password is 8 to 64 characters and is stored as a salted PBKDF2-HMAC-SHA256 hash of 600,000
-iterations. Changing it signs out every other device. Deleting the account removes the account, the profile and the
-guild membership; a leader's guild passes to its most senior member and closes when nobody is left. Accounts with a
-login are never pruned as abandoned guests.
+iterations. Changing it signs out every other device. Deleting the account removes the account, the profile, the
+guild membership and the player's online record and play time; a leader's guild passes to its most senior member and
+closes when nobody is left. Accounts with a login are never pruned as abandoned guests.
 
 A device that is already signed in never sends the password again: it reopens sessions with its own key, so sign-in
 limits only touch a new device. `/v1/logins` allows each address 10 tries, one more every 30 seconds, and the whole
@@ -145,8 +145,9 @@ uploading, and both are logged.
   roster for any heroes.
 
 `POST /admin/players/{id}/removal` with `{"reason"}` deletes a player outright, as their own account deletion would:
-profile, account and device keys, guild place, open sessions. It answers `{"player_id", "removed": true}`, logs the
-reason, and drops them from both ladders on their next read. Use it for accounts built from forged saves.
+profile, account and device keys, guild place, open sessions, online record and play time. It answers
+`{"player_id", "removed": true}`, logs the reason, and drops them from both ladders on their next read. Use it for
+accounts built from forged saves.
 `POST /admin/players/{id}/reset` with `{"reason"}` keeps the account, its login and guild place but starts the save
 over: the server merges the stored save as a new player's first upload, so level, currencies, heroes beyond the
 starters, gear, runes, campaign, Nexus, PvP and the running event go back to the start while the name, squads and
@@ -185,7 +186,7 @@ is `web`, `macos`, `windows` or `linux` (`other` for anything else). A client wi
 one platform while they come less than 5 minutes apart; a longer gap or a change of platform starts a new session.
 Online clients poll at least once a minute, so this tracks time in the game, and Local Game is never counted. Totals per
 player and platform (seconds, sessions, first and last request) live in `play.json`, written with the activity
-sample; pruned guests leave it.
+sample; pruned guests, removed players and deleted accounts leave it.
 
 ## Client data
 
