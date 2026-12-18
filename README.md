@@ -274,6 +274,11 @@ action, handled in `internal/economy/actions.go`:
 - Rewards: `mission_claim`, `pvp_event_claim`, `pvp_ladder_claim` with `{"week"}`, `tutorial_reward`
 - Items: `gear_sell`, `gear_prestige`, `rune_prestige`, `rune_craft`
 
+Each player starts at most 30 battles at once, then one more every 10 seconds, 360 an hour; the busiest real players
+start under 200. A `battle_start` past that gets `429` with `Retry-After` and changes nothing; the client treats it as
+an unreachable server and sends it again with the same `request_id`. A resent `request_id` and a start refused for a
+stale revision do not count. Limited starts are listed in `/admin/traffic` with the code `rate_limited`.
+
 Pack rolls, PvP matches and battle seeds are rolled on the server from random state it never sends, so reloading a
 save cannot predict or reroll them. Every purchase, action, operator grant and guild award starts its rolls from fresh
 `crypto/rand` bits mixed into the stored `store_rng`, so the outcomes a player has seen do not predict the next ones.

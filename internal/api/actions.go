@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"regexp"
 	"strconv"
+	"time"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
@@ -20,6 +21,7 @@ const (
 	guildCreateAction    = "guild_create"
 	onslaughtClaimAction = "onslaught_claim"
 	namedInBody          = ""
+	rateLimitedCode      = "rate_limited"
 )
 
 var requestIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{8,64}$`)
@@ -73,6 +75,7 @@ func (s *Server) runAction(
 	var badRequest *economy.BadRequest
 	var granted json.RawMessage
 	stale := false
+	limited, retry := false, time.Duration(0)
 	record, err := s.profiles.Transact(player, func(record *profile.Record) error {
 		if receipt, seen := record.Server.Receipt(envelope.RequestID); seen {
 			granted = receipt.Response
@@ -87,6 +90,10 @@ func (s *Server) runAction(
 		}
 		if record.Revision != expected {
 			stale = true
+			return profile.ErrNoChange
+		}
+		if allowed, wait := s.allowAction(player, name); !allowed {
+			limited, retry = true, wait
 			return profile.ErrNoChange
 		}
 		result, err := apply(record)
@@ -127,6 +134,9 @@ func (s *Server) runAction(
 	case stale:
 		writeRevision(w, record.Revision)
 		writeError(w, http.StatusConflict, "profile was changed since revision "+strconv.FormatInt(expected, 10))
+	case limited:
+		s.traffic.Action(player, name, rateLimitedCode)
+		writeLimited(w, retry)
 	case refusal != nil:
 		if refusal.Code == economy.OutcomeMismatch {
 			s.log.Warn("battle outcome mismatch", "player", player, "request", envelope.RequestID)
@@ -142,6 +152,13 @@ func (s *Server) runAction(
 		writeJSON(w, http.StatusOK, actionResponse{Revision: record.Revision, Profile: record.Profile, Granted: granted})
 	}
 	return err == nil
+}
+
+func (s *Server) allowAction(player, name string) (bool, time.Duration) {
+	if name != economy.ActionBattleStart {
+		return true, 0
+	}
+	return s.limiters.battleStartsByPlayer.Allow(player)
 }
 
 type purchaseBody struct {
