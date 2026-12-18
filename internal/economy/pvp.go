@@ -217,6 +217,9 @@ func pvpBannerPct(rules *catalog.PvpRules, trophies, opponentTrophies int) int {
 }
 
 func (p *player) startPvp(request BattleStartRequest) (battleStart, error) {
+	if err := p.refuseWithoutDefence(); err != nil {
+		return battleStart{}, err
+	}
 	stats := readPvpStats(p.doc)
 	rival, enemy, changer, err := p.pvpRival(request, &stats)
 	if err != nil {

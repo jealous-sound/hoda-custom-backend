@@ -83,14 +83,43 @@ func MergeUpload(c *catalog.Catalog, current profile.Record, server *profile.Ser
 	if err := countQuests(next, now); err != nil {
 		return nil, err
 	}
+	return keepEventDefence(c, next, stored, now)
+}
+
+func keepEventDefence(c *catalog.Catalog, next, stored document, now time.Time) (json.RawMessage, error) {
 	merged, err := next.encode()
 	if err != nil {
 		return nil, err
 	}
-	if err := readableAsDefender(c, merged, now); err != nil {
+	fielded, err := fieldsEventDefence(c, merged, now)
+	if err != nil {
 		return nil, err
 	}
-	return merged, nil
+	if fielded || !restoreSquad(next, stored, profile.EventDefenceSquad) {
+		return merged, nil
+	}
+	restored, err := next.encode()
+	if err != nil {
+		return nil, err
+	}
+	if _, err := fieldsEventDefence(c, restored, now); err != nil {
+		return nil, err
+	}
+	return restored, nil
+}
+
+func restoreSquad(next, stored document, squad int) bool {
+	storedSquads, _ := stored.array("squads")
+	squads, err := next.array("squads")
+	if err != nil || squad >= len(storedSquads) {
+		return false
+	}
+	for len(squads) <= squad {
+		squads = append(squads, []any{})
+	}
+	squads[squad] = storedSquads[squad]
+	next["squads"] = squads
+	return true
 }
 
 func keepFields(next, stored document, section string, fields []string) {

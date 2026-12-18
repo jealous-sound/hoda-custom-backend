@@ -87,7 +87,7 @@ func TestExpeditionCatalogFollowsTheClientTable(t *testing.T) {
 
 func TestExpeditionStartLocksThePartyOutOfEverythingElse(t *testing.T) {
 	server := &profile.ServerState{}
-	raw := expeditionProfile(t, 5, nil)
+	raw := expeditionProfile(t, 5, withSquad(benchGiant))
 	doc, _ := mustAct(t, raw, server, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[1,2]}`)
 	active := activeExpeditions(doc)
 	if len(active) != 1 {
@@ -325,7 +325,7 @@ func TestExpeditionDailyAndWeeklyRotateAndNeedNoSlot(t *testing.T) {
 		}
 	}
 	server := &profile.ServerState{StoreRNG: 3}
-	raw := expeditionProfile(t, 10, nil)
+	raw := expeditionProfile(t, 10, withSquad(benchDwarf))
 	doc, _ := mustAct(t, raw, server, ActionExpeditionStart, `{"expedition":"lothering","heroes":[1]}`)
 	doc, _ = mustAct(t, reencode(t, doc), server, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[2,7]}`)
 	todays, _ := mustCatalog(t).Expedition(daily[0])

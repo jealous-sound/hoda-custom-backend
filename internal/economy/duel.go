@@ -167,7 +167,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 	return opponent, nil
 }
 
-func readableAsDefender(c *catalog.Catalog, raw json.RawMessage, now time.Time) error {
-	_, err := DuelOpponentFrom(c, "", raw, now, LadderDefence)
-	return err
+func fieldsEventDefence(c *catalog.Catalog, raw json.RawMessage, now time.Time) (bool, error) {
+	defender, err := DuelOpponentFrom(c, "", raw, now, EventDefence)
+	return len(defender.Units) > 0, err
 }

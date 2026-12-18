@@ -428,6 +428,26 @@ func TestTrophiesHeldForAWeekCountOnTheServer(t *testing.T) {
 	}
 }
 
+func TestUploadCannotLeaveTheFirstSquadWithoutAHeroAtHome(t *testing.T) {
+	stored := gameProfile(t, awayOnExpedition(2))
+	for name, squads := range map[string][]any{
+		"emptied":   {make([]any, squadSlotCount), make([]any, squadSlotCount), []any{1, 2, nil, nil, nil}},
+		"dropped":   {},
+		"away":      {[]any{2, nil, nil, nil, nil}},
+		"not owned": {[]any{99, nil, nil, nil, nil}},
+	} {
+		upload := gameProfile(t, func(doc map[string]any) { doc["squads"] = squads })
+		merged := merge(t, stored, upload, &profile.ServerState{})
+		if first := merged["squads"].([]any)[0].([]any); first[0] != float64(1) {
+			t.Errorf("an upload with %s squads left squad 1 as %v", name, first)
+		}
+	}
+	moved := merge(t, gameProfile(t, nil), gameProfile(t, withSquad(2)), &profile.ServerState{})
+	if first := moved["squads"].([]any)[0].([]any); first[0] != float64(2) {
+		t.Errorf("a new hero in squad 1 was not kept: %v", first)
+	}
+}
+
 func TestUploadCannotDropANamedPlayersName(t *testing.T) {
 	stored := gameProfile(t, func(doc map[string]any) { section(doc, "account")["name"] = "Hawke" })
 	nameless := gameProfile(t, nil)
