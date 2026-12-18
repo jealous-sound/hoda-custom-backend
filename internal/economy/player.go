@@ -21,19 +21,20 @@ const (
 )
 
 type player struct {
-	catalog  *catalog.Catalog
-	doc      document
-	account  *account
-	server   *profile.ServerState
-	now      time.Time
-	rng      rng
-	granted  Granted
-	duels    Duels
-	rivals   EventStandings
-	ladder   LadderStandings
-	counters missionCounters
-	seeds    SeedSource
-	fighters []int64
+	catalog      *catalog.Catalog
+	doc          document
+	account      *account
+	server       *profile.ServerState
+	now          time.Time
+	rng          rng
+	granted      Granted
+	duels        Duels
+	rivals       EventStandings
+	ladder       LadderStandings
+	counters     missionCounters
+	seeds        SeedSource
+	fighters     []int64
+	fieldedRunes []string
 }
 
 func openPlayer(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, now time.Time,
@@ -174,39 +175,10 @@ func applyPct(value int64, pct int) int64 {
 }
 
 func (p *player) runeBonus() (goldPct, xpPct int) {
-	runes, _ := p.doc.optionalSection("runes")
-	items, _ := runes.array("items")
-	active := map[int64]catalog.Rune{}
-	for _, entry := range items {
-		object, ok := entry.(map[string]any)
-		if !ok {
-			continue
-		}
-		uuid, err := numberValue(object["uuid"], "uuid")
-		expiry, expiryErr := numberValue(object["expire_at"], "expire_at")
-		def, _ := object["def"].(string)
-		rune, known := p.catalog.RuneByID(def)
-		if err != nil || expiryErr != nil || !known || expiry == 0 || expiry < p.now.Unix() {
-			continue
-		}
-		active[uuid] = rune
-	}
-	squad, _ := p.doc.intField("current_squad")
-	squads, _ := runes.array("squads")
-	if squad < 0 || squad >= len(squads) {
-		return 0, 0
-	}
-	object, _ := squads[squad].(map[string]any)
-	slots, _ := object["slots"].([]any)
-	for i, slot := range slots {
-		if i >= runeSlotsPerSquad {
-			break
-		}
-		uuid, err := numberValue(slot, "slot")
-		if rune, ok := active[uuid]; err == nil && ok {
+	for _, def := range p.fieldedRunes[:min(len(p.fieldedRunes), runeSlotsPerSquad)] {
+		if rune, known := p.catalog.RuneByID(def); known {
 			goldPct += rune.GoldPct
 			xpPct += rune.XPPct
-			delete(active, uuid)
 		}
 	}
 	return goldPct, xpPct
