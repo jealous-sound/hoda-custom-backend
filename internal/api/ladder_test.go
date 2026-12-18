@@ -338,6 +338,9 @@ func TestOnlyRivalsWhoCanBeAttackedAreListed(t *testing.T) {
 		h.storedAs(strings.ToLower(id), rivalFielding(id, squads))
 		h.holdingBanners(strings.ToLower(id), 40)
 	}
+	h.storedAs("sebastian", strings.Replace(rivalFielding("Sebastian", `[[7,null,null,null,null]]`), `"pvp":`,
+		`"expeditions":{"active":[{"id":"lothering","heroes":[7],"started_at":1,"ends_at":2}]},"pvp":`, 1))
+	h.holdingBanners("sebastian", 40)
 
 	var ladder, event []string
 	for _, rival := range h.ladder("local", token) {
@@ -350,7 +353,7 @@ func TestOnlyRivalsWhoCanBeAttackedAreListed(t *testing.T) {
 	if !slices.Equal(ladder, []string{"Fenris", "Isabela"}) || !slices.Equal(event, []string{"Isabela"}) {
 		t.Fatalf("the ladder lists %v and the event ladder %v, want only rivals who can defend there", ladder, event)
 	}
-	for _, rival := range []string{"foldy", "merrill", "probe"} {
+	for _, rival := range []string{"foldy", "merrill", "probe", "sebastian"} {
 		response, body := h.do("GET", "/v1/players/local/pvp/ladder/"+rival, token, "", "")
 		expectStatus(t, response, body, http.StatusNotFound)
 	}
@@ -428,4 +431,44 @@ func TestALateClaimCannotOutrankTheRivalsWhoPlayedOn(t *testing.T) {
 	response, body := h.do("POST", "/v1/players/viewer/actions", viewer, "2", fmt.Sprintf(
 		`{"request_id":"late-claim","action":%q,"cycle":%d}`, economy.ActionPvpEventClaim, lapsed))
 	expectStatus(t, response, body, http.StatusUnprocessableEntity)
+}
+
+const (
+	emptyDefenceSquads   = `[[null,null,null,null,null],[null,null,null,null,null],[1,2,null,null,null]]`
+	fieldedDefenceSquads = `[[1,null,null,null,null],[null,null,null,null,null],[1,2,null,null,null]]`
+)
+
+func hidingProfile(squads string) string {
+	return strings.Replace(guildProfile("Fenris", 9, 12000), `"squads":[[1,null,null,null,null]]`,
+		`"squads":`+squads+`,"pvp":{"trophies":500,"wins":3}`, 1)
+}
+
+func (h *harness) listedOnLadder(viewer, token, player string) bool {
+	h.t.Helper()
+	h.pass(ladderMaxAge)
+	return slices.ContainsFunc(h.ladder(viewer, token), func(listed ladderPlayer) bool { return listed.ID == player })
+}
+
+func TestEmptyDefenceSquadsNeitherHideAnAttackerNorComeBack(t *testing.T) {
+	h := newHarness(t)
+	hider := h.storedAs("hider", hidingProfile(emptyDefenceSquads))
+	viewer := h.storedPlayer("rival", "Isabela", rivalTrophies, 4)
+
+	enemy := h.rivalSide(hider, "/v1/players/hider/pvp/ladder/rival")
+	response, body := h.startRivalDuel("hider", hider, "hidden-duel", h.rivalDuel(false, enemy))
+	expectStatus(t, response, body, http.StatusUnprocessableEntity)
+	if !strings.Contains(body, `"code":"no_defence"`) {
+		t.Fatalf("a player off the ladder attacked from it: %s", body)
+	}
+
+	for revision, squads := range []string{fieldedDefenceSquads, emptyDefenceSquads} {
+		response, body = h.do("PUT", "/v1/players/hider/profile", hider, fmt.Sprint(revision+1), hidingProfile(squads))
+		expectStatus(t, response, body, http.StatusOK)
+	}
+	if !h.listedOnLadder("rival", viewer, "hider") {
+		t.Fatal("an upload emptying squads 1 and 2 took the player off the ladder")
+	}
+	response, body = h.do("GET", "/v1/players/rival/pvp/ladder/hider", viewer, "", "")
+	expectStatus(t, response, body, http.StatusOK)
+	h.battle("hider", hider, 3, "defended-duel", h.rivalDuel(false, enemy))
 }

@@ -40,13 +40,40 @@ func rosterInstances(lists ...[]json.RawMessage) map[int64]bool {
 	return instances
 }
 
-func (s *Summary) readDefence(squadsRaw json.RawMessage, starters, additions []json.RawMessage) {
+type activeExpeditions struct {
+	Active []struct {
+		Heroes []int64 `json:"heroes"`
+	} `json:"active"`
+}
+
+func heroesAway(expeditionsRaw json.RawMessage) (map[int64]bool, bool) {
+	away := map[int64]bool{}
+	if len(expeditionsRaw) == 0 {
+		return away, true
+	}
+	var expeditions activeExpeditions
+	if json.Unmarshal(expeditionsRaw, &expeditions) != nil {
+		return nil, false
+	}
+	for _, expedition := range expeditions.Active {
+		for _, instance := range expedition.Heroes {
+			away[instance] = true
+		}
+	}
+	return away, true
+}
+
+func (s *Summary) readDefence(squadsRaw, expeditionsRaw json.RawMessage, starters, additions []json.RawMessage) {
 	var squads [][]*int64
 	if json.Unmarshal(squadsRaw, &squads) != nil {
 		return
 	}
+	away, readable := heroesAway(expeditionsRaw)
+	if !readable {
+		return
+	}
 	instances := rosterInstances(starters, additions)
-	owned := func(instance int64) bool { return instances[instance] }
+	owned := func(instance int64) bool { return instances[instance] && !away[instance] }
 	s.EventDefence = SquadFields(squads, EventDefenceSquad, owned)
 	s.LadderDefence = s.EventDefence || SquadFields(squads, LadderDefenceSquad, owned)
 }

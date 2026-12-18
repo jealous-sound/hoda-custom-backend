@@ -24,8 +24,8 @@ func guildProfile(name string, level, gold int) string {
 	}
 	additions, _ := json.Marshal(heroes)
 	return fmt.Sprintf(`{"version":9,"account":{"name":%q,"level":%d,"experience":10,"energy":5,"energy_max":30,`+
-		`"stamina":8,"stamina_max":8,"gold":%d,"gems":7},"roster":{"starters":[],"additions":%s},"squads":[]}`,
-		name, level, gold, additions)
+		`"stamina":8,"stamina_max":8,"gold":%d,"gems":7},"roster":{"starters":[],"additions":%s},`+
+		`"squads":[[1,null,null,null,null]]}`, name, level, gold, additions)
 }
 
 func (h *harness) guildPlayer(id, name string, level, gold int) string {

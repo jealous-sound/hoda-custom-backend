@@ -38,7 +38,7 @@ func gameProfile(t *testing.T, edit func(doc map[string]any)) json.RawMessage {
 					"ascended": false, "consume_xp": 0},
 			}},
 		"current_squad": 0,
-		"squads":        []any{},
+		"squads":        []any{[]any{1, nil, nil, nil, nil}},
 		"campaign": map[string]any{"map_index": 0, "node_index": 0, "completions": completions,
 			"node_losses": make([]any, 0)},
 		"nexus": map[string]any{"potions": 2, "potion_max": 10, "keys": []any{0, 0, 0, 0},

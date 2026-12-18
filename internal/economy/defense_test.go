@@ -321,3 +321,50 @@ func TestRevengeOnAPlayerIsADuelNotABotRevenge(t *testing.T) {
 		t.Errorf("a duel and a bot revenge at once: %v", err)
 	}
 }
+
+func awayOnExpedition(instance int) func(doc map[string]any) {
+	return func(doc map[string]any) {
+		doc[expeditionsSection] = map[string]any{expeditionsActive: []any{map[string]any{
+			"id": "lothering", "heroes": []any{instance}, "started_at": ruleNow.Unix(),
+			"ends_at": ruleNow.Add(time.Hour).Unix(),
+		}}}
+	}
+}
+
+func TestAPvpBattleNeedsAHeroAtHomeInTheFirstSquad(t *testing.T) {
+	c := mustCatalog(t)
+	for name, hiding := range map[string]func(doc map[string]any){
+		"empty squads 1 and 2": func(doc map[string]any) {
+			doc["squads"] = []any{make([]any, squadSlotCount), make([]any, squadSlotCount), []any{1, 2, nil, nil, nil}}
+		},
+		"squad 1 away": func(doc map[string]any) {
+			withSquad(2)(doc)
+			awayOnExpedition(2)(doc)
+		},
+	} {
+		raw := gameProfile(t, hiding)
+		matched, event := &profile.ServerState{}, &profile.ServerState{}
+		for kind, attack := range map[string]struct {
+			server  *profile.ServerState
+			request BattleStartRequest
+		}{
+			"matched":    {matched, pvpMatched(t, raw, matched, false, 42)},
+			"event":      {event, pvpMatched(t, raw, event, true, 43)},
+			"duel":       {&profile.ServerState{}, duelRequest(t, false)},
+			"event duel": {&profile.ServerState{}, duelRequest(t, true)},
+		} {
+			request := attack.request
+			request.Squad.Units = request.Squad.Units[:1]
+			_, _, err := ActWith(c, raw, attack.server, ActionBattleStart, encodeBody(t, request), ruleNow,
+				Env{Luck: steadyLuck, Duels: rivalDuels(weakRival), Seeds: fixedSeed(1)})
+			if refusalCode(err) != NoDefence {
+				t.Errorf("%s: a %s battle started: %v", name, kind, err)
+			}
+		}
+		campaign := campaignStart(t, 0, 0)
+		campaign.Squad.Units = campaign.Squad.Units[:1]
+		if _, _, err := startBattle(t, raw, &profile.ServerState{}, campaign, 1); err != nil {
+			t.Errorf("%s: a campaign battle was refused: %v", name, err)
+		}
+	}
+}
