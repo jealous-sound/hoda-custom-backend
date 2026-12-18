@@ -280,8 +280,9 @@ func TestGuildBossDamageFromAMemberWhoJoinedThisWeekStaysPersonal(t *testing.T) 
 	expectStatus(t, response, body, http.StatusOK)
 	fight := h.fightBoss("late", latecomer, 1, "late-boss", 41)
 	board := h.bossBoard("late", latecomer)
-	if board.Me.Damage != fight.hit.Damage || board.Me.GuildDamage != 0 || board.Guild != nil {
-		t.Fatalf("latecomer board = %+v, want %d personal damage and no guild credit", board, fight.hit.Damage)
+	if board.Me.Damage != fight.hit.Damage || board.Me.GuildDamage != 0 || board.Me.Attacks != 0 || board.Guild != nil {
+		t.Fatalf("latecomer board = %+v, want %d personal damage, no guild credit and no attack toward chests",
+			board, fight.hit.Damage)
 	}
 	*h.now = time.Unix(board.WeekEnd, 0)
 	for _, claimable := range h.bossBoard("late", latecomer).Claimable {

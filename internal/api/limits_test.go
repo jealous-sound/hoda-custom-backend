@@ -268,3 +268,14 @@ func TestAnOwnerSignsInFromTheirNetworkWhileStrangersHaveSpentTheGlobalLimit(t *
 	response, body = h.signIn("hawke", hawkePassword)
 	expectStatus(t, response, body, http.StatusOK)
 }
+
+func TestSignInsFromTheOwnersNetworkStillCountTowardItsAllocation(t *testing.T) {
+	h := newHarnessWith(t, Config{Limits: Limits{SignInsPerAllocation: ratelimit.Rule{Burst: 2, Every: time.Hour}}})
+	h.registeredDevice("hawke")
+	for range 2 {
+		response, body := h.signIn("hawke", "not the password")
+		expectStatus(t, response, body, http.StatusUnauthorized)
+	}
+	response, body := h.signIn("hawke", hawkePassword)
+	expectTooMany(t, response, body)
+}

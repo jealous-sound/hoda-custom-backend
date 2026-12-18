@@ -137,7 +137,8 @@ func (s *Server) ownerPlaysFrom(login, network string) bool {
 
 func (s *Server) signIn(w http.ResponseWriter, r *http.Request) {
 	network := s.visitorKey(r)
-	if !s.allow(w, s.limiters.signInsByAddress, network) {
+	if !s.allow(w, s.limiters.signInsByAddress, network) ||
+		!s.allow(w, s.limiters.signInsByAllocation, s.visitorAllocation(r)) {
 		return
 	}
 	var request signInRequest
@@ -145,8 +146,7 @@ func (s *Server) signIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ownerNetwork := s.ownerPlaysFrom(request.Login, network)
-	if !ownerNetwork && (!s.allow(w, s.limiters.signInsByAllocation, s.visitorAllocation(r)) ||
-		!s.allow(w, s.limiters.signInsTotal, "")) {
+	if !ownerNetwork && !s.allow(w, s.limiters.signInsTotal, "") {
 		return
 	}
 	if !account.ValidLogin(request.Login) {

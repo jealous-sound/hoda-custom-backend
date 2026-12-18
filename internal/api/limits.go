@@ -30,7 +30,7 @@ type Limits struct {
 func DefaultLimits() Limits {
 	return Limits{
 		AccountsPerAddress:     ratelimit.Rule{Burst: 10, Every: 6 * time.Minute},
-		AccountsPerAllocation:  ratelimit.Rule{Burst: 20, Every: time.Minute},
+		AccountsPerAllocation:  ratelimit.Rule{Burst: 10, Every: 6 * time.Minute},
 		AccountsTotal:          ratelimit.Rule{Burst: 120, Every: 10 * time.Second},
 		SessionsPerAddress:     ratelimit.Rule{Burst: 30, Every: 10 * time.Second},
 		RequestsPerPlayer:      ratelimit.Rule{Burst: 60, Every: 100 * time.Millisecond},
@@ -40,7 +40,7 @@ func DefaultLimits() Limits {
 		ReportsPerPlayer:       ratelimit.Rule{Burst: 5, Every: 12 * time.Minute},
 		AdminGuessesPerAddress: ratelimit.Rule{Burst: 10, Every: 30 * time.Second},
 		SignInsPerAddress:      ratelimit.Rule{Burst: 10, Every: 30 * time.Second},
-		SignInsPerAllocation:   ratelimit.Rule{Burst: 20, Every: 10 * time.Second},
+		SignInsPerAllocation:   ratelimit.Rule{Burst: 10, Every: 30 * time.Second},
 		SignInsPerLogin:        ratelimit.Rule{Burst: 10, Every: time.Minute},
 		SignInsTotal:           ratelimit.Rule{Burst: 60, Every: time.Second},
 		PasswordsPerPlayer:     ratelimit.Rule{Burst: 10, Every: 30 * time.Second},

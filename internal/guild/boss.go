@@ -363,6 +363,11 @@ func (b *BossWeeks) Standing(week int64, guildID string, bar BossBar) (BossStand
 	return BossStanding{}, false
 }
 
+func (r BossRecord) CountingOnlyGuildAttacks() BossRecord {
+	r.Attacks = r.GuildAttacks
+	return r
+}
+
 func (b *BossWeeks) Record(week int64, playerID string) BossRecord {
 	if w := b.week(week); w != nil {
 		if record := w.Records[playerID]; record != nil {

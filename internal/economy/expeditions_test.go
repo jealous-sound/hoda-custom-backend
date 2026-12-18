@@ -380,15 +380,22 @@ func TestARecalledExpeditionDoesNotCountAsSent(t *testing.T) {
 	}
 }
 
-func TestUploadCannotPutAnAwayHeroInASquad(t *testing.T) {
+func TestAnAwayHeroInASquadDoesNotDefend(t *testing.T) {
 	raw := expeditionProfile(t, 5, nil)
 	doc, _ := mustAct(t, raw, &profile.ServerState{}, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[3,4]}`)
 	stored := reencode(t, doc)
 	upload := asMap(t, stored)
 	upload["squads"] = []any{[]any{3, 1, nil, nil, nil}, []any{4, nil, nil, nil, nil}}
 	merged := merge(t, stored, reencode(t, upload), &profile.ServerState{})
-	squads := merged["squads"].([]any)
-	if first, second := squads[0].([]any), squads[1].([]any); first[0] != nil || first[1] != float64(1) || second[0] != nil {
-		t.Errorf("squads = %v, want the away heroes 3 and 4 left out", squads)
+	if squads := merged["squads"].([]any); squads[1].([]any)[0] != float64(4) {
+		t.Fatalf("squads = %v, want the upload kept as the client sent it", squads)
+	}
+	defender, err := DuelOpponentFrom(mustCatalog(t), "", reencode(t, merged), ruleNow, LadderDefence)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(defender.Units) != 1 || defender.Units[0].Slot != 1 {
+		t.Errorf("defenders = %+v, want only hero 1 from the event squad, since squad 2 holds only an away hero",
+			defender.Units)
 	}
 }

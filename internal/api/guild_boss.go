@@ -98,7 +98,7 @@ func (s *Server) guildBossBoard(w http.ResponseWriter, _ *http.Request, player s
 		Members: []guild.BossContribution{}, Guilds: []guild.BossStanding{},
 	}
 	s.guilds.ViewBoss(func(state *guild.State, boss *guild.BossWeeks) {
-		reply.Me = boss.Record(week, player)
+		reply.Me = boss.Record(week, player).CountingOnlyGuildAttacks()
 		standings := boss.Standings(week, bar)
 		reply.TotalGuilds = len(standings)
 		reply.Guilds = standings[:min(len(standings), guild.BossLeaderboardLimit)]
