@@ -284,3 +284,32 @@ func TestGuildSearchIgnoresNamesFarLongerThanAnyGuildName(t *testing.T) {
 		t.Fatalf("search = %s", body)
 	}
 }
+
+func TestAGuildCannotTakeInAPlayerWhoseAccountWasDeleted(t *testing.T) {
+	h := newHarness(t)
+	leader := h.guildPlayer("local", "Hawke", 9, 12000)
+	response, body := h.do("POST", "/v1/players/local/guilds", leader, "1", createChampions)
+	expectStatus(t, response, body, http.StatusOK)
+	var created struct{ Granted guildStateResult }
+	if err := json.Unmarshal([]byte(body), &created); err != nil {
+		t.Fatal(err)
+	}
+	guildID := created.Granted.Guild.ID
+	applicant := h.guildPlayer("applicant", "Merrill", 7, 0)
+	response, body = h.do("POST", "/v1/players/applicant/guilds/"+guildID+"/join", applicant, "",
+		`{"application_text":"Elf mage"}`)
+	expectStatus(t, response, body, http.StatusOK)
+	if err := h.profiles.Delete("applicant"); err != nil {
+		t.Fatal(err)
+	}
+	response, body = h.do("POST", "/v1/players/local/guild/applications/applicant/accept", leader, "", "")
+	expectStatus(t, response, body, http.StatusUnprocessableEntity)
+	if !strings.Contains(body, string(guild.PlayerNotFound)) {
+		t.Fatalf("accept = %s", body)
+	}
+	response, body = h.do("GET", "/v1/players/local/guild", leader, "", "")
+	expectStatus(t, response, body, http.StatusOK)
+	if state := decodeGuildState(t, body); state.Guild.MemberCount != 1 {
+		t.Fatalf("guild = %+v, want only the leader", state.Guild)
+	}
+}

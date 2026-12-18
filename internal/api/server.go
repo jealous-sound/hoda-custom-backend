@@ -199,7 +199,9 @@ type createPlayerResponse struct {
 }
 
 func (s *Server) createPlayer(w http.ResponseWriter, r *http.Request) {
-	if !s.allow(w, s.limiters.accountsByAddress, s.visitorKey(r)) || !s.allow(w, s.limiters.accountsTotal, "") {
+	if !s.allow(w, s.limiters.accountsByAddress, s.visitorKey(r)) ||
+		!s.allow(w, s.limiters.accountsByAllocation, s.visitorAllocation(r)) ||
+		!s.allow(w, s.limiters.accountsTotal, "") {
 		return
 	}
 	credentials, err := s.accounts.CreateGuest()

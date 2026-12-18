@@ -229,3 +229,42 @@ func TestTrustedCloudflareHeaderSeparatesVisitorsBehindOneEdge(t *testing.T) {
 	response, body = h.doFrom("POST", "/v1/players", "", "", behindRailway("198.51.100.1"))
 	expectTooMany(t, response, body)
 }
+
+func TestACloudflareHeaderThatIsNotAnAddressCountsAsTheEdge(t *testing.T) {
+	h := newHarnessWith(t, Config{
+		TrustCloudflareHeader: true, Limits: Limits{AccountsPerAddress: ratelimit.Rule{Burst: 1, Every: time.Hour}},
+	})
+	response, body := h.doFrom("POST", "/v1/players", "", "", map[string]string{cloudflareClientHeader: "visitor-1"})
+	expectStatus(t, response, body, http.StatusCreated)
+	response, body = h.doFrom("POST", "/v1/players", "", "", map[string]string{cloudflareClientHeader: "visitor-2"})
+	expectTooMany(t, response, body)
+}
+
+func TestAccountCreationIsLimitedPerIPv6Allocation(t *testing.T) {
+	h := newHarnessWith(t, Config{Limits: Limits{AccountsPerAllocation: ratelimit.Rule{Burst: 2, Every: time.Hour}}})
+	for _, subscriber := range []string{"2001:db8:1:1::7", "2001:db8:1:2::7"} {
+		response, body := h.doFrom("POST", "/v1/players", "", "", viaCloudflare(subscriber))
+		expectStatus(t, response, body, http.StatusCreated)
+	}
+	response, body := h.doFrom("POST", "/v1/players", "", "", viaCloudflare("2001:db8:1:3::7"))
+	expectTooMany(t, response, body)
+	response, body = h.doFrom("POST", "/v1/players", "", "", viaCloudflare("2001:db8:2:1::7"))
+	expectStatus(t, response, body, http.StatusCreated)
+}
+
+func TestAnOwnerSignsInFromTheirNetworkWhileStrangersHaveSpentTheGlobalLimit(t *testing.T) {
+	h := newHarnessWith(t, Config{Limits: Limits{SignInsTotal: ratelimit.Rule{Burst: 1, Every: time.Hour}}})
+	h.registeredDevice("hawke")
+	for range 2 {
+		response, body := h.doFrom("POST", "/v1/logins", "", credentialsBody("stranger", hawkePassword),
+			viaCloudflare("198.51.100.9"))
+		if response.StatusCode == http.StatusOK {
+			t.Fatalf("a stranger signed in: %s", body)
+		}
+	}
+	response, body := h.doFrom("POST", "/v1/logins", "", credentialsBody("stranger", hawkePassword),
+		viaCloudflare("198.51.100.10"))
+	expectTooMany(t, response, body)
+	response, body = h.signIn("hawke", hawkePassword)
+	expectStatus(t, response, body, http.StatusOK)
+}

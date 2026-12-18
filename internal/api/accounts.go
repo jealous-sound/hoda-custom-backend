@@ -137,19 +137,23 @@ func (s *Server) ownerPlaysFrom(login, network string) bool {
 
 func (s *Server) signIn(w http.ResponseWriter, r *http.Request) {
 	network := s.visitorKey(r)
-	if !s.allow(w, s.limiters.signInsByAddress, network) || !s.allow(w, s.limiters.signInsTotal, "") {
+	if !s.allow(w, s.limiters.signInsByAddress, network) {
 		return
 	}
 	var request signInRequest
 	if !readAccountBody(w, r, &request, `{"login": "...", "password": "..."}`) {
 		return
 	}
+	ownerNetwork := s.ownerPlaysFrom(request.Login, network)
+	if !ownerNetwork && (!s.allow(w, s.limiters.signInsByAllocation, s.visitorAllocation(r)) ||
+		!s.allow(w, s.limiters.signInsTotal, "")) {
+		return
+	}
 	if !account.ValidLogin(request.Login) {
 		writeAccountRefusal(w, http.StatusUnauthorized, accountCodeWrongCredentials, account.ErrWrongCredentials)
 		return
 	}
-	if !s.ownerPlaysFrom(request.Login, network) &&
-		!s.allow(w, s.limiters.signInsByLogin, account.LoginKey(request.Login)) {
+	if !ownerNetwork && !s.allow(w, s.limiters.signInsByLogin, account.LoginKey(request.Login)) {
 		return
 	}
 	credentials, err := s.accounts.SignIn(request.Login, request.Password)
@@ -240,6 +244,10 @@ func (s *Server) deleteAccount(w http.ResponseWriter, r *http.Request, player st
 }
 
 func (s *Server) erasePlayer(player string) error {
+	s.sessions.CloseAll(player)
+	if err := s.profiles.Delete(player); err != nil {
+		return err
+	}
 	now := s.now().Unix()
 	err := s.guilds.Update(func(state *guild.State) error {
 		state.RemovePlayer(player, now)
@@ -248,13 +256,9 @@ func (s *Server) erasePlayer(player string) error {
 	if err != nil {
 		return err
 	}
-	if err := s.profiles.Delete(player); err != nil {
-		return err
-	}
 	if err := s.accounts.Delete(player); err != nil && !errors.Is(err, account.ErrNotRegistered) {
 		return err
 	}
-	s.sessions.CloseAll(player)
 	s.ownerNetworks.forget(player)
 	s.activity.Forget(player)
 	return nil
