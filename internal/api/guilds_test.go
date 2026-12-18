@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -263,5 +264,23 @@ func TestADeliveredNoticeIsGoneFromGuildsJSON(t *testing.T) {
 				t.Fatalf("guilds.json still holds %d delivered notices", waiting)
 			}
 		})
+	}
+}
+
+func TestGuildSearchIgnoresNamesFarLongerThanAnyGuildName(t *testing.T) {
+	h := newHarness(t)
+	leader := h.guildPlayer("local", "Hawke", 9, 12000)
+	response, body := h.do("POST", "/v1/players/local/guilds", leader, "1", createChampions)
+	expectStatus(t, response, body, http.StatusOK)
+	padded := "Champions" + strings.Repeat("​", 4*guild.MaxNameRunes)
+	response, body = h.do("GET", "/v1/players/local/guilds/search?name="+url.QueryEscape(padded), leader, "", "")
+	expectStatus(t, response, body, http.StatusOK)
+	if strings.Contains(body, "Champions") {
+		t.Fatalf("a search name past %d runes was matched: %s", 4*guild.MaxNameRunes, body)
+	}
+	response, body = h.do("GET", "/v1/players/local/guilds/search?name=champions", leader, "", "")
+	expectStatus(t, response, body, http.StatusOK)
+	if !strings.Contains(body, "Champions") {
+		t.Fatalf("search = %s", body)
 	}
 }

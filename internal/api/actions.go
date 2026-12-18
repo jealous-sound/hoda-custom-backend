@@ -64,6 +64,10 @@ func (s *Server) runAction(
 		writeError(w, http.StatusBadRequest, "request_id must be 8-64 letters, digits, '-' or '_'")
 		return false
 	}
+	if name == namedInBody && !economy.KnownAction(envelope.Action) {
+		writeError(w, http.StatusBadRequest, "unknown action")
+		return false
+	}
 	apply, err := decode(body)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())

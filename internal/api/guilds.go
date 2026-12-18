@@ -275,6 +275,10 @@ func (s *Server) recommendedGuilds(w http.ResponseWriter, _ *http.Request, playe
 func (s *Server) searchGuilds(w http.ResponseWriter, r *http.Request, _ string) {
 	reply := guildListReply{Guilds: []guildSummary{}}
 	name := r.URL.Query().Get("name")
+	if !guild.SearchableName(name) {
+		writeJSON(w, http.StatusOK, reply)
+		return
+	}
 	s.guilds.View(func(state *guild.State) {
 		if found := state.GuildNamed(name); found != nil {
 			reply.Guilds = append(reply.Guilds, summarize(found))

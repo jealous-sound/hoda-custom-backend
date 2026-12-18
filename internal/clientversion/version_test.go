@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -28,7 +29,9 @@ func TestParseAcceptsTagsAndDescribeOutput(t *testing.T) {
 }
 
 func TestParseRejectsBuildsWithoutAVersionTag(t *testing.T) {
-	for _, text := range []string{"", "dev", "abc1234", "abc1234-dirty", "v0.4", "v0.4.0.1", "version"} {
+	for _, text := range []string{
+		"", "dev", "abc1234", "abc1234-dirty", "v0.4", "v0.4.0.1", "version", "v0.43.0-" + strings.Repeat("x", 64),
+	} {
 		if _, ok := Parse(text); ok {
 			t.Errorf("Parse(%q) succeeded", text)
 		}
