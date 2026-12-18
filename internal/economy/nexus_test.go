@@ -1,10 +1,12 @@
 package economy
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 	"time"
 
+	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
@@ -281,5 +283,62 @@ func TestANexusRunStartsOnlyWhereTheClientOffersIt(t *testing.T) {
 		if !check.open && refusalCode(err) != Unavailable {
 			t.Errorf("%s (%s) started: %v", check.name, c.Nexus[check.event].ID, err)
 		}
+	}
+}
+
+func startedNexusBattle(t *testing.T) (map[string]any, *profile.ServerState, BattleRequest) {
+	t.Helper()
+	raw := gameProfile(t, func(doc map[string]any) { section(doc, "account")["energy"] = 99 })
+	server := &profile.ServerState{StoreRNG: 3}
+	request := squadFor(nexusStart(t, runInitialStep), true)
+	seed, outcome := seedFor(t, request, true)
+	started, start, err := startBattle(t, raw, server, request, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	claim := BattleRequest{BattleID: start.BattleID, Won: true, CritGold: battle.CritGoldFor(outcome.Crits)}
+	return asMap(t, started), server, claim
+}
+
+func TestANexusResetForfeitsTheBattleInProgress(t *testing.T) {
+	started, server, claim := startedNexusBattle(t)
+	reset, _ := mustAct(t, reencode(t, started), server, ActionNexusReset, "{}")
+	if server.Battle != nil {
+		t.Fatalf("battle %d is still pending after the reset", server.Battle.ID)
+	}
+	if _, _, err := finishBattle(t, reencode(t, reset), server, claim); refusalCode(err) != Unavailable {
+		t.Fatalf("finishing the forfeited battle: %v", err)
+	}
+}
+
+func TestANexusBattleSettlesOnlyIntoACommittedRun(t *testing.T) {
+	started, server, claim := startedNexusBattle(t)
+	section(started, "nexus", "run")["committed"] = false
+	finished, _, err := finishBattle(t, reencode(t, started), server, claim)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := section(asMap(t, finished), "nexus", "run")
+	if run["current_node_step"] != float64(runInitialStep) || run["escrow_gold"] != float64(0) {
+		t.Errorf("a battle settled into an uncommitted run: step %v escrow gold %v", run["current_node_step"],
+			run["escrow_gold"])
+	}
+}
+
+func TestAKeyedNexusEventUnlocksAgainOnlyOnceItsRunsAreSpent(t *testing.T) {
+	cows := nexusEventNamed(t, "SecretCowLevel")
+	raw := gameProfile(t, func(doc map[string]any) { section(doc, "nexus")["keys"] = []any{0, 0, 0, 2} })
+	server := &profile.ServerState{}
+	body := fmt.Sprintf(`{"event":%d}`, cows)
+	unlocked, _ := mustAct(t, raw, server, ActionNexusUnlock, body)
+	if _, _, err := act(t, reencode(t, unlocked), server, ActionNexusUnlock, body); refusalCode(err) != Unavailable {
+		t.Fatalf("a second unlock with a run left: %v", err)
+	}
+	if keys := section(unlocked, "nexus")["keys"].([]any); keys[3] != float64(1) {
+		t.Errorf("keys = %v, want one purple key left", keys)
+	}
+	section(unlocked, "nexus", "events")["remaining_runs"].([]any)[cows] = 0
+	if _, _, err := act(t, reencode(t, unlocked), server, ActionNexusUnlock, body); err != nil {
+		t.Errorf("unlocking again once the run is spent: %v", err)
 	}
 }
