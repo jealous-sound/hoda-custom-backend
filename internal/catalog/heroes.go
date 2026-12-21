@@ -8,16 +8,14 @@ import (
 )
 
 const (
-	TierCount               = 4
-	supportedHeroPool       = 2
-	supportedConsumeTables  = 1
-	heroLevelTable          = "unit-level-Default"
-	allFactionsName         = "All"
-	dualFactionSeparator    = "/"
-	progressionUnlockKinds  = 3
-	promotionUnlock         = 0
-	fortifyUnlock           = 1
-	minimumExtendedRowCount = 2
+	TierCount              = 4
+	supportedHeroPool      = 2
+	supportedConsumeTables = 1
+	allFactionsName        = "All"
+	dualFactionSeparator   = "/"
+	progressionUnlockKinds = 3
+	promotionUnlock        = 0
+	fortifyUnlock          = 1
 )
 
 var TierNames = [TierCount]string{"I", "II", "III", "IV"}
@@ -96,18 +94,6 @@ type rawConsumeTables struct {
 	} `json:"characters"`
 }
 
-func extendLinearly(table []int64, rows int) []int64 {
-	if len(table) < minimumExtendedRowCount {
-		return table
-	}
-	extended := append([]int64(nil), table...)
-	step := extended[len(extended)-1] - extended[len(extended)-2]
-	for len(extended) < rows {
-		extended = append(extended, extended[len(extended)-1]+step)
-	}
-	return extended
-}
-
 func (c *Catalog) loadConsumeTables(read func(name string) ([]byte, error)) error {
 	var raw rawConsumeTables
 	if err := decodeFile(read, "consume_tables.json", &raw); err != nil {
@@ -121,11 +107,13 @@ func (c *Catalog) loadConsumeTables(read func(name string) ([]byte, error)) erro
 		if len(table) == 0 {
 			return fmt.Errorf("consume_tables.json XP table %s is empty", name)
 		}
-		if name == heroLevelTable {
-			table = extendLinearly(table, battle.HeroLevelRows)
-		}
 		tables[name] = table
 	}
+	levelTables := map[string]bool{}
+	for _, character := range raw.Characters {
+		levelTables[character.LevelTable] = true
+	}
+	battle.ExtendHeroLevelTables(tables, levelTables)
 	profiles := map[string]*ConsumeProfile{}
 	for id, character := range raw.Characters {
 		levels, levelsKnown := tables[character.LevelTable]

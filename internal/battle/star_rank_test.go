@@ -2,7 +2,7 @@ package battle
 
 import "testing"
 
-const goldStarredHeroLevelRows = 130
+const unreachableLevel = 1000
 
 func TestStarRanksCostMoreCopiesInEachTier(t *testing.T) {
 	for _, test := range []struct {
@@ -49,7 +49,7 @@ func TestEveryMergedCopyIsOneBonusLevel(t *testing.T) {
 	}
 }
 
-func TestTheHeroLevelTableHoldsTheHighestGoldStarredCap(t *testing.T) {
+func TestTheHighestCatalogMaxLevelSizesTheAscendedDefaultTable(t *testing.T) {
 	d := loadTestData(t)
 	highest := 0
 	for _, c := range d.characters {
@@ -62,12 +62,73 @@ func TestTheHeroLevelTableHoldsTheHighestGoldStarredCap(t *testing.T) {
 	if highest != highestCatalogMaxLevel {
 		t.Errorf("the highest catalog max level is %d, want %d", highest, highestCatalogMaxLevel)
 	}
-	longest := 0
-	for _, profile := range d.consume {
-		longest = max(longest, len(profile.levelTable))
+}
+
+func TestEveryHeroLevelTableGainsARowPerGoldStarLevel(t *testing.T) {
+	d := loadTestData(t)
+	for _, test := range []struct {
+		hero  string
+		table string
+		rows  int
+	}{
+		{"UNIT_VIVIENNE", "unit-level-Default", 130},
+		{"UNIT_INFERNOGOLEM", "giant-unit-level-1", 131},
+		{"UNIT_ELVENMAGE", "unit-level-C-UC", 81},
+	} {
+		if got := len(d.consume[test.hero].levelTable); got != test.rows {
+			t.Errorf("%s levels on %s with %d rows, want %d", test.hero, test.table, got, test.rows)
+		}
 	}
-	if HeroLevelRows != goldStarredHeroLevelRows || longest != HeroLevelRows {
-		t.Errorf("the hero level table has %d of %d rows, want %d", longest, HeroLevelRows, goldStarredHeroLevelRows)
+}
+
+func TestExtendHeroLevelTablesStretchesEachLevelTableOnce(t *testing.T) {
+	tables := map[string][]int{
+		defaultHeroLevelTable: {0, 10, 30},
+		"giant-levels":        {0, 5, 15, 30},
+		"consume-levels":      {0, 100},
+	}
+	ExtendHeroLevelTables(tables, map[string]bool{defaultHeroLevelTable: true, "giant-levels": true})
+	defaultRows := ascendedDefaultLevelRows + maxStarBonusLevels
+	for name, want := range map[string]struct {
+		rows int
+		last int
+	}{
+		defaultHeroLevelTable: {defaultRows, 30 + 20*(defaultRows-3)},
+		"giant-levels":        {4 + maxStarBonusLevels, 30 + 15*maxStarBonusLevels},
+		"consume-levels":      {2, 100},
+	} {
+		table := tables[name]
+		if len(table) != want.rows || table[len(table)-1] != want.last {
+			t.Errorf("%s has %d rows ending at %d, want %d ending at %d", name, len(table), table[len(table)-1],
+				want.rows, want.last)
+		}
+	}
+}
+
+func TestEveryHeroBuildLevelsToItsTopCapPlusAscensionAndGoldStars(t *testing.T) {
+	d := loadTestData(t)
+	checked := 0
+	for id, c := range d.characters {
+		if _, profiled := d.consume[id]; !profiled || !c.hasTier[c.maxTier] {
+			continue
+		}
+		slot := 0
+		if c.giant {
+			slot = GiantSlot
+		}
+		h, err := d.buildHero(Unit{
+			Slot: slot, ID: id, Tier: c.maxTier.String(), Level: unreachableLevel, Ascended: true, StarRank: StarRankMax,
+		}, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := c.stats[c.maxTier].catalogMaxLevel + ascensionBonusLevels + maxStarBonusLevels; h.level != want {
+			t.Errorf("%s levels to %d, want %d", id, h.level, want)
+		}
+		checked++
+	}
+	if checked == 0 {
+		t.Fatal("no hero built")
 	}
 }
 
@@ -84,10 +145,11 @@ func TestStarRanksRaiseTheLevelCapOfAHeroBuild(t *testing.T) {
 		{"unstarred", false, 0, topLevel},
 		{"ascended", true, 0, topLevel + ascensionBonusLevels},
 		{"five bronze stars", false, 5, topLevel + 5},
-		{"ascended with five gold stars", true, StarRankMax, HeroLevelRows},
+		{"ascended with five gold stars", true, StarRankMax, topLevel + ascensionBonusLevels + maxStarBonusLevels},
 	} {
 		h := buildPlayerHero(t, d, Unit{
-			Slot: 0, ID: "UNIT_VIVIENNE", Tier: "IV", Level: HeroLevelRows, Ascended: test.ascended, StarRank: test.rank,
+			Slot: 0, ID: "UNIT_VIVIENNE", Tier: "IV", Level: unreachableLevel, Ascended: test.ascended,
+			StarRank: test.rank,
 		})
 		if h.level != test.want {
 			t.Errorf("%s: level %d, want %d", test.name, h.level, test.want)

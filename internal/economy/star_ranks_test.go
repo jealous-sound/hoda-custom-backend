@@ -11,6 +11,7 @@ import (
 )
 
 const (
+	goldStarLevels  = 30
 	starTarget      = 1
 	starredHero     = "UNIT_ELVENMAGE"
 	goldStarredHero = "UNIT_VIVIENNE"
@@ -177,7 +178,7 @@ func TestStarRanksRaiseTheLevelCapPastAscension(t *testing.T) {
 		{0, topLevel + ascensionBonusLevels},
 		{5, topLevel + ascensionBonusLevels + 5},
 		{10, topLevel + ascensionBonusLevels + 15},
-		{battle.StarRankMax, battle.HeroLevelRows},
+		{battle.StarRankMax, topLevel + ascensionBonusLevels + goldStarLevels},
 	} {
 		entry := map[string]any{
 			"id": goldStarredHero, "instance_id": json.Number("1"), "tier": "IV", "ascended": true,
@@ -198,9 +199,9 @@ func TestStarRanksRaiseTheLevelCapPastAscension(t *testing.T) {
 	}
 }
 
-func TestEveryHeroLevelsToItsGoldStarredCapWithinItsLevelTable(t *testing.T) {
+func TestEveryHeroLevelsToItsGoldStarredCap(t *testing.T) {
 	c := mustCatalog(t)
-	fullCaps := 0
+	checked := 0
 	for _, def := range c.Heroes {
 		if def.Consume == nil {
 			continue
@@ -208,24 +209,21 @@ func TestEveryHeroLevelsToItsGoldStarredCapWithinItsLevelTable(t *testing.T) {
 		h := &hero{def: def, ascended: true, starRank: battle.StarRankMax}
 		levels := def.Consume.LevelTable
 		for tier, stats := range def.Tiers {
-			if !stats.Present || stats.MaxLevel <= 1 {
+			if !stats.Present {
 				continue
 			}
-			full := int64(stats.MaxLevel) + ascensionBonusLevels + int64(battle.StarBonusLevels(battle.StarRankMax))
-			want := min(full, int64(len(levels)))
+			want := int64(stats.MaxLevel) + ascensionBonusLevels + goldStarLevels
 			if got := h.levelCap(tier); got != want {
 				t.Errorf("%s tier %d caps at %d, want %d", def.ID, tier+1, got, want)
 			}
 			if xpForLevel(levels, want) <= xpForLevel(levels, want-1) {
 				t.Errorf("%s tier %d has no XP step up to level %d", def.ID, tier+1, want)
 			}
-			if want == full {
-				fullCaps++
-			}
+			checked++
 		}
 	}
-	if fullCaps == 0 {
-		t.Fatal("no hero tier reaches its full gold-starred cap")
+	if checked == 0 {
+		t.Fatal("no hero tiers checked")
 	}
 }
 

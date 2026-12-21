@@ -308,11 +308,12 @@ running when the server first starts following weeks is the first one that pays.
 A hero at its top tier earns a star by `star_merge`, which spends spare copies of the same hero: 1 copy for each of
 the five Bronze stars (`star_rank` 1-5), 2 for each Silver star (6-10) and 3 for each Gold star (11-15). A spare copy
 is unstarred, unascended, wears no gear, has no prestige slot or fortify children, is in no squad and is not on an
-expedition. Every copy merged is one level above the hero's cap (30 at 15 stars), so the default hero level table runs
-to 130 rows: the highest catalog cap of 95, 5 for ascension and 30 for Gold stars. Heroes on the shorter
-`unit-level-C-UC` (51 rows) and `giant-unit-level-1` (101 rows) tables stop at its last row. `star_rank` sits on the
-roster entry, only while above 0, and is server-owned; a starred hero cannot be consumed or sacrificed to fortify. It
-travels with the hero into replays and duel opponents as `star_rank`, left out at 0.
+expedition. Every copy merged is one level above the hero's cap (30 at 15 stars). `unit-level-Default` is first
+stretched to 100 rows (the highest catalog cap of 95 and 5 for ascension), then every XP table a hero uses as its
+`level_table` gets 30 more rows on its last step: 130 for `unit-level-Default`, 131 for `giant-unit-level-1` and 81
+for `unit-level-C-UC`, so each hero reaches its catalog cap plus 35. `star_rank` sits on the roster entry, only while
+above 0, and is server-owned; a starred hero cannot be consumed or sacrificed to fortify. It travels with the hero
+into replays and duel opponents as `star_rank`, left out at 0.
 
 Account XP is not capped at level 100. Every `levels_per_rank` levels of XP is one Renown rank (`renown.json`), and
 each rank is one point for `renown_upgrade` to spend on a perk. Perks that add up to more than the earned rank are

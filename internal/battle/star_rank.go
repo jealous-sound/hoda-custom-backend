@@ -10,14 +10,12 @@ const (
 )
 
 const (
-	bronzeCopiesPerStar    = 1
-	silverCopiesPerStar    = 2
-	goldCopiesPerStar      = 3
-	StarsPerTier           = 5
-	StarRankMax            = StarsPerTier * int(GoldStars)
-	maxStarBonusLevels     = StarsPerTier * (bronzeCopiesPerStar + silverCopiesPerStar + goldCopiesPerStar)
-	highestCatalogMaxLevel = 95
-	HeroLevelRows          = highestCatalogMaxLevel + ascensionBonusLevels + maxStarBonusLevels
+	bronzeCopiesPerStar = 1
+	silverCopiesPerStar = 2
+	goldCopiesPerStar   = 3
+	StarsPerTier        = 5
+	StarRankMax         = StarsPerTier * int(GoldStars)
+	maxStarBonusLevels  = StarsPerTier * (bronzeCopiesPerStar + silverCopiesPerStar + goldCopiesPerStar)
 )
 
 var copiesPerStar = [...]int{

@@ -6,7 +6,6 @@ import (
 )
 
 const (
-	heroLevelTable          = "unit-level-Default"
 	ascensionBonusLevels    = 5
 	ascensionBonusGearSlots = 1
 	prestigeMinGearSlots    = 4
@@ -20,17 +19,6 @@ type consumeProfile struct {
 	consumeTable []int
 	progression  [][3]int
 	archetype    *fortifyArchetype
-}
-
-func extendXPTable(table []int, rows int) []int {
-	if len(table) < 2 {
-		return table
-	}
-	step := table[len(table)-1] - table[len(table)-2]
-	for len(table) < rows {
-		table = append(table, table[len(table)-1]+step)
-	}
-	return table
 }
 
 func loadConsume(data []byte, archetypes map[string]*fortifyArchetype) (map[string]*consumeProfile, error) {
@@ -47,9 +35,11 @@ func loadConsume(data []byte, archetypes map[string]*fortifyArchetype) (map[stri
 	if err := json.Unmarshal(data, &root); err != nil {
 		return nil, fmt.Errorf("consume tables: %w", err)
 	}
-	if table, ok := root.XPTables[heroLevelTable]; ok {
-		root.XPTables[heroLevelTable] = extendXPTable(table, HeroLevelRows)
+	levelTables := map[string]bool{}
+	for _, raw := range root.Characters {
+		levelTables[raw.LevelTable] = true
 	}
+	ExtendHeroLevelTables(root.XPTables, levelTables)
 	progressions := map[string][][3]int{}
 	for name, rows := range root.Progressions {
 		totals := make([][3]int, 0, len(rows))
