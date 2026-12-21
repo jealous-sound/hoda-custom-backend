@@ -30,7 +30,7 @@ var serverOwnedSections = map[string][]string{
 	vaultSection:       vaultFields,
 }
 
-var serverOwnedHeroFields = []string{"tier", "level", "xp", "consume_xp", "ascended", fortifyField}
+var serverOwnedHeroFields = []string{"tier", "level", "xp", "consume_xp", "ascended", starRankField, fortifyField}
 
 var serverOwnedRunFields = []string{
 	"committed", "reset", "current_node_step", "escrow_gold", "escrow_xp", "escrow_potions", "escrow_units", "nodes",

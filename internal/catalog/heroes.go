@@ -3,6 +3,8 @@ package catalog
 import (
 	"fmt"
 	"strings"
+
+	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 )
 
 const (
@@ -10,7 +12,6 @@ const (
 	supportedHeroPool       = 2
 	supportedConsumeTables  = 1
 	heroLevelTable          = "unit-level-Default"
-	ascendedHeroLevelRows   = 100
 	allFactionsName         = "All"
 	dualFactionSeparator    = "/"
 	progressionUnlockKinds  = 3
@@ -121,7 +122,7 @@ func (c *Catalog) loadConsumeTables(read func(name string) ([]byte, error)) erro
 			return fmt.Errorf("consume_tables.json XP table %s is empty", name)
 		}
 		if name == heroLevelTable {
-			table = extendLinearly(table, ascendedHeroLevelRows)
+			table = extendLinearly(table, battle.HeroLevelRows)
 		}
 		tables[name] = table
 	}

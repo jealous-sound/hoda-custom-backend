@@ -7,7 +7,6 @@ import (
 
 const (
 	heroLevelTable          = "unit-level-Default"
-	ascendedLevelCap        = 100
 	ascensionBonusLevels    = 5
 	ascensionBonusGearSlots = 1
 	prestigeMinGearSlots    = 4
@@ -49,7 +48,7 @@ func loadConsume(data []byte, archetypes map[string]*fortifyArchetype) (map[stri
 		return nil, fmt.Errorf("consume tables: %w", err)
 	}
 	if table, ok := root.XPTables[heroLevelTable]; ok {
-		root.XPTables[heroLevelTable] = extendXPTable(table, ascendedLevelCap)
+		root.XPTables[heroLevelTable] = extendXPTable(table, HeroLevelRows)
 	}
 	progressions := map[string][][3]int{}
 	for name, rows := range root.Progressions {

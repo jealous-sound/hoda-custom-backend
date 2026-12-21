@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 )
 
@@ -14,6 +15,7 @@ const (
 	consumedMissionStat               = "consumed"
 	combinedMissionStat               = "combined"
 	squadSlotCount                    = 5
+	starRankField                     = "star_rank"
 	noProgressionKey                  = -1
 )
 
@@ -32,6 +34,7 @@ type hero struct {
 	xp        int64
 	consumeXP int64
 	ascended  bool
+	starRank  int
 }
 
 func xpForLevel(table []int64, level int64) int64 {
@@ -67,6 +70,9 @@ func readHero(c *catalog.Catalog, entry map[string]any) (*hero, bool) {
 	h.xp, _ = numberValue(entry["xp"], "xp")
 	h.consumeXP, _ = numberValue(entry["consume_xp"], "consume_xp")
 	h.ascended, _ = entry["ascended"].(bool)
+	if rank, err := numberValue(entry[starRankField], starRankField); err == nil {
+		h.starRank = int(min(max(rank, 0), int64(battle.StarRankMax)))
+	}
 	h.normalize()
 	return h, true
 }
@@ -77,6 +83,11 @@ func (h *hero) store() {
 	document(h.entry).setInt("xp", h.xp)
 	document(h.entry).setInt("consume_xp", h.consumeXP)
 	h.entry["ascended"] = h.ascended
+	if h.starRank > 0 {
+		document(h.entry).setInt(starRankField, int64(h.starRank))
+	} else {
+		delete(h.entry, starRankField)
+	}
 }
 
 func (h *hero) profile() *catalog.ConsumeProfile {
@@ -96,6 +107,7 @@ func (h *hero) levelCap(tier int) int64 {
 	if h.ascended {
 		levelLimit += ascensionBonusLevels
 	}
+	levelLimit += int64(battle.StarBonusLevels(h.starRank))
 	return min(levelLimit, int64(len(h.profile().LevelTable)))
 }
 
@@ -363,7 +375,7 @@ func (p *player) ConsumeHeroes(request ConsumeRequest) (BattleResult, error) {
 	for index, instance := range request.Seeds {
 		seed := r.find(instance)
 		if seed == nil || instance == request.Target || slices.Contains(request.Seeds[:index], instance) ||
-			inAnySquad(p.doc, instance) {
+			inAnySquad(p.doc, instance) || seed.starRank > 0 {
 			return BattleResult{}, refuse(Unavailable, "hero %d cannot be consumed", instance)
 		}
 		if seed.def.ID == target.def.ID {

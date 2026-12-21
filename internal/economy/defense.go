@@ -67,7 +67,7 @@ func duelSide(data *battle.Data, duel DuelOpponent) battle.Side {
 			Slot: unit.Slot, ID: unit.ID, Tier: battle.ParseTier(unit.Tier).String(), Level: max(unit.Level, 1),
 		}
 		if duel.HeroBuilds {
-			fielded.ConsumeXP, fielded.Ascended = unit.ConsumeXP, unit.Ascended
+			fielded.ConsumeXP, fielded.Ascended, fielded.StarRank = unit.ConsumeXP, unit.Ascended, unit.StarRank
 			fielded.Gear, fielded.Fortify = unit.Gear, unit.Fortify
 		}
 		side.Units = append(side.Units, fielded)

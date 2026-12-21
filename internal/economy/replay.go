@@ -45,6 +45,7 @@ type storedHero struct {
 	Level      int                   `json:"level"`
 	ConsumeXP  int                   `json:"consume_xp"`
 	Ascended   bool                  `json:"ascended"`
+	StarRank   int                   `json:"star_rank"`
 	Fortify    []battle.FortifyChild `json:"fortify"`
 }
 
@@ -171,8 +172,8 @@ func (p *player) battleSquad(claimed battle.Side, runeIDs []int64) (battle.Side,
 		slots := wornOnce(loadout.Slots)
 		squad.Units = append(squad.Units, battle.Unit{
 			Slot: unit.Slot, InstanceID: hero.InstanceID, ID: hero.ID, Tier: hero.Tier, Level: hero.Level,
-			ConsumeXP: hero.ConsumeXP, Ascended: hero.Ascended || loadout.Ascended, Gear: slots,
-			Fortify: hero.Fortify,
+			ConsumeXP: hero.ConsumeXP, Ascended: hero.Ascended || loadout.Ascended, StarRank: hero.StarRank,
+			Gear: slots, Fortify: hero.Fortify,
 		})
 	}
 	used := map[int64]bool{}
