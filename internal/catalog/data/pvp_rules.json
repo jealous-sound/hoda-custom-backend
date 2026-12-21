@@ -10479,7 +10479,7 @@
    "runes": []
   },
   {
-   "strength": 3552,
+   "strength": 3559,
    "cells": [
     {
      "id": "UNIT_CARTAASSASSIN",
@@ -12377,7 +12377,7 @@
    ]
   },
   {
-   "strength": 4341,
+   "strength": 4328,
    "cells": [
     {
      "id": "UNIT_FENNEC",
@@ -12502,7 +12502,7 @@
    ]
   },
   {
-   "strength": 3468,
+   "strength": 3474,
    "cells": [
     {
      "id": "UNIT_SHADE",
@@ -13754,7 +13754,7 @@
    ]
   },
   {
-   "strength": 6101,
+   "strength": 6108,
    "cells": [
     {
      "id": "UNIT_REDTEMPLARSHADOW",
@@ -13993,7 +13993,7 @@
    ]
   },
   {
-   "strength": 5221,
+   "strength": 5234,
    "cells": [
     {
      "id": "UNIT_SHADE",
@@ -14699,7 +14699,7 @@
    ]
   },
   {
-   "strength": 6134,
+   "strength": 6140,
    "cells": [
     {
      "id": "UNIT_REDTEMPLARSHADOW",
@@ -15508,7 +15508,7 @@
    ]
   },
   {
-   "strength": 4426,
+   "strength": 4432,
    "cells": [
     {
      "id": "UNIT_ARCANEHORROR",
@@ -17137,7 +17137,7 @@
    ]
   },
   {
-   "strength": 5469,
+   "strength": 5456,
    "cells": [
     {
      "id": "UNIT_VENATORIMARKSMAN",
@@ -17433,7 +17433,7 @@
    ]
   },
   {
-   "strength": 5019,
+   "strength": 5026,
    "cells": [
     {
      "id": "UNIT_ARCANEHORROR",
@@ -17547,7 +17547,7 @@
    ]
   },
   {
-   "strength": 5378,
+   "strength": 5384,
    "cells": [
     {
      "id": "UNIT_BEN-HASSRATH",
@@ -17718,7 +17718,7 @@
    ]
   },
   {
-   "strength": 5984,
+   "strength": 5990,
    "cells": [
     {
      "id": "UNIT_SHAHWYRD",
@@ -17775,7 +17775,7 @@
    ]
   },
   {
-   "strength": 4452,
+   "strength": 4445,
    "cells": [
     {
      "id": "UNIT_TEVINTERARCANEMAGE",
@@ -18435,7 +18435,7 @@
    ]
   },
   {
-   "strength": 4980,
+   "strength": 4986,
    "cells": [
     {
      "id": "UNIT_ARCANEHORROR",
@@ -18492,7 +18492,7 @@
    ]
   },
   {
-   "strength": 4791,
+   "strength": 4797,
    "cells": [
     {
      "id": "UNIT_GATT",
@@ -18663,7 +18663,7 @@
    ]
   },
   {
-   "strength": 4322,
+   "strength": 4328,
    "cells": [
     {
      "id": "UNIT_HARLEQUIN",
@@ -18731,7 +18731,7 @@
    ]
   },
   {
-   "strength": 5990,
+   "strength": 6010,
    "cells": [
     {
      "id": "UNIT_SHAHWYRD",
@@ -18902,7 +18902,7 @@
    ]
   },
   {
-   "strength": 4524,
+   "strength": 4511,
    "cells": [
     {
      "id": "UNIT_TEVINTERARCANEMAGE",
@@ -19301,7 +19301,7 @@
    ]
   },
   {
-   "strength": 4621,
+   "strength": 4628,
    "cells": [
     {
      "id": "UNIT_ELFAPOSTATE",
@@ -19711,7 +19711,7 @@
    ]
   },
   {
-   "strength": 3644,
+   "strength": 3650,
    "cells": [
     {
      "id": "UNIT_DESIREDEMON",
@@ -20485,7 +20485,7 @@
    ]
   },
   {
-   "strength": 3468,
+   "strength": 3474,
    "cells": [
     {
      "id": "UNIT_DESIREDEMON",
@@ -20917,7 +20917,7 @@
    ]
   },
   {
-   "strength": 7477,
+   "strength": 7496,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -21213,7 +21213,7 @@
    ]
   },
   {
-   "strength": 4954,
+   "strength": 4960,
    "cells": [
     {
      "id": "UNIT_DRAGONLING",
@@ -21327,7 +21327,7 @@
    ]
   },
   {
-   "strength": 3807,
+   "strength": 3787,
    "cells": [
     {
      "id": "UNIT_SHRIEK",
@@ -21395,7 +21395,7 @@
    ]
   },
   {
-   "strength": 7555,
+   "strength": 7633,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -21452,7 +21452,7 @@
    ]
   },
   {
-   "strength": 5045,
+   "strength": 5058,
    "cells": [
     {
      "id": "UNIT_RAGEDEMON",
@@ -21634,7 +21634,7 @@
    ]
   },
   {
-   "strength": 5182,
+   "strength": 5189,
    "cells": [
     {
      "id": "UNIT_ELITEHARLEQUIN",
@@ -21691,7 +21691,7 @@
    ]
   },
   {
-   "strength": 5788,
+   "strength": 5782,
    "cells": [
     {
      "id": "UNIT_SAAREBAS",
@@ -22057,7 +22057,7 @@
    ]
   },
   {
-   "strength": 6903,
+   "strength": 6936,
    "cells": [
     {
      "id": "UNIT_THEDARKTHEURGE",
@@ -22115,7 +22115,7 @@
    ]
   },
   {
-   "strength": 4713,
+   "strength": 4719,
    "cells": [
     {
      "id": "UNIT_DRAGONLING",
@@ -22173,7 +22173,7 @@
    ]
   },
   {
-   "strength": 3748,
+   "strength": 3754,
    "cells": [
     {
      "id": "UNIT_DESIREDEMON",
@@ -22347,7 +22347,7 @@
    ]
   },
   {
-   "strength": 7548,
+   "strength": 7568,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -22463,7 +22463,7 @@
    ]
   },
   {
-   "strength": 5404,
+   "strength": 5410,
    "cells": [
     {
      "id": "UNIT_ELITEHARLEQUIN",
@@ -22521,7 +22521,7 @@
    ]
   },
   {
-   "strength": 5925,
+   "strength": 5730,
    "cells": [
     {
      "id": "UNIT_CAHIR",
@@ -22833,7 +22833,7 @@
    ]
   },
   {
-   "strength": 7783,
+   "strength": 7705,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -22891,7 +22891,7 @@
    ]
   },
   {
-   "strength": 6101,
+   "strength": 6095,
    "cells": [
     {
      "id": "UNIT_SAAREBAS",
@@ -22949,7 +22949,7 @@
    ]
   },
   {
-   "strength": 6760,
+   "strength": 6773,
    "cells": [
     {
      "id": "UNIT_THEDARKTHEURGE",
@@ -23181,7 +23181,7 @@
    ]
   },
   {
-   "strength": 5508,
+   "strength": 5501,
    "cells": [
     {
      "id": "UNIT_FLORIANNE",
@@ -23355,7 +23355,7 @@
    ]
   },
   {
-   "strength": 6434,
+   "strength": 6427,
    "cells": [
     {
      "id": "UNIT_RASAAN",
@@ -23471,7 +23471,7 @@
    ]
   },
   {
-   "strength": 4367,
+   "strength": 4380,
    "cells": [
     {
      "id": "UNIT_TEVINTERBATTLEMAGE",
@@ -23540,7 +23540,7 @@
    ]
   },
   {
-   "strength": 4895,
+   "strength": 4902,
    "cells": [
     {
      "id": "UNIT_RAGEDEMON",
@@ -23609,7 +23609,7 @@
    ]
   },
   {
-   "strength": 8083,
+   "strength": 7900,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -23805,7 +23805,7 @@
    ]
   },
   {
-   "strength": 7933,
+   "strength": 7809,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -23863,7 +23863,7 @@
    ]
   },
   {
-   "strength": 6427,
+   "strength": 6440,
    "cells": [
     {
      "id": "UNIT_RASAAN",
@@ -23921,7 +23921,7 @@
    ]
   },
   {
-   "strength": 5541,
+   "strength": 5554,
    "cells": [
     {
      "id": "UNIT_SILENTSISTER",
@@ -24222,7 +24222,7 @@
    ]
   },
   {
-   "strength": 5208,
+   "strength": 5215,
    "cells": [
     {
      "id": "UNIT_CHOCOLATENUG",
@@ -24291,7 +24291,7 @@
    ]
   },
   {
-   "strength": 5273,
+   "strength": 5293,
    "cells": [
     {
      "id": "UNIT_TEVINTERBATTLEMAGE",
@@ -24418,7 +24418,7 @@
    ]
   },
   {
-   "strength": 7842,
+   "strength": 7822,
    "cells": [
     {
      "id": "UNIT_REDTEMPLARSHADOW",
@@ -24799,7 +24799,7 @@
    ]
   },
   {
-   "strength": 4452,
+   "strength": 4445,
    "cells": [
     {
      "id": "UNIT_DESIREDEMON",
@@ -24857,7 +24857,7 @@
    ]
   },
   {
-   "strength": 7926,
+   "strength": 7894,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -24915,7 +24915,7 @@
    ]
   },
   {
-   "strength": 4387,
+   "strength": 4354,
    "cells": [
     {
      "id": "UNIT_TEVINTERWARRIOR",
@@ -24973,7 +24973,7 @@
    ]
   },
   {
-   "strength": 5599,
+   "strength": 5521,
    "cells": [
     {
      "id": "UNIT_STEN",
@@ -25459,7 +25459,7 @@
    ]
   },
   {
-   "strength": 8109,
+   "strength": 8018,
    "cells": [
     {
      "id": "UNIT_REDTEMPLARSHADOW",
@@ -25528,7 +25528,7 @@
    ]
   },
   {
-   "strength": 7737,
+   "strength": 7750,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -25586,7 +25586,7 @@
    ]
   },
   {
-   "strength": 5299,
+   "strength": 5319,
    "cells": [
     {
      "id": "UNIT_FLEMETH",
@@ -25876,7 +25876,7 @@
    ]
   },
   {
-   "strength": 5723,
+   "strength": 5730,
    "cells": [
     {
      "id": "UNIT_CARESS",
@@ -26166,7 +26166,7 @@
    ]
   },
   {
-   "strength": 6297,
+   "strength": 6323,
    "cells": [
     {
      "id": "UNIT_DANARIUS",
@@ -26235,7 +26235,7 @@
    ]
   },
   {
-   "strength": 5651,
+   "strength": 5658,
    "cells": [
     {
      "id": "UNIT_ARCANEHORROR",
@@ -26351,7 +26351,7 @@
    ]
   },
   {
-   "strength": 5247,
+   "strength": 5254,
    "cells": [
     {
      "id": "UNIT_VELGHAST",
@@ -26594,7 +26594,7 @@
    ]
   },
   {
-   "strength": 7209,
+   "strength": 7216,
    "cells": [
     {
      "id": "UNIT_LIBRARIAN",
@@ -26652,7 +26652,7 @@
    ]
   },
   {
-   "strength": 6310,
+   "strength": 6316,
    "cells": [
     {
      "id": "UNIT_TEVINTERSLAVER",
@@ -26721,7 +26721,7 @@
    ]
   },
   {
-   "strength": 6636,
+   "strength": 6649,
    "cells": [
     {
      "id": "UNIT_LIBRARIAN",
@@ -26779,7 +26779,7 @@
    ]
   },
   {
-   "strength": 4139,
+   "strength": 4126,
    "cells": [
     {
      "id": "UNIT_GENLOCKBRUTE",
@@ -26848,7 +26848,7 @@
    ]
   },
   {
-   "strength": 7196,
+   "strength": 7203,
    "cells": [
     {
      "id": "UNIT_SPIRITARCHER",
@@ -26906,7 +26906,7 @@
    ]
   },
   {
-   "strength": 6186,
+   "strength": 6192,
    "cells": [
     {
      "id": "UNIT_MAGISTERPAVUS",
@@ -27276,7 +27276,7 @@
    ]
   },
   {
-   "strength": 7314,
+   "strength": 7307,
    "cells": [
     {
      "id": "UNIT_LIBRARIAN",
@@ -27334,7 +27334,7 @@
    ]
   },
   {
-   "strength": 6271,
+   "strength": 6277,
    "cells": [
     {
      "id": "UNIT_DESPAIRDEMON",
@@ -27392,7 +27392,7 @@
    ]
   },
   {
-   "strength": 7112,
+   "strength": 7164,
    "cells": [
     {
      "id": "UNIT_PROFANE",
@@ -27588,7 +27588,7 @@
    ]
   },
   {
-   "strength": 7164,
+   "strength": 7177,
    "cells": [
     {
      "id": "UNIT_SPIRITARCHER",
@@ -27762,7 +27762,7 @@
    ]
   },
   {
-   "strength": 6531,
+   "strength": 6551,
    "cells": [
     {
      "id": "UNIT_SHAHWYRD",
@@ -27831,7 +27831,7 @@
    ]
   },
   {
-   "strength": 6870,
+   "strength": 6897,
    "cells": [
     {
      "id": "UNIT_TORPOR",
@@ -27947,7 +27947,7 @@
    ]
   },
   {
-   "strength": 5990,
+   "strength": 5997,
    "cells": [
     {
      "id": "UNIT_VELGHAST",
@@ -28016,7 +28016,7 @@
    ]
   },
   {
-   "strength": 6303,
+   "strength": 6310,
    "cells": [
     {
      "id": "UNIT_SPIRITSPELLBINDER",
@@ -28074,7 +28074,7 @@
    ]
   },
   {
-   "strength": 7594,
+   "strength": 7470,
    "cells": [
     {
      "id": "UNIT_BEN-HASSRATH",
@@ -28143,7 +28143,7 @@
    ]
   },
   {
-   "strength": 5840,
+   "strength": 5847,
    "cells": [
     {
      "id": "UNIT_CARESS",
@@ -28259,7 +28259,7 @@
    ]
   },
   {
-   "strength": 5378,
+   "strength": 5397,
    "cells": [
     {
      "id": "UNIT_STEN",
@@ -28466,7 +28466,7 @@
    ]
   },
   {
-   "strength": 5273,
+   "strength": 5293,
    "cells": [
     {
      "id": "UNIT_DESIREDEMON",
@@ -28593,7 +28593,7 @@
    ]
   },
   {
-   "strength": 6734,
+   "strength": 6747,
    "cells": [
     {
      "id": "UNIT_SHAHWYRD",
@@ -28720,7 +28720,7 @@
    ]
   },
   {
-   "strength": 7190,
+   "strength": 7216,
    "cells": [
     {
      "id": "UNIT_BEN-HASSRATH",
@@ -28905,7 +28905,7 @@
    ]
   },
   {
-   "strength": 7222,
+   "strength": 7255,
    "cells": [
     {
      "id": "UNIT_ELITEHARLEQUIN",
@@ -29090,7 +29090,7 @@
    ]
   },
   {
-   "strength": 6981,
+   "strength": 6988,
    "cells": [
     {
      "id": "UNIT_MALIPHANT",
@@ -29148,7 +29148,7 @@
    ]
   },
   {
-   "strength": 7346,
+   "strength": 7366,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -29206,7 +29206,7 @@
    ]
   },
   {
-   "strength": 6629,
+   "strength": 6636,
    "cells": [
     {
      "id": "UNIT_SHAHWYRD",
@@ -29275,7 +29275,7 @@
    ]
   },
   {
-   "strength": 7262,
+   "strength": 7307,
    "cells": [
     {
      "id": "UNIT_REDTEMPLARARCHER",
@@ -29413,7 +29413,7 @@
    ]
   },
   {
-   "strength": 5013,
+   "strength": 5006,
    "cells": [
     {
      "id": "UNIT_GENLOCKALPHA",
@@ -29540,7 +29540,7 @@
    ]
   },
   {
-   "strength": 7040,
+   "strength": 7053,
    "cells": [
     {
      "id": "UNIT_BEN-HASSRATH",
@@ -29667,7 +29667,7 @@
    ]
   },
   {
-   "strength": 7327,
+   "strength": 7372,
    "cells": [
     {
      "id": "UNIT_ELITEHARLEQUIN",
@@ -29736,7 +29736,7 @@
    ]
   },
   {
-   "strength": 7268,
+   "strength": 7320,
    "cells": [
     {
      "id": "UNIT_ELITEHARLEQUIN",
@@ -29805,7 +29805,7 @@
    ]
   },
   {
-   "strength": 6792,
+   "strength": 6786,
    "cells": [
     {
      "id": "UNIT_MALIPHANT",
@@ -29863,7 +29863,7 @@
    ]
   },
   {
-   "strength": 7144,
+   "strength": 7157,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -29921,7 +29921,7 @@
    ]
   },
   {
-   "strength": 7679,
+   "strength": 7718,
    "cells": [
     {
      "id": "UNIT_SAAREBAS",
@@ -30106,7 +30106,7 @@
    ]
   },
   {
-   "strength": 5743,
+   "strength": 5730,
    "cells": [
     {
      "id": "UNIT_CORRUPTEDSPIDER",
@@ -30175,7 +30175,7 @@
    ]
   },
   {
-   "strength": 7014,
+   "strength": 7053,
    "cells": [
     {
      "id": "UNIT_CARESS",
@@ -30371,7 +30371,7 @@
    ]
   },
   {
-   "strength": 7646,
+   "strength": 7477,
    "cells": [
     {
      "id": "UNIT_DALISHMAGE",
@@ -30509,7 +30509,7 @@
    ]
   },
   {
-   "strength": 6916,
+   "strength": 6936,
    "cells": [
     {
      "id": "UNIT_LORDWOOLSLEY",
@@ -30567,7 +30567,7 @@
    ]
   },
   {
-   "strength": 6147,
+   "strength": 6166,
    "cells": [
     {
      "id": "UNIT_STONEGOLEM",
@@ -30625,7 +30625,7 @@
    ]
   },
   {
-   "strength": 5919,
+   "strength": 5925,
    "cells": [
     {
      "id": "UNIT_VELGHAST",
@@ -30694,7 +30694,7 @@
    ]
   },
   {
-   "strength": 5736,
+   "strength": 5743,
    "cells": [
     {
      "id": "UNIT_GREYWARDENBETHANY",
@@ -30752,7 +30752,7 @@
    ]
   },
   {
-   "strength": 7027,
+   "strength": 7040,
    "cells": [
     {
      "id": "UNIT_FLORIANNE",
@@ -30821,7 +30821,7 @@
    ]
   },
   {
-   "strength": 7190,
+   "strength": 7222,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -30879,7 +30879,7 @@
    ]
   },
   {
-   "strength": 7855,
+   "strength": 7764,
    "cells": [
     {
      "id": "UNIT_SENTINELARCHER",
@@ -30948,7 +30948,7 @@
    ]
   },
   {
-   "strength": 7881,
+   "strength": 7920,
    "cells": [
     {
      "id": "UNIT_SAAREBAS",
@@ -31017,7 +31017,7 @@
    ]
   },
   {
-   "strength": 6994,
+   "strength": 7007,
    "cells": [
     {
      "id": "UNIT_ARCANEHORROR",
@@ -31086,7 +31086,7 @@
    ]
   },
   {
-   "strength": 7053,
+   "strength": 7086,
    "cells": [
     {
      "id": "UNIT_CARESS",
@@ -31293,7 +31293,7 @@
    ]
   },
   {
-   "strength": 7718,
+   "strength": 7796,
    "cells": [
     {
      "id": "UNIT_REDTEMPLARSHADOW",
@@ -31431,7 +31431,7 @@
    ]
   },
   {
-   "strength": 8213,
+   "strength": 8292,
    "cells": [
     {
      "id": "UNIT_REDTEMPLARSHADOW",
@@ -31500,7 +31500,7 @@
    ]
   },
   {
-   "strength": 7033,
+   "strength": 7079,
    "cells": [
     {
      "id": "UNIT_LORDWOOLSLEY",
@@ -31558,7 +31558,7 @@
    ]
   },
   {
-   "strength": 5880,
+   "strength": 5886,
    "cells": [
     {
      "id": "UNIT_EVANGELINE",
@@ -31616,7 +31616,7 @@
    ]
   },
   {
-   "strength": 8265,
+   "strength": 8357,
    "cells": [
     {
      "id": "UNIT_RASAAN",
@@ -31685,7 +31685,7 @@
    ]
   },
   {
-   "strength": 7503,
+   "strength": 7529,
    "cells": [
     {
      "id": "UNIT_FLORIANNE",
@@ -31823,7 +31823,7 @@
    ]
   },
   {
-   "strength": 6075,
+   "strength": 6082,
    "cells": [
     {
      "id": "UNIT_DRAGONLING",
@@ -32030,7 +32030,7 @@
    ]
   },
   {
-   "strength": 8435,
+   "strength": 8474,
    "cells": [
     {
      "id": "UNIT_ASHA'BELLANAR",
@@ -32088,7 +32088,7 @@
    ]
   },
   {
-   "strength": 7216,
+   "strength": 7249,
    "cells": [
     {
      "id": "UNIT_CARESS",
@@ -32157,7 +32157,7 @@
    ]
   },
   {
-   "strength": 6499,
+   "strength": 6505,
    "cells": [
     {
      "id": "UNIT_CARESS",
@@ -32226,7 +32226,7 @@
    ]
   },
   {
-   "strength": 7672,
+   "strength": 7750,
    "cells": [
     {
      "id": "UNIT_THEDARKTHEURGE",
@@ -32353,7 +32353,7 @@
    ]
   },
   {
-   "strength": 8187,
+   "strength": 8207,
    "cells": [
     {
      "id": "UNIT_RASAAN",
@@ -32491,7 +32491,7 @@
    ]
   },
   {
-   "strength": 7249,
+   "strength": 7294,
    "cells": [
     {
      "id": "UNIT_GATT",
@@ -32618,7 +32618,7 @@
    ]
   },
   {
-   "strength": 6597,
+   "strength": 6610,
    "cells": [
     {
      "id": "UNIT_FLORIANNE",
@@ -32687,7 +32687,7 @@
    ]
   },
   {
-   "strength": 6636,
+   "strength": 6642,
    "cells": [
     {
      "id": "UNIT_SHAHWYRD",
@@ -32825,7 +32825,7 @@
    ]
   },
   {
-   "strength": 6558,
+   "strength": 6577,
    "cells": [
     {
      "id": "UNIT_FLEMETH",
@@ -32963,7 +32963,7 @@
    ]
   },
   {
-   "strength": 8461,
+   "strength": 8500,
    "cells": [
     {
      "id": "UNIT_ASHA'BELLANAR",
@@ -33021,7 +33021,7 @@
    ]
   },
   {
-   "strength": 6636,
+   "strength": 6662,
    "cells": [
     {
      "id": "UNIT_VELGHAST",
@@ -33090,7 +33090,7 @@
    ]
   },
   {
-   "strength": 7073,
+   "strength": 7105,
    "cells": [
     {
      "id": "UNIT_MARJOLAINE",
@@ -33159,7 +33159,7 @@
    ]
   },
   {
-   "strength": 6747,
+   "strength": 6753,
    "cells": [
     {
      "id": "UNIT_SENTINELSHADOW",
@@ -33228,7 +33228,7 @@
    ]
   },
   {
-   "strength": 7718,
+   "strength": 7737,
    "cells": [
     {
      "id": "UNIT_THEDARKTHEURGE",
@@ -33297,7 +33297,7 @@
    ]
   },
   {
-   "strength": 8487,
+   "strength": 8298,
    "cells": [
     {
      "id": "UNIT_BEN-HASSRATH",
@@ -33504,7 +33504,7 @@
    ]
   },
   {
-   "strength": 9191,
+   "strength": 9269,
    "cells": [
     {
      "id": "UNIT_ASHA'BELLANAR",
@@ -33562,7 +33562,7 @@
    ]
   },
   {
-   "strength": 7033,
+   "strength": 7046,
    "cells": [
     {
      "id": "UNIT_RUNICGOLEM",
@@ -33620,7 +33620,7 @@
    ]
   },
   {
-   "strength": 7874,
+   "strength": 7868,
    "cells": [
     {
      "id": "UNIT_TAMASSRAN",
@@ -33758,7 +33758,7 @@
    ]
   },
   {
-   "strength": 6962,
+   "strength": 6916,
    "cells": [
     {
      "id": "UNIT_ARCANEHORROR",
@@ -33827,7 +33827,7 @@
    ]
   },
   {
-   "strength": 7255,
+   "strength": 7275,
    "cells": [
     {
      "id": "UNIT_ARCANEHORROR",
@@ -33896,7 +33896,7 @@
    ]
   },
   {
-   "strength": 6414,
+   "strength": 6421,
    "cells": [
     {
      "id": "UNIT_TEVINTERARCANEMAGE",
@@ -33965,7 +33965,7 @@
    ]
   },
   {
-   "strength": 6205,
+   "strength": 6219,
    "cells": [
     {
      "id": "UNIT_TEVINTERWARRIOR",
@@ -34034,7 +34034,7 @@
    ]
   },
   {
-   "strength": 6166,
+   "strength": 6173,
    "cells": [
     {
      "id": "UNIT_DESIREDEMON",
@@ -34103,7 +34103,7 @@
    ]
   },
   {
-   "strength": 7053,
+   "strength": 7079,
    "cells": [
     {
      "id": "UNIT_MARJOLAINE",
@@ -34172,7 +34172,7 @@
    ]
   },
   {
-   "strength": 6825,
+   "strength": 6844,
    "cells": [
     {
      "id": "UNIT_SHAHWYRD",
@@ -34241,7 +34241,7 @@
    ]
   },
   {
-   "strength": 9191,
+   "strength": 9243,
    "cells": [
     {
      "id": "UNIT_ASHA'BELLANAR",
@@ -34299,7 +34299,7 @@
    ]
   },
   {
-   "strength": 7222,
+   "strength": 7190,
    "cells": [
     {
      "id": "UNIT_FORESTSPIRIT",
@@ -34368,7 +34368,7 @@
    ]
   },
   {
-   "strength": 7698,
+   "strength": 7737,
    "cells": [
     {
      "id": "UNIT_THEDARKTHEURGE",
@@ -34437,7 +34437,7 @@
    ]
   },
   {
-   "strength": 7033,
+   "strength": 7040,
    "cells": [
     {
      "id": "UNIT_SENTINELSHADOW",
@@ -34506,7 +34506,7 @@
    ]
   },
   {
-   "strength": 6558,
+   "strength": 6571,
    "cells": [
     {
      "id": "UNIT_SHAHWYRD",
@@ -34575,7 +34575,7 @@
    ]
   },
   {
-   "strength": 7757,
+   "strength": 7790,
    "cells": [
     {
      "id": "UNIT_TAMASSRAN",
@@ -34644,7 +34644,7 @@
    ]
   },
   {
-   "strength": 7138,
+   "strength": 7177,
    "cells": [
     {
      "id": "UNIT_RUNICGOLEM",
@@ -34702,7 +34702,7 @@
    ]
   },
   {
-   "strength": 8820,
+   "strength": 8481,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -34771,7 +34771,7 @@
    ]
   },
   {
-   "strength": 7894,
+   "strength": 7946,
    "cells": [
     {
      "id": "UNIT_DUKEPROSPER",
@@ -34840,7 +34840,7 @@
    ]
   },
   {
-   "strength": 5319,
+   "strength": 5325,
    "cells": [
     {
      "id": "UNIT_CHEVALIER",
@@ -34909,7 +34909,7 @@
    ]
   },
   {
-   "strength": 6883,
+   "strength": 6916,
    "cells": [
     {
      "id": "UNIT_ARCANEHORROR",
@@ -34978,7 +34978,7 @@
    ]
   },
   {
-   "strength": 7242,
+   "strength": 7275,
    "cells": [
     {
      "id": "UNIT_MARJOLAINE",
@@ -35174,7 +35174,7 @@
    ]
   },
   {
-   "strength": 8279,
+   "strength": 8292,
    "cells": [
     {
      "id": "UNIT_SENTINELSHADOW",
@@ -35243,7 +35243,7 @@
    ]
   },
   {
-   "strength": 6760,
+   "strength": 6714,
    "cells": [
     {
      "id": "UNIT_HIGHSEEKERALDREN",
@@ -35301,7 +35301,7 @@
    ]
   },
   {
-   "strength": 8011,
+   "strength": 8057,
    "cells": [
     {
      "id": "UNIT_TAMASSRAN",
@@ -35439,7 +35439,7 @@
    ]
   },
   {
-   "strength": 7066,
+   "strength": 7118,
    "cells": [
     {
      "id": "UNIT_LIBRARIAN",
@@ -35508,7 +35508,7 @@
    ]
   },
   {
-   "strength": 9087,
+   "strength": 8839,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -35577,7 +35577,7 @@
    ]
   },
   {
-   "strength": 7438,
+   "strength": 7496,
    "cells": [
     {
      "id": "UNIT_MARJOLAINE",
@@ -35646,7 +35646,7 @@
    ]
   },
   {
-   "strength": 5149,
+   "strength": 5130,
    "cells": [
     {
      "id": "UNIT_DESIREDEMON",
@@ -35784,7 +35784,7 @@
    ]
   },
   {
-   "strength": 7477,
+   "strength": 7516,
    "cells": [
     {
      "id": "UNIT_MARJOLAINE",
@@ -35853,7 +35853,7 @@
    ]
   },
   {
-   "strength": 6277,
+   "strength": 6186,
    "cells": [
     {
      "id": "UNIT_REVENANT",
@@ -35922,7 +35922,7 @@
    ]
   },
   {
-   "strength": 8174,
+   "strength": 8089,
    "cells": [
     {
      "id": "UNIT_SPIRITSPELLBINDER",
@@ -35991,7 +35991,7 @@
    ]
   },
   {
-   "strength": 8591,
+   "strength": 8650,
    "cells": [
     {
      "id": "UNIT_MALIPHANT",
@@ -36060,7 +36060,7 @@
    ]
   },
   {
-   "strength": 8878,
+   "strength": 8624,
    "cells": [
     {
      "id": "UNIT_ABOMINATION",
@@ -36129,7 +36129,7 @@
    ]
   },
   {
-   "strength": 8441,
+   "strength": 8520,
    "cells": [
     {
      "id": "UNIT_THEDARKTHEURGE",
@@ -36198,7 +36198,7 @@
    ]
   },
   {
-   "strength": 7346,
+   "strength": 7340,
    "cells": [
     {
      "id": "UNIT_THEBARONESS",
@@ -36256,7 +36256,7 @@
    ]
   },
   {
-   "strength": 7385,
+   "strength": 7372,
    "cells": [
     {
      "id": "UNIT_HIGHSEEKERALDREN",
@@ -36314,7 +36314,7 @@
    ]
   },
   {
-   "strength": 9276,
+   "strength": 8839,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -36383,7 +36383,7 @@
    ]
   },
   {
-   "strength": 8024,
+   "strength": 8109,
    "cells": [
     {
      "id": "UNIT_MARJOLAINE",
@@ -36452,7 +36452,7 @@
    ]
   },
   {
-   "strength": 8102,
+   "strength": 8063,
    "cells": [
     {
      "id": "UNIT_TAMASSRAN",
@@ -36521,7 +36521,7 @@
    ]
   },
   {
-   "strength": 7470,
+   "strength": 7353,
    "cells": [
     {
      "id": "UNIT_LIBRARIAN",
@@ -36590,7 +36590,7 @@
    ]
   },
   {
-   "strength": 7353,
+   "strength": 6910,
    "cells": [
     {
      "id": "UNIT_SLOTHDEMON",
@@ -36659,7 +36659,7 @@
    ]
   },
   {
-   "strength": 7262,
+   "strength": 7190,
    "cells": [
     {
      "id": "UNIT_GREYWARDENBETHANY",
@@ -36728,7 +36728,7 @@
    ]
   },
   {
-   "strength": 8259,
+   "strength": 8324,
    "cells": [
     {
      "id": "UNIT_MALIPHANT",
@@ -36797,7 +36797,7 @@
    ]
   },
   {
-   "strength": 8070,
+   "strength": 8122,
    "cells": [
     {
      "id": "UNIT_TEVINTERBATTLEMAGE",
@@ -36866,7 +36866,7 @@
    ]
   },
   {
-   "strength": 8637,
+   "strength": 8311,
    "cells": [
     {
      "id": "UNIT_TAMASSRAN",
@@ -36935,7 +36935,7 @@
    ]
   },
   {
-   "strength": 9752,
+   "strength": 9758,
    "cells": [
     {
      "id": "UNIT_ASHA'BELLANAR",
@@ -37004,7 +37004,7 @@
    ]
   },
   {
-   "strength": 7959,
+   "strength": 7966,
    "cells": [
     {
      "id": "UNIT_FLORIANNE",
@@ -37073,7 +37073,7 @@
    ]
   },
   {
-   "strength": 9517,
+   "strength": 9178,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -37142,7 +37142,7 @@
    ]
   },
   {
-   "strength": 9504,
+   "strength": 9119,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -37211,7 +37211,7 @@
    ]
   },
   {
-   "strength": 7920,
+   "strength": 7946,
    "cells": [
     {
      "id": "UNIT_LORDWOOLSLEY",
@@ -37269,7 +37269,7 @@
    ]
   },
   {
-   "strength": 8448,
+   "strength": 8468,
    "cells": [
     {
      "id": "UNIT_TAMASSRAN",
@@ -37338,7 +37338,7 @@
    ]
   },
   {
-   "strength": 8396,
+   "strength": 8455,
    "cells": [
     {
      "id": "UNIT_MALIPHANT",
@@ -37407,7 +37407,7 @@
    ]
   },
   {
-   "strength": 7516,
+   "strength": 7561,
    "cells": [
     {
      "id": "UNIT_GATT",
@@ -37476,7 +37476,7 @@
    ]
   },
   {
-   "strength": 7920,
+   "strength": 7685,
    "cells": [
     {
      "id": "UNIT_SHRIEKALPHA",
@@ -37545,7 +37545,7 @@
    ]
   },
   {
-   "strength": 6923,
+   "strength": 6955,
    "cells": [
     {
      "id": "UNIT_GREYWARDENBETHANY",
@@ -37614,7 +37614,7 @@
    ]
   },
   {
-   "strength": 8956,
+   "strength": 8898,
    "cells": [
     {
      "id": "UNIT_VENATORIMARKSMAN",
@@ -37683,7 +37683,7 @@
    ]
   },
   {
-   "strength": 9530,
+   "strength": 9224,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -37810,7 +37810,7 @@
    ]
   },
   {
-   "strength": 8604,
+   "strength": 8435,
    "cells": [
     {
      "id": "UNIT_CARESS",
@@ -37879,7 +37879,7 @@
    ]
   },
   {
-   "strength": 7633,
+   "strength": 7640,
    "cells": [
     {
      "id": "UNIT_DESPAIRDEMON",
@@ -37948,7 +37948,7 @@
    ]
   },
   {
-   "strength": 8318,
+   "strength": 8409,
    "cells": [
     {
      "id": "UNIT_LIBRARIAN",
@@ -38017,7 +38017,7 @@
    ]
   },
   {
-   "strength": 8689,
+   "strength": 8507,
    "cells": [
     {
      "id": "UNIT_BARTRANDTETHRAS",
@@ -38086,7 +38086,7 @@
    ]
   },
   {
-   "strength": 9615,
+   "strength": 9172,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -38155,7 +38155,7 @@
    ]
   },
   {
-   "strength": 6297,
+   "strength": 6310,
    "cells": [
     {
      "id": "UNIT_DRAKE",
@@ -38224,7 +38224,7 @@
    ]
   },
   {
-   "strength": 5599,
+   "strength": 5606,
    "cells": [
     {
      "id": "UNIT_DESIREDEMON",
@@ -38293,7 +38293,7 @@
    ]
   },
   {
-   "strength": 8494,
+   "strength": 8089,
    "cells": [
     {
      "id": "UNIT_CARESS",
@@ -38362,7 +38362,7 @@
    ]
   },
   {
-   "strength": 6636,
+   "strength": 6460,
    "cells": [
     {
      "id": "UNIT_DESIREDEMON",
@@ -38431,7 +38431,7 @@
    ]
   },
   {
-   "strength": 7470,
+   "strength": 7516,
    "cells": [
     {
      "id": "UNIT_HURLOCKEMISSARY",
@@ -38569,7 +38569,7 @@
    ]
   },
   {
-   "strength": 9015,
+   "strength": 9100,
    "cells": [
     {
      "id": "UNIT_VENATORIMARKSMAN",
@@ -38638,7 +38638,7 @@
    ]
   },
   {
-   "strength": 8565,
+   "strength": 8598,
    "cells": [
     {
      "id": "UNIT_SPIRITSPELLBINDER",
@@ -38707,7 +38707,7 @@
    ]
   },
   {
-   "strength": 9432,
+   "strength": 9119,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -38776,7 +38776,7 @@
    ]
   },
   {
-   "strength": 7874,
+   "strength": 7920,
    "cells": [
     {
      "id": "UNIT_GREYWARDENBETHANY",
@@ -38845,7 +38845,7 @@
    ]
   },
   {
-   "strength": 9511,
+   "strength": 9022,
    "cells": [
     {
      "id": "UNIT_SPIRITARCHER",
@@ -38914,7 +38914,7 @@
    ]
   },
   {
-   "strength": 6043,
+   "strength": 5958,
    "cells": [
     {
      "id": "UNIT_KEEPERMARETHARI",
@@ -38983,7 +38983,7 @@
    ]
   },
   {
-   "strength": 7027,
+   "strength": 6981,
    "cells": [
     {
      "id": "UNIT_DESPAIRDEMON",
@@ -39052,7 +39052,7 @@
    ]
   },
   {
-   "strength": 8344,
+   "strength": 8298,
    "cells": [
     {
      "id": "UNIT_LIBRARIAN",
@@ -39121,7 +39121,7 @@
    ]
   },
   {
-   "strength": 7548,
+   "strength": 7607,
    "cells": [
     {
      "id": "UNIT_DRAGONLING",
@@ -39190,7 +39190,7 @@
    ]
   },
   {
-   "strength": 9269,
+   "strength": 9276,
    "cells": [
     {
      "id": "UNIT_REDTEMPLARSHADOW",
@@ -39259,7 +39259,7 @@
    ]
   },
   {
-   "strength": 9041,
+   "strength": 8820,
    "cells": [
     {
      "id": "UNIT_TAMASSRAN",
@@ -39328,7 +39328,7 @@
    ]
   },
   {
-   "strength": 8461,
+   "strength": 8272,
    "cells": [
     {
      "id": "UNIT_KEEPERMARETHARI",
@@ -39397,7 +39397,7 @@
    ]
   },
   {
-   "strength": 8435,
+   "strength": 8559,
    "cells": [
     {
      "id": "UNIT_MAGISTERPAVUS",
@@ -39466,7 +39466,7 @@
    ]
   },
   {
-   "strength": 9647,
+   "strength": 9439,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -39535,7 +39535,7 @@
    ]
   },
   {
-   "strength": 6584,
+   "strength": 6538,
    "cells": [
     {
      "id": "UNIT_ARCANEHORROR",
@@ -39742,7 +39742,7 @@
    ]
   },
   {
-   "strength": 9159,
+   "strength": 9269,
    "cells": [
     {
      "id": "UNIT_SPIRITARCHER",
@@ -39811,7 +39811,7 @@
    ]
   },
   {
-   "strength": 8481,
+   "strength": 8468,
    "cells": [
     {
      "id": "UNIT_SPIRITSPELLBINDER",
@@ -39880,7 +39880,7 @@
    ]
   },
   {
-   "strength": 8305,
+   "strength": 8370,
    "cells": [
     {
      "id": "UNIT_LIBRARIAN",
@@ -39949,7 +39949,7 @@
    ]
   },
   {
-   "strength": 7405,
+   "strength": 7411,
    "cells": [
     {
      "id": "UNIT_GREYWARDENBETHANY",
@@ -40018,7 +40018,7 @@
    ]
   },
   {
-   "strength": 8735,
+   "strength": 8689,
    "cells": [
     {
      "id": "UNIT_TAMASSRAN",
@@ -40087,7 +40087,7 @@
    ]
   },
   {
-   "strength": 9413,
+   "strength": 9485,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -40156,7 +40156,7 @@
    ]
   },
   {
-   "strength": 8102,
+   "strength": 8109,
    "cells": [
     {
      "id": "UNIT_KEEPERMARETHARI",
@@ -40225,7 +40225,7 @@
    ]
   },
   {
-   "strength": 8461,
+   "strength": 8533,
    "cells": [
     {
      "id": "UNIT_MAGISTERPAVUS",
@@ -40294,7 +40294,7 @@
    ]
   },
   {
-   "strength": 8135,
+   "strength": 7607,
    "cells": [
     {
      "id": "UNIT_CIRCLESENIORENCHANTER",
@@ -40363,7 +40363,7 @@
    ]
   },
   {
-   "strength": 8037,
+   "strength": 8050,
    "cells": [
     {
      "id": "UNIT_CARESS",
@@ -40432,7 +40432,7 @@
    ]
   },
   {
-   "strength": 7144,
+   "strength": 7170,
    "cells": [
     {
      "id": "UNIT_TEVINTERARCANEWARRIOR",
@@ -40501,7 +40501,7 @@
    ]
   },
   {
-   "strength": 9628,
+   "strength": 9511,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -40570,7 +40570,7 @@
    ]
   },
   {
-   "strength": 7933,
+   "strength": 7946,
    "cells": [
     {
      "id": "UNIT_GREYWARDENBETHANY",
@@ -40639,7 +40639,7 @@
    ]
   },
   {
-   "strength": 8956,
+   "strength": 9009,
    "cells": [
     {
      "id": "UNIT_LIBRARIAN",
@@ -40708,7 +40708,7 @@
    ]
   },
   {
-   "strength": 8428,
+   "strength": 8513,
    "cells": [
     {
      "id": "UNIT_MAGISTERPAVUS",
@@ -40777,7 +40777,7 @@
    ]
   },
   {
-   "strength": 9478,
+   "strength": 8996,
    "cells": [
     {
      "id": "UNIT_SAAREBAS",
@@ -40904,7 +40904,7 @@
    ]
   },
   {
-   "strength": 9061,
+   "strength": 9002,
    "cells": [
     {
      "id": "UNIT_KEEPERMARETHARI",
@@ -40973,7 +40973,7 @@
    ]
   },
   {
-   "strength": 9211,
+   "strength": 9282,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -41042,7 +41042,7 @@
    ]
   },
   {
-   "strength": 7027,
+   "strength": 6981,
    "cells": [
     {
      "id": "UNIT_KEEPERMARETHARI",
@@ -41111,7 +41111,7 @@
    ]
   },
   {
-   "strength": 8181,
+   "strength": 7679,
    "cells": [
     {
      "id": "UNIT_GUARDIANOFTHEURN",
@@ -41169,7 +41169,7 @@
    ]
   },
   {
-   "strength": 8279,
+   "strength": 8311,
    "cells": [
     {
      "id": "UNIT_LORDWOOLSLEY",
@@ -41238,7 +41238,7 @@
    ]
   },
   {
-   "strength": 9556,
+   "strength": 9302,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -41307,7 +41307,7 @@
    ]
   },
   {
-   "strength": 8174,
+   "strength": 8181,
    "cells": [
     {
      "id": "UNIT_MALIPHANT",
@@ -41376,7 +41376,7 @@
    ]
   },
   {
-   "strength": 9087,
+   "strength": 9237,
    "cells": [
     {
      "id": "UNIT_SPIRITARCHER",
@@ -41445,7 +41445,7 @@
    ]
   },
   {
-   "strength": 9817,
+   "strength": 9876,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -41514,7 +41514,7 @@
    ]
   },
   {
-   "strength": 9074,
+   "strength": 9139,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -41583,7 +41583,7 @@
    ]
   },
   {
-   "strength": 6232,
+   "strength": 6225,
    "cells": [
     {
      "id": "UNIT_HUNGERDEMON",
@@ -41652,7 +41652,7 @@
    ]
   },
   {
-   "strength": 9374,
+   "strength": 9413,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -41721,7 +41721,7 @@
    ]
   },
   {
-   "strength": 8787,
+   "strength": 8924,
    "cells": [
     {
      "id": "UNIT_VENATORIMARKSMAN",
@@ -41790,7 +41790,7 @@
    ]
   },
   {
-   "strength": 8402,
+   "strength": 8415,
    "cells": [
     {
      "id": "UNIT_LORDWOOLSLEY",
@@ -41859,7 +41859,7 @@
    ]
   },
   {
-   "strength": 9263,
+   "strength": 9387,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -41928,7 +41928,7 @@
    ]
   },
   {
-   "strength": 9198,
+   "strength": 9367,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -41998,7 +41998,7 @@
    ]
   },
   {
-   "strength": 8298,
+   "strength": 8370,
    "cells": [
     {
      "id": "UNIT_FLEMETH",
@@ -42068,7 +42068,7 @@
    ]
   },
   {
-   "strength": 7848,
+   "strength": 7946,
    "cells": [
     {
      "id": "UNIT_FLEMETH",
@@ -42138,7 +42138,7 @@
    ]
   },
   {
-   "strength": 8565,
+   "strength": 8468,
    "cells": [
     {
      "id": "UNIT_TORPOR",
@@ -42208,7 +42208,7 @@
    ]
   },
   {
-   "strength": 8089,
+   "strength": 8161,
    "cells": [
     {
      "id": "UNIT_SIGRUN",
@@ -42278,7 +42278,7 @@
    ]
   },
   {
-   "strength": 8109,
+   "strength": 8142,
    "cells": [
     {
      "id": "UNIT_EVANGELINE",
@@ -42348,7 +42348,7 @@
    ]
   },
   {
-   "strength": 9328,
+   "strength": 9413,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -42488,7 +42488,7 @@
    ]
   },
   {
-   "strength": 8794,
+   "strength": 9061,
    "cells": [
     {
      "id": "UNIT_MAGISTERPAVUS",
@@ -42558,7 +42558,7 @@
    ]
   },
   {
-   "strength": 7816,
+   "strength": 7985,
    "cells": [
     {
      "id": "UNIT_FLEMETH",
@@ -42628,7 +42628,7 @@
    ]
   },
   {
-   "strength": 7125,
+   "strength": 7144,
    "cells": [
     {
      "id": "UNIT_GREYWARDENMAGE",
@@ -42698,7 +42698,7 @@
    ]
   },
   {
-   "strength": 8963,
+   "strength": 9139,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -42768,7 +42768,7 @@
    ]
   },
   {
-   "strength": 8272,
+   "strength": 8448,
    "cells": [
     {
      "id": "UNIT_MALVERNIS",
@@ -42838,7 +42838,7 @@
    ]
   },
   {
-   "strength": 8839,
+   "strength": 8826,
    "cells": [
     {
      "id": "UNIT_LORDWOOLSLEY",
@@ -42908,7 +42908,7 @@
    ]
   },
   {
-   "strength": 7979,
+   "strength": 8070,
    "cells": [
     {
      "id": "UNIT_SIGRUN",
@@ -42978,7 +42978,7 @@
    ]
   },
   {
-   "strength": 8168,
+   "strength": 8220,
    "cells": [
     {
      "id": "UNIT_EVANGELINE",
@@ -43048,7 +43048,7 @@
    ]
   },
   {
-   "strength": 7672,
+   "strength": 7698,
    "cells": [
     {
      "id": "UNIT_THEBARONESS",
@@ -43118,7 +43118,7 @@
    ]
   },
   {
-   "strength": 9152,
+   "strength": 9146,
    "cells": [
     {
      "id": "UNIT_LORDWOOLSLEY",
@@ -43188,7 +43188,7 @@
    ]
   },
   {
-   "strength": 8487,
+   "strength": 8396,
    "cells": [
     {
      "id": "UNIT_TORPOR",
@@ -43258,7 +43258,7 @@
    ]
   },
   {
-   "strength": 9687,
+   "strength": 9406,
    "cells": [
     {
      "id": "UNIT_RASAAN",
@@ -43328,7 +43328,7 @@
    ]
   },
   {
-   "strength": 8507,
+   "strength": 8644,
    "cells": [
     {
      "id": "UNIT_FLEMETH",
@@ -43398,7 +43398,7 @@
    ]
   },
   {
-   "strength": 7724,
+   "strength": 7777,
    "cells": [
     {
      "id": "UNIT_TORPOR",
@@ -43468,7 +43468,7 @@
    ]
   },
   {
-   "strength": 8728,
+   "strength": 8070,
    "cells": [
     {
      "id": "UNIT_THEBARONESS",
@@ -43538,7 +43538,7 @@
    ]
   },
   {
-   "strength": 8005,
+   "strength": 8109,
    "cells": [
     {
      "id": "UNIT_EVANGELINE",
@@ -43608,7 +43608,7 @@
    ]
   },
   {
-   "strength": 8637,
+   "strength": 8780,
    "cells": [
     {
      "id": "UNIT_LIBRARIAN",
@@ -43678,7 +43678,7 @@
    ]
   },
   {
-   "strength": 8728,
+   "strength": 8780,
    "cells": [
     {
      "id": "UNIT_LORDWOOLSLEY",
@@ -43748,7 +43748,7 @@
    ]
   },
   {
-   "strength": 8239,
+   "strength": 8383,
    "cells": [
     {
      "id": "UNIT_THEBARONESS",
@@ -43818,7 +43818,7 @@
    ]
   },
   {
-   "strength": 8455,
+   "strength": 8220,
    "cells": [
     {
      "id": "UNIT_THEBARONESS",
@@ -43888,7 +43888,7 @@
    ]
   },
   {
-   "strength": 9563,
+   "strength": 9856,
    "cells": [
     {
      "id": "UNIT_CALPERNIA",
@@ -43958,7 +43958,7 @@
    ]
   },
   {
-   "strength": 8539,
+   "strength": 8624,
    "cells": [
     {
      "id": "UNIT_LORDWOOLSLEY",
@@ -44028,7 +44028,7 @@
    ]
   },
   {
-   "strength": 9889,
+   "strength": 9934,
    "cells": [
     {
      "id": "UNIT_ASHA'BELLANAR",
@@ -44098,7 +44098,7 @@
    ]
   },
   {
-   "strength": 8468,
+   "strength": 8624,
    "cells": [
     {
      "id": "UNIT_HIGHSEEKERALDREN",
@@ -44168,7 +44168,7 @@
    ]
   },
   {
-   "strength": 7627,
+   "strength": 7711,
    "cells": [
     {
      "id": "UNIT_RUNICGOLEM",
@@ -44238,7 +44238,7 @@
    ]
   },
   {
-   "strength": 8181,
+   "strength": 8252,
    "cells": [
     {
      "id": "UNIT_EVANGELINE",
@@ -44308,7 +44308,7 @@
    ]
   },
   {
-   "strength": 8767,
+   "strength": 9015,
    "cells": [
     {
      "id": "UNIT_HIGHSEEKERALDREN",
@@ -44378,7 +44378,7 @@
    ]
   },
   {
-   "strength": 8161,
+   "strength": 8246,
    "cells": [
     {
      "id": "UNIT_RUNICGOLEM",
@@ -44448,7 +44448,7 @@
    ]
   },
   {
-   "strength": 8878,
+   "strength": 8533,
    "cells": [
     {
      "id": "UNIT_THEBARONESS",
@@ -44518,7 +44518,7 @@
    ]
   },
   {
-   "strength": 8559,
+   "strength": 8624,
    "cells": [
     {
      "id": "UNIT_DESPAIRDEMON",
@@ -44588,7 +44588,7 @@
    ]
   },
   {
-   "strength": 8455,
+   "strength": 8611,
    "cells": [
     {
      "id": "UNIT_HIGHSEEKERALDREN",
@@ -44658,7 +44658,7 @@
    ]
   },
   {
-   "strength": 9517,
+   "strength": 9680,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -44728,7 +44728,7 @@
    ]
   },
   {
-   "strength": 9361,
+   "strength": 9432,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -44798,7 +44798,7 @@
    ]
   },
   {
-   "strength": 9804,
+   "strength": 9869,
    "cells": [
     {
      "id": "UNIT_TRANQUILMADDOX",
@@ -44868,7 +44868,7 @@
    ]
   },
   {
-   "strength": 9817,
+   "strength": 9863,
    "cells": [
     {
      "id": "UNIT_ASHA'BELLANAR",
@@ -44938,7 +44938,7 @@
    ]
   },
   {
-   "strength": 8950,
+   "strength": 9113,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -45008,7 +45008,7 @@
    ]
   },
   {
-   "strength": 9211,
+   "strength": 9276,
    "cells": [
     {
      "id": "UNIT_WINTERSENDVIVIENNE",
@@ -45078,7 +45078,7 @@
    ]
   },
   {
-   "strength": 9641,
+   "strength": 9543,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -45148,7 +45148,7 @@
    ]
   },
   {
-   "strength": 8748,
+   "strength": 8852,
    "cells": [
     {
      "id": "UNIT_HIGHSEEKERALDREN",
@@ -45218,7 +45218,7 @@
    ]
   },
   {
-   "strength": 9537,
+   "strength": 9439,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -45288,7 +45288,7 @@
    ]
   },
   {
-   "strength": 9471,
+   "strength": 9426,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -45358,7 +45358,7 @@
    ]
   },
   {
-   "strength": 9628,
+   "strength": 9654,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -45428,7 +45428,7 @@
    ]
   },
   {
-   "strength": 9354,
+   "strength": 8872,
    "cells": [
     {
      "id": "UNIT_TORPOR",
@@ -45498,7 +45498,7 @@
    ]
   },
   {
-   "strength": 7907,
+   "strength": 8005,
    "cells": [
     {
      "id": "UNIT_GUARDIANOFTHEURN",
@@ -45568,7 +45568,7 @@
    ]
   },
   {
-   "strength": 9693,
+   "strength": 9634,
    "cells": [
     {
      "id": "UNIT_RUNICGOLEM",
@@ -45638,7 +45638,7 @@
    ]
   },
   {
-   "strength": 8487,
+   "strength": 8526,
    "cells": [
     {
      "id": "UNIT_GUARDIANOFTHEURN",
@@ -45708,7 +45708,7 @@
    ]
   },
   {
-   "strength": 8402,
+   "strength": 8520,
    "cells": [
     {
      "id": "UNIT_GUARDIANOFTHEURN",
@@ -45778,7 +45778,7 @@
    ]
   },
   {
-   "strength": 9178,
+   "strength": 9113,
    "cells": [
     {
      "id": "UNIT_MACRINUS",
@@ -45848,7 +45848,7 @@
    ]
   },
   {
-   "strength": 8324,
+   "strength": 8461,
    "cells": [
     {
      "id": "UNIT_GUARDIANOFTHEURN",
@@ -45918,7 +45918,7 @@
    ]
   },
   {
-   "strength": 8005,
+   "strength": 8200,
    "cells": [
     {
      "id": "UNIT_GUARDIANOFTHEURN",
@@ -45988,7 +45988,7 @@
    ]
   },
   {
-   "strength": 9752,
+   "strength": 9771,
    "cells": [
     {
      "id": "UNIT_RUNICGOLEM",
@@ -50451,7 +50451,7 @@
    ]
   },
   {
-   "strength": 5743,
+   "strength": 5756,
    "cells": [
     {
      "id": "UNIT_DRAKE",
@@ -50498,7 +50498,7 @@
    ]
   },
   {
-   "strength": 9419,
+   "strength": 9543,
    "cells": [
     {
      "id": "UNIT_MAFERATH",
@@ -50574,7 +50574,7 @@
    "elite": true
   },
   {
-   "strength": 9054,
+   "strength": 9172,
    "cells": [
     {
      "id": "UNIT_ARCANEGARRETTHAWKE",
@@ -50650,7 +50650,7 @@
    "elite": true
   },
   {
-   "strength": 9367,
+   "strength": 9530,
    "cells": [
     {
      "id": "UNIT_AVVARGOATLEGENDARY",
@@ -50726,7 +50726,7 @@
    "elite": true
   },
   {
-   "strength": 9328,
+   "strength": 9530,
    "cells": [
     {
      "id": "UNIT_KINGCALENHAD",
@@ -50802,7 +50802,7 @@
    "elite": true
   },
   {
-   "strength": 9771,
+   "strength": 9843,
    "cells": [
     {
      "id": "UNIT_HEROOFRIVERDANE",
@@ -50878,7 +50878,7 @@
    "elite": true
   },
   {
-   "strength": 9471,
+   "strength": 9576,
    "cells": [
     {
      "id": "UNIT_HEROOFRIVERDANE",
@@ -50954,7 +50954,7 @@
    "elite": true
   },
   {
-   "strength": 9595,
+   "strength": 9687,
    "cells": [
     {
      "id": "UNIT_MAFERATH",
@@ -51030,7 +51030,7 @@
    "elite": true
   },
   {
-   "strength": 9035,
+   "strength": 9172,
    "cells": [
     {
      "id": "UNIT_ARCANEMARIANHAWKE",
@@ -51106,7 +51106,7 @@
    "elite": true
   },
   {
-   "strength": 9348,
+   "strength": 9537,
    "cells": [
     {
      "id": "UNIT_ARCANEMARIANHAWKE",
@@ -51182,7 +51182,7 @@
    "elite": true
   },
   {
-   "strength": 9256,
+   "strength": 9517,
    "cells": [
     {
      "id": "UNIT_AVVARGOATLEGENDARY",
@@ -51258,7 +51258,7 @@
    "elite": true
   },
   {
-   "strength": 9680,
+   "strength": 9778,
    "cells": [
     {
      "id": "UNIT_ASHA'BELLANAR",
@@ -51334,7 +51334,7 @@
    "elite": true
   },
   {
-   "strength": 9498,
+   "strength": 9582,
    "cells": [
     {
      "id": "UNIT_AVVARGOATLEGENDARY",
@@ -51410,7 +51410,7 @@
    "elite": true
   },
   {
-   "strength": 9752,
+   "strength": 9810,
    "cells": [
     {
      "id": "UNIT_SPIRITOFSHARTAN",
@@ -51486,7 +51486,7 @@
    "elite": true
   },
   {
-   "strength": 9758,
+   "strength": 9850,
    "cells": [
     {
      "id": "UNIT_ARCANEMARIANHAWKE",
@@ -51562,7 +51562,7 @@
    "elite": true
   },
   {
-   "strength": 9322,
+   "strength": 9380,
    "cells": [
     {
      "id": "UNIT_KINGCALENHAD",
@@ -51638,7 +51638,7 @@
    "elite": true
   },
   {
-   "strength": 9328,
+   "strength": 9426,
    "cells": [
     {
      "id": "UNIT_FEN'HAREL",
@@ -51714,7 +51714,7 @@
    "elite": true
   },
   {
-   "strength": 9647,
+   "strength": 9719,
    "cells": [
     {
      "id": "UNIT_SPIRITOFSHARTAN",
@@ -51790,7 +51790,7 @@
    "elite": true
   },
   {
-   "strength": 9087,
+   "strength": 9204,
    "cells": [
     {
      "id": "UNIT_AVVARGOATLEGENDARY",
@@ -51866,7 +51866,7 @@
    "elite": true
   },
   {
-   "strength": 9902,
+   "strength": 9934,
    "cells": [
     {
      "id": "UNIT_KINGMARIC",
@@ -51942,7 +51942,7 @@
    "elite": true
   },
   {
-   "strength": 9582,
+   "strength": 9647,
    "cells": [
     {
      "id": "UNIT_HEROOFRIVERDANE",
@@ -52018,7 +52018,7 @@
    "elite": true
   },
   {
-   "strength": 9406,
+   "strength": 9530,
    "cells": [
     {
      "id": "UNIT_ARCANEGARRETTHAWKE",
@@ -52094,7 +52094,7 @@
    "elite": true
   },
   {
-   "strength": 9569,
+   "strength": 9674,
    "cells": [
     {
      "id": "UNIT_ARCANEGARRETTHAWKE",
@@ -52170,7 +52170,7 @@
    "elite": true
   },
   {
-   "strength": 9367,
+   "strength": 9608,
    "cells": [
     {
      "id": "UNIT_VENGEANCEANDERS",
@@ -52246,7 +52246,7 @@
    "elite": true
   },
   {
-   "strength": 8956,
+   "strength": 9074,
    "cells": [
     {
      "id": "UNIT_SPIRITOFSHARTAN",
@@ -52322,7 +52322,7 @@
    "elite": true
   },
   {
-   "strength": 9452,
+   "strength": 9569,
    "cells": [
     {
      "id": "UNIT_HEROOFRIVERDANE",
@@ -52398,7 +52398,7 @@
    "elite": true
   },
   {
-   "strength": 9745,
+   "strength": 9830,
    "cells": [
     {
      "id": "UNIT_GARAHEL",
@@ -52474,7 +52474,7 @@
    "elite": true
   },
   {
-   "strength": 9595,
+   "strength": 9713,
    "cells": [
     {
      "id": "UNIT_MAFERATH",
@@ -52550,7 +52550,7 @@
    "elite": true
   },
   {
-   "strength": 9517,
+   "strength": 9621,
    "cells": [
     {
      "id": "UNIT_THEARCHITECT",
@@ -52626,7 +52626,7 @@
    "elite": true
   },
   {
-   "strength": 9269,
+   "strength": 9367,
    "cells": [
     {
      "id": "UNIT_ASHA'BELLANAR",
@@ -52702,7 +52702,7 @@
    "elite": true
   },
   {
-   "strength": 9537,
+   "strength": 9589,
    "cells": [
     {
      "id": "UNIT_ARCANEGARRETTHAWKE",
@@ -52778,7 +52778,7 @@
    "elite": true
   },
   {
-   "strength": 9960,
+   "strength": 9947,
    "cells": [
     {
      "id": "UNIT_HEROOFRIVERDANE",
@@ -52854,7 +52854,7 @@
    "elite": true
   },
   {
-   "strength": 9452,
+   "strength": 9543,
    "cells": [
     {
      "id": "UNIT_FEN'HAREL",
@@ -52958,7 +52958,7 @@
    "events_only": true
   },
   {
-   "strength": 5859,
+   "strength": 5813,
    "cells": [
     {
      "id": "UNIT_ABOMINATION",
@@ -53191,7 +53191,7 @@
    "events_only": true
   },
   {
-   "strength": 5559,
+   "strength": 5546,
    "cells": [
     {
      "id": "UNIT_BLACKNUGLYSWEATER",
@@ -53354,7 +53354,7 @@
    "events_only": true
   },
   {
-   "strength": 5807,
+   "strength": 5813,
    "cells": [
     {
      "id": "UNIT_CIRCLEMAGEBETHANY",
@@ -53424,7 +53424,7 @@
    "events_only": true
   },
   {
-   "strength": 3743,
+   "strength": 3769,
    "cells": [
     {
      "id": "UNIT_SLOTHDEMON",
@@ -53506,7 +53506,7 @@
    "events_only": true
   },
   {
-   "strength": 6393,
+   "strength": 6152,
    "cells": [
     {
      "id": "UNIT_STROUD",
@@ -54116,7 +54116,7 @@
    "events_only": true
   },
   {
-   "strength": 5598,
+   "strength": 5494,
    "cells": [
     {
      "id": "UNIT_SLOTHABOMINATION",
@@ -54255,7 +54255,7 @@
    "events_only": true
   },
   {
-   "strength": 7317,
+   "strength": 7141,
    "cells": [
     {
      "id": "UNIT_PRIDEABOMINATION",
@@ -54326,7 +54326,7 @@
    "events_only": true
   },
   {
-   "strength": 4453,
+   "strength": 4407,
    "cells": [
     {
      "id": "UNIT_DALISHSOLISWARRIOR",
@@ -54630,7 +54630,7 @@
    "events_only": true
   },
   {
-   "strength": 5911,
+   "strength": 5917,
    "cells": [
     {
      "id": "UNIT_NOBLENUG",
@@ -54934,7 +54934,7 @@
    "events_only": true
   },
   {
-   "strength": 5996,
+   "strength": 5944,
    "cells": [
     {
      "id": "UNIT_DRAKE",
@@ -55150,7 +55150,7 @@
    "events_only": true
   },
   {
-   "strength": 9778,
+   "strength": 9609,
    "cells": [
     {
      "id": "UNIT_SANTABLACKWALL",
@@ -55220,7 +55220,7 @@
    "events_only": true
   },
   {
-   "strength": 8567,
+   "strength": 8548,
    "cells": [
     {
      "id": "UNIT_SOPHIADRYDEN",
@@ -55290,7 +55290,7 @@
    "events_only": true
   },
   {
-   "strength": 6165,
+   "strength": 6178,
    "cells": [
     {
      "id": "UNIT_SOPHIADRYDEN",
@@ -55383,7 +55383,7 @@
    "events_only": true
   },
   {
-   "strength": 8320,
+   "strength": 8365,
    "cells": [
     {
      "id": "UNIT_GREYWARDENSIGRUN",
@@ -55453,7 +55453,7 @@
    "events_only": true
   },
   {
-   "strength": 6829,
+   "strength": 6835,
    "cells": [
     {
      "id": "UNIT_RIORDAN",
@@ -55546,7 +55546,7 @@
    "events_only": true
   },
   {
-   "strength": 8574,
+   "strength": 8697,
    "cells": [
     {
      "id": "UNIT_GREYWARDENFIONA",
@@ -55616,7 +55616,7 @@
    "events_only": true
   },
   {
-   "strength": 5742,
+   "strength": 5755,
    "cells": [
     {
      "id": "UNIT_GREYWARDENFIONA",
@@ -55698,7 +55698,7 @@
    "events_only": true
   },
   {
-   "strength": 9485,
+   "strength": 9088,
    "cells": [
     {
      "id": "UNIT_REDLYRIUMBLACKWALL",
@@ -55768,7 +55768,7 @@
    "events_only": true
   },
   {
-   "strength": 6061,
+   "strength": 6067,
    "cells": [
     {
      "id": "UNIT_GREYWARDENOGHREN",
@@ -55826,7 +55826,7 @@
    "events_only": true
   },
   {
-   "strength": 9257,
+   "strength": 9394,
    "cells": [
     {
      "id": "UNIT_GARAHEL",
@@ -55897,7 +55897,7 @@
    "events_only": true
   },
   {
-   "strength": 7630,
+   "strength": 7649,
    "cells": [
     {
      "id": "UNIT_GREYWARDENWARRIOR",
@@ -56038,7 +56038,7 @@
    "events_only": true
   },
   {
-   "strength": 7454,
+   "strength": 7460,
    "cells": [
     {
      "id": "UNIT_GREYWARDENOGHREN",
@@ -56097,7 +56097,7 @@
    "events_only": true
   },
   {
-   "strength": 6692,
+   "strength": 6699,
    "cells": [
     {
      "id": "UNIT_BARKSPAWN",
@@ -56155,7 +56155,7 @@
    "events_only": true
   },
   {
-   "strength": 5143,
+   "strength": 4928,
    "cells": [
     {
      "id": "UNIT_BARKSPAWN",
@@ -56179,7 +56179,7 @@
    "events_only": true
   },
   {
-   "strength": 8092,
+   "strength": 8190,
    "cells": [
     {
      "id": "UNIT_GREYWARDENBETHANY",
@@ -56249,7 +56249,7 @@
    "events_only": true
   },
   {
-   "strength": 6744,
+   "strength": 6321,
    "cells": [
     {
      "id": "UNIT_BLIGHTEDOGHREN",
@@ -56308,7 +56308,7 @@
    "events_only": true
   },
   {
-   "strength": 9433,
+   "strength": 9537,
    "cells": [
     {
      "id": "UNIT_VENGEANCEANDERS",
@@ -56378,7 +56378,7 @@
    "events_only": true
   },
   {
-   "strength": 6282,
+   "strength": 6302,
    "cells": [
     {
      "id": "UNIT_SOPHIADRYDEN",
@@ -56447,7 +56447,7 @@
    "events_only": true
   },
   {
-   "strength": 8990,
+   "strength": 9042,
    "cells": [
     {
      "id": "UNIT_JUSTICE",
@@ -56577,7 +56577,7 @@
    "events_only": true
   },
   {
-   "strength": 8242,
+   "strength": 8411,
    "cells": [
     {
      "id": "UNIT_GREYWARDENROGUE",
@@ -56670,7 +56670,7 @@
    "events_only": true
   },
   {
-   "strength": 8951,
+   "strength": 9049,
    "cells": [
     {
      "id": "UNIT_RIORDAN",
@@ -56740,7 +56740,7 @@
    "events_only": true
   },
   {
-   "strength": 5227,
+   "strength": 5234,
    "cells": [
     {
      "id": "UNIT_GREYWARDENWARRIOR",
@@ -56822,7 +56822,7 @@
    "events_only": true
   },
   {
-   "strength": 8027,
+   "strength": 8170,
    "cells": [
     {
      "id": "UNIT_BLIGHTEDOGHREN",
@@ -56892,7 +56892,7 @@
    "events_only": true
   },
   {
-   "strength": 7226,
+   "strength": 7180,
    "cells": [
     {
      "id": "UNIT_STROUD",
@@ -56998,7 +56998,7 @@
    "events_only": true
   },
   {
-   "strength": 9654,
+   "strength": 9440,
    "cells": [
     {
      "id": "UNIT_REDLYRIUMBLACKWALL",
@@ -57068,7 +57068,7 @@
    "events_only": true
   },
   {
-   "strength": 5865,
+   "strength": 5878,
    "cells": [
     {
      "id": "UNIT_GREYWARDENLOGHAIN",
@@ -57126,7 +57126,7 @@
    "events_only": true
   },
   {
-   "strength": 9798,
+   "strength": 9947,
    "cells": [
     {
      "id": "UNIT_BLIGHTEDOGHREN",
@@ -57197,7 +57197,7 @@
    "events_only": true
   },
   {
-   "strength": 7454,
+   "strength": 7460,
    "cells": [
     {
      "id": "UNIT_GREYWARDENSIGRUN",
@@ -57256,7 +57256,7 @@
    "events_only": true
   },
   {
-   "strength": 6601,
+   "strength": 6627,
    "cells": [
     {
      "id": "UNIT_GREYWARDENBETHANY",
@@ -57338,7 +57338,7 @@
    "events_only": true
   },
   {
-   "strength": 8691,
+   "strength": 8750,
    "cells": [
     {
      "id": "UNIT_LARIUS",
@@ -57408,7 +57408,7 @@
    "events_only": true
   },
   {
-   "strength": 5325,
+   "strength": 5332,
    "cells": [
     {
      "id": "UNIT_JANEKA",
@@ -57490,7 +57490,7 @@
    "events_only": true
   },
   {
-   "strength": 6595,
+   "strength": 6588,
    "cells": [
     {
      "id": "UNIT_VENGEANCEANDERS",
@@ -57549,7 +57549,7 @@
    "events_only": true
   },
   {
-   "strength": 7864,
+   "strength": 7942,
    "cells": [
     {
      "id": "UNIT_RIORDAN",
@@ -57608,7 +57608,7 @@
    "events_only": true
   },
   {
-   "strength": 8457,
+   "strength": 8841,
    "cells": [
     {
      "id": "UNIT_BLIGHTEDOGHREN",
@@ -57706,7 +57706,7 @@
    "events_only": true
   },
   {
-   "strength": 9524,
+   "strength": 9153,
    "cells": [
     {
      "id": "UNIT_JANEKA",
@@ -57777,7 +57777,7 @@
    "events_only": true
   },
   {
-   "strength": 8391,
+   "strength": 8561,
    "cells": [
     {
      "id": "UNIT_GREYWARDENMAGE",
@@ -57847,7 +57847,7 @@
    "events_only": true
   },
   {
-   "strength": 6907,
+   "strength": 6256,
    "cells": [
     {
      "id": "UNIT_GREYWARDENGENEVIEVE",
@@ -57929,7 +57929,7 @@
    "events_only": true
   },
   {
-   "strength": 8417,
+   "strength": 8509,
    "cells": [
     {
      "id": "UNIT_AVERNUS",
@@ -57999,7 +57999,7 @@
    "events_only": true
   },
   {
-   "strength": 5944,
+   "strength": 5950,
    "cells": [
     {
      "id": "UNIT_GREYWARDENSIGRUN",
@@ -58081,7 +58081,7 @@
    "events_only": true
   },
   {
-   "strength": 8971,
+   "strength": 8723,
    "cells": [
     {
      "id": "UNIT_LARIUS",
@@ -58151,7 +58151,7 @@
    "events_only": true
   },
   {
-   "strength": 5019,
+   "strength": 5026,
    "cells": [
     {
      "id": "UNIT_GREYWARDENSIGRUN",
@@ -58209,7 +58209,7 @@
    "events_only": true
   },
   {
-   "strength": 5449,
+   "strength": 4986,
    "cells": [
     {
      "id": "UNIT_BLIGHTEDOGHREN",
@@ -58256,7 +58256,7 @@
    "events_only": true
   },
   {
-   "strength": 8470,
+   "strength": 8535,
    "cells": [
     {
      "id": "UNIT_GREYWARDENMAGE",
@@ -58326,7 +58326,7 @@
    "events_only": true
   },
   {
-   "strength": 6210,
+   "strength": 6230,
    "cells": [
     {
      "id": "UNIT_GREYWARDENLOGHAIN",
@@ -58384,7 +58384,7 @@
    "events_only": true
   },
   {
-   "strength": 9680,
+   "strength": 9466,
    "cells": [
     {
      "id": "UNIT_GREYWARDENROGUE",
@@ -58455,7 +58455,7 @@
    "events_only": true
   },
   {
-   "strength": 8027,
+   "strength": 8151,
    "cells": [
     {
      "id": "UNIT_SOPHIADRYDEN",

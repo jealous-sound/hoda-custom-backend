@@ -6,37 +6,39 @@ import (
 )
 
 const (
-	SlotCount                  = 5
-	GiantSlot                  = 4
-	unitCount                  = 2 * SlotCount
-	maxTargets                 = unitCount
-	maxActions                 = 4096
-	initClassSpan              = 40
-	runeTargetWeightPerLevel   = float32(0.5)
-	runeShieldedHitMinDamage   = 1
-	gearTargetWeight           = float32(2.0)
-	gearStrongTargetWeight     = float32(3.0)
-	gearFlankWeight            = float32(3.0)
-	gearFlankReduction         = float32(0.5)
-	gearAvoidTargetWeight      = float32(0.5)
-	gearAssassinateMatchWeight = float32(4.0)
-	gearTargetRuleCapacity     = 16
-	immuneResistPct            = 100
-	gearDeathPasses            = 4
-	gearActionReserve          = 64
-	defenderAbsorbPct          = 25
-	roundCap                   = 10
-	defaultSeed                = uint32(0x9E3779B9)
-	tauntWeight                = float32(2.0)
-	elusiveWeight              = float32(0.5)
-	markedWeight               = float32(4.0)
-	backRowCritMultiplier      = float32(1.5)
-	factionAdvantageDamageRate = float32(0.25)
-	critRollScale              = float32(10.0)
-	critRollSides              = 1000
-	percentSides               = 100
-	targetRollResolution       = 10000
-	chanceGroupCount           = 16
+	SlotCount                   = 5
+	GiantSlot                   = 4
+	unitCount                   = 2 * SlotCount
+	maxTargets                  = unitCount
+	maxActions                  = 4096
+	initClassSpan               = 40
+	runeTargetWeightPerLevel    = float32(0.5)
+	runeShieldedHitMinDamage    = 1
+	gearTargetWeight            = float32(2.0)
+	gearStrongTargetWeight      = float32(3.0)
+	gearFlankWeight             = float32(3.0)
+	gearFlankReduction          = float32(0.5)
+	gearAvoidTargetWeight       = float32(0.5)
+	gearAssassinateMatchWeight  = float32(4.0)
+	gearTargetRuleCapacity      = 16
+	immuneResistPct             = 100
+	universalDamageResistMaxPct = 75
+	damageResistMaxPct          = 100
+	gearDeathPasses             = 4
+	gearActionReserve           = 64
+	defenderAbsorbPct           = 25
+	roundCap                    = 10
+	defaultSeed                 = uint32(0x9E3779B9)
+	tauntWeight                 = float32(2.0)
+	elusiveWeight               = float32(0.5)
+	markedWeight                = float32(4.0)
+	backRowCritMultiplier       = float32(1.5)
+	factionAdvantageDamageRate  = float32(0.25)
+	critRollScale               = float32(10.0)
+	critRollSides               = 1000
+	percentSides                = 100
+	targetRollResolution        = 10000
+	chanceGroupCount            = 16
 )
 
 const (
@@ -1102,22 +1104,29 @@ func damageAfterResist(damage, shield, resist int) int {
 		return damage
 	}
 	mitigated := damage - shield
-	resist = min(resist, runeResistMaxPct)
+	resist = min(resist, damageResistMaxPct)
 	if resist != 0 {
 		mitigated = lround(mul(float32(mitigated), percent(100-resist)))
 	}
 	return max(mitigated, runeShieldedHitMinDamage)
 }
 
+func damageResistPct(universal, versus int) int {
+	return min(universal, universalDamageResistMaxPct) + versus
+}
+
 func (s *sim) mitigatedDamage(actor, t *unit, damage int) int {
 	bonus := &s.runeBonus[t.side]
-	shield := bonus.damageShield + t.gear.rawDamageResist + s.gearVersusStat(t, actor, gearStatRawDamageResist)
-	resist := bonus.damageResistPct + t.gear.damageResistPct + s.gearVersusStat(t, actor, gearStatDamageResist)
+	shield := bonus.damageShield + t.gear.rawDamageResist
+	versusShield := s.gearVersusStat(t, actor, gearStatRawDamageResist)
+	universal := bonus.damageResistPct + t.gear.damageResistPct
+	versus := s.gearVersusStat(t, actor, gearStatDamageResist)
 	if s.budget != nil {
-		resist += s.budget.flatResistPct(shield)
-		shield = 0
+		universal += s.budget.flatResistPct(shield)
+		versus += s.budget.flatResistPct(versusShield)
+		shield, versusShield = 0, 0
 	}
-	return damageAfterResist(damage, shield, resist)
+	return damageAfterResist(damage, shield+versusShield, damageResistPct(universal, versus))
 }
 
 func (s *sim) sideSeesStealth(side int) bool {
