@@ -22,6 +22,9 @@ const (
 	gearAssassinateMatchWeight  = float32(4.0)
 	gearTargetRuleCapacity      = 16
 	immuneResistPct             = 100
+	stunResistAuraFloorPct      = 0
+	slowResistAuraFloorPct      = -50
+	drainResistAuraFloorPct     = -100
 	universalDamageResistMaxPct = 75
 	damageResistMaxPct          = 100
 	gearDeathPasses             = 4
@@ -110,6 +113,8 @@ type Action struct {
 type gearState struct {
 	damageResistPct, rawDamageResist             int
 	stunResistPct, slowResistPct, drainResistPct int
+	stunResistAuraCutPct, slowResistAuraCutPct   int
+	drainResistAuraCutPct                        int
 	cursePowerResistPct, curseHealthResistPct    int
 	defenderPct                                  int
 	stunImmune, slowImmune, drainImmune          bool
@@ -386,6 +391,24 @@ func wearerQualifies(effect *gearEffect, wearer *unit) bool {
 	return filterMatchCount(&effect.wearer, wearer, wearer) > 0
 }
 
+func (g *gearState) addAuraCut(stat gearStat, cut int) {
+	switch stat {
+	case gearStatStunResist:
+		g.stunResistAuraCutPct += cut
+	case gearStatSlowResist:
+		g.slowResistAuraCutPct += cut
+	case gearStatDrainResist:
+		g.drainResistAuraCutPct += cut
+	}
+}
+
+func applyGearStatFrom(wearer, recipient *unit, stat gearStat, value int) {
+	applyGearStat(&recipient.gear, stat, value)
+	if wearer != recipient && value < 0 {
+		recipient.gear.addAuraCut(stat, -value)
+	}
+}
+
 func applyGearStat(g *gearState, stat gearStat, value int) {
 	switch stat {
 	case gearStatDamageResist:
@@ -553,9 +576,9 @@ func (s *sim) gearAuras(healthPct, powerPct *[unitCount]float32) {
 					case effect.stat == gearStatBonusDamage:
 						recipient.damageBonusPct += share.pct(value)
 					case gearStatIsPooled(effect.stat):
-						applyGearStat(&recipient.gear, effect.stat, share.of(value))
+						applyGearStatFrom(wearer, recipient, effect.stat, share.of(value))
 					default:
-						applyGearStat(&recipient.gear, effect.stat, value)
+						applyGearStatFrom(wearer, recipient, effect.stat, value)
 					}
 				}
 			}
@@ -1089,6 +1112,29 @@ func resistOrImmune(immune bool, resistPct int) int {
 	return resistPct
 }
 
+func resistAfterAuraCuts(resistPct, auraCutPct, floorPct int) int {
+	uncutPct := resistPct + auraCutPct
+	return max(resistPct, min(uncutPct, floorPct))
+}
+
+func (s *sim) stunResistPct(t *unit) int {
+	resist := s.runeBonus[t.side].stunResistPct + t.gear.stunResistPct
+	return resistOrImmune(t.gear.stunImmune,
+		resistAfterAuraCuts(resist, t.gear.stunResistAuraCutPct, stunResistAuraFloorPct))
+}
+
+func (s *sim) slowResistPct(t *unit) int {
+	resist := s.runeBonus[t.side].slowResistPct + t.gear.slowResistPct
+	return resistOrImmune(t.gear.slowImmune,
+		resistAfterAuraCuts(resist, t.gear.slowResistAuraCutPct, slowResistAuraFloorPct))
+}
+
+func (s *sim) drainResistPct(t *unit) int {
+	resist := s.runeBonus[t.side].drainResistPct + t.gear.drainResistPct
+	return resistOrImmune(t.gear.drainImmune,
+		resistAfterAuraCuts(resist, t.gear.drainResistAuraCutPct, drainResistAuraFloorPct))
+}
+
 func (s *sim) effectLands(chancePct, resistPct int) bool {
 	if chancePct <= 0 {
 		return false
@@ -1202,8 +1248,7 @@ func (s *sim) gearTriggerAmount(effect *gearEffect, value int, recipient *unit, 
 		}
 		return lround(mul(float32(base), pct))
 	case gearStatDrain:
-		resist := s.runeBonus[recipient.side].drainResistPct + recipient.gear.drainResistPct
-		if s.runeResists(resistOrImmune(recipient.gear.drainImmune, resist)) {
+		if s.runeResists(s.drainResistPct(recipient)) {
 			return 0
 		}
 		return lround(mul(float32(recipient.startPower), pct))
@@ -1211,7 +1256,7 @@ func (s *sim) gearTriggerAmount(effect *gearEffect, value int, recipient *unit, 
 	return value
 }
 
-func (s *sim) gearReactionAdd(reaction *gearReaction, effect *gearEffect, recipientIdx, amount int) {
+func (s *sim) gearReactionAdd(reaction *gearReaction, wearer *unit, effect *gearEffect, recipientIdx, amount int) {
 	recipient := &s.units[recipientIdx]
 	t := &reaction.targets[recipientIdx]
 	t.Unit = recipientIdx
@@ -1229,7 +1274,7 @@ func (s *sim) gearReactionAdd(reaction *gearReaction, effect *gearEffect, recipi
 	case gearStatBonusDamage:
 		t.DamageBonusDelta += float32(amount)
 	default:
-		applyGearStat(&recipient.gear, effect.stat, amount)
+		applyGearStatFrom(wearer, recipient, effect.stat, amount)
 		return
 	}
 	reaction.touched[recipientIdx] = true
@@ -1294,7 +1339,7 @@ func (s *sim) gearFireEffect(
 			if metered {
 				amounts[idx] += fired
 			} else {
-				s.gearReactionAdd(reaction, effect, idx, fired)
+				s.gearReactionAdd(reaction, wearer, effect, idx, fired)
 			}
 		}
 		reached[idx] = metered && multiplier > 0
@@ -1307,7 +1352,7 @@ func (s *sim) gearFireEffect(
 	}
 	for idx := range unitCount {
 		if reached[idx] {
-			s.gearReactionAdd(reaction, effect, idx, amounts[idx])
+			s.gearReactionAdd(reaction, wearer, effect, idx, amounts[idx])
 		}
 	}
 }
@@ -1577,14 +1622,14 @@ func (s *sim) attack(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks,
 		ailments := uint32(0)
 		defense := &s.runeBonus[t.side]
 		g := &t.gear
-		if s.effectLands(hit.stunPct, resistOrImmune(g.stunImmune, defense.stunResistPct+g.stunResistPct)) {
+		if s.effectLands(hit.stunPct, s.stunResistPct(t)) {
 			ailments |= ailStunned
 		}
-		if s.effectLands(hit.slowPct, resistOrImmune(g.slowImmune, defense.slowResistPct+g.slowResistPct)) {
+		if s.effectLands(hit.slowPct, s.slowResistPct(t)) {
 			bt.InitiativeDelta += hit.slowAmt
 		}
 		if hit.drainPct > 0 && (hit.drainChance == 0 || s.chance(hit.drainChance)) &&
-			!s.runeResists(resistOrImmune(g.drainImmune, defense.drainResistPct+g.drainResistPct)) {
+			!s.runeResists(s.drainResistPct(t)) {
 			bt.PowerDelta -= lround(mul(float32(actor.power), percent(hit.drainPct)))
 		}
 		if s.effectLands(hit.cursePowerPct, resistOrImmune(g.cursePowerImmune, g.cursePowerResistPct)) &&
