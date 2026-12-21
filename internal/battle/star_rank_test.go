@@ -81,6 +81,29 @@ func TestEveryHeroLevelTableGainsARowPerGoldStarLevel(t *testing.T) {
 	}
 }
 
+func TestLevelsPastTheCatalogCapKeepTheUsualXPGrowth(t *testing.T) {
+	d := loadTestData(t)
+	for _, id := range []string{"UNIT_VIVIENNE", "UNIT_INFERNOGOLEM", "UNIT_ELVENMAGE"} {
+		table := d.consume[id].levelTable
+		firstAdded := len(table) - maxStarBonusLevels
+		if id == "UNIT_VIVIENNE" {
+			firstAdded = highestCatalogMaxLevel
+		}
+		lastOriginalStep := table[firstAdded-1] - table[firstAdded-2]
+		growth := lastOriginalStep - (table[firstAdded-2] - table[firstAdded-3])
+		for row := firstAdded; row < len(table); row++ {
+			want := lastOriginalStep + growth*(row-firstAdded+1)
+			if step := table[row] - table[row-1]; step != want {
+				t.Errorf("%s pays %d XP for level %d, want %d", id, step, row+1, want)
+			}
+		}
+	}
+}
+
+func grownTotal(last, step, growth, added int) int {
+	return last + step*added + growth*added*(added+1)/2
+}
+
 func TestExtendHeroLevelTablesStretchesEachLevelTableOnce(t *testing.T) {
 	tables := map[string][]int{
 		defaultHeroLevelTable: {0, 10, 30},
@@ -93,8 +116,8 @@ func TestExtendHeroLevelTablesStretchesEachLevelTableOnce(t *testing.T) {
 		rows int
 		last int
 	}{
-		defaultHeroLevelTable: {defaultRows, 30 + 20*(defaultRows-3)},
-		"giant-levels":        {4 + maxStarBonusLevels, 30 + 15*maxStarBonusLevels},
+		defaultHeroLevelTable: {defaultRows, grownTotal(30, 20, 10, defaultRows-3)},
+		"giant-levels":        {4 + maxStarBonusLevels, grownTotal(30, 15, 5, maxStarBonusLevels)},
 		"consume-levels":      {2, 100},
 	} {
 		table := tables[name]

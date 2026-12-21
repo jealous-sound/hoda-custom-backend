@@ -38,6 +38,10 @@ func fortified(h *hero) bool {
 	return len(children) > 0
 }
 
+func (h *hero) earnsStars() bool {
+	return h.def.Tiers[h.def.MaxTier].MaxLevel > newHeroLevel
+}
+
 func (p *player) spareStarCopy(target, candidate *hero) bool {
 	return candidate.def.ID == target.def.ID && candidate.starRank == 0 && !candidate.ascended &&
 		!investedInGear(p.doc, candidate.instance) && !fortified(candidate) && !inAnySquad(p.doc, candidate.instance)
@@ -55,6 +59,9 @@ func (p *player) MergeStars(request StarMergeRequest) (BattleResult, error) {
 	if err := refuseAway(p.doc, append([]int64{request.Target}, request.Copies...)...); err != nil {
 		return BattleResult{}, err
 	}
+	if !target.earnsStars() {
+		return BattleResult{}, refuse(Unavailable, "hero %d cannot earn stars", request.Target)
+	}
 	if target.tier != target.def.MaxTier {
 		return BattleResult{}, refuse(Unavailable, "hero %d is not at its top tier", request.Target)
 	}
@@ -65,6 +72,7 @@ func (p *player) MergeStars(request StarMergeRequest) (BattleResult, error) {
 	if len(request.Copies) != needed {
 		return BattleResult{}, refuse(Unavailable, "star rank %d takes %d copies", target.starRank+1, needed)
 	}
+	copies := make([]*hero, 0, needed)
 	for index, instance := range request.Copies {
 		candidate := r.find(instance)
 		if candidate == nil || instance == request.Target || slices.Contains(request.Copies[:index], instance) ||
@@ -72,12 +80,8 @@ func (p *player) MergeStars(request StarMergeRequest) (BattleResult, error) {
 			return BattleResult{}, refuse(Unavailable, "hero %d cannot be merged into hero %d", instance,
 				request.Target)
 		}
+		copies = append(copies, candidate)
 	}
 	target.starRank++
-	target.store()
-	r.remove(request.Copies)
-	if err := removeGearOf(p.doc, request.Copies); err != nil {
-		return BattleResult{}, err
-	}
-	return BattleResult{}, nil
+	return BattleResult{}, p.feedHeroes(r, target, copies)
 }

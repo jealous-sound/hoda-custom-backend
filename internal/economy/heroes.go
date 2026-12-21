@@ -371,30 +371,37 @@ func (p *player) ConsumeHeroes(request ConsumeRequest) (BattleResult, error) {
 		return BattleResult{}, err
 	}
 	seeds := make([]*hero, 0, len(request.Seeds))
-	combined := int64(0)
 	for index, instance := range request.Seeds {
 		seed := r.find(instance)
 		if seed == nil || instance == request.Target || slices.Contains(request.Seeds[:index], instance) ||
 			inAnySquad(p.doc, instance) || seed.starRank > 0 {
 			return BattleResult{}, refuse(Unavailable, "hero %d cannot be consumed", instance)
 		}
-		if seed.def.ID == target.def.ID {
-			combined++
-		}
 		seeds = append(seeds, seed)
 	}
-	target.consume(seeds)
-	target.store()
-	r.remove(request.Seeds)
-	if err := removeGearOf(p.doc, request.Seeds); err != nil {
-		return BattleResult{}, err
+	return BattleResult{}, p.feedHeroes(r, target, seeds)
+}
+
+func (p *player) feedHeroes(r *roster, target *hero, fed []*hero) error {
+	instances, combined := make([]int64, 0, len(fed)), int64(0)
+	for _, h := range fed {
+		instances = append(instances, h.instance)
+		if h.def.ID == target.def.ID {
+			combined++
+		}
 	}
-	p.count(consumedMissionStat, int64(len(seeds)))
-	if err := p.countQuests(questCount{catalog.QuestStatConsumed, int64(len(seeds))}); err != nil {
-		return BattleResult{}, err
+	target.consume(fed)
+	target.store()
+	r.remove(instances)
+	if err := removeGearOf(p.doc, instances); err != nil {
+		return err
+	}
+	p.count(consumedMissionStat, int64(len(fed)))
+	if err := p.countQuests(questCount{catalog.QuestStatConsumed, int64(len(fed))}); err != nil {
+		return err
 	}
 	p.count(combinedMissionStat, combined)
-	return BattleResult{}, nil
+	return nil
 }
 
 func removeGearOf(doc document, instances []int64) error {

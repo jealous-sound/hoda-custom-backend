@@ -146,6 +146,40 @@ func TestStarMergeRefusesWhatCannotBeMerged(t *testing.T) {
 	}
 }
 
+func TestStarMergeRefusesAWispTarget(t *testing.T) {
+	wisp := func(instance int) map[string]any { return rosterEntry("UNIT_LEGENDARYWHITEWISP", instance, "IV") }
+	raw := fortifyProfile(t, nil, nil, wisp(3), wisp(4))
+	body := `{"target":3,"copies":[4]}`
+	if _, _, err := act(t, raw, &profile.ServerState{}, ActionStarMerge, body); refusalCode(err) != Unavailable {
+		t.Errorf("a wisp earned a star: %v", err)
+	}
+}
+
+func TestAMergedCopyIsConsumedByItsHero(t *testing.T) {
+	def, _ := mustCatalog(t).Hero(starredHero)
+	trainedXP := xpForLevel(def.Consume.LevelTable, 5)
+	trained := starCopy(3)
+	trained["level"], trained["xp"] = 5, trainedXP
+	server := &profile.ServerState{}
+	merged, _ := mustAct(t, starProfile(t, 0, nil, trained), server, ActionStarMerge, starMergeBody(t, 3))
+	consumed, _ := mustAct(t, starProfile(t, 0, nil, trained), &profile.ServerState{}, ActionConsume,
+		`{"target":1,"seeds":[3]}`)
+	starred, fed := rosterHero(t, merged, starTarget), rosterHero(t, consumed, starTarget)
+	if starred["xp"].(float64) < float64(trainedXP) {
+		t.Errorf("the copy's XP was lost: %v", starred)
+	}
+	for _, field := range []string{"xp", "level", "consume_xp", "tier"} {
+		if starred[field] != fed[field] {
+			t.Errorf("%s after a merge is %v, after consuming %v", field, starred[field], fed[field])
+		}
+	}
+	for _, stat := range []string{consumedMissionStat, combinedMissionStat} {
+		if got := number(t, merged, "missions", "counters", stat); got != 1 {
+			t.Errorf("a merge counted %v %s heroes", got, stat)
+		}
+	}
+}
+
 func TestConsumeAndFortifyRefuseAStarredHero(t *testing.T) {
 	starredCopy, starredMage := starCopy(3), rosterEntry("UNIT_REDIRONMAGE", 3, "I")
 	starredCopy[starRankField], starredMage[starRankField] = 1, 1
