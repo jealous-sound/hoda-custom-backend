@@ -13,6 +13,9 @@ const (
 	bronzeCopiesPerStar = 1
 	silverCopiesPerStar = 2
 	goldCopiesPerStar   = 3
+	bronzeStarGoldCost  = 500
+	silverStarGoldCost  = 1000
+	goldStarGoldCost    = 1500
 	StarsPerTier        = 5
 	StarRankMax         = StarsPerTier * int(GoldStars)
 	maxStarBonusLevels  = StarsPerTier * (bronzeCopiesPerStar + silverCopiesPerStar + goldCopiesPerStar)
@@ -20,6 +23,10 @@ const (
 
 var copiesPerStar = [...]int{
 	Unstarred: 0, BronzeStars: bronzeCopiesPerStar, SilverStars: silverCopiesPerStar, GoldStars: goldCopiesPerStar,
+}
+
+var goldCostPerStar = [...]int64{
+	Unstarred: 0, BronzeStars: bronzeStarGoldCost, SilverStars: silverStarGoldCost, GoldStars: goldStarGoldCost,
 }
 
 func clampStarRank(rank int) int {
@@ -52,4 +59,12 @@ func StarBonusLevels(rank int) int {
 		levels += copiesPerStar[StarTierOf(reached)]
 	}
 	return levels
+}
+
+func StarGoldCost(rank, reached int) int64 {
+	cost := int64(0)
+	for next := clampStarRank(rank) + 1; next <= clampStarRank(reached); next++ {
+		cost += goldCostPerStar[StarTierOf(next)]
+	}
+	return cost
 }
