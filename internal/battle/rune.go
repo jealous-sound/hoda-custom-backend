@@ -40,8 +40,7 @@ var runeBuffNames = map[string]runeBuff{
 }
 
 const (
-	RuneSlotCount    = 3
-	runeResistMaxPct = 100
+	RuneSlotCount = 3
 )
 
 type runeDef struct {
