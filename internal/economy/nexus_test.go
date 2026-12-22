@@ -96,9 +96,9 @@ func TestTheWispDailyAwardHandsOutOnlyWispsLegendaryIncluded(t *testing.T) {
 		for n, granted := range result.Granted.Heroes {
 			hero, _ := c.Hero(granted.ID)
 			shown := catalog.RarityCommon + catalog.Rarity(n)
-			if !slices.Contains(hero.Groups, "Wisp") || hero.OriginalRarity != shown {
+			if !slices.Contains(hero.Groups, "Wisp") || hero.Rarity != shown {
 				t.Errorf("seed %d: the Wisp daily handed out %s shown at %d, want a wisp shown at %d", seed,
-					hero.ID, hero.OriginalRarity, shown)
+					hero.ID, hero.Rarity, shown)
 			}
 		}
 	}
@@ -131,18 +131,20 @@ func TestTheBanishedPlaneAwardHandsOutOnlyItsListedHeroes(t *testing.T) {
 		}
 		for n, granted := range result.Granted.Heroes {
 			index := slices.IndexFunc(listed, func(hero int) bool { return c.Heroes[hero].ID == granted.ID })
-			if shown := catalog.RarityCommon + catalog.Rarity(n); index < 0 || c.Heroes[listed[index]].OriginalRarity != shown {
+			if shown := catalog.RarityCommon + catalog.Rarity(n); index < 0 || c.Heroes[listed[index]].Rarity != shown {
 				t.Errorf("seed %d: the Banished Plane handed out %s for a rarity %d roll", seed, granted.ID, shown)
 			}
 		}
 	}
 }
 
-func TestANexusAwardHandsOutHeroesAtTheRarityTheyAreShownAt(t *testing.T) {
+func TestANexusAwardHandsOutHeroesAtTheRarityTheyPlayAt(t *testing.T) {
 	c := mustCatalog(t)
 	escrowed := []catalog.Rarity{
-		catalog.RarityCommon, catalog.RarityEpic, catalog.RarityLegendary, catalog.RarityLegendary,
-		catalog.RarityLegendary,
+		catalog.RarityCommon, catalog.RarityUncommon, catalog.RarityRare, catalog.RarityEpic, catalog.RarityLegendary,
+	}
+	handedOut := []catalog.Rarity{
+		catalog.RarityCommon, catalog.RarityUncommon, catalog.RarityRare, catalog.RarityEpic, catalog.RarityEpic,
 	}
 	raw := gameProfile(t, func(doc map[string]any) {
 		run := section(doc, "nexus", "run")
@@ -167,9 +169,9 @@ func TestANexusAwardHandsOutHeroesAtTheRarityTheyAreShownAt(t *testing.T) {
 		}
 		for n, granted := range result.Granted.Heroes {
 			hero, _ := c.Hero(granted.ID)
-			if hero.OriginalRarity != escrowed[n] || hero.Rarity >= catalog.RarityLegendary {
-				t.Errorf("seed %d: %s plays at %d and is shown at %d, want shown at %d below Legendary", seed,
-					hero.ID, hero.Rarity, hero.OriginalRarity, escrowed[n])
+			if hero.Rarity != handedOut[n] {
+				t.Errorf("seed %d: a rarity %d roll handed out %s, which plays at %d, want %d", seed, escrowed[n],
+					hero.ID, hero.Rarity, handedOut[n])
 			}
 		}
 	}

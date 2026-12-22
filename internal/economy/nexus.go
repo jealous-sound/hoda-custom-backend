@@ -331,7 +331,7 @@ func (p *player) AwardNexusRun() (BattleResult, error) {
 	}
 	var heroes []string
 	for rarity, count := range n.escrowUnits() {
-		pool := p.catalog.NexusEventRewardPool(event, catalog.Rarity(rarity))
+		pool := p.catalog.NexusHighestRewardPool(event, catalog.Rarity(rarity))
 		for range count {
 			if len(pool) == 0 || len(heroes) >= catalog.NexusMaxNodes {
 				break

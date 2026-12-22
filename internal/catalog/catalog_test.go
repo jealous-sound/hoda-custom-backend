@@ -183,24 +183,15 @@ func TestEventRanksBelowTheRewardTablePayItsLastTier(t *testing.T) {
 	}
 }
 
-func TestARetieredHeroMeetsRequirementsAtTheRarityItIsShownAt(t *testing.T) {
+func TestAHeroDrawnLegendaryCountsAtTheRarityItPlaysAt(t *testing.T) {
 	c := mustDefault(t)
 	const drawnLegendaryPlayedAsRare = "UNIT_SISTERNIGHTINGALE"
 	hero, ok := c.Hero(drawnLegendaryPlayedAsRare)
-	if !ok {
-		t.Fatalf("%s is not in the hero pool", drawnLegendaryPlayedAsRare)
+	if !ok || hero.Rarity != RarityRare {
+		t.Fatalf("%s plays at %d, want Rare", drawnLegendaryPlayedAsRare, hero.Rarity)
 	}
-	if hero.Rarity != RarityRare || hero.OriginalRarity != RarityLegendary {
-		t.Fatalf("%s plays at %d and is shown at %d", hero.ID, hero.Rarity, hero.OriginalRarity)
-	}
-	epicOrBetter := ExpeditionTrait{Rarity: RarityEpic}
-	if !epicOrBetter.Matches(hero, hero.OriginalRarity) {
-		t.Fatalf("%s shown as Legendary fails an Epic-or-better slot", hero.ID)
-	}
-	for _, hero := range c.Heroes {
-		if hero.OriginalRarity < hero.Rarity {
-			t.Fatalf("%s is shown below the rarity it plays at", hero.ID)
-		}
+	if !slices.Contains(c.NexusRewardPool(RarityRare, AnyFaction), c.heroIndex[hero.ID]) {
+		t.Errorf("a Rare Nexus roll never hands out %s", hero.ID)
 	}
 }
 
@@ -284,23 +275,21 @@ func TestStarGuaranteesNeedAPitySlotAndATierToRoll(t *testing.T) {
 	}
 }
 
-func TestNexusRollsHeroesAtTheRarityTheyAreShownAtButNeverALegendary(t *testing.T) {
+func TestNexusRollsHeroesAtTheRarityTheyPlayAtButNeverALegendary(t *testing.T) {
 	c := mustDefault(t)
-	const drawnLegendaryPlayedAsRare = "UNIT_SISTERNIGHTINGALE"
-	drawnLegendaryRewarded := false
-	for shown := RarityCommon; shown <= RarityMythic; shown++ {
-		for _, index := range c.NexusRewardPool(shown, AnyFaction) {
-			hero := c.Heroes[index]
-			if hero.OriginalRarity != shown || hero.Rarity >= RarityLegendary || !heroInDefaultPool(hero) {
-				t.Fatalf("%s plays at %d and is shown at %d, yet the Nexus hands it out at %d", hero.ID, hero.Rarity,
-					hero.OriginalRarity, shown)
+	for rarity := RarityCommon; rarity <= RarityMythic; rarity++ {
+		pool := c.NexusRewardPool(rarity, AnyFaction)
+		if rewarded := rarity < RarityLegendary; rewarded != (len(pool) > 0) {
+			t.Errorf("the Nexus hands out %d heroes at rarity %d", len(pool), rarity)
+		}
+		for _, index := range pool {
+			if hero := c.Heroes[index]; hero.Rarity != rarity || !heroInDefaultPool(hero) {
+				t.Fatalf("%s plays at %d, yet the Nexus hands it out at %d", hero.ID, hero.Rarity, rarity)
 			}
-			drawnLegendaryRewarded = drawnLegendaryRewarded ||
-				(hero.ID == drawnLegendaryPlayedAsRare && shown == RarityLegendary)
 		}
 	}
-	if !drawnLegendaryRewarded {
-		t.Errorf("a Nexus Legendary roll never hands out %s", drawnLegendaryPlayedAsRare)
+	if !slices.Equal(c.NexusHighestRewardPool(nil, RarityLegendary), c.NexusRewardPool(RarityEpic, AnyFaction)) {
+		t.Error("an unclaimed Legendary roll does not step down to the Epic heroes")
 	}
 
 	decode := func(rarities string) []rawNexusEvent {
@@ -313,11 +302,45 @@ func TestNexusRollsHeroesAtTheRarityTheyAreShownAtButNeverALegendary(t *testing.
 	}
 	fresh := *c
 	fresh.Nexus = nil
-	if err := fresh.parseNexus(decode("[1, 5]")); err != nil {
-		t.Errorf("a Nexus node rolling Common and Legendary: %v", err)
+	if err := fresh.parseNexus(decode("[1, 1, 4]")); err != nil {
+		t.Errorf("a Nexus node rolling Common twice as often as Epic: %v", err)
 	}
-	if err := fresh.parseNexus(decode("[1, 6]")); err == nil || !strings.Contains(err.Error(), "rarity 6") {
-		t.Errorf("a Nexus node rolling Mythic loaded with %v", err)
+	if err := fresh.parseNexus(decode("[1, 5]")); err == nil || !strings.Contains(err.Error(), "rarity 5") {
+		t.Errorf("a Nexus node rolling Legendary loaded with %v", err)
+	}
+}
+
+func TestLegendaryCowsDropOnlyFromTheHardestBossesAndRarely(t *testing.T) {
+	bossLegendaryOneIn := map[string]int{"Insane": 6, "Nightmare": 4}
+	seen := 0
+	for _, event := range mustDefault(t).Nexus {
+		if event.ID != "SecretCowLevel" {
+			continue
+		}
+		for _, difficulty := range event.Difficulties {
+			name, _, _ := strings.Cut(difficulty.ID, "_")
+			for step, node := range difficulty.Nodes {
+				seen++
+				legendary := 0
+				for _, rarity := range node.RewardRarity {
+					if Rarity(rarity) == RarityLegendary {
+						legendary++
+					}
+				}
+				oneIn := bossLegendaryOneIn[name]
+				boss := step == len(difficulty.Nodes)-1
+				if !boss || oneIn == 0 {
+					if legendary != 0 {
+						t.Errorf("%s step %d rolls a Legendary cow", difficulty.ID, step+1)
+					}
+				} else if legendary != 1 || len(node.RewardRarity) != oneIn {
+					t.Errorf("%s boss rolls %v, want a Legendary one time in %d", difficulty.ID, node.RewardRarity, oneIn)
+				}
+			}
+		}
+	}
+	if seen == 0 {
+		t.Fatal("the Secret Cow Level has no nodes")
 	}
 }
 
@@ -332,11 +355,11 @@ func TestFactionDailiesRewardOnlyHeroesOfTheirFaction(t *testing.T) {
 			t.Errorf("%s rewards factions %b, want %b", event.ID, event.RewardFactions, want)
 		}
 	}
-	for shown := RarityCommon; shown <= RarityLegendary; shown++ {
+	for rarity := RarityCommon; rarity < RarityLegendary; rarity++ {
 		for _, faction := range dailies {
-			pool := c.NexusRewardPool(shown, faction)
+			pool := c.NexusRewardPool(rarity, faction)
 			if len(pool) == 0 {
-				t.Errorf("no hero of faction %b is shown at rarity %d", faction, shown)
+				t.Errorf("no hero of faction %b has rarity %d", faction, rarity)
 			}
 			for _, index := range pool {
 				if hero := c.Heroes[index]; hero.Factions&faction == 0 || hero.Giant {
@@ -349,7 +372,7 @@ func TestFactionDailiesRewardOnlyHeroesOfTheirFaction(t *testing.T) {
 	decode := func(faction string) []rawNexusEvent {
 		var events []rawNexusEvent
 		raw := `[{"id":"Test","reward_faction":"` + faction +
-			`","difficulties":[{"id":"Easy_Test","nodes":[{"reward_rarity":[1, 2, 3, 4, 5]}]}]}]`
+			`","difficulties":[{"id":"Easy_Test","nodes":[{"reward_rarity":[1, 2, 3, 4]}]}]}]`
 		if err := json.Unmarshal([]byte(raw), &events); err != nil {
 			t.Fatal(err)
 		}
@@ -385,8 +408,8 @@ func TestTheWispDailyRewardsOnlyWispsUpToLegendary(t *testing.T) {
 			}
 			for _, index := range pool {
 				hero := c.Heroes[index]
-				if !strings.Contains(hero.ID, wispHeroMark) || hero.OriginalRarity != shown || !hero.Obtainable {
-					t.Errorf("%s shown at %d is in the rarity %d wisp pool", hero.ID, hero.OriginalRarity, shown)
+				if !strings.Contains(hero.ID, wispHeroMark) || hero.Rarity != shown || !hero.Obtainable {
+					t.Errorf("%s shown at %d is in the rarity %d wisp pool", hero.ID, hero.Rarity, shown)
 				}
 			}
 		}
@@ -438,8 +461,8 @@ func TestTheCowLevelRewardsOnlyItsOwnCowsAndNoOtherPoolDoes(t *testing.T) {
 		}
 		for _, index := range pool {
 			hero := c.Heroes[index]
-			if hero.RewardPool != cowPool || hero.OriginalRarity != shown || !hero.Obtainable || hero.Giant {
-				t.Errorf("%s shown at %d is in the rarity %d cow pool", hero.ID, hero.OriginalRarity, shown)
+			if hero.RewardPool != cowPool || hero.Rarity != shown || !hero.Obtainable || hero.Giant {
+				t.Errorf("%s shown at %d is in the rarity %d cow pool", hero.ID, hero.Rarity, shown)
 			}
 			if shown == RarityLegendary {
 				legendaryCows++
@@ -476,7 +499,7 @@ func TestKeyedEventsRewardOnlyTheHeroesTheyList(t *testing.T) {
 		reachable := 0
 		for shown := RarityCommon; shown <= RarityMythic; shown++ {
 			for _, hero := range c.NexusEventRewardPool(event, shown) {
-				if !slices.Contains(event.RewardHeroes, hero) || c.Heroes[hero].OriginalRarity != shown {
+				if !slices.Contains(event.RewardHeroes, hero) || c.Heroes[hero].Rarity != shown {
 					t.Errorf("%s hands out %s at %d off its list", event.ID, c.Heroes[hero].ID, shown)
 				}
 				reachable++

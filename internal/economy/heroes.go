@@ -99,7 +99,10 @@ func (h *hero) rarity() catalog.Rarity {
 }
 
 func (h *hero) shownRarity() catalog.Rarity {
-	return h.def.OriginalRarity
+	if h.ascended {
+		return catalog.RarityMythic
+	}
+	return h.rarity()
 }
 
 func (h *hero) levelCap(tier int) int64 {
