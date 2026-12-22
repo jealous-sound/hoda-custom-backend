@@ -2,6 +2,7 @@ package economy
 
 import (
 	"encoding/json"
+	"slices"
 	"testing"
 	"time"
 
@@ -55,8 +56,17 @@ func activeExpeditions(doc map[string]any) []any {
 
 func TestExpeditionCatalogFollowsTheClientTable(t *testing.T) {
 	rules := mustCatalog(t).Expeditions
-	if len(rules.List) != 10 || rules.Slots(1) != 0 || rules.Slots(3) != 1 || rules.Slots(40) != 5 {
+	if rules.Slots(1) != 0 || rules.Slots(3) != 1 || rules.Slots(40) != 5 {
 		t.Fatalf("rules %+v", rules.SlotLevels)
+	}
+	kinds := map[catalog.ExpeditionKind]int{}
+	for _, expedition := range rules.List {
+		kinds[expedition.Kind]++
+	}
+	if kinds[catalog.ExpeditionClassic] != 10 || len(rules.Daily) != kinds[catalog.ExpeditionDaily] ||
+		len(rules.Weekly) != kinds[catalog.ExpeditionWeekly] || rules.DailyPicks != 1 || rules.WeeklyPicks != 3 ||
+		kinds[catalog.ExpeditionStory] < 36 || kinds[catalog.ExpeditionStory] > 64 || kinds[catalog.ExpeditionMythic] == 0 {
+		t.Fatalf("kinds %v, daily picks %d, weekly picks %d", kinds, rules.DailyPicks, rules.WeeklyPicks)
 	}
 	patrol, ok := mustCatalog(t).Expedition("lothering")
 	if !ok || patrol.Duration != 15*time.Minute || patrol.Party != 1 || patrol.Bonus.Group != "Ferelden" {
@@ -77,7 +87,7 @@ func TestExpeditionCatalogFollowsTheClientTable(t *testing.T) {
 
 func TestExpeditionStartLocksThePartyOutOfEverythingElse(t *testing.T) {
 	server := &profile.ServerState{}
-	raw := expeditionProfile(t, 5, nil)
+	raw := expeditionProfile(t, 5, withSquad(benchGiant))
 	doc, _ := mustAct(t, raw, server, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[1,2]}`)
 	active := activeExpeditions(doc)
 	if len(active) != 1 {
@@ -237,5 +247,155 @@ func TestUploadCannotStartFinishOrDropExpeditions(t *testing.T) {
 		if len(active) != 1 || active[0].(map[string]any)["ends_at"].(float64) != float64(ruleNow.Add(time.Hour).Unix()) {
 			t.Errorf("%s upload changed expeditions to %v", name, active)
 		}
+	}
+}
+
+var expeditionBench = []int64{benchEpic, benchRare, benchFerelden, benchDwarf, benchGiant}
+
+func expeditionStart(id string, party int) string {
+	body, _ := json.Marshal(ExpeditionRequest{Expedition: id, Heroes: expeditionBench[:party]})
+	return string(body)
+}
+
+func completedExpeditions(doc map[string]any) []any {
+	expeditions, _ := doc[expeditionsSection].(map[string]any)
+	completed, _ := expeditions[expeditionsCompleted].([]any)
+	return completed
+}
+
+func TestExpeditionChroniclesOpenOneChapterAtATime(t *testing.T) {
+	server := &profile.ServerState{StoreRNG: 5}
+	first, _ := mustCatalog(t).Expedition("fb_ostagar")
+	second, _ := mustCatalog(t).Expedition("fb_korcari_wilds")
+	if first.Kind != catalog.ExpeditionStory || first.Previous != "" || second.Previous != first.ID ||
+		second.Chain != "fifth_blight" {
+		t.Fatalf("chapters %+v %+v", first, second)
+	}
+	raw := expeditionProfile(t, 10, nil)
+	if _, _, err := act(t, raw, server, ActionExpeditionStart, expeditionStart(second.ID, second.Party)); refusalCode(err) != Unavailable {
+		t.Fatalf("chapter two before chapter one: %v", err)
+	}
+	doc, _ := mustAct(t, raw, server, ActionExpeditionStart, expeditionStart(first.ID, first.Party))
+	back := ruleNow.Add(first.Duration)
+	doc, _, err := actAt(t, reencode(t, doc), server, ActionExpeditionClaim, `{"expeditions":["fb_ostagar"]}`, back)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if completed := completedExpeditions(doc); len(completed) != 1 || completed[0] != first.ID {
+		t.Fatalf("completed %v", completed)
+	}
+	done := reencode(t, doc)
+	if _, _, err := actAt(t, done, server, ActionExpeditionStart, expeditionStart(first.ID, first.Party), back); refusalCode(err) != Unavailable {
+		t.Errorf("a finished chapter ran again: %v", err)
+	}
+	if _, _, err := actAt(t, done, server, ActionExpeditionStart, expeditionStart(second.ID, second.Party), back); err != nil {
+		t.Errorf("the next chapter stayed shut: %v", err)
+	}
+	for name, upload := range map[string]json.RawMessage{
+		"dropped": expeditionProfile(t, 10, nil),
+		"skipped": expeditionProfile(t, 10, func(doc map[string]any) {
+			doc[expeditionsSection] = map[string]any{expeditionsCompleted: []any{"fb_ostagar", "fb_denerim"}}
+		}),
+	} {
+		if completed := completedExpeditions(merge(t, done, upload, &profile.ServerState{})); len(completed) != 1 {
+			t.Errorf("%s upload changed the chronicle to %v", name, completed)
+		}
+	}
+}
+
+func TestExpeditionDailyAndWeeklyRotateAndNeedNoSlot(t *testing.T) {
+	rules := mustCatalog(t).Expeditions
+	now := ruleNow.Unix()
+	daily, weekly := rules.DailyOffer(now), rules.WeeklyOffer(now)
+	if len(daily) != 1 || len(weekly) != 3 || slices.Equal(daily, rules.DailyOffer(now+86400)) ||
+		!slices.Equal(daily, rules.DailyOffer(now+7*86400)) || slices.Equal(weekly, rules.WeeklyOffer(now+7*86400)) {
+		t.Fatalf("daily %v weekly %v", daily, weekly)
+	}
+	monday := time.Date(2026, time.December, 14, 12, 0, 0, 0, time.UTC).Unix()
+	if rules.DailyOffer(monday)[0] != rules.Daily[0] {
+		t.Errorf("Monday offers %v", rules.DailyOffer(monday))
+	}
+	for _, id := range rules.Daily {
+		expedition, _ := mustCatalog(t).Expedition(id)
+		if !slices.Contains(daily, id) {
+			if _, _, err := act(t, expeditionProfile(t, 40, nil), &profile.ServerState{}, ActionExpeditionStart,
+				expeditionStart(id, expedition.Party)); refusalCode(err) != Unavailable {
+				t.Errorf("%s ran on another day: %v", id, err)
+			}
+		}
+	}
+	server := &profile.ServerState{StoreRNG: 3}
+	raw := expeditionProfile(t, 10, withSquad(benchDwarf))
+	doc, _ := mustAct(t, raw, server, ActionExpeditionStart, `{"expedition":"lothering","heroes":[1]}`)
+	doc, _ = mustAct(t, reencode(t, doc), server, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[2,7]}`)
+	todays, _ := mustCatalog(t).Expedition(daily[0])
+	doc, _ = mustAct(t, reencode(t, doc), server, ActionExpeditionStart, expeditionStart(todays.ID, todays.Party))
+	if len(activeExpeditions(doc)) != 3 {
+		t.Fatalf("a daily party needed a slot: %v", activeExpeditions(doc))
+	}
+	back := ruleNow.Add(todays.Duration)
+	claim, _ := json.Marshal(ExpeditionClaimRequest{Expeditions: []string{todays.ID}})
+	doc, _, err := actAt(t, reencode(t, doc), server, ActionExpeditionClaim, string(claim), back)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again := expeditionStart(todays.ID, todays.Party)
+	if _, _, err := actAt(t, reencode(t, doc), server, ActionExpeditionStart, again, back); refusalCode(err) != AlreadyFull {
+		t.Errorf("today's daily ran twice: %v", err)
+	}
+	if _, _, err := actAt(t, reencode(t, doc), server, ActionExpeditionStart, again,
+		ruleNow.Add(7*24*time.Hour)); err != nil {
+		t.Errorf("the daily did not come back a week later: %v", err)
+	}
+}
+
+func TestExpeditionRecallGivesThePeriodBack(t *testing.T) {
+	server := &profile.ServerState{}
+	weekly, _ := mustCatalog(t).Expedition(mustCatalog(t).Expeditions.WeeklyOffer(ruleNow.Unix())[0])
+	raw := expeditionProfile(t, 40, nil)
+	doc, _ := mustAct(t, raw, server, ActionExpeditionStart, expeditionStart(weekly.ID, weekly.Party))
+	recall, _ := json.Marshal(ExpeditionRequest{Expedition: weekly.ID})
+	doc, _ = mustAct(t, reencode(t, doc), server, ActionExpeditionRecall, string(recall))
+	if _, _, err := act(t, reencode(t, doc), server, ActionExpeditionStart, expeditionStart(weekly.ID, weekly.Party)); err != nil {
+		t.Errorf("a recalled weekly stayed spent: %v", err)
+	}
+}
+
+func TestARecalledExpeditionDoesNotCountAsSent(t *testing.T) {
+	raw := expeditionProfile(t, 5, nil)
+	server := &profile.ServerState{}
+	doc := asMap(t, raw)
+	for range 3 {
+		doc, _ = mustAct(t, reencode(t, doc), server, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[3,4]}`)
+		doc, _ = mustAct(t, reencode(t, doc), server, ActionExpeditionRecall, `{"expedition":"storm_coast"}`)
+	}
+	for _, period := range []string{questFieldDaily, questFieldWeekly} {
+		if sent := questCounts(doc, period)[catalog.QuestStatExpeditionsSent]; sent != nil {
+			t.Errorf("%s expeditions sent = %v after three recalls", period, sent)
+		}
+	}
+	doc, _ = mustAct(t, reencode(t, doc), server, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[3,4]}`)
+	if sent := questCounts(doc, questFieldDaily)[catalog.QuestStatExpeditionsSent]; sent != float64(1) {
+		t.Errorf("expeditions sent = %v, want the one still out", sent)
+	}
+}
+
+func TestAnAwayHeroInASquadDoesNotDefend(t *testing.T) {
+	raw := expeditionProfile(t, 5, nil)
+	doc, _ := mustAct(t, raw, &profile.ServerState{}, ActionExpeditionStart, `{"expedition":"storm_coast","heroes":[3,4]}`)
+	stored := reencode(t, doc)
+	upload := asMap(t, stored)
+	upload["squads"] = []any{[]any{3, 1, nil, nil, nil}, []any{4, nil, nil, nil, nil}}
+	merged := merge(t, stored, reencode(t, upload), &profile.ServerState{})
+	if squads := merged["squads"].([]any); squads[1].([]any)[0] != float64(4) {
+		t.Fatalf("squads = %v, want the upload kept as the client sent it", squads)
+	}
+	defender, err := DuelOpponentFrom(mustCatalog(t), "", reencode(t, merged), ruleNow, LadderDefence)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(defender.Units) != 1 || defender.Units[0].Slot != 1 {
+		t.Errorf("defenders = %+v, want only hero 1 from the event squad, since squad 2 holds only an away hero",
+			defender.Units)
 	}
 }

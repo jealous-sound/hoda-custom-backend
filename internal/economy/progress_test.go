@@ -347,7 +347,7 @@ func TestDuelTrophiesComeFromTheServer(t *testing.T) {
 	seed, outcome := seedFor(t, request, true)
 	server := &profile.ServerState{StoreRNG: 3}
 	started, start, err := ActWith(c, gameProfile(t, nil), server, ActionBattleStart, encodeBody(t, request), ruleNow,
-		Env{Duels: duels, Seeds: fixedSeed(seed)})
+		Env{Luck: steadyLuck, Duels: duels, Seeds: fixedSeed(seed)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -425,5 +425,37 @@ func TestTrophiesHeldForAWeekCountOnTheServer(t *testing.T) {
 	})
 	if _, _, err := Act(c, raw, &profile.ServerState{}, ActionMissionClaim, []byte(`{"mission":"a60"}`), ruleNow); err != nil {
 		t.Errorf("500 trophies held for 8 days: %v", err)
+	}
+}
+
+func TestUploadCannotLeaveTheFirstSquadWithoutAHeroAtHome(t *testing.T) {
+	stored := gameProfile(t, awayOnExpedition(2))
+	for name, squads := range map[string][]any{
+		"emptied":   {make([]any, squadSlotCount), make([]any, squadSlotCount), []any{1, 2, nil, nil, nil}},
+		"dropped":   {},
+		"away":      {[]any{2, nil, nil, nil, nil}},
+		"not owned": {[]any{99, nil, nil, nil, nil}},
+	} {
+		upload := gameProfile(t, func(doc map[string]any) { doc["squads"] = squads })
+		merged := merge(t, stored, upload, &profile.ServerState{})
+		if first := merged["squads"].([]any)[0].([]any); first[0] != float64(1) {
+			t.Errorf("an upload with %s squads left squad 1 as %v", name, first)
+		}
+	}
+	moved := merge(t, gameProfile(t, nil), gameProfile(t, withSquad(2)), &profile.ServerState{})
+	if first := moved["squads"].([]any)[0].([]any); first[0] != float64(2) {
+		t.Errorf("a new hero in squad 1 was not kept: %v", first)
+	}
+}
+
+func TestUploadCannotDropANamedPlayersName(t *testing.T) {
+	stored := gameProfile(t, func(doc map[string]any) { section(doc, "account")["name"] = "Hawke" })
+	nameless := gameProfile(t, nil)
+	if doc := merge(t, stored, nameless, &profile.ServerState{}); section(doc, "account")["name"] != "Hawke" {
+		t.Errorf("an upload without a name dropped the stored one: %v", section(doc, "account")["name"])
+	}
+	renamed := gameProfile(t, func(doc map[string]any) { section(doc, "account")["name"] = "Garrett" })
+	if doc := merge(t, stored, renamed, &profile.ServerState{}); section(doc, "account")["name"] != "Garrett" {
+		t.Errorf("a rename was not kept: %v", section(doc, "account")["name"])
 	}
 }

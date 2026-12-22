@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"time"
 )
 
 const (
@@ -14,6 +15,9 @@ const (
 	NexusMaxNodes           = 8
 	NexusKeyCount           = 4
 	NexusKeyFirstID         = 2001
+	nexusEveryWeekday       = 0
+	nexusSunday             = 7
+	daysPerWeek             = 7
 	offlineMasteryGems      = 1
 	gearRarityCount         = 6
 	runeGoldBuff            = "gold"
@@ -82,7 +86,21 @@ type NexusEvent struct {
 	UnlockKeyQty   int
 	RewardFactions Faction
 	RewardsWisps   bool
+	RewardHeroPool string
+	RewardHeroes   []int
+	Weekly         bool
+	Weekday        time.Weekday
+	Duration       time.Duration
+	UnlockDuration time.Duration
 	Difficulties   []NexusDifficulty
+}
+
+func (e *NexusEvent) TimeGated() bool {
+	return e.UnlockDuration > 0
+}
+
+func (e *NexusEvent) Rotates() bool {
+	return !e.Weekly && e.UnlockKey == 0
 }
 
 type PvpRules struct {
@@ -298,13 +316,17 @@ type rawCampaignMap struct {
 }
 
 type rawNexusEvent struct {
-	ID            string `json:"id"`
-	MaxRuns       int    `json:"max_runs"`
-	UnlockKey     int    `json:"unlock_key"`
-	UnlockKeyQty  int    `json:"unlock_key_qty"`
-	RewardFaction string `json:"reward_faction"`
-	RewardPool    string `json:"reward_pool"`
-	Difficulties  []struct {
+	ID             string   `json:"id"`
+	MaxRuns        int      `json:"max_runs"`
+	UnlockKey      int      `json:"unlock_key"`
+	UnlockKeyQty   int      `json:"unlock_key_qty"`
+	RewardFaction  string   `json:"reward_faction"`
+	RewardPool     string   `json:"reward_pool"`
+	RewardHeroes   []string `json:"reward_heroes"`
+	Weekday        int      `json:"weekday"`
+	Duration       int64    `json:"duration"`
+	UnlockDuration int64    `json:"unlock_duration"`
+	Difficulties   []struct {
 		ID         string `json:"id"`
 		EnergyCost int    `json:"energy_cost"`
 		PotionCost int    `json:"potion_cost"`
@@ -491,8 +513,12 @@ const wispRewardPool = "wisps"
 
 func nexusRewardWords(raw rawNexusEvent) string {
 	switch {
+	case len(raw.RewardHeroes) > 0:
+		return "hero on its own list"
 	case raw.RewardPool == wispRewardPool:
 		return "wisp"
+	case raw.RewardPool != "":
+		return "obtainable " + raw.RewardPool + " hero"
 	case raw.RewardFaction != "":
 		return raw.RewardFaction + " hero below Legendary"
 	default:
@@ -500,12 +526,38 @@ func nexusRewardWords(raw rawNexusEvent) string {
 	}
 }
 
+func (c *Catalog) nexusRewardHeroes(raw rawNexusEvent) ([]int, error) {
+	listed := make([]int, 0, len(raw.RewardHeroes))
+	for _, id := range raw.RewardHeroes {
+		index, known := c.heroIndex[id]
+		if !known || !heroSellable(c.Heroes[index]) {
+			return nil, fmt.Errorf("nexus %s lists %s, which is no hero the game hands out", raw.ID, id)
+		}
+		if slices.Contains(listed, index) {
+			return nil, fmt.Errorf("nexus %s lists %s twice", raw.ID, id)
+		}
+		listed = append(listed, index)
+	}
+	slices.Sort(listed)
+	return listed, nil
+}
+
 func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 	if len(events) == 0 || len(events) > NexusMaxEvents {
 		return fmt.Errorf("nexus has %d events, want 1-%d", len(events), NexusMaxEvents)
 	}
 	for _, raw := range events {
-		event := NexusEvent{ID: raw.ID, MaxRuns: raw.MaxRuns, UnlockKey: raw.UnlockKey, UnlockKeyQty: raw.UnlockKeyQty}
+		event := NexusEvent{
+			ID: raw.ID, MaxRuns: raw.MaxRuns, UnlockKey: raw.UnlockKey, UnlockKeyQty: raw.UnlockKeyQty,
+			Duration:       time.Duration(raw.Duration) * time.Second,
+			UnlockDuration: time.Duration(raw.UnlockDuration) * time.Second,
+		}
+		if raw.Weekday < nexusEveryWeekday || raw.Weekday > nexusSunday || raw.Duration < 0 || raw.UnlockDuration < 0 {
+			return fmt.Errorf("nexus %s is held on weekday %d for %ds, unlocked for %ds", raw.ID, raw.Weekday,
+				raw.Duration, raw.UnlockDuration)
+		}
+		event.Weekly = raw.Weekday != nexusEveryWeekday
+		event.Weekday = time.Weekday(raw.Weekday % daysPerWeek)
 		if raw.RewardFaction != "" {
 			faction, known := factionNames[raw.RewardFaction]
 			if !known {
@@ -514,13 +566,27 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 			event.RewardFactions = faction
 		}
 		if raw.RewardPool != "" {
-			if raw.RewardPool != wispRewardPool {
+			if raw.RewardPool != wispRewardPool && !c.hasHeroPool(raw.RewardPool) {
 				return fmt.Errorf("nexus %s rewards from an unknown pool %q", raw.ID, raw.RewardPool)
 			}
 			if raw.RewardFaction != "" {
 				return fmt.Errorf("nexus %s rewards both a faction and the %s pool", raw.ID, raw.RewardPool)
 			}
-			event.RewardsWisps = true
+			if raw.RewardPool == wispRewardPool {
+				event.RewardsWisps = true
+			} else {
+				event.RewardHeroPool = raw.RewardPool
+			}
+		}
+		if len(raw.RewardHeroes) > 0 {
+			if raw.RewardFaction != "" || raw.RewardPool != "" {
+				return fmt.Errorf("nexus %s rewards both its own hero list and a faction or pool", raw.ID)
+			}
+			listed, err := c.nexusRewardHeroes(raw)
+			if err != nil {
+				return err
+			}
+			event.RewardHeroes = listed
 		}
 		if len(raw.Difficulties) == 0 || len(raw.Difficulties) > NexusMaxDifficulties {
 			return fmt.Errorf("nexus %s has %d difficulties", raw.ID, len(raw.Difficulties))

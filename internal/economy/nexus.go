@@ -2,10 +2,18 @@ package economy
 
 import (
 	"encoding/json"
+	"time"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
+)
+
+const (
+	westmostZoneOffset = -12 * time.Hour
+	eastmostZoneOffset = 14 * time.Hour
+	nexusWindowGrace   = 5 * time.Minute
+	calendarDay        = 24 * time.Hour
 )
 
 type nexusState struct {
@@ -107,11 +115,58 @@ func (p *player) nexusStep(n *nexusState, request BattleStartRequest) (int, *cat
 	if step < 1 || step > last || step != current || (step == last && n.int(n.nodes[step-1], "wins") > 0) {
 		return 0, nil, nil, refuse(Unavailable, "nexus step %d is not the next battle", step)
 	}
-	remaining := n.arrayValues("remaining_runs", catalog.NexusMaxEvents)
-	if !n.run.boolField("committed") && event.MaxRuns > 0 && remaining[eventIndex] <= 0 {
-		return 0, nil, nil, refuse(Unavailable, "no nexus runs left for %s", event.ID)
+	if err := p.nexusEventOpen(n, eventIndex, event); err != nil {
+		return 0, nil, nil, err
 	}
 	return eventIndex, event, difficulty, nil
+}
+
+func (p *player) nexusEventOpen(n *nexusState, eventIndex int, event *catalog.NexusEvent) error {
+	committed := n.run.boolField("committed")
+	remaining := n.arrayValues("remaining_runs", catalog.NexusMaxEvents)
+	switch {
+	case !heldTodaySomewhere(event, p.now):
+		return refuse(Unavailable, "%s is not held today", event.ID)
+	case n.unlockLapsed(eventIndex, event, p.now):
+		return refuse(Unavailable, "%s is locked", event.ID)
+	case !committed && !p.inNexusRotation(eventIndex, p.now):
+		return refuse(Unavailable, "%s is not in the Nexus rotation", event.ID)
+	case !committed && event.MaxRuns > 0 && remaining[eventIndex] <= 0:
+		return refuse(Unavailable, "no nexus runs left for %s", event.ID)
+	}
+	return nil
+}
+
+func heldTodaySomewhere(event *catalog.NexusEvent, now time.Time) bool {
+	if !event.Weekly {
+		return true
+	}
+	eastmost := now.UTC().Add(eastmostZoneOffset)
+	for local := now.UTC().Add(westmostZoneOffset); local.Before(eastmost); local = local.Add(calendarDay) {
+		if local.Weekday() == event.Weekday {
+			return true
+		}
+	}
+	return eastmost.Weekday() == event.Weekday
+}
+
+func (n *nexusState) unlockLapsed(eventIndex int, event *catalog.NexusEvent, now time.Time) bool {
+	if !event.TimeGated() {
+		return false
+	}
+	unlockedAt := n.arrayValues("unlocked_at", catalog.NexusMaxEvents)[eventIndex]
+	return unlockedAt == 0 || now.After(time.Unix(unlockedAt, 0).Add(event.UnlockDuration+nexusWindowGrace))
+}
+
+func (p *player) inNexusRotation(eventIndex int, now time.Time) bool {
+	return p.catalog.NexusRotationShows(eventIndex, now) ||
+		p.catalog.NexusRotationShows(eventIndex, now.Add(-nexusWindowGrace))
+}
+
+func (n *nexusState) runComplete(difficulty *catalog.NexusDifficulty) bool {
+	last := len(difficulty.Nodes)
+	return n.run.boolField("committed") && n.int(n.run, "current_node_step") == int64(last) &&
+		n.int(n.nodes[last-1], "wins") > 0
 }
 
 func (n *nexusState) stepEnergyCost(difficulty *catalog.NexusDifficulty, step int) int64 {
@@ -175,8 +230,9 @@ func (p *player) settleNexus(pending profile.PendingBattle, outcome battle.Outco
 	eventIndex, _, difficulty, err := p.activeDifficulty(n)
 	current := int(n.int(n.run, "current_node_step"))
 	result := BattleResult{Escrowed: true, RunStep: int64(current)}
-	if err != nil || eventIndex != pending.Event || int(n.int(n.run, "difficulty_index")) != pending.Difficulty ||
-		current != pending.Step || pending.Step < 1 || pending.Step > len(difficulty.Nodes) {
+	if err != nil || !n.run.boolField("committed") || eventIndex != pending.Event ||
+		int(n.int(n.run, "difficulty_index")) != pending.Difficulty || current != pending.Step || pending.Step < 1 ||
+		pending.Step > len(difficulty.Nodes) {
 		return result, nil
 	}
 	progress := n.nodes[pending.Step-1]
@@ -235,12 +291,20 @@ func (n *nexusState) resetRun() {
 	}
 }
 
+func (p *player) endNexusRun(n *nexusState) {
+	if p.server.Battle != nil && p.server.Battle.Mode == BattleNexus {
+		p.server.Battle = nil
+		p.server.BattleChecks.Abandon()
+	}
+	n.resetRun()
+}
+
 func (p *player) ResetNexusRun() (BattleResult, error) {
 	n, err := p.loadNexus()
 	if err != nil {
 		return BattleResult{}, err
 	}
-	n.resetRun()
+	p.endNexusRun(n)
 	return BattleResult{}, nil
 }
 
@@ -251,6 +315,9 @@ func (p *player) AwardNexusRun() (BattleResult, error) {
 	}
 	if !n.run.boolField("committed") {
 		return BattleResult{}, refuse(Unavailable, "no nexus run to award")
+	}
+	if _, _, difficulty, err := p.activeDifficulty(n); err != nil || !n.runComplete(difficulty) {
+		return BattleResult{}, refuse(Unavailable, "the nexus run is not complete")
 	}
 	result := BattleResult{Gold: n.int(n.run, "escrow_gold")}
 	p.addGold(result.Gold)
@@ -297,7 +364,7 @@ func (p *player) AwardNexusRun() (BattleResult, error) {
 		rows[eventIndex] = numberArray(values)
 		n.events["completions"] = rows
 	}
-	n.resetRun()
+	p.endNexusRun(n)
 	result.Granted = p.granted
 	return result, nil
 }
@@ -314,6 +381,10 @@ func (p *player) UnlockNexusEvent(request NexusUnlockRequest) (BattleResult, err
 	n, err := p.loadNexus()
 	if err != nil {
 		return BattleResult{}, err
+	}
+	if runs := n.arrayValues("remaining_runs", catalog.NexusMaxEvents)[request.Event]; event.MaxRuns > 0 &&
+		runs > 0 && !n.unlockLapsed(request.Event, &event, p.now) {
+		return BattleResult{}, refuse(Unavailable, "%s still has %d runs", event.ID, runs)
 	}
 	if event.UnlockKey != 0 {
 		key := event.UnlockKey - catalog.NexusKeyFirstID

@@ -6,12 +6,7 @@ import (
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
-)
-
-const (
-	squadCells         = 5
-	eventDefenceSquad  = 0
-	ladderDefenceSquad = 1
+	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
 
 type Defence int
@@ -79,8 +74,28 @@ type duelProfile struct {
 	Pvp struct {
 		Trophies int `json:"trophies"`
 	} `json:"pvp"`
-	Renown json.RawMessage `json:"renown"`
-	Vault  lockedVault     `json:"vault"`
+	Renown      json.RawMessage `json:"renown"`
+	Vault       lockedVault     `json:"vault"`
+	Expeditions struct {
+		Active []struct {
+			Heroes []int64 `json:"heroes"`
+		} `json:"active"`
+	} `json:"expeditions"`
+}
+
+func (d *duelProfile) heroesAtHome() map[int64]storedHero {
+	units := map[int64]storedHero{}
+	for _, list := range [][]storedHero{d.Roster.Starters, d.Roster.Additions} {
+		for _, entry := range list {
+			units[entry.InstanceID] = entry
+		}
+	}
+	for _, expedition := range d.Expeditions.Active {
+		for _, instance := range expedition.Heroes {
+			delete(units, instance)
+		}
+	}
+	return units
 }
 
 func (d *duelProfile) sideRenown(rules *catalog.RenownRules) *battle.SideRenown {
@@ -88,26 +103,15 @@ func (d *duelProfile) sideRenown(rules *catalog.RenownRules) *battle.SideRenown 
 	return readRenown(rules, section).withinRank(d.Account.Experience).sideBonus()
 }
 
-func (d *duelProfile) fields(squad int, units map[int64]storedHero) bool {
-	if squad >= len(d.Squads) {
-		return false
-	}
-	for slot, cell := range d.Squads[squad] {
-		if slot >= squadCells || cell == nil {
-			continue
-		}
-		if _, found := units[*cell]; found {
-			return true
-		}
-	}
-	return false
-}
-
 func (d *duelProfile) defendingSquad(defence Defence, units map[int64]storedHero) int {
-	if defence == LadderDefence && d.fields(ladderDefenceSquad, units) {
-		return ladderDefenceSquad
+	owned := func(instance int64) bool {
+		_, found := units[instance]
+		return found
 	}
-	return eventDefenceSquad
+	if defence == LadderDefence && profile.SquadFields(d.Squads, profile.LadderDefenceSquad, owned) {
+		return profile.LadderDefenceSquad
+	}
+	return profile.EventDefenceSquad
 }
 
 func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, now time.Time, defence Defence) (
@@ -125,12 +129,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 	if opponent.Name == "" {
 		opponent.Name = playerID
 	}
-	units := map[int64]storedHero{}
-	for _, list := range [][]storedHero{stored.Roster.Starters, stored.Roster.Additions} {
-		for _, entry := range list {
-			units[entry.InstanceID] = entry
-		}
-	}
+	units := stored.heroesAtHome()
 	squad := stored.defendingSquad(defence, units)
 	if squad >= len(stored.Squads) {
 		return opponent, nil
@@ -140,7 +139,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 		gear[entry.InstanceID] = entry
 	}
 	for slot, cell := range stored.Squads[squad] {
-		if slot >= squadCells || cell == nil {
+		if slot >= profile.SquadCells || cell == nil {
 			continue
 		}
 		if unit, found := units[*cell]; found {
@@ -166,4 +165,9 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 		}
 	}
 	return opponent, nil
+}
+
+func fieldsEventDefence(c *catalog.Catalog, raw json.RawMessage, now time.Time) (bool, error) {
+	defender, err := DuelOpponentFrom(c, "", raw, now, EventDefence)
+	return len(defender.Units) > 0, err
 }

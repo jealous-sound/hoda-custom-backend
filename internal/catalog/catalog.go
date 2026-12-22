@@ -69,6 +69,7 @@ const (
 	neverSoldHeroMark   = "BANNER"
 	wispHeroMark        = "WISP"
 	defaultPoolExcluded = wispHeroMark
+	defaultRewardPool   = ""
 	overchargedRuneMark = "-6-"
 	specialRuneMark     = "Special"
 )
@@ -126,8 +127,9 @@ type Pack struct {
 
 	Slots []RuneSlot
 
-	GearCount     int
-	TomeChancePct int
+	GearCount            int
+	GearGuaranteedRarity int
+	TomeChancePct        int
 
 	LegendaryStarWeights       [LegendaryStarMax + 1]int
 	LegendaryNoDupeAcrossStars bool
@@ -148,6 +150,7 @@ type Hero struct {
 	MaxTier        int
 	Tiers          [TierCount]HeroTier
 	Consume        *ConsumeProfile
+	RewardPool     string
 }
 
 type Rune struct {
@@ -197,6 +200,7 @@ type Catalog struct {
 	Renown           RenownRules
 	Vault            VaultRules
 	ChallengeDrops   ChallengeDrops
+	GuildBoss        GuildBossRules
 	Battle           *battle.Data
 
 	packIndex    map[string]int
@@ -207,6 +211,7 @@ type Catalog struct {
 	rarityPool   [RarityLegendary + 1][]int
 	nexusPool    [RarityMythic + 1][]int
 	wispPool     [RarityMythic + 1][]int
+	heroPools    map[string]*[RarityMythic + 1][]int
 }
 
 func (p *Pack) PityCounter() string {
@@ -222,6 +227,17 @@ func (p *Pack) RollsOpenLegendary() bool {
 
 func (p *Pack) GuaranteedSlots() int {
 	return len(p.FixedHeroes) + p.GuaranteedLegendary + p.GuaranteedEpic + p.GuaranteedRare
+}
+
+func (p *Pack) GearItemGuaranteed(item int) bool {
+	return p.GearGuaranteedRarity > 0 && item == p.GearCount-1
+}
+
+func (p *Pack) GearItemMinRarity(item int) int {
+	if p.GearItemGuaranteed(item) {
+		return p.GearGuaranteedRarity
+	}
+	return p.GearMinRarity
 }
 
 func (p *Pack) PitySlot() int {
@@ -308,13 +324,30 @@ func (c *Catalog) NexusEventRewardPool(event *NexusEvent, shown Rarity) []int {
 	if event == nil {
 		return c.NexusRewardPool(shown, AnyFaction)
 	}
-	if event.RewardsWisps {
+	if len(event.RewardHeroes) > 0 {
+		var pool []int
+		for _, index := range event.RewardHeroes {
+			if c.Heroes[index].OriginalRarity == shown {
+				pool = append(pool, index)
+			}
+		}
+		return pool
+	}
+	if event.RewardsWisps || event.RewardHeroPool != "" {
 		if shown < RarityCommon || shown > RarityMythic {
 			return nil
 		}
-		return c.wispPool[shown]
+		if event.RewardsWisps {
+			return c.wispPool[shown]
+		}
+		return c.heroPools[event.RewardHeroPool][shown]
 	}
 	return c.NexusRewardPool(shown, event.RewardFactions)
+}
+
+func (c *Catalog) hasHeroPool(name string) bool {
+	_, ok := c.heroPools[name]
+	return ok
 }
 
 func (c *Catalog) TaggedPool(tag string, rarity Rarity) []int {
@@ -332,8 +365,12 @@ func heroSellable(hero Hero) bool {
 		hero.Rarity >= RarityCommon && hero.Rarity <= RarityLegendary
 }
 
+func heroInRewardPool(hero Hero, pool string) bool {
+	return heroSellable(hero) && hero.RewardPool == pool
+}
+
 func heroInDefaultPool(hero Hero) bool {
-	return heroSellable(hero) && !strings.Contains(hero.ID, defaultPoolExcluded)
+	return heroInRewardPool(hero, defaultRewardPool) && !strings.Contains(hero.ID, defaultPoolExcluded)
 }
 
 var defaultCatalog *Catalog
@@ -392,10 +429,11 @@ type rawPack struct {
 		MinRarity int      `json:"min_rarity"`
 		MaxRarity int      `json:"max_rarity"`
 	} `json:"slots"`
-	Count         int `json:"count"`
-	MinRarity     int `json:"min_rarity"`
-	MaxRarity     int `json:"max_rarity"`
-	TomeChancePct int `json:"tome_chance_pct"`
+	Count            int `json:"count"`
+	MinRarity        int `json:"min_rarity"`
+	MaxRarity        int `json:"max_rarity"`
+	GuaranteedRarity int `json:"guaranteed_rarity"`
+	TomeChancePct    int `json:"tome_chance_pct"`
 
 	LegendaryStarWeights       map[string]int `json:"legendary_star_weights"`
 	LegendaryNoDupeAcrossStars bool           `json:"legendary_no_dupe_across_stars"`
@@ -426,6 +464,7 @@ type rawHeroPool struct {
 		Giant          bool           `json:"giant"`
 		MaxTier        string         `json:"max_tier"`
 		TierLevels     map[string]int `json:"tier_levels"`
+		RewardPool     string         `json:"reward_pool"`
 	} `json:"heroes"`
 }
 
@@ -484,6 +523,7 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 		packIndex:    map[string]int{},
 		heroIndex:    map[string]int{},
 		runeIndex:    map[string]int{},
+		heroPools:    map[string]*[RarityMythic + 1][]int{},
 	}
 	if heroes.Version != supportedHeroPool {
 		return nil, fmt.Errorf("hero_pool.json version %d, want %d", heroes.Version, supportedHeroPool)
@@ -496,7 +536,7 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 		hero := Hero{
 			ID: raw.ID, Rarity: ParseRarity(raw.Rarity), Stars: raw.Stars, Obtainable: raw.Obtainable,
 			InitialTier: raw.InitialTier, Name: raw.Name, Factions: parseFactions(raw.Faction), Groups: raw.Groups,
-			Giant: raw.Giant, MaxTier: maxTier,
+			Giant: raw.Giant, MaxTier: maxTier, RewardPool: raw.RewardPool,
 		}
 		hero.OriginalRarity = hero.Rarity
 		if raw.OriginalRarity != "" {
@@ -515,6 +555,13 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 	for index, hero := range c.Heroes {
 		if heroSellable(hero) && strings.Contains(hero.ID, wispHeroMark) {
 			c.wispPool[hero.OriginalRarity] = append(c.wispPool[hero.OriginalRarity], index)
+		}
+		if hero.RewardPool != defaultRewardPool && heroInRewardPool(hero, hero.RewardPool) {
+			if c.heroPools[hero.RewardPool] == nil {
+				c.heroPools[hero.RewardPool] = &[RarityMythic + 1][]int{}
+			}
+			pool := c.heroPools[hero.RewardPool]
+			pool[hero.OriginalRarity] = append(pool[hero.OriginalRarity], index)
 		}
 		if !heroInDefaultPool(hero) {
 			continue
@@ -611,6 +658,9 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 		return nil, err
 	}
 	c.Battle = battleData
+	if err := c.loadGuildBoss(read); err != nil {
+		return nil, err
+	}
 	return c, nil
 }
 
@@ -681,9 +731,14 @@ func (c *Catalog) parsePack(raw rawPack, voucherIndex map[string]int) (Pack, err
 		pack.GearCount = raw.Count
 		pack.GearMinRarity = raw.MinRarity
 		pack.GearMaxRarity = raw.MaxRarity
+		pack.GearGuaranteedRarity = raw.GuaranteedRarity
 		pack.TomeChancePct = raw.TomeChancePct
 		if pack.GearCount <= 0 || pack.GearCount > gearPackItemLimit || pack.GearMinRarity > pack.GearMaxRarity {
 			return pack, fmt.Errorf("invalid gear pack contents")
+		}
+		if pack.GearGuaranteedRarity != 0 &&
+			(pack.GearGuaranteedRarity < pack.GearMinRarity || pack.GearGuaranteedRarity > pack.GearMaxRarity) {
+			return pack, fmt.Errorf("gear pack guarantee is outside the rarities it rolls")
 		}
 		return pack, nil
 	default:

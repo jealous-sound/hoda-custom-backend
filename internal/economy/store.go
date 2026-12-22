@@ -1,8 +1,6 @@
 package economy
 
 import (
-	"crypto/rand"
-	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -15,7 +13,7 @@ import (
 )
 
 const (
-	RosterCapacity          = 1024
+	RosterCapacity          = 2048
 	RuneInventoryCapacity   = 512
 	RuneInventoryLifetime   = 30 * 24 * time.Hour
 	EnergyRefillGemCost     = 3
@@ -24,6 +22,7 @@ const (
 	voucherOfferPrice       = 1
 	firstRuneUUID           = 1
 	firstInstanceID         = 1
+	lastInstanceID          = math.MaxInt32
 	newHeroLevel            = 1
 	summonedMissionStat     = "summoned"
 	packsSinceLegendary     = "packs_since_legendary"
@@ -33,14 +32,15 @@ const (
 type RefusalCode string
 
 const (
-	CantAfford    RefusalCode = "cant_afford"
-	InventoryFull RefusalCode = "inventory_full"
-	Unavailable   RefusalCode = "unavailable"
-	CounterLimit  RefusalCode = "counter_limit"
-	OfferChanged  RefusalCode = "offer_changed"
-	AlreadyFull   RefusalCode = "already_full"
-	BadProfile    RefusalCode = "bad_profile"
-	Maintenance   RefusalCode = "maintenance"
+	CantAfford     RefusalCode = "cant_afford"
+	InventoryFull  RefusalCode = "inventory_full"
+	Unavailable    RefusalCode = "unavailable"
+	CounterLimit   RefusalCode = "counter_limit"
+	OfferChanged   RefusalCode = "offer_changed"
+	AlreadyFull    RefusalCode = "already_full"
+	AlreadyClaimed RefusalCode = "already_claimed"
+	BadProfile     RefusalCode = "bad_profile"
+	Maintenance    RefusalCode = "maintenance"
 )
 
 type Refusal struct {
@@ -90,8 +90,9 @@ type purchase struct {
 	granted Granted
 }
 
-func Purchase(
+func PurchaseWith(
 	c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, request PurchaseRequest, now time.Time,
+	luck SeedSource,
 ) (json.RawMessage, Granted, error) {
 	pack, ok := c.Pack(request.Pack)
 	if !ok {
@@ -101,12 +102,13 @@ func Purchase(
 	if err != nil {
 		return nil, Granted{}, refuse(BadProfile, "%v", err)
 	}
-	p := &purchase{
-		catalog: c, pack: pack, doc: doc, server: server, now: now,
-		granted: Granted{Heroes: []GrantedHero{}, Runes: []string{}, Gear: []string{}},
-	}
-	if err := p.seed(); err != nil {
+	luckyStream, err := luckyRng(server.StoreRNG, luck)
+	if err != nil {
 		return nil, Granted{}, err
+	}
+	p := &purchase{
+		catalog: c, pack: pack, doc: doc, server: server, now: now, rng: luckyStream,
+		granted: Granted{Heroes: []GrantedHero{}, Runes: []string{}, Gear: []string{}},
 	}
 	if err := p.run(request); err != nil {
 		return nil, Granted{}, err
@@ -120,18 +122,6 @@ func Purchase(
 	}
 	server.StoreRNG = p.rng.state
 	return encoded, p.granted, nil
-}
-
-func (p *purchase) seed() error {
-	p.rng.state = p.server.StoreRNG
-	for p.rng.state == 0 {
-		var bytes [4]byte
-		if _, err := rand.Read(bytes[:]); err != nil {
-			return fmt.Errorf("seed store rng: %w", err)
-		}
-		p.rng.state = binary.LittleEndian.Uint32(bytes[:])
-	}
-	return nil
 }
 
 func (p *purchase) run(request PurchaseRequest) error {
@@ -150,6 +140,11 @@ func (p *purchase) run(request PurchaseRequest) error {
 	if offer.Currency != request.Currency || offer.Price != request.Price {
 		return refuse(OfferChanged, "pack %s costs %d %s", p.pack.ID, offer.Price, offer.Currency)
 	}
+	giveaway := scripted == nil && offer.Free()
+	window := p.catalog.SaleWindow(p.pack, p.now)
+	if giveaway && freeOfferClaimed(p.server, p.pack.ID, window) {
+		return refuse(AlreadyClaimed, "pack %s is free once a sale and was already opened in this one", p.pack.ID)
+	}
 	switch p.pack.Kind {
 	case catalog.KindRune:
 		err = p.buyRunePack(wallet, offer)
@@ -161,7 +156,24 @@ func (p *purchase) run(request PurchaseRequest) error {
 	if err != nil {
 		return err
 	}
+	if giveaway {
+		claimFreeOffer(p.server, p.pack.ID, window)
+	}
 	return wallet.store(p.doc)
+}
+
+func freeOfferClaimed(server *profile.ServerState, pack string, window int64) bool {
+	return slices.Contains(server.FreeOffers, profile.FreeOfferClaim{Pack: pack, Window: window})
+}
+
+func claimFreeOffer(server *profile.ServerState, pack string, window int64) {
+	claims := []profile.FreeOfferClaim{{Pack: pack, Window: window}}
+	for _, earlier := range server.FreeOffers {
+		if earlier.Pack != pack {
+			claims = append(claims, earlier)
+		}
+	}
+	server.FreeOffers = claims
 }
 
 func (p *purchase) scriptedContents(wanted bool) (*catalog.ScriptedPack, error) {
@@ -498,7 +510,7 @@ func (p *purchase) buyGearPack(w *wallet, offer catalog.Offer) error {
 	}
 	w.pay(offer)
 	for i := 0; i < p.pack.GearCount; i++ {
-		index := rollGear(p.catalog, p.pack.GearMinRarity, p.pack.GearMaxRarity, &p.rng)
+		index := rollGear(p.catalog, p.pack.GearItemMinRarity(i), p.pack.GearMaxRarity, &p.rng)
 		if index == noRoll {
 			return refuse(Unavailable, "pack %s has no gear to roll", p.pack.ID)
 		}

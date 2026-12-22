@@ -1,12 +1,25 @@
 package economy
 
 import (
+	"fmt"
 	"slices"
 	"testing"
+	"time"
 
+	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
+
+func completeNexusRun(t *testing.T, run map[string]any, event int) {
+	t.Helper()
+	steps := len(mustCatalog(t).Nexus[event].Difficulties[0].Nodes)
+	run["committed"] = true
+	run["event_index"] = event
+	run["difficulty_index"] = 0
+	run["current_node_step"] = steps
+	run["nodes"].([]any)[steps-1].(map[string]any)["wins"] = 1
+}
 
 func TestAFactionDailyAwardHandsOutOnlyHeroesOfItsFaction(t *testing.T) {
 	c := mustCatalog(t)
@@ -21,8 +34,7 @@ func TestAFactionDailyAwardHandsOutOnlyHeroesOfItsFaction(t *testing.T) {
 	}
 	raw := gameProfile(t, func(doc map[string]any) {
 		run := section(doc, "nexus", "run")
-		run["committed"] = true
-		run["event_index"] = monday
+		completeNexusRun(t, run, monday)
 		units := make([]any, catalog.RarityMythic+1)
 		for rarity := range units {
 			units[rarity] = 0
@@ -34,7 +46,7 @@ func TestAFactionDailyAwardHandsOutOnlyHeroesOfItsFaction(t *testing.T) {
 	})
 	for seed := uint32(1); seed <= 20; seed++ {
 		server := &profile.ServerState{StoreRNG: seed}
-		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{})
+		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{Luck: steadyLuck})
 		if err != nil {
 			t.Fatalf("seed %d: nexus_award: %v", seed, err)
 		}
@@ -62,8 +74,7 @@ func TestTheWispDailyAwardHandsOutOnlyWispsLegendaryIncluded(t *testing.T) {
 	}
 	raw := gameProfile(t, func(doc map[string]any) {
 		run := section(doc, "nexus", "run")
-		run["committed"] = true
-		run["event_index"] = saturday
+		completeNexusRun(t, run, saturday)
 		units := make([]any, catalog.RarityMythic+1)
 		for rarity := range units {
 			units[rarity] = 0
@@ -75,7 +86,7 @@ func TestTheWispDailyAwardHandsOutOnlyWispsLegendaryIncluded(t *testing.T) {
 	})
 	for seed := uint32(1); seed <= 20; seed++ {
 		server := &profile.ServerState{StoreRNG: seed}
-		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{})
+		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{Luck: steadyLuck})
 		if err != nil {
 			t.Fatalf("seed %d: nexus_award: %v", seed, err)
 		}
@@ -93,6 +104,40 @@ func TestTheWispDailyAwardHandsOutOnlyWispsLegendaryIncluded(t *testing.T) {
 	}
 }
 
+func TestTheBanishedPlaneAwardHandsOutOnlyItsListedHeroes(t *testing.T) {
+	c := mustCatalog(t)
+	plane := nexusEventNamed(t, "BanishedPlane")
+	listed := c.Nexus[plane].RewardHeroes
+	raw := gameProfile(t, func(doc map[string]any) {
+		run := section(doc, "nexus", "run")
+		completeNexusRun(t, run, plane)
+		units := make([]any, catalog.RarityMythic+1)
+		for rarity := range units {
+			units[rarity] = 0
+		}
+		for rarity := catalog.RarityCommon; rarity <= catalog.RarityLegendary; rarity++ {
+			units[rarity] = 1
+		}
+		run["escrow_units"] = units
+	})
+	for seed := uint32(1); seed <= 20; seed++ {
+		server := &profile.ServerState{StoreRNG: seed}
+		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{Luck: steadyLuck})
+		if err != nil {
+			t.Fatalf("seed %d: nexus_award: %v", seed, err)
+		}
+		if len(result.Granted.Heroes) != int(catalog.RarityLegendary-catalog.RarityCommon+1) {
+			t.Fatalf("seed %d: granted %v, want one hero per rarity", seed, result.Granted.Heroes)
+		}
+		for n, granted := range result.Granted.Heroes {
+			index := slices.IndexFunc(listed, func(hero int) bool { return c.Heroes[hero].ID == granted.ID })
+			if shown := catalog.RarityCommon + catalog.Rarity(n); index < 0 || c.Heroes[listed[index]].OriginalRarity != shown {
+				t.Errorf("seed %d: the Banished Plane handed out %s for a rarity %d roll", seed, granted.ID, shown)
+			}
+		}
+	}
+}
+
 func TestANexusAwardHandsOutHeroesAtTheRarityTheyAreShownAt(t *testing.T) {
 	c := mustCatalog(t)
 	escrowed := []catalog.Rarity{
@@ -101,7 +146,7 @@ func TestANexusAwardHandsOutHeroesAtTheRarityTheyAreShownAt(t *testing.T) {
 	}
 	raw := gameProfile(t, func(doc map[string]any) {
 		run := section(doc, "nexus", "run")
-		run["committed"] = true
+		completeNexusRun(t, run, rotatingNexusEvent(t))
 		units := make([]any, catalog.RarityMythic+1)
 		for rarity := range units {
 			units[rarity] = 0
@@ -113,7 +158,7 @@ func TestANexusAwardHandsOutHeroesAtTheRarityTheyAreShownAt(t *testing.T) {
 	})
 	for seed := uint32(1); seed <= 20; seed++ {
 		server := &profile.ServerState{StoreRNG: seed}
-		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{})
+		_, result, err := ActWith(c, raw, server, ActionNexusAward, nil, ruleNow, Env{Luck: steadyLuck})
 		if err != nil {
 			t.Fatalf("seed %d: nexus_award: %v", seed, err)
 		}
@@ -127,5 +172,173 @@ func TestANexusAwardHandsOutHeroesAtTheRarityTheyAreShownAt(t *testing.T) {
 					hero.ID, hero.Rarity, hero.OriginalRarity, escrowed[n])
 			}
 		}
+	}
+}
+
+func nexusEventNamed(t *testing.T, id string) int {
+	t.Helper()
+	for index, event := range mustCatalog(t).Nexus {
+		if event.ID == id {
+			return index
+		}
+	}
+	t.Fatalf("no Nexus event %s", id)
+	return 0
+}
+
+func TestAWeekdayNexusEventIsHeldWhereverThatDayIsToday(t *testing.T) {
+	c := mustCatalog(t)
+	wednesday := time.Date(2030, time.March, 13, 0, 0, 0, 0, time.UTC)
+	for _, check := range []struct {
+		at   time.Duration
+		held []string
+	}{
+		{11*time.Hour + 59*time.Minute, []string{"DailyTuesday", "DailyWednesday", "DailyThursday"}},
+		{12 * time.Hour, []string{"DailyWednesday", "DailyThursday"}},
+		{9*time.Hour + 59*time.Minute, []string{"DailyTuesday", "DailyWednesday"}},
+	} {
+		var held []string
+		for index := range c.Nexus {
+			if event := &c.Nexus[index]; event.Weekly && heldTodaySomewhere(event, wednesday.Add(check.at)) {
+				held = append(held, event.ID)
+			}
+		}
+		if !slices.Equal(held, check.held) {
+			t.Errorf("Wednesday %v UTC holds %v, want %v", check.at, held, check.held)
+		}
+	}
+}
+
+func startNexusEvent(t *testing.T, event int, edit func(nexus map[string]any)) error {
+	t.Helper()
+	c := mustCatalog(t)
+	raw, squad := veteranProfile(t)
+	doc := asMap(t, raw)
+	section(doc, "account")["energy"] = 99
+	section(doc, "nexus", "run")["event_index"] = event
+	if edit != nil {
+		edit(section(doc, "nexus"))
+	}
+	difficulty := &c.Nexus[event].Difficulties[0]
+	enemy, changer, err := nexusEnemy(c, &c.Nexus[event], difficulty, runInitialStep)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := BattleStartRequest{Mode: BattleNexus, Step: runInitialStep, Squad: squad, Enemy: enemy, Changer: changer}
+	_, _, err = startBattle(t, reencode(t, doc), &profile.ServerState{StoreRNG: 3}, request, 1)
+	return err
+}
+
+func unlockedAt(event int, at time.Time) func(nexus map[string]any) {
+	return func(nexus map[string]any) {
+		unlocked := make([]any, catalog.NexusMaxEvents)
+		for index := range unlocked {
+			unlocked[index] = 0
+		}
+		unlocked[event] = at.Unix()
+		section(nexus, "events")["unlocked_at"] = unlocked
+	}
+}
+
+func committed(nexus map[string]any) {
+	section(nexus, "run")["committed"] = true
+}
+
+func TestANexusRunStartsOnlyWhereTheClientOffersIt(t *testing.T) {
+	c := mustCatalog(t)
+	outOfRotation := -1
+	for index := range c.Nexus {
+		if c.Nexus[index].Rotates() && !c.NexusRotationShows(index, ruleNow) &&
+			!c.NexusRotationShows(index, ruleNow.Add(-nexusWindowGrace)) {
+			outOfRotation = index
+			break
+		}
+	}
+	giants := nexusEventNamed(t, "Giants2302")
+	window := c.Nexus[giants].UnlockDuration
+	for _, check := range []struct {
+		name  string
+		event int
+		edit  func(nexus map[string]any)
+		open  bool
+	}{
+		{"the event in rotation", rotatingNexusEvent(t), nil, true},
+		{"an event out of rotation", outOfRotation, nil, false},
+		{"a run kept after its event rotated out", outOfRotation, committed, true},
+		{"the daily of a weekday that is today somewhere", nexusEventNamed(t, "DailySunday"), nil, true},
+		{"the daily of a weekday that is today nowhere", nexusEventNamed(t, "DailyMonday"), nil, false},
+		{"a run kept past its weekday", nexusEventNamed(t, "DailyMonday"), committed, false},
+		{"a key event never unlocked", giants, nil, false},
+		{"a key event inside its unlock window", giants, unlockedAt(giants, ruleNow.Add(-window/2)), true},
+		{"a key event past its unlock window", giants, unlockedAt(giants, ruleNow.Add(-2*window)), false},
+		{"a run kept past its unlock window", giants, func(nexus map[string]any) {
+			unlockedAt(giants, ruleNow.Add(-2*window))(nexus)
+			committed(nexus)
+		}, false},
+	} {
+		err := startNexusEvent(t, check.event, check.edit)
+		if check.open && err != nil {
+			t.Errorf("%s (%s): %v", check.name, c.Nexus[check.event].ID, err)
+		}
+		if !check.open && refusalCode(err) != Unavailable {
+			t.Errorf("%s (%s) started: %v", check.name, c.Nexus[check.event].ID, err)
+		}
+	}
+}
+
+func startedNexusBattle(t *testing.T) (map[string]any, *profile.ServerState, BattleRequest) {
+	t.Helper()
+	raw := gameProfile(t, func(doc map[string]any) { section(doc, "account")["energy"] = 99 })
+	server := &profile.ServerState{StoreRNG: 3}
+	request := squadFor(nexusStart(t, runInitialStep), true)
+	seed, outcome := seedFor(t, request, true)
+	started, start, err := startBattle(t, raw, server, request, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	claim := BattleRequest{BattleID: start.BattleID, Won: true, CritGold: battle.CritGoldFor(outcome.Crits)}
+	return asMap(t, started), server, claim
+}
+
+func TestANexusResetForfeitsTheBattleInProgress(t *testing.T) {
+	started, server, claim := startedNexusBattle(t)
+	reset, _ := mustAct(t, reencode(t, started), server, ActionNexusReset, "{}")
+	if server.Battle != nil {
+		t.Fatalf("battle %d is still pending after the reset", server.Battle.ID)
+	}
+	if _, _, err := finishBattle(t, reencode(t, reset), server, claim); refusalCode(err) != Unavailable {
+		t.Fatalf("finishing the forfeited battle: %v", err)
+	}
+}
+
+func TestANexusBattleSettlesOnlyIntoACommittedRun(t *testing.T) {
+	started, server, claim := startedNexusBattle(t)
+	section(started, "nexus", "run")["committed"] = false
+	finished, _, err := finishBattle(t, reencode(t, started), server, claim)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := section(asMap(t, finished), "nexus", "run")
+	if run["current_node_step"] != float64(runInitialStep) || run["escrow_gold"] != float64(0) {
+		t.Errorf("a battle settled into an uncommitted run: step %v escrow gold %v", run["current_node_step"],
+			run["escrow_gold"])
+	}
+}
+
+func TestAKeyedNexusEventUnlocksAgainOnlyOnceItsRunsAreSpent(t *testing.T) {
+	cows := nexusEventNamed(t, "SecretCowLevel")
+	raw := gameProfile(t, func(doc map[string]any) { section(doc, "nexus")["keys"] = []any{0, 0, 0, 2} })
+	server := &profile.ServerState{}
+	body := fmt.Sprintf(`{"event":%d}`, cows)
+	unlocked, _ := mustAct(t, raw, server, ActionNexusUnlock, body)
+	if _, _, err := act(t, reencode(t, unlocked), server, ActionNexusUnlock, body); refusalCode(err) != Unavailable {
+		t.Fatalf("a second unlock with a run left: %v", err)
+	}
+	if keys := section(unlocked, "nexus")["keys"].([]any); keys[3] != float64(1) {
+		t.Errorf("keys = %v, want one purple key left", keys)
+	}
+	section(unlocked, "nexus", "events")["remaining_runs"].([]any)[cows] = 0
+	if _, _, err := act(t, reencode(t, unlocked), server, ActionNexusUnlock, body); err != nil {
+		t.Errorf("unlocking again once the run is spent: %v", err)
 	}
 }

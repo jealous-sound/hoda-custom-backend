@@ -4050,6 +4050,70 @@
    ]
   },
   {
+   "id": "UNIT_BLIGHTMOTHER",
+   "aura_key": "aura_ladder_blightmother",
+   "effects": [
+    {
+     "stat": "drain_immune",
+     "value": 1,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "character_id",
+       "UNIT_SUNHORNHEIFER"
+      ],
+      [
+       "character_id",
+       "UNIT_CINDERHOOF"
+      ],
+      [
+       "character_id",
+       "UNIT_FADEBORNHEIFER"
+      ]
+     ]
+    },
+    {
+     "stat": "defender",
+     "value": 50,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "damage_resist",
+     "value": 25,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Cow"
+      ]
+     ]
+    },
+    {
+     "stat": "stun_resist",
+     "value": 35,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Beast"
+      ],
+      [
+       "group",
+       "Reavers"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "UNIT_BLUENUGLYSWEATER",
    "aura_key": "aura_damage_resist_10pct_to_beasts_and_spirits_and_plus25health_to_giants",
    "effects": [
@@ -4086,6 +4150,25 @@
       [
        "group",
        "Mage"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "UNIT_BRECILIANLONGHORN",
+   "aura_key": "aura_plus25hp_cows_stacking_plus15bnsdmg_cows",
+   "effects": [
+    {
+     "stat": "bonus_damage",
+     "value": 15,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Cow"
       ]
      ]
     }
@@ -5677,6 +5760,60 @@
      "value": -25,
      "on": "battle",
      "scope": "enemies",
+     "basis": "base"
+    }
+   ]
+  },
+  {
+   "id": "UNIT_CINDERHOOF",
+   "aura_key": "aura_ladder_cinderhoof",
+   "effects": [
+    {
+     "stat": "slow_immune",
+     "value": 1,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "character_id",
+       "UNIT_SUNHORNHEIFER"
+      ],
+      [
+       "character_id",
+       "UNIT_FADEBORNHEIFER"
+      ],
+      [
+       "character_id",
+       "UNIT_BLIGHTMOTHER"
+      ]
+     ]
+    },
+    {
+     "stat": "bonus_damage",
+     "value": 25,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Cow"
+      ]
+     ]
+    },
+    {
+     "stat": "power",
+     "value": 20,
+     "on": "self_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "self",
      "basis": "base"
     }
    ]
@@ -9918,6 +10055,89 @@
     },
     {
      "stat": "target_quick",
+     "value": 1,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    }
+   ]
+  },
+  {
+   "id": "UNIT_FADEBORNHEIFER",
+   "aura_key": "aura_ladder_fadebornheifer",
+   "effects": [
+    {
+     "stat": "curse_power_immune",
+     "value": 1,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "character_id",
+       "UNIT_SUNHORNHEIFER"
+      ],
+      [
+       "character_id",
+       "UNIT_CINDERHOOF"
+      ],
+      [
+       "character_id",
+       "UNIT_BLIGHTMOTHER"
+      ]
+     ]
+    },
+    {
+     "stat": "curse_health_immune",
+     "value": 1,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "character_id",
+       "UNIT_SUNHORNHEIFER"
+      ],
+      [
+       "character_id",
+       "UNIT_CINDERHOOF"
+      ],
+      [
+       "character_id",
+       "UNIT_BLIGHTMOTHER"
+      ]
+     ]
+    },
+    {
+     "stat": "stun_resist",
+     "value": 75,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": 75,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": 75,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 5,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_immune",
      "value": 1,
      "on": "battle",
      "scope": "self",
@@ -14384,6 +14604,84 @@
      "on": "battle",
      "scope": "enemies",
      "basis": "base"
+    }
+   ]
+  },
+  {
+   "id": "UNIT_HERDLORD",
+   "aura_key": "aura_plus50hp_cows_stacking_defender50_50effres_cows",
+   "effects": [
+    {
+     "stat": "defender",
+     "value": 50,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Cow"
+      ]
+     ]
+    },
+    {
+     "stat": "slow_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Cow"
+      ]
+     ]
+    },
+    {
+     "stat": "drain_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Cow"
+      ]
+     ]
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Cow"
+      ]
+     ]
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Cow"
+      ]
+     ]
     }
    ]
   },
@@ -20261,6 +20559,26 @@
      "stat": "target_back_row",
      "value": 1,
      "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    }
+   ]
+  },
+  {
+   "id": "UNIT_LYRIUMCOW",
+   "aura_key": "aura_plus35hp_cows_stacking_50pdres_allies_gain10power_onhit",
+   "effects": [
+    {
+     "stat": "drain_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 10,
+     "on": "self_hit",
      "scope": "self",
      "basis": "base"
     }
@@ -29655,6 +29973,54 @@
        "Elves"
       ]
      ]
+    }
+   ]
+  },
+  {
+   "id": "UNIT_SUNHORNHEIFER",
+   "aura_key": "aura_ladder_sunhornheifer",
+   "effects": [
+    {
+     "stat": "stun_immune",
+     "value": 1,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "character_id",
+       "UNIT_CINDERHOOF"
+      ],
+      [
+       "character_id",
+       "UNIT_FADEBORNHEIFER"
+      ],
+      [
+       "character_id",
+       "UNIT_BLIGHTMOTHER"
+      ]
+     ]
+    },
+    {
+     "stat": "stun_immune",
+     "value": 1,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 50,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": 35,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
     }
    ]
   },

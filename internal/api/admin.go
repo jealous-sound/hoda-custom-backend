@@ -23,6 +23,7 @@ const (
 	adminTrafficPath    = "/admin/traffic"
 	adminPlayersPath    = "/admin/players"
 	adminGuildsPath     = "/admin/guilds"
+	adminGuildBossPath  = "/admin/guild-boss"
 	adminWorldChatPath  = "/admin/chat/world"
 	adminReportsPath    = "/admin/reports"
 	adminLoginsPath     = "/admin/logins"
@@ -37,15 +38,12 @@ func (s *Server) administered(next http.HandlerFunc) http.HandlerFunc {
 			writeError(w, http.StatusNotFound, "the server runs without an admin token")
 			return
 		}
-		visitor := s.visitor(r)
 		token, found := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		if found && subtle.ConstantTimeCompare([]byte(token), []byte(s.adminToken)) == 1 {
-			if s.notLockedOut(w, s.limiters.adminGuessesByAddress, visitor) {
-				next(w, r)
-			}
+			next(w, r)
 			return
 		}
-		if s.allow(w, s.limiters.adminGuessesByAddress, visitor) {
+		if s.allow(w, s.limiters.adminGuessesByAddress, s.visitorKey(r)) {
 			writeError(w, http.StatusUnauthorized, "the admin token is required")
 		}
 	}
@@ -62,8 +60,11 @@ func (s *Server) adminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+adminPlayersPath+"/{player}", s.administered(s.adminPlayer))
 	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/events/{cycle}/void", s.administered(s.adminVoidEvent))
 	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/grants", s.administered(s.adminGrant))
+	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/removal", s.administered(s.adminRemovePlayer))
+	mux.HandleFunc("POST "+adminPlayersPath+"/{player}/reset", s.administered(s.adminResetPlayer))
 	mux.HandleFunc("GET "+adminGuildsPath, s.administered(s.adminGuilds))
 	mux.HandleFunc("GET "+adminGuildsPath+"/{guild}", s.administered(s.adminGuild))
+	mux.HandleFunc("GET "+adminGuildBossPath, s.administered(s.adminGuildBoss))
 	mux.HandleFunc("GET "+adminWorldChatPath, s.administered(s.adminWorldChat))
 	mux.HandleFunc("GET "+adminReportsPath, s.administered(s.adminReports))
 	mux.HandleFunc("PUT "+adminLoginsPath+"/{login}/password", s.administered(s.adminResetPassword))

@@ -15583,6 +15583,190 @@
     "III": 85,
     "IV": 90
    }
+  },
+  {
+   "id": "UNIT_BLIGHTMOTHER",
+   "rarity": "Legendary",
+   "original_rarity": "Legendary",
+   "stars": 3,
+   "obtainable": true,
+   "initial_tier": "I",
+   "name": "Blightmother",
+   "faction": "Black",
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "giant": false,
+   "max_tier": "IV",
+   "tier_levels": {
+    "I": 80,
+    "II": 85,
+    "III": 90,
+    "IV": 95
+   },
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_BRECILIANLONGHORN",
+   "rarity": "Rare",
+   "original_rarity": "Rare",
+   "stars": 0,
+   "obtainable": true,
+   "initial_tier": "I",
+   "name": "Brecilian Longhorn",
+   "faction": "Red",
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "giant": false,
+   "max_tier": "IV",
+   "tier_levels": {
+    "I": 30,
+    "II": 35,
+    "III": 40,
+    "IV": 45
+   },
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_CINDERHOOF",
+   "rarity": "Legendary",
+   "original_rarity": "Legendary",
+   "stars": 3,
+   "obtainable": true,
+   "initial_tier": "I",
+   "name": "Cinderhoof",
+   "faction": "Red",
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "giant": false,
+   "max_tier": "IV",
+   "tier_levels": {
+    "I": 80,
+    "II": 85,
+    "III": 90,
+    "IV": 95
+   },
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_FADEBORNHEIFER",
+   "rarity": "Legendary",
+   "original_rarity": "Legendary",
+   "stars": 3,
+   "obtainable": true,
+   "initial_tier": "I",
+   "name": "Fadeborn Heifer",
+   "faction": "Blue",
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "giant": false,
+   "max_tier": "IV",
+   "tier_levels": {
+    "I": 80,
+    "II": 85,
+    "III": 90,
+    "IV": 95
+   },
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_HERDLORD",
+   "rarity": "Legendary",
+   "original_rarity": "Legendary",
+   "stars": 3,
+   "obtainable": false,
+   "initial_tier": "I",
+   "name": "The Herdlord",
+   "faction": "Large",
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "giant": true,
+   "max_tier": "IV",
+   "tier_levels": {
+    "I": 80,
+    "II": 85,
+    "III": 90,
+    "IV": 95
+   },
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_LYRIUMCOW",
+   "rarity": "Epic",
+   "original_rarity": "Epic",
+   "stars": 0,
+   "obtainable": true,
+   "initial_tier": "I",
+   "name": "Lyrium Cow",
+   "faction": "Blue",
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "giant": false,
+   "max_tier": "IV",
+   "tier_levels": {
+    "I": 50,
+    "II": 55,
+    "III": 60,
+    "IV": 65
+   },
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_PASTURECOW",
+   "rarity": "Common",
+   "original_rarity": "Common",
+   "stars": 0,
+   "obtainable": true,
+   "initial_tier": "I",
+   "name": "Pasture Cow",
+   "faction": "White",
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "giant": false,
+   "max_tier": "IV",
+   "tier_levels": {
+    "I": 15,
+    "II": 20,
+    "III": 25,
+    "IV": 30
+   },
+   "reward_pool": "cows"
+  },
+  {
+   "id": "UNIT_SUNHORNHEIFER",
+   "rarity": "Legendary",
+   "original_rarity": "Legendary",
+   "stars": 3,
+   "obtainable": true,
+   "initial_tier": "I",
+   "name": "Sunhorn Heifer",
+   "faction": "White",
+   "groups": [
+    "Cow",
+    "Beast"
+   ],
+   "giant": false,
+   "max_tier": "IV",
+   "tier_levels": {
+    "I": 80,
+    "II": 85,
+    "III": 90,
+    "IV": 95
+   },
+   "reward_pool": "cows"
   }
  ]
 }

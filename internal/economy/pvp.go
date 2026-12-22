@@ -15,7 +15,7 @@ const (
 	pvpEventSalt           = 0x4E11A9
 	pvpEventSkillJitterPct = 25
 	pvpMaxLevel            = 100
-	pvpResultsKept         = 8
+	EventClaimCycles       = 8
 	mixGolden              = 0x9E3779B1
 	mixFirst               = 0x85EBCA77
 	mixSecond              = 0xC2B2AE3D
@@ -100,15 +100,18 @@ func FinalEventRank(rules *catalog.PvpRules, rivals EventStandings, finished pro
 	return EventRank(rules, rivals, finished.Banners, finished.Cycle, rules.Events.DurationSeconds)
 }
 
-func eventResultsAt(server *profile.ServerState, cycle int64) []profile.PvpEventResult {
-	state := server.PvpEvent
-	if state.Cycle == cycle || state.Banners <= 0 {
-		return server.PvpResults
+func claimWindowEnded(finished, running int64) bool {
+	return running-finished > EventClaimCycles
+}
+
+func eventResultsAt(server *profile.ServerState, running int64) []profile.PvpEventResult {
+	results := slices.Clone(server.PvpResults)
+	if state := server.PvpEvent; state.Cycle != running && state.Banners > 0 {
+		results = append(results, profile.PvpEventResult{Cycle: state.Cycle, Banners: state.Banners})
 	}
-	results := append(slices.Clone(server.PvpResults), profile.PvpEventResult{
-		Cycle: state.Cycle, Banners: state.Banners,
+	return slices.DeleteFunc(results, func(finished profile.PvpEventResult) bool {
+		return claimWindowEnded(finished.Cycle, running)
 	})
-	return results[max(len(results)-pvpResultsKept, 0):]
 }
 
 type EventStanding struct {
@@ -139,11 +142,10 @@ func (p *player) syncPvpEvent() {
 }
 
 func settleFinishedEvents(server *profile.ServerState, running int64) {
-	if server.PvpEvent.Cycle == running {
-		return
-	}
 	server.PvpResults = eventResultsAt(server, running)
-	server.PvpEvent = profile.PvpEventState{Cycle: running}
+	if server.PvpEvent.Cycle != running {
+		server.PvpEvent = profile.PvpEventState{Cycle: running}
+	}
 }
 
 func (p *player) payPvpReward(reward catalog.PvpReward, result *BattleResult) error {
@@ -215,6 +217,9 @@ func pvpBannerPct(rules *catalog.PvpRules, trophies, opponentTrophies int) int {
 }
 
 func (p *player) startPvp(request BattleStartRequest) (battleStart, error) {
+	if err := p.refuseWithoutDefence(); err != nil {
+		return battleStart{}, err
+	}
 	stats := readPvpStats(p.doc)
 	rival, enemy, changer, err := p.pvpRival(request, &stats)
 	if err != nil {
@@ -232,11 +237,18 @@ func (p *player) startPvp(request BattleStartRequest) (battleStart, error) {
 	}
 	matched := request.Duel == "" && request.RevengeAt == 0
 	start := battleStart{pending: pending, enemy: enemy, changer: changer, matched: matched}
-	if request.Event && p.server.PvpMatch != nil {
-		match := p.server.PvpMatch
-		start.squadRule = &eventSquadRule{cycle: p.catalog.Battle.PvpEventCycle(match.At), side: match.Side}
+	if request.Event {
+		start.squadRule = p.eventRuleFor(matched)
 	}
 	return start, nil
+}
+
+func (p *player) eventRuleFor(matched bool) *eventSquadRule {
+	data := p.catalog.Battle
+	if match := p.server.PvpMatch; matched && match != nil {
+		return &eventSquadRule{cycle: data.PvpEventCycle(match.At), side: match.Side}
+	}
+	return &eventSquadRule{cycle: data.PvpEventCycle(p.now.Unix()), side: battle.AnyEventSide}
 }
 
 func (p *player) settlePvp(pending profile.PendingBattle, outcome battle.Outcome) (BattleResult, error) {
@@ -287,9 +299,9 @@ func (p *player) settlePvp(pending profile.PendingBattle, outcome battle.Outcome
 }
 
 func ClaimGuildAward(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, reward catalog.PvpReward,
-	rank int, now time.Time,
+	rank int, now time.Time, luck SeedSource,
 ) (json.RawMessage, BattleResult, error) {
-	p, err := openPlayer(c, raw, server, now)
+	p, err := openPlayer(c, raw, server, now, luck)
 	if err != nil {
 		return nil, BattleResult{}, err
 	}

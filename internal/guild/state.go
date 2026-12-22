@@ -5,7 +5,9 @@ import (
 	"encoding/hex"
 	"maps"
 	"slices"
-	"strings"
+	"unicode/utf8"
+
+	"github.com/jealous-sound/hoda-custom-backend/internal/playertext"
 )
 
 type Rank int
@@ -150,11 +152,7 @@ func (g *Guild) clone() *Guild {
 	copied.Members = slices.Clone(g.Members)
 	copied.Applications = slices.Clone(g.Applications)
 	copied.ReadThrough = maps.Clone(g.ReadThrough)
-	copied.Messages = make([]Message, len(g.Messages))
-	for i, message := range g.Messages {
-		message.Params = slices.Clone(message.Params)
-		copied.Messages[i] = message
-	}
+	copied.Messages = slices.Clone(g.Messages)
 	return &copied
 }
 
@@ -176,9 +174,18 @@ func (s *State) Guild(id string) *Guild {
 	return nil
 }
 
+const searchedNameRuneLimit = 4 * MaxNameRunes
+
+func SearchableName(name string) bool {
+	return len(name) <= utf8.UTFMax*searchedNameRuneLimit && utf8.RuneCountInString(name) <= searchedNameRuneLimit
+}
+
 func (s *State) GuildNamed(name string) *Guild {
+	if !SearchableName(name) {
+		return nil
+	}
 	for _, g := range s.Guilds {
-		if strings.EqualFold(g.Name, name) {
+		if playertext.SameName(g.Name, name) {
 			return g
 		}
 	}
@@ -249,15 +256,16 @@ func (g *Guild) MessagesAfter(id int64) []Message {
 	return messagesAfter(g.Messages, id)
 }
 
-func (g *Guild) MarkRead(playerID string, through int64) {
+func (g *Guild) MarkRead(playerID string, through int64) (moved bool) {
 	through = min(through, g.LastMessageID())
 	if through <= g.ReadThrough[playerID] {
-		return
+		return false
 	}
 	if g.ReadThrough == nil {
 		g.ReadThrough = map[string]int64{}
 	}
 	g.ReadThrough[playerID] = through
+	return true
 }
 
 func (g *Guild) Unread(playerID string) int {
@@ -286,6 +294,16 @@ func (g *Guild) postEvent(now int64, event string, params ...EventParam) {
 		Time:   now,
 		Title:  "GUILD_CHAT_EVENT_" + event + "_TITLE",
 		Text:   "GUILD_CHAT_EVENT_" + event + "_MESSAGE",
+		Rank:   RankNotMember,
+		Params: params,
+	})
+}
+
+func (g *Guild) postProjectEvent(now int64, event string, params ...EventParam) {
+	g.post(Message{
+		Time:   now,
+		Title:  "HODA_GUILD_CHAT_EVENT_" + event + "_TITLE",
+		Text:   "HODA_GUILD_CHAT_EVENT_" + event + "_MESSAGE",
 		Rank:   RankNotMember,
 		Params: params,
 	})

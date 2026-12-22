@@ -139,10 +139,8 @@ func rankIn(g *guild.Guild, playerID string) guild.Rank {
 	return member.Rank
 }
 
-func stateReply(state *guild.State, playerID string) guildStateReply {
-	reply := guildStateReply{
-		Rank: guild.RankNotMember, Applications: []guildSummary{}, Notices: state.TakeNotices(playerID),
-	}
+func stateReply(state *guild.State, playerID string, notices []guild.Notice) guildStateReply {
+	reply := guildStateReply{Rank: guild.RankNotMember, Applications: []guildSummary{}, Notices: notices}
 	if reply.Notices == nil {
 		reply.Notices = []guild.Notice{}
 	}
@@ -213,11 +211,14 @@ func (s *Server) changeGuilds(w http.ResponseWriter, playerID string, change gui
 	now := s.now().Unix()
 	var reply guildStateReply
 	err := s.guilds.Update(func(state *guild.State) error {
+		if err := s.refuseDeletedPlayer(p.ID); err != nil {
+			return err
+		}
 		state.Touch(p, now)
 		if err := change(state, p, now); err != nil {
 			return err
 		}
-		reply = stateReply(state, p.ID)
+		reply = stateReply(state, p.ID, state.TakeNotices(p.ID))
 		return nil
 	})
 	if err != nil {
@@ -228,7 +229,36 @@ func (s *Server) changeGuilds(w http.ResponseWriter, playerID string, change gui
 }
 
 func (s *Server) getGuild(w http.ResponseWriter, _ *http.Request, player string) {
-	s.changeGuilds(w, player, func(*guild.State, guild.Player, int64) error { return nil })
+	p, ok := s.guildPlayer(w, player)
+	if !ok {
+		return
+	}
+	reply, err := s.guildStateOf(p)
+	if err != nil {
+		s.writeGuildFailure(w, player, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, reply)
+}
+
+func (s *Server) guildStateOf(p guild.Player) (guildStateReply, error) {
+	if err := s.guilds.Touch(p, s.now().Unix()); err != nil {
+		return guildStateReply{}, err
+	}
+	var reply guildStateReply
+	noticesWaiting := false
+	s.guilds.View(func(state *guild.State) {
+		noticesWaiting = len(state.Notices[p.ID]) > 0
+		reply = stateReply(state, p.ID, nil)
+	})
+	if !noticesWaiting {
+		return reply, nil
+	}
+	err := s.guilds.Update(func(state *guild.State) error {
+		reply = stateReply(state, p.ID, state.TakeNotices(p.ID))
+		return nil
+	})
+	return reply, err
 }
 
 func (s *Server) recommendedGuilds(w http.ResponseWriter, _ *http.Request, player string) {
@@ -248,6 +278,10 @@ func (s *Server) recommendedGuilds(w http.ResponseWriter, _ *http.Request, playe
 func (s *Server) searchGuilds(w http.ResponseWriter, r *http.Request, _ string) {
 	reply := guildListReply{Guilds: []guildSummary{}}
 	name := r.URL.Query().Get("name")
+	if !guild.SearchableName(name) {
+		writeJSON(w, http.StatusOK, reply)
+		return
+	}
 	s.guilds.View(func(state *guild.State) {
 		if found := state.GuildNamed(name); found != nil {
 			reply.Guilds = append(reply.Guilds, summarize(found))
@@ -300,7 +334,7 @@ func (s *Server) createGuild(w http.ResponseWriter, r *http.Request, player stri
 					return err
 				}
 				record.Profile = next
-				reply = stateReply(state, p.ID)
+				reply = stateReply(state, p.ID, state.TakeNotices(p.ID))
 				return nil
 			})
 			var refusal *guild.Refusal
@@ -340,9 +374,19 @@ func (s *Server) changeGuildSettings(w http.ResponseWriter, r *http.Request, pla
 	})
 }
 
+func (s *Server) refuseDeletedPlayer(playerID string) error {
+	if !s.profiles.Exists(playerID) {
+		return &guild.Refusal{Code: guild.PlayerNotFound, Message: "player " + playerID + " no longer exists"}
+	}
+	return nil
+}
+
 func (s *Server) acceptGuildApplication(w http.ResponseWriter, r *http.Request, player string) {
 	member := r.PathValue("member")
 	s.changeGuilds(w, player, func(state *guild.State, p guild.Player, now int64) error {
+		if err := s.refuseDeletedPlayer(member); err != nil {
+			return err
+		}
 		return state.Accept(p, member, now)
 	})
 }
@@ -391,27 +435,24 @@ func (s *Server) guildMessages(w http.ResponseWriter, r *http.Request, player st
 		return
 	}
 	now := s.now().Unix()
-	var reply guildMessagesReply
-	err := s.guilds.Update(func(state *guild.State) error {
-		state.Touch(p, now)
-		if request.Text != "" {
-			if err := state.Say(p, request.Text, now); err != nil {
-				return err
-			}
-		}
-		mine := state.GuildOf(p.ID)
-		reply = guildMessagesReply{Rank: rankIn(mine, p.ID), Messages: []guild.Message{}}
-		if mine != nil {
-			mine.MarkRead(p.ID, request.ReadThrough)
-			reply.Messages = mine.MessagesAfter(request.After)
-			reply.LastMessageID = mine.LastMessageID()
-			reply.Unread = mine.Unread(p.ID)
-		}
-		return nil
-	})
+	err := s.guilds.Touch(p, now)
+	if err == nil && request.Text != "" {
+		err = s.guilds.Update(func(state *guild.State) error { return state.Say(p, request.Text, now) })
+	}
 	if err != nil {
 		s.writeGuildFailure(w, player, err)
 		return
 	}
+	s.guilds.MarkRead(p.ID, request.ReadThrough)
+	var reply guildMessagesReply
+	s.guilds.View(func(state *guild.State) {
+		mine := state.GuildOf(p.ID)
+		reply = guildMessagesReply{Rank: rankIn(mine, p.ID), Messages: []guild.Message{}}
+		if mine != nil {
+			reply.Messages = mine.MessagesAfter(request.After)
+			reply.LastMessageID = mine.LastMessageID()
+			reply.Unread = mine.Unread(p.ID)
+		}
+	})
 	writeJSON(w, http.StatusOK, reply)
 }

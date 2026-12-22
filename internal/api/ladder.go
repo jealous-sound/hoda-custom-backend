@@ -58,16 +58,23 @@ type eventLadderResponse struct {
 	Results []economy.EventStanding `json:"results"`
 }
 
-type rankedPlayers struct {
+type summaryCache struct {
 	mutex       sync.Mutex
 	readAt      time.Time
-	byTrophies  []profile.Summary
+	players     []profile.Summary
 	everWasRead bool
 }
 
 func ranked(summary profile.Summary) bool {
 	foughtPvp := summary.PvpWins+summary.PvpLosses > 0
-	return !summary.Unreadable && summary.Name != "" && foughtPvp
+	return !summary.Unreadable && summary.Name != "" && foughtPvp && summary.LadderDefence
+}
+
+func challengeableBanners(rival profile.Summary, cycle int64) int {
+	if !rival.EventDefence {
+		return 0
+	}
+	return rival.EventBanners(cycle)
 }
 
 func (s *Server) readRankedPlayers() ([]profile.Summary, error) {
@@ -82,7 +89,7 @@ func (s *Server) readRankedPlayers() ([]profile.Summary, error) {
 	return players, nil
 }
 
-func (c *rankedPlayers) noOlderThan(
+func (c *summaryCache) noOlderThan(
 	maxAge time.Duration, now time.Time, read func() ([]profile.Summary, error),
 ) ([]profile.Summary, error) {
 	c.mutex.Lock()
@@ -92,13 +99,17 @@ func (c *rankedPlayers) noOlderThan(
 		if err != nil {
 			return nil, err
 		}
-		c.byTrophies, c.readAt, c.everWasRead = players, now, true
+		c.players, c.readAt, c.everWasRead = players, now, true
 	}
-	return c.byTrophies, nil
+	return c.players, nil
 }
 
 func (s *Server) rankedByTrophies(maxAge time.Duration) ([]profile.Summary, error) {
 	return s.rankedPlayers.noOlderThan(maxAge, s.now(), s.readRankedPlayers)
+}
+
+func (s *Server) everyStoredPlayer(maxAge time.Duration) ([]profile.Summary, error) {
+	return s.storedSummaries.noOlderThan(maxAge, s.now(), s.profiles.Summaries)
 }
 
 func (s *Server) ladder(w http.ResponseWriter, _ *http.Request, player string) {
@@ -217,6 +228,21 @@ type eventRivals struct {
 func (r eventRivals) RivalsAhead(cycle int64, banners int) int {
 	ahead := 0
 	for _, rival := range r.ranked {
+		if rival.PlayerID != r.player && challengeableBanners(rival, cycle) > banners {
+			ahead++
+		}
+	}
+	return ahead
+}
+
+type finalEventRivals struct {
+	player   string
+	entrants []profile.Summary
+}
+
+func (r finalEventRivals) RivalsAhead(cycle int64, banners int) int {
+	ahead := 0
+	for _, rival := range r.entrants {
 		if rival.PlayerID != r.player && rival.EventBanners(cycle) > banners {
 			ahead++
 		}
@@ -227,7 +253,7 @@ func (r eventRivals) RivalsAhead(cycle int64, banners int) int {
 func (r eventRivals) top(cycle int64, c *catalog.Catalog) []eventLadderPlayer {
 	players := []eventLadderPlayer{}
 	for _, rival := range r.ranked {
-		if banners := rival.EventBanners(cycle); banners > 0 && rival.PlayerID != r.player {
+		if banners := challengeableBanners(rival, cycle); banners > 0 && rival.PlayerID != r.player {
 			players = append(players, eventLadderPlayer{
 				ID: rival.PlayerID, Name: rival.Name, Banners: banners,
 				RenownRank: economy.RenownRank(&c.Renown, rival.Experience),
@@ -241,26 +267,20 @@ func (r eventRivals) top(cycle int64, c *catalog.Catalog) []eventLadderPlayer {
 	return players[:min(len(players), eventLadderPlayerLimit)]
 }
 
-func standingsAgeFor(action string) (time.Duration, bool) {
-	switch action {
-	case economy.ActionPvpEventClaim:
-		return rereadBeforeAClaim, true
-	case economy.ActionBattle, economy.ActionBattleStart:
-		return ladderMaxAge, true
-	}
-	return 0, false
+func (s *Server) finalEventRivals(player string, maxAge time.Duration) (finalEventRivals, error) {
+	entrants, err := s.everyStoredPlayer(maxAge)
+	return finalEventRivals{player: player, entrants: entrants}, err
 }
 
 func (s *Server) eventRivalsFor(player, action string) (economy.EventStandings, error) {
-	maxAge, ranksAnEvent := standingsAgeFor(action)
-	if !ranksAnEvent {
-		return nil, nil
+	switch action {
+	case economy.ActionPvpEventClaim:
+		return s.finalEventRivals(player, rereadBeforeAClaim)
+	case economy.ActionBattle, economy.ActionBattleStart:
+		ranked, err := s.rankedByTrophies(ladderMaxAge)
+		return eventRivals{player: player, ranked: ranked}, err
 	}
-	ranked, err := s.rankedByTrophies(maxAge)
-	if err != nil {
-		return nil, err
-	}
-	return eventRivals{player: player, ranked: ranked}, nil
+	return nil, nil
 }
 
 func (s *Server) eventLadder(w http.ResponseWriter, _ *http.Request, player string) {
@@ -275,10 +295,16 @@ func (s *Server) eventLadder(w http.ResponseWriter, _ *http.Request, player stri
 	reply := eventLadderResponse{
 		Cycle: running, Players: rivals.top(running, s.catalog), Results: []economy.EventStanding{},
 	}
+	finished, err := s.finalEventRivals(player, ladderMaxAge)
+	if err != nil {
+		s.log.Error("read final event standings", "player", player, "error", err)
+		writeError(w, http.StatusInternalServerError, "could not read the event ladder")
+		return
+	}
 	record, err := s.profiles.Get(player)
 	switch {
 	case err == nil:
-		reply.Results = economy.UnclaimedEventStandings(&s.catalog.Pvp, &record.Server, rivals, s.now())
+		reply.Results = economy.UnclaimedEventStandings(&s.catalog.Pvp, &record.Server, finished, s.now())
 	case !errors.Is(err, profile.ErrNotFound):
 		s.log.Error("read event standings", "player", player, "error", err)
 		writeError(w, http.StatusInternalServerError, "could not read the event ladder")

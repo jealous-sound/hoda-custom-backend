@@ -8,6 +8,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -33,6 +34,8 @@ type Summary struct {
 	Heroes           int
 	PacksOpened      int
 	TutorialComplete bool
+	LadderDefence    bool
+	EventDefence     bool
 	Unreadable       bool
 	Event            PvpEventState
 	EventResults     []PvpEventResult
@@ -69,7 +72,9 @@ type summarizedSections struct {
 		Starters  []json.RawMessage `json:"starters"`
 		Additions []json.RawMessage `json:"additions"`
 	} `json:"roster"`
-	Store struct {
+	Squads      json.RawMessage `json:"squads"`
+	Expeditions json.RawMessage `json:"expeditions"`
+	Store       struct {
 		OpenedTotal float64 `json:"opened_total"`
 	} `json:"store"`
 	Vault struct {
@@ -78,7 +83,7 @@ type summarizedSections struct {
 		FeesPaid     float64 `json:"fees_paid"`
 	} `json:"vault"`
 	Tutorial *struct {
-		Complete bool `json:"complete"`
+		Complete json.RawMessage `json:"complete"`
 	} `json:"tutorial"`
 }
 
@@ -105,37 +110,53 @@ func Summarize(record Record) Summary {
 	summary.PvpWins = int(sections.Pvp.Wins)
 	summary.PvpLosses = int(sections.Pvp.Losses)
 	summary.Heroes = len(sections.Roster.Starters) + len(sections.Roster.Additions)
+	summary.readDefence(sections.Squads, sections.Expeditions, sections.Roster.Starters, sections.Roster.Additions)
 	summary.PacksOpened = int(sections.Store.OpenedTotal)
 	savedBeforeTutorialExisted := sections.Tutorial == nil
-	summary.TutorialComplete = savedBeforeTutorialExisted || sections.Tutorial.Complete
+	summary.TutorialComplete = savedBeforeTutorialExisted || string(sections.Tutorial.Complete) == "true"
 	summary.Event = record.Server.PvpEvent
 	summary.EventResults = slices.Clone(record.Server.PvpResults)
 	summary.BattleChecks = record.Server.BattleChecks
 	return summary
 }
 
+type summaryCache struct {
+	refreshing sync.Mutex
+	byPlayer   map[string]Summary
+	mutex      sync.Mutex
+	following  bool
+	changed    map[string]struct{}
+}
+
+func (c *summaryCache) markChanged(playerID string) {
+	c.mutex.Lock()
+	defer c.mutex.Unlock()
+	if c.following {
+		c.changed[playerID] = struct{}{}
+	}
+}
+
 func (s *Store) Summaries() ([]Summary, error) {
+	cache := &s.summaries
+	cache.refreshing.Lock()
+	defer cache.refreshing.Unlock()
 	changed, err := s.takeChanged()
 	if err != nil {
 		return nil, err
 	}
 	for _, playerID := range changed {
 		record, err := s.Get(playerID)
-		s.mutex.Lock()
 		switch {
 		case errors.Is(err, ErrNotFound):
-			delete(s.summaries, playerID)
+			delete(cache.byPlayer, playerID)
 		case err != nil:
-			s.summaries[playerID] = Summary{PlayerID: playerID, Unreadable: true}
+			cache.byPlayer[playerID] = Summary{PlayerID: playerID, Unreadable: true}
 		default:
-			s.summaries[playerID] = Summarize(record)
+			cache.byPlayer[playerID] = Summarize(record)
 		}
-		s.mutex.Unlock()
 	}
-	s.mutex.Lock()
-	defer s.mutex.Unlock()
-	summaries := make([]Summary, 0, len(s.summaries))
-	for _, summary := range s.summaries {
+	summaries := make([]Summary, 0, len(cache.byPlayer))
+	for _, summary := range cache.byPlayer {
 		summaries = append(summaries, summary)
 	}
 	slices.SortFunc(summaries, func(a, b Summary) int { return cmp.Compare(a.PlayerID, b.PlayerID) })
@@ -143,25 +164,26 @@ func (s *Store) Summaries() ([]Summary, error) {
 }
 
 func (s *Store) takeChanged() ([]string, error) {
-	s.mutex.Lock()
-	defer s.mutex.Unlock()
-	if s.summaries == nil {
-		stored, err := s.storedPlayersLocked()
+	cache := &s.summaries
+	cache.mutex.Lock()
+	defer cache.mutex.Unlock()
+	if !cache.following {
+		stored, err := s.storedPlayers()
 		if err != nil {
 			return nil, err
 		}
-		s.summaries = map[string]Summary{}
+		cache.byPlayer, cache.following = map[string]Summary{}, true
 		return stored, nil
 	}
-	changed := make([]string, 0, len(s.changed))
-	for playerID := range s.changed {
+	changed := make([]string, 0, len(cache.changed))
+	for playerID := range cache.changed {
 		changed = append(changed, playerID)
 	}
-	clear(s.changed)
+	clear(cache.changed)
 	return changed, nil
 }
 
-func (s *Store) storedPlayersLocked() ([]string, error) {
+func (s *Store) storedPlayers() ([]string, error) {
 	entries, err := os.ReadDir(s.dir)
 	if err != nil {
 		return nil, fmt.Errorf("list profiles: %w", err)
@@ -174,10 +196,4 @@ func (s *Store) storedPlayersLocked() ([]string, error) {
 		}
 	}
 	return players, nil
-}
-
-func (s *Store) summaryChangedLocked(playerID string) {
-	if summariesWereRequested := s.summaries != nil; summariesWereRequested {
-		s.changed[playerID] = struct{}{}
-	}
 }

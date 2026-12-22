@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -28,7 +29,9 @@ func TestParseAcceptsTagsAndDescribeOutput(t *testing.T) {
 }
 
 func TestParseRejectsBuildsWithoutAVersionTag(t *testing.T) {
-	for _, text := range []string{"", "dev", "abc1234", "abc1234-dirty", "v0.4", "v0.4.0.1", "version"} {
+	for _, text := range []string{
+		"", "dev", "abc1234", "abc1234-dirty", "v0.4", "v0.4.0.1", "version", "v0.43.0-" + strings.Repeat("x", 64),
+	} {
 		if _, ok := Parse(text); ok {
 			t.Errorf("Parse(%q) succeeded", text)
 		}
@@ -106,7 +109,7 @@ func TestNewestPrefersTheKnownHigherVersion(t *testing.T) {
 	}
 }
 
-func TestReleaseFeedKeepsTheLastTagAcrossUnchangedAndFailedFetches(t *testing.T) {
+func TestReleaseFeedKeepsTheLastVersionAcrossUnchangedAndFailedFetches(t *testing.T) {
 	status := http.StatusOK
 	var conditional string
 	feed := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -120,7 +123,7 @@ func TestReleaseFeedKeepsTheLastTagAcrossUnchangedAndFailedFetches(t *testing.T)
 			return
 		}
 		w.Header().Set("ETag", `"r1"`)
-		w.Write([]byte(`{"tag_name":"v0.5.0","name":"Heroes of Dragon Age v0.5.0"}`))
+		w.Write([]byte(`{"format":1,"version":"v0.5.0","builds":[]}`))
 	}))
 	defer feed.Close()
 	releases := NewReleaseFeed(feed.URL, feed.Client())
@@ -149,5 +152,45 @@ func TestReleaseFeedKeepsTheLastTagAcrossUnchangedAndFailedFetches(t *testing.T)
 	}
 	if got := releases.Latest().String(); got != "v0.5.0" {
 		t.Fatalf("latest after failures = %q", got)
+	}
+}
+
+func TestReleaseFeedFollowsTheLatestDownloadRedirect(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/releases/latest/download/client-update.json", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/releases/download/v0.6.0/client-update.json", http.StatusFound)
+	})
+	mux.HandleFunc("/releases/download/v0.6.0/client-update.json", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"format":1,"version":"v0.6.0","builds":[]}`))
+	})
+	feed := httptest.NewServer(mux)
+	defer feed.Close()
+	releases := NewReleaseFeed(feed.URL+"/releases/latest/download/client-update.json", feed.Client())
+
+	if err := releases.Refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := releases.Latest().String(); got != "v0.6.0" {
+		t.Fatalf("latest = %q", got)
+	}
+}
+
+func TestReleaseFeedRefusesAnUpdateFileWithoutAVersion(t *testing.T) {
+	body := `{"format":1,"version":"v0.5.0","builds":[]}`
+	feed := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(body))
+	}))
+	defer feed.Close()
+	releases := NewReleaseFeed(feed.URL, feed.Client())
+	if err := releases.Refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+
+	body = `{"format":1,"builds":[]}`
+	if err := releases.Refresh(context.Background()); err == nil {
+		t.Fatal("update file without a version reported no error")
+	}
+	if got := releases.Latest().String(); got != "v0.5.0" {
+		t.Fatalf("latest after a versionless file = %q", got)
 	}
 }

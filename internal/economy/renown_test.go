@@ -438,17 +438,13 @@ func TestRenownGoldPerkJoinsTheRuneGoldBonusInOnePercentage(t *testing.T) {
 				item.(map[string]any)["expire_at"] = ruleNow.Unix() + 600
 			}
 		})
-	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow)
-	if err != nil {
-		t.Fatal(err)
+	if greed.GoldPct <= 0 || knowledge.XPPct <= 0 {
+		t.Fatalf("greed pays %d%% gold and knowledge %d%% xp", greed.GoldPct, knowledge.XPPct)
 	}
-	if gold, xp := p.payoutBonus(); greed.GoldPct <= 0 || knowledge.XPPct <= 0 || gold != greed.GoldPct+goldPct ||
-		xp != knowledge.XPPct {
-		t.Fatalf("payout bonus = %d%% gold and %d%% xp, want %d%% and %d%%", gold, xp, greed.GoldPct+goldPct,
-			knowledge.XPPct)
-	}
-
-	doc, result, outcome := fight(t, raw, &profile.ServerState{StoreRNG: 3}, campaignStart(t, 0, 0), true)
+	request := campaignStart(t, 0, 0)
+	request.RuneIDs = []int64{1, 2}
+	request.Squad.Runes = []string{greed.ID, knowledge.ID}
+	doc, result, outcome := fight(t, raw, &profile.ServerState{StoreRNG: 3}, request, true)
 	wantGold := applyPct(int64(node.Gold)+creditedCritGold(outcome.Crits), greed.GoldPct+goldPct)
 	wantXP := applyPct(int64(node.XP), knowledge.XPPct)
 	if result.Gold != wantGold || number(t, doc, "account", "gold") != float64(1000+wantGold) {
@@ -463,30 +459,32 @@ func TestRenownGoldPerkJoinsTheRuneGoldBonusInOnePercentage(t *testing.T) {
 	}
 }
 
-func TestARuneInSeveralSlotsPaysItsBonusOnce(t *testing.T) {
+func TestABattlePaysTheRuneBonusOfTheRunesItFielded(t *testing.T) {
 	c := mustCatalog(t)
 	greed, _ := c.RuneByID("rune-greed-1")
 	knowledge, _ := c.RuneByID("rune-knowledge-5")
 	raw := gameProfile(t, func(doc map[string]any) {
 		runes := section(doc, "runes")
-		runes["squads"].([]any)[0].(map[string]any)["slots"] = []any{2, 1, 2}
+		runes["squads"].([]any)[0].(map[string]any)["slots"] = []any{1, 0, 0}
 		items := runes["items"].([]any)
 		items[1].(map[string]any)["def"] = knowledge.ID
 		for _, item := range items[:2] {
 			item.(map[string]any)["expire_at"] = ruleNow.Unix() + 600
 		}
 	})
-	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: 3}, ruleNow)
-	if err != nil {
-		t.Fatal(err)
+	request := campaignStart(t, 0, 0)
+	request.RuneIDs = []int64{2}
+	request.Squad.Runes = []string{knowledge.ID}
+	_, result, outcome := fight(t, raw, &profile.ServerState{StoreRNG: 3}, request, true)
+	node := c.Campaign[0].Nodes[0]
+	if greed.GoldPct <= 0 || knowledge.XPPct <= 0 {
+		t.Fatalf("greed pays %d%% gold and knowledge %d%% xp", greed.GoldPct, knowledge.XPPct)
 	}
-	if gold, xp := p.payoutBonus(); greed.GoldPct <= 0 || knowledge.XPPct <= 0 || gold != greed.GoldPct ||
-		xp != knowledge.XPPct {
-		t.Fatalf("payout bonus = %d%% gold and %d%% xp, want %d%% and %d%%", gold, xp, greed.GoldPct, knowledge.XPPct)
+	if want := int64(node.Gold) + creditedCritGold(outcome.Crits); result.Gold != want {
+		t.Errorf("gold = %d, want %d: the greed rune sat in the squad's slots but did not fight", result.Gold, want)
 	}
-	_, result, _ := fight(t, raw, &profile.ServerState{StoreRNG: 3}, campaignStart(t, 0, 0), true)
-	if want := applyPct(int64(c.Campaign[0].Nodes[0].XP), knowledge.XPPct); result.XP != want {
-		t.Errorf("account xp = %d, want %d from one %d%% rune", result.XP, want, knowledge.XPPct)
+	if want := applyPct(int64(node.XP), knowledge.XPPct); result.XP != want {
+		t.Errorf("account xp = %d, want %d from the knowledge rune that fought", result.XP, want)
 	}
 }
 
@@ -511,7 +509,7 @@ func contractWinDrops(seed uint32, voucherKinds, voucherPerkPct, keyPerkPct int)
 
 func rolledWinDrops(t *testing.T, c *catalog.Catalog, raw json.RawMessage, seed uint32) (winDrops, []int64) {
 	t.Helper()
-	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: seed}, ruleNow)
+	p, err := openPlayer(c, raw, &profile.ServerState{StoreRNG: seed}, ruleNow, steadyLuck)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -697,7 +695,7 @@ func TestANexusWinRollsTheKeyBeforeTheHeroReward(t *testing.T) {
 	c := mustCatalog(t)
 	const perkRank = 5
 	keyPerk := c.Renown.PerkValue(catalog.RenownKeyPct, perkRank)
-	rewards := c.Nexus[0].Difficulties[0].Nodes[0].RewardRarity
+	rewards := c.Nexus[rotatingNexusEvent(t)].Difficulties[0].Nodes[0].RewardRarity
 	_, squad := strongerProfile(t)
 	raw := edited(t, withEarnedRenown(t, map[string]any{catalog.RenownKeyPct: perkRank}), func(doc map[string]any) {
 		section(doc, "account")["energy"] = 99

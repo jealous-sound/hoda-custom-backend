@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/jealous-sound/hoda-custom-backend/internal/playertext"
 )
 
 const (
@@ -106,7 +108,11 @@ func (s Settings) cleaned() Settings {
 	return s
 }
 
-func validateSettings(s Settings) error {
+func freshlyHidden(text, stored string) bool {
+	return text != stored && playertext.HasHidden(text)
+}
+
+func validateSettings(s, stored Settings) error {
 	switch {
 	case s.Status < StatusOpen || s.Status > StatusClosed:
 		return refuse(InvalidArgument, "unknown status %d", s.Status)
@@ -122,13 +128,16 @@ func validateSettings(s Settings) error {
 		return refuse(InvalidArgument, "message of the day is longer than %d characters", MaxMessageOfDayRunes)
 	case hasMarkup(s.Description) || hasMarkup(s.MessageOfTheDay):
 		return refuse(InvalidArgument, "text cannot contain < or >")
+	case freshlyHidden(s.Description, stored.Description) || freshlyHidden(s.MessageOfTheDay, stored.MessageOfTheDay):
+		return refuse(InvalidArgument, "text cannot contain control or invisible characters")
 	}
 	return nil
 }
 
 func validName(name string) bool {
 	runes := utf8.RuneCountInString(name)
-	return runes >= MinNameRunes && runes <= MaxNameRunes && guildNamePattern.MatchString(name)
+	return runes >= MinNameRunes && runes <= MaxNameRunes && guildNamePattern.MatchString(name) &&
+		playertext.HasVisible(name) && !playertext.HasHidden(name)
 }
 
 func (s *State) requireNoGuild(p Player) error {
@@ -152,6 +161,11 @@ func (s *State) Touch(p Player, now int64) {
 	if g == nil {
 		return
 	}
+	g.see(p, now)
+	g.replaceInactiveLeader(s, now)
+}
+
+func (g *Guild) see(p Player, now int64) {
 	index := g.member(p.ID)
 	g.Members[index].LastLogin = now
 	if p.Name != "" {
@@ -162,14 +176,18 @@ func (s *State) Touch(p Player, now int64) {
 	}
 	g.Members[index].RenownRank = p.RenownRank
 	g.Members[index].VaultTier = p.VaultTier
-	g.replaceInactiveLeader(s, now)
+}
+
+func (g *Guild) leaderInactive(now int64) bool {
+	leader := g.leader()
+	return leader >= 0 && now-g.Members[leader].LastLogin >= InactiveLeaderSeconds
 }
 
 func (g *Guild) replaceInactiveLeader(s *State, now int64) {
-	leader := g.leader()
-	if leader < 0 || now-g.Members[leader].LastLogin < InactiveLeaderSeconds {
+	if !g.leaderInactive(now) {
 		return
 	}
+	leader := g.leader()
 	successor := g.mostSenior(func(i int, m Member) bool {
 		return i != leader && now-m.LastLogin < InactiveLeaderSeconds
 	})
@@ -197,7 +215,7 @@ func (s *State) Create(p Player, settings Settings, now int64) (*Guild, error) {
 	if s.GuildNamed(settings.Name) != nil {
 		return nil, refuse(NameNotUnique, "a guild called %q exists", settings.Name)
 	}
-	if err := validateSettings(settings); err != nil {
+	if err := validateSettings(settings, Settings{}); err != nil {
 		return nil, err
 	}
 	id, err := newGuildID()
@@ -261,8 +279,10 @@ func (s *State) Join(p Player, guildID, text string, now int64) error {
 		return refuse(ApplicationsFull, "guild has %d applications", MaxApplications)
 	}
 	text = strings.TrimSpace(text)
-	if utf8.RuneCountInString(text) > MaxApplicationRunes || hasMarkup(text) {
-		return refuse(InvalidArgument, "application must be up to %d characters without < or >", MaxApplicationRunes)
+	if utf8.RuneCountInString(text) > MaxApplicationRunes || hasMarkup(text) || playertext.HasHidden(text) {
+		return refuse(InvalidArgument,
+			"application must be up to %d characters without < or >, control or invisible characters",
+			MaxApplicationRunes)
 	}
 	s.withdrawApplications(p, now)
 	g.Applications = append(g.Applications, Application{
@@ -468,7 +488,8 @@ func (s *State) ChangeSettings(actor Player, settings Settings, now int64) error
 	}
 	settings.Name = g.Name
 	settings = settings.cleaned()
-	if err := validateSettings(settings); err != nil {
+	stored := Settings{Description: g.Description, MessageOfTheDay: g.MessageOfTheDay}
+	if err := validateSettings(settings, stored); err != nil {
 		return err
 	}
 	if settings.Status != g.Status && g.Status == StatusApplicationOnly && len(g.Applications) > 0 {

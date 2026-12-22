@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sync"
 	"time"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
@@ -37,6 +36,7 @@ type Record struct {
 type ServerState struct {
 	StoreRNG        uint32           `json:"store_rng,omitempty"`
 	ScriptedPacks   []string         `json:"scripted_packs,omitempty"`
+	FreeOffers      []FreeOfferClaim `json:"free_offers,omitempty"`
 	RecentActions   []ActionReceipt  `json:"recent_actions,omitempty"`
 	RegenAt         int64            `json:"regen_at,omitempty"`
 	TutorialRewards []string         `json:"tutorial_rewards,omitempty"`
@@ -45,12 +45,20 @@ type ServerState struct {
 	MissionProgress map[string]int64 `json:"mission_progress,omitempty"`
 	BattleDay       int64            `json:"battle_day,omitempty"`
 	Battles         int64            `json:"battles,omitempty"`
+	TutorialBattles int64            `json:"tutorial_battles,omitempty"`
 	Battle          *PendingBattle   `json:"battle,omitempty"`
 	PvpRoll         uint32           `json:"pvp_roll,omitempty"`
 	PvpMatches      int64            `json:"pvp_matches,omitempty"`
 	PvpMatch        *PvpMatch        `json:"pvp_match,omitempty"`
 	LadderWeekPaid  int64            `json:"ladder_week_paid,omitempty"`
+	BossDay         int64            `json:"boss_day,omitempty"`
+	BossAttacks     int              `json:"boss_attacks,omitempty"`
 	BattleChecks    BattleChecks     `json:"battle_checks,omitzero"`
+}
+
+type FreeOfferClaim struct {
+	Pack   string `json:"pack"`
+	Window int64  `json:"window"`
 }
 
 type PvpMatch struct {
@@ -106,6 +114,7 @@ type PvpEventResult struct {
 
 func (s ServerState) Clone() ServerState {
 	s.ScriptedPacks = append([]string(nil), s.ScriptedPacks...)
+	s.FreeOffers = append([]FreeOfferClaim(nil), s.FreeOffers...)
 	s.RecentActions = append([]ActionReceipt(nil), s.RecentActions...)
 	s.TutorialRewards = append([]string(nil), s.TutorialRewards...)
 	s.PvpResults = append([]PvpEventResult(nil), s.PvpResults...)
@@ -119,6 +128,15 @@ func (s ServerState) Clone() ServerState {
 		s.PvpMatch = &match
 	}
 	return s
+}
+
+func (s ServerState) KeptThroughReset() ServerState {
+	return ServerState{
+		StoreRNG: s.StoreRNG, ScriptedPacks: append([]string(nil), s.ScriptedPacks...),
+		FreeOffers:      append([]FreeOfferClaim(nil), s.FreeOffers...),
+		TutorialRewards: append([]string(nil), s.TutorialRewards...), LadderWeekPaid: s.LadderWeekPaid,
+		BattleChecks: s.BattleChecks,
+	}
 }
 
 type ActionReceipt struct {
@@ -150,9 +168,8 @@ var ErrNoChange = errors.New("transaction left the record unchanged")
 type Store struct {
 	dir       string
 	now       func() time.Time
-	mutex     sync.Mutex
-	summaries map[string]Summary
-	changed   map[string]struct{}
+	writers   playerLocks
+	summaries summaryCache
 }
 
 func NewStore(dir string, now func() time.Time) (*Store, error) {
@@ -160,7 +177,7 @@ func NewStore(dir string, now func() time.Time) (*Store, error) {
 	if err := os.MkdirAll(playersDir, 0o755); err != nil {
 		return nil, fmt.Errorf("create profile directory: %w", err)
 	}
-	return &Store{dir: playersDir, now: now, changed: map[string]struct{}{}}, nil
+	return &Store{dir: playersDir, now: now, summaries: summaryCache{changed: map[string]struct{}{}}}, nil
 }
 
 func (s *Store) path(playerID string) string {
@@ -171,9 +188,15 @@ func (s *Store) Get(playerID string) (Record, error) {
 	if !ValidPlayerID(playerID) {
 		return Record{}, ErrInvalidPlayerID
 	}
-	s.mutex.Lock()
-	defer s.mutex.Unlock()
 	return s.read(playerID)
+}
+
+func (s *Store) Exists(playerID string) bool {
+	if !ValidPlayerID(playerID) {
+		return false
+	}
+	_, err := os.Stat(s.path(playerID))
+	return err == nil
 }
 
 func (s *Store) read(playerID string) (Record, error) {
@@ -204,8 +227,7 @@ func (s *Store) PutMerged(
 	if !ValidPlayerID(playerID) {
 		return Record{}, ErrInvalidPlayerID
 	}
-	s.mutex.Lock()
-	defer s.mutex.Unlock()
+	defer s.writers.lock(playerID)()
 	current, err := s.read(playerID)
 	switch {
 	case errors.Is(err, ErrNotFound):
@@ -235,8 +257,7 @@ func (s *Store) Transact(playerID string, change func(record *Record) error) (Re
 	if !ValidPlayerID(playerID) {
 		return Record{}, ErrInvalidPlayerID
 	}
-	s.mutex.Lock()
-	defer s.mutex.Unlock()
+	defer s.writers.lock(playerID)()
 	current, err := s.read(playerID)
 	if err != nil {
 		return Record{}, err
@@ -259,8 +280,7 @@ func (s *Store) AmendKeepingRevision(playerID string, change func(record *Record
 	if !ValidPlayerID(playerID) {
 		return Record{}, ErrInvalidPlayerID
 	}
-	s.mutex.Lock()
-	defer s.mutex.Unlock()
+	defer s.writers.lock(playerID)()
 	current, err := s.read(playerID)
 	if err != nil {
 		return Record{}, err
@@ -281,13 +301,12 @@ func (s *Store) Delete(playerID string) error {
 	if !ValidPlayerID(playerID) {
 		return ErrInvalidPlayerID
 	}
-	s.mutex.Lock()
-	defer s.mutex.Unlock()
+	defer s.writers.lock(playerID)()
 	err := os.Remove(s.path(playerID))
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("delete profile %s: %w", playerID, err)
 	}
-	s.summaryChangedLocked(playerID)
+	s.summaries.markChanged(playerID)
 	return nil
 }
 
@@ -305,6 +324,6 @@ func (s *Store) write(record Record) error {
 		os.Remove(temporary)
 		return fmt.Errorf("commit profile %s: %w", record.PlayerID, err)
 	}
-	s.summaryChangedLocked(record.PlayerID)
+	s.summaries.markChanged(record.PlayerID)
 	return nil
 }

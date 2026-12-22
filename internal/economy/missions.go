@@ -102,9 +102,9 @@ func (p *player) count(stat string, amount int64) {
 	p.counters.add(stat, amount)
 }
 
-func (p *player) recordBattleFacts(outcome battle.Outcome) {
+func (p *player) recordBattleFacts(outcome battle.Outcome, damageCounts bool) {
 	p.count(statCrits, int64(min(max(outcome.Crits, 0), maxCreditedCrits)))
-	if outcome.Damage > 0 {
+	if damageCounts && outcome.Damage > 0 {
 		p.counters.raise(statBattleDamage, min(outcome.Damage, math.MaxInt32))
 	}
 	if outcome.FactionHit {

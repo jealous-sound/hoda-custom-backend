@@ -62,66 +62,58 @@ func (b *BadRequest) Error() string {
 	return b.Message
 }
 
+type actionHandler func(p *player, body []byte) (BattleResult, error)
+
+func withBody[T any](run func(*player, T) (BattleResult, error)) actionHandler {
+	return func(p *player, body []byte) (BattleResult, error) {
+		return decodeInto(body, func(request T) (BattleResult, error) { return run(p, request) })
+	}
+}
+
+func withoutBody(run func(*player) (BattleResult, error)) actionHandler {
+	return func(p *player, _ []byte) (BattleResult, error) { return run(p) }
+}
+
+var actionHandlers = map[string]actionHandler{
+	ActionBattleStart:      withBody((*player).StartBattle),
+	ActionBattle:           withBody((*player).FinishBattle),
+	ActionNexusAward:       withoutBody((*player).AwardNexusRun),
+	ActionNexusReset:       withoutBody((*player).ResetNexusRun),
+	ActionNexusUnlock:      withBody((*player).UnlockNexusEvent),
+	ActionMissionClaim:     withBody((*player).ClaimMission),
+	ActionPvpEventClaim:    withBody((*player).ClaimPvpEvent),
+	ActionPvpLadderClaim:   withBody((*player).ClaimPvpLadder),
+	ActionGearSell:         withBody((*player).SellGear),
+	ActionGearPrestige:     withBody((*player).UnlockGearPrestige),
+	ActionAscend:           withBody((*player).AscendHero),
+	ActionRunePrestige:     withBody((*player).UnlockRunePrestige),
+	ActionRuneCraft:        withBody((*player).CraftRunes),
+	ActionTutorialReward:   withBody((*player).ClaimTutorialReward),
+	ActionConsume:          withBody((*player).ConsumeHeroes),
+	ActionPvpDefend:        withoutBody((*player).DefendPvp),
+	ActionPvpMatch:         withBody((*player).MatchPvp),
+	ActionFortify:          withBody((*player).FortifyHero),
+	ActionRemoveFortify:    withBody((*player).RemoveFortify),
+	ActionExpeditionStart:  withBody((*player).StartExpedition),
+	ActionExpeditionClaim:  withBody((*player).ClaimExpeditions),
+	ActionExpeditionRecall: withBody((*player).RecallExpedition),
+	ActionQuestClaim:       withBody((*player).ClaimQuest),
+	ActionQuestSwap:        withBody((*player).SwapQuest),
+	ActionQuestChest:       withBody((*player).OpenQuestChest),
+	ActionRenownUpgrade:    withBody((*player).UpgradeRenown),
+	ActionVaultDeposit:     withBody((*player).DepositInVault),
+	ActionVaultWithdraw:    withBody((*player).WithdrawFromVault),
+	ActionVaultClaim:       withoutBody((*player).ClaimVaultInterest),
+}
+
+func KnownAction(action string) bool {
+	_, known := actionHandlers[action]
+	return known
+}
+
 func (p *player) dispatch(action string, body []byte) (BattleResult, error) {
-	switch action {
-	case ActionBattleStart:
-		return decodeInto(body, p.StartBattle)
-	case ActionBattle:
-		return decodeInto(body, p.FinishBattle)
-	case ActionNexusAward:
-		return p.AwardNexusRun()
-	case ActionNexusReset:
-		return p.ResetNexusRun()
-	case ActionNexusUnlock:
-		return decodeInto(body, p.UnlockNexusEvent)
-	case ActionMissionClaim:
-		return decodeInto(body, p.ClaimMission)
-	case ActionPvpEventClaim:
-		return decodeInto(body, p.ClaimPvpEvent)
-	case ActionPvpLadderClaim:
-		return decodeInto(body, p.ClaimPvpLadder)
-	case ActionGearSell:
-		return decodeInto(body, p.SellGear)
-	case ActionGearPrestige:
-		return decodeInto(body, p.UnlockGearPrestige)
-	case ActionAscend:
-		return decodeInto(body, p.AscendHero)
-	case ActionRunePrestige:
-		return decodeInto(body, p.UnlockRunePrestige)
-	case ActionRuneCraft:
-		return decodeInto(body, p.CraftRunes)
-	case ActionTutorialReward:
-		return decodeInto(body, p.ClaimTutorialReward)
-	case ActionConsume:
-		return decodeInto(body, p.ConsumeHeroes)
-	case ActionPvpDefend:
-		return p.DefendPvp()
-	case ActionPvpMatch:
-		return decodeInto(body, p.MatchPvp)
-	case ActionFortify:
-		return decodeInto(body, p.FortifyHero)
-	case ActionRemoveFortify:
-		return decodeInto(body, p.RemoveFortify)
-	case ActionExpeditionStart:
-		return decodeInto(body, p.StartExpedition)
-	case ActionExpeditionClaim:
-		return decodeInto(body, p.ClaimExpeditions)
-	case ActionExpeditionRecall:
-		return decodeInto(body, p.RecallExpedition)
-	case ActionQuestClaim:
-		return decodeInto(body, p.ClaimQuest)
-	case ActionQuestSwap:
-		return decodeInto(body, p.SwapQuest)
-	case ActionQuestChest:
-		return decodeInto(body, p.OpenQuestChest)
-	case ActionRenownUpgrade:
-		return decodeInto(body, p.UpgradeRenown)
-	case ActionVaultDeposit:
-		return decodeInto(body, p.DepositInVault)
-	case ActionVaultWithdraw:
-		return decodeInto(body, p.WithdrawFromVault)
-	case ActionVaultClaim:
-		return p.ClaimVaultInterest()
+	if handle, known := actionHandlers[action]; known {
+		return handle(p, body)
 	}
 	return BattleResult{}, &BadRequest{Message: fmt.Sprintf("no action %q", action)}
 }
@@ -160,14 +152,9 @@ func (noRivals) RivalsAhead(int64, int) int {
 type Env struct {
 	Duels  Duels
 	Seeds  SeedSource
+	Luck   SeedSource
 	Rivals EventStandings
 	Ladder LadderStandings
-}
-
-func Act(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, action string, body []byte,
-	now time.Time,
-) (json.RawMessage, BattleResult, error) {
-	return ActWith(c, raw, server, action, body, now, Env{})
 }
 
 func CommittedRefusal(err error) bool {
@@ -178,7 +165,7 @@ func CommittedRefusal(err error) bool {
 func ActWith(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, action string, body []byte,
 	now time.Time, env Env,
 ) (json.RawMessage, BattleResult, error) {
-	p, err := openPlayer(c, raw, server, now)
+	p, err := openPlayer(c, raw, server, now, env.Luck)
 	if err != nil {
 		return nil, BattleResult{}, err
 	}

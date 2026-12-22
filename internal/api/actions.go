@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"regexp"
 	"strconv"
+	"time"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
@@ -20,6 +21,7 @@ const (
 	guildCreateAction    = "guild_create"
 	onslaughtClaimAction = "onslaught_claim"
 	namedInBody          = ""
+	rateLimitedCode      = "rate_limited"
 )
 
 var requestIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{8,64}$`)
@@ -62,6 +64,10 @@ func (s *Server) runAction(
 		writeError(w, http.StatusBadRequest, "request_id must be 8-64 letters, digits, '-' or '_'")
 		return false
 	}
+	if name == namedInBody && !economy.KnownAction(envelope.Action) {
+		writeError(w, http.StatusBadRequest, "unknown action")
+		return false
+	}
 	apply, err := decode(body)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -73,6 +79,7 @@ func (s *Server) runAction(
 	var badRequest *economy.BadRequest
 	var granted json.RawMessage
 	stale := false
+	limited, retry := false, time.Duration(0)
 	record, err := s.profiles.Transact(player, func(record *profile.Record) error {
 		if receipt, seen := record.Server.Receipt(envelope.RequestID); seen {
 			granted = receipt.Response
@@ -87,6 +94,10 @@ func (s *Server) runAction(
 		}
 		if record.Revision != expected {
 			stale = true
+			return profile.ErrNoChange
+		}
+		if allowed, wait := s.allowAction(player, name); !allowed {
+			limited, retry = true, wait
 			return profile.ErrNoChange
 		}
 		result, err := apply(record)
@@ -127,6 +138,9 @@ func (s *Server) runAction(
 	case stale:
 		writeRevision(w, record.Revision)
 		writeError(w, http.StatusConflict, "profile was changed since revision "+strconv.FormatInt(expected, 10))
+	case limited:
+		s.traffic.Action(player, name, rateLimitedCode)
+		writeLimited(w, retry)
 	case refusal != nil:
 		if refusal.Code == economy.OutcomeMismatch {
 			s.log.Warn("battle outcome mismatch", "player", player, "request", envelope.RequestID)
@@ -144,6 +158,13 @@ func (s *Server) runAction(
 	return err == nil
 }
 
+func (s *Server) allowAction(player, name string) (bool, time.Duration) {
+	if name != economy.ActionBattleStart {
+		return true, 0
+	}
+	return s.limiters.battleStartsByPlayer.Allow(player)
+}
+
 type purchaseBody struct {
 	economy.PurchaseRequest
 }
@@ -155,8 +176,8 @@ func (s *Server) purchase(w http.ResponseWriter, r *http.Request, player string)
 			return nil, errors.New(`body must be {"request_id", "pack", "currency", "price"}`)
 		}
 		return func(record *profile.Record) (any, error) {
-			next, granted, err := economy.Purchase(s.catalog, record.Profile, &record.Server, request.PurchaseRequest,
-				s.now())
+			next, granted, err := economy.PurchaseWith(s.catalog, record.Profile, &record.Server,
+				request.PurchaseRequest, s.now(), s.luck)
 			if err != nil {
 				return nil, err
 			}
@@ -192,6 +213,7 @@ func (s *Server) refill(w http.ResponseWriter, r *http.Request, player string) {
 type genericActionBody struct {
 	Action string `json:"action"`
 	Duel   string `json:"duel"`
+	Mode   string `json:"mode"`
 }
 
 func (s *Server) playerAction(w http.ResponseWriter, r *http.Request, player string) {
@@ -202,17 +224,20 @@ func (s *Server) playerAction(w http.ResponseWriter, r *http.Request, player str
 			return nil, errors.New(`body must be {"request_id", "action", ...}`)
 		}
 		duels := playerDuels{server: s, player: player, rivals: s.duelRivals(body)}
-		standings, standingsErr := s.eventRivalsFor(player, request.Action)
 		return func(record *profile.Record) (any, error) {
 			if err := s.heldForMaintenance(request.Action); err != nil {
 				return nil, err
 			}
+			standings, standingsErr := s.eventRivalsFor(player, request.Action)
 			if standingsErr != nil {
 				return nil, standingsErr
 			}
+			if err := s.checkBossFighter(player, request); err != nil {
+				return nil, err
+			}
 			next, result, err := economy.ActWith(s.catalog, record.Profile, &record.Server, request.Action, body,
 				s.now(), economy.Env{
-					Duels: duels, Seeds: s.battleSeeds, Rivals: standings,
+					Duels: duels, Seeds: s.battleSeeds, Luck: s.luck, Rivals: standings,
 					Ladder: weeklyLadder{weeks: s.ladderWeeks, player: player},
 				})
 			if err != nil && !economy.CommittedRefusal(err) {
@@ -250,11 +275,16 @@ func (s *Server) landStrike(attacker string, strike economy.Strike) {
 }
 
 func (s *Server) creditBattle(record *profile.Record, player string, result economy.BattleResult) error {
-	if err := s.creditOnslaught(record, player, result); err != nil {
-		return err
-	}
-	if result.Settled != nil {
-		return s.creditOnslaught(record, player, *result.Settled)
+	for _, credited := range []*economy.BattleResult{&result, result.Settled} {
+		if credited == nil {
+			continue
+		}
+		if err := s.creditOnslaught(record, player, *credited); err != nil {
+			return err
+		}
+		if err := s.creditGuildBoss(record, player, *credited); err != nil {
+			return err
+		}
 	}
 	return nil
 }

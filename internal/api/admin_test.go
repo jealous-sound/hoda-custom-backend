@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -373,6 +374,26 @@ func TestAnEmptyServerAnswersAdminReadsWithEmptyListsNotNull(t *testing.T) {
 		expectStatus(t, response, body, http.StatusOK)
 		if strings.Contains(body, "null") {
 			t.Errorf("%s answered with a null: %s", path, body)
+		}
+	}
+}
+
+func TestTrafficCountsOnlyActionsTheServerKnows(t *testing.T) {
+	h := newMaintenanceHarness(t)
+	token := h.shopPlayer()
+	response, body := h.do("POST", "/v1/players/local/store/purchases", token, "1", recruitPurchase)
+	expectStatus(t, response, body, http.StatusOK)
+	for index := range 3 {
+		invented := fmt.Sprintf(`{"request_id":"buy-recruit-1","action":"invented-%d-%s"}`, index,
+			strings.Repeat("x", 4000))
+		response, body = h.do("POST", "/v1/players/local/actions", token, "2", invented)
+		expectStatus(t, response, body, http.StatusBadRequest)
+	}
+	var reply trafficReply
+	h.adminRead(adminTrafficPath, &reply)
+	for _, counted := range reply.Actions {
+		if counted.Action != purchaseAction {
+			t.Fatalf("an invented action was counted: %.40q", counted.Action)
 		}
 	}
 }

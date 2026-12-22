@@ -30,6 +30,8 @@ const cliDescription = "Backend for the Heroes of Dragon Age native client: sess
 
 const shutdownGrace = 5 * time.Second
 
+const guildPresenceSaveEvery = time.Minute
+
 const (
 	adminTokenVariable       = "HOD_ADMIN_TOKEN"
 	deployedRevisionVariable = "RAILWAY_GIT_COMMIT_SHA"
@@ -42,8 +44,8 @@ const (
 )
 
 const (
-	defaultClientReleases      = "https://api.github.com/repos/jealous-sound/hoda-custom-client/releases/latest"
-	defaultClientReleasesEvery = 15 * time.Minute
+	defaultClientReleases      = "https://github.com/jealous-sound/hoda-custom-client/releases/latest/download/client-update.json"
+	defaultClientReleasesEvery = time.Minute
 	defaultClientDownloadURL   = "https://hodareborn.com/#download"
 	clientReleasesTimeout      = 10 * time.Second
 )
@@ -90,7 +92,7 @@ func parseOptions() options {
 	flag.StringVar(&o.minimumClient, "min-client-version", "",
 		"answer 426 Upgrade Required to clients older than this tag, such as v0.5.0; empty lets every version in")
 	flag.StringVar(&o.clientReleases, "client-releases", defaultClientReleases,
-		"GitHub latest-release URL whose tag is the newest client version; empty turns the lookup off")
+		"URL of the latest release's signed client-update.json, whose version is the newest client; empty turns the lookup off")
 	flag.DurationVar(&o.releasesEvery, "client-releases-every", defaultClientReleasesEvery,
 		"how often to look up the newest client release")
 	flag.StringVar(&o.clientDownload, "client-download-url", defaultClientDownloadURL,
@@ -163,6 +165,21 @@ func sampleActivity(ctx context.Context, tracker *activity.Tracker, log *slog.Lo
 		}
 		if err := tracker.Sample(); err != nil {
 			log.Error("save activity history", "error", err)
+		}
+	}
+}
+
+func saveGuildPresence(ctx context.Context, guilds *guild.Store, log *slog.Logger) {
+	ticker := time.NewTicker(guildPresenceSaveEvery)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+		if err := guilds.SavePresence(); err != nil {
+			log.Error("save guild presence", "error", err)
 		}
 	}
 }
@@ -279,6 +296,7 @@ func run(o options, log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go sampleActivity(ctx, tracker, log)
+	go saveGuildPresence(ctx, guilds, log)
 	if releases != nil {
 		go followClientReleases(ctx, releases, o.releasesEvery, log)
 	}
@@ -300,6 +318,9 @@ func run(o options, log *slog.Logger) error {
 	stopped := server.Shutdown(shutdown)
 	if err := tracker.Sample(); err != nil {
 		log.Error("save activity history", "error", err)
+	}
+	if err := guilds.SavePresence(); err != nil {
+		log.Error("save guild presence", "error", err)
 	}
 	return stopped
 }

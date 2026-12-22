@@ -80,8 +80,8 @@ func TestAdminGuessesAreLimitedPerVisitor(t *testing.T) {
 		response, body := h.do("GET", adminMaintenancePath, "wrong", "", "")
 		expectStatus(t, response, body, http.StatusUnauthorized)
 	}
-	response, body := h.do("GET", adminMaintenancePath, testAdminToken, "", "")
-	expectStatus(t, response, body, http.StatusTooManyRequests)
+	response, body := h.do("GET", adminMaintenancePath, "wrong", "", "")
+	expectTooMany(t, response, body)
 }
 
 func TestClientEndpointCarriesTheServerClockAndNoMaintenanceByDefault(t *testing.T) {

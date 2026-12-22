@@ -20,7 +20,10 @@ const (
 
 var taggedPlatforms = []string{PlatformWeb, PlatformMacOS, PlatformWindows, PlatformLinux}
 
-const dirtySuffix = "-dirty"
+const (
+	dirtySuffix      = "-dirty"
+	maxVersionLength = 64
+)
 
 var versionPattern = regexp.MustCompile(
 	`^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*))?(?:-(\d+)-g[0-9a-f]+)?$`,
@@ -34,6 +37,9 @@ type Version struct {
 }
 
 func Parse(text string) (Version, bool) {
+	if len(text) > maxVersionLength {
+		return Version{}, false
+	}
 	match := versionPattern.FindStringSubmatch(strings.TrimSuffix(text, dirtySuffix))
 	if match == nil {
 		return Version{}, false

@@ -11,7 +11,7 @@ import (
 func ChargeGold(
 	c *catalog.Catalog, raw json.RawMessage, server *profile.ServerState, cost int64, now time.Time,
 ) (json.RawMessage, error) {
-	p, err := openPlayer(c, raw, server, now)
+	p, err := openPlayer(c, raw, server, now, FreshLuck)
 	if err != nil {
 		return nil, err
 	}

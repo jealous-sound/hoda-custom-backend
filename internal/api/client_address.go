@@ -11,6 +11,8 @@ const (
 	cloudflareClientHeader = "CF-Connecting-IP"
 	forwardedForHeader     = "X-Forwarded-For"
 	realIPHeader           = "X-Real-IP"
+	subscriberPrefixBits   = 64
+	allocationPrefixBits   = 48
 )
 
 var cloudflareRanges = mustParsePrefixes(
@@ -69,7 +71,7 @@ func edgeAddress(r *http.Request) string {
 func clientAddress(r *http.Request, trustCloudflareHeader bool) string {
 	edge := edgeAddress(r)
 	visitor := strings.TrimSpace(r.Header.Get(cloudflareClientHeader))
-	if visitor != "" && (trustCloudflareHeader || fromCloudflare(edge)) {
+	if _, err := netip.ParseAddr(visitor); err == nil && (trustCloudflareHeader || fromCloudflare(edge)) {
 		return visitor
 	}
 	return edge
@@ -77,4 +79,32 @@ func clientAddress(r *http.Request, trustCloudflareHeader bool) string {
 
 func (s *Server) visitor(r *http.Request) string {
 	return clientAddress(r, s.trustCloudflareHeader)
+}
+
+func networkOf(address string, ipv6PrefixBits int) string {
+	parsed, err := netip.ParseAddr(address)
+	if err != nil {
+		return address
+	}
+	parsed = parsed.Unmap().WithZone("")
+	if parsed.Is4() {
+		return parsed.String()
+	}
+	network, err := parsed.Prefix(ipv6PrefixBits)
+	if err != nil {
+		return address
+	}
+	return network.String()
+}
+
+func subscriberOf(address string) string {
+	return networkOf(address, subscriberPrefixBits)
+}
+
+func (s *Server) visitorKey(r *http.Request) string {
+	return subscriberOf(s.visitor(r))
+}
+
+func (s *Server) visitorAllocation(r *http.Request) string {
+	return networkOf(s.visitor(r), allocationPrefixBits)
 }

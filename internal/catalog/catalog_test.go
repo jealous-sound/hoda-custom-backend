@@ -3,8 +3,10 @@ package catalog
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -66,6 +68,21 @@ func TestSchedulesUseUTCAndWrapTheYear(t *testing.T) {
 	off, _ := time.Parse("2006-01-02", "2027-01-16")
 	if c.PackOnSale(wintersend, off) {
 		t.Error("wintersend should be off sale on 2027-01-16")
+	}
+}
+
+func TestASaleOverNewYearIsOneSaleWindow(t *testing.T) {
+	c := mustDefault(t)
+	wintersend, _ := c.Pack("wintersend")
+	window := func(day string) int64 {
+		at, _ := time.Parse("2006-01-02", day)
+		return c.SaleWindow(wintersend, at)
+	}
+	if window("2026-12-20") != window("2027-01-10") {
+		t.Error("the wintersend sale running over new year counts as two sales")
+	}
+	if window("2027-01-10") == window("2027-12-11") {
+		t.Error("next winter's wintersend sale counts as this winter's")
 	}
 }
 
@@ -398,6 +415,108 @@ func TestTheWispDailyRewardsOnlyWispsUpToLegendary(t *testing.T) {
 	}
 }
 
+func TestTheCowLevelRewardsOnlyItsOwnCowsAndNoOtherPoolDoes(t *testing.T) {
+	c := mustDefault(t)
+	const cowPool = "cows"
+	var cowLevel *NexusEvent
+	for index := range c.Nexus {
+		if c.Nexus[index].RewardHeroPool != "" {
+			if cowLevel != nil {
+				t.Fatalf("%s and %s both reward from a hero pool", cowLevel.ID, c.Nexus[index].ID)
+			}
+			cowLevel = &c.Nexus[index]
+		}
+	}
+	if cowLevel == nil || cowLevel.ID != "SecretCowLevel" || cowLevel.RewardHeroPool != cowPool || cowLevel.RewardsWisps {
+		t.Fatalf("the hero pool event is %+v, want SecretCowLevel rewarding cows", cowLevel)
+	}
+	legendaryCows := 0
+	for _, shown := range []Rarity{RarityCommon, RarityRare, RarityEpic, RarityLegendary} {
+		pool := c.NexusEventRewardPool(cowLevel, shown)
+		if len(pool) == 0 {
+			t.Errorf("no cow is shown at rarity %d", shown)
+		}
+		for _, index := range pool {
+			hero := c.Heroes[index]
+			if hero.RewardPool != cowPool || hero.OriginalRarity != shown || !hero.Obtainable || hero.Giant {
+				t.Errorf("%s shown at %d is in the rarity %d cow pool", hero.ID, hero.OriginalRarity, shown)
+			}
+			if shown == RarityLegendary {
+				legendaryCows++
+			}
+		}
+	}
+	if legendaryCows != 4 {
+		t.Errorf("%d Legendary cows can drop, want 4", legendaryCows)
+	}
+	for _, hero := range c.Heroes {
+		if hero.RewardPool != cowPool {
+			continue
+		}
+		index := c.heroIndex[hero.ID]
+		for rarity := RarityCommon; rarity <= RarityLegendary; rarity++ {
+			if slices.Contains(c.RarityPool(rarity), index) || slices.Contains(c.NexusRewardPool(rarity, AnyFaction), index) {
+				t.Errorf("%s is in the default pool at rarity %d", hero.ID, rarity)
+			}
+		}
+	}
+}
+
+func TestKeyedEventsRewardOnlyTheHeroesTheyList(t *testing.T) {
+	c := mustDefault(t)
+	listing := map[string]bool{"BanishedPlane": true, "Giants2302": true, "GiantWisps2304": true}
+	for index := range c.Nexus {
+		event := &c.Nexus[index]
+		if listing[event.ID] != (len(event.RewardHeroes) > 0) {
+			t.Errorf("%s lists %d reward heroes", event.ID, len(event.RewardHeroes))
+		}
+		if len(event.RewardHeroes) == 0 {
+			continue
+		}
+		reachable := 0
+		for shown := RarityCommon; shown <= RarityMythic; shown++ {
+			for _, hero := range c.NexusEventRewardPool(event, shown) {
+				if !slices.Contains(event.RewardHeroes, hero) || c.Heroes[hero].OriginalRarity != shown {
+					t.Errorf("%s hands out %s at %d off its list", event.ID, c.Heroes[hero].ID, shown)
+				}
+				reachable++
+			}
+		}
+		if reachable != len(event.RewardHeroes) || !slices.IsSorted(event.RewardHeroes) {
+			t.Errorf("%s reaches %d of its %d listed heroes", event.ID, reachable, len(event.RewardHeroes))
+		}
+	}
+
+	decode := func(fields string) []rawNexusEvent {
+		var events []rawNexusEvent
+		raw := `[{"id":"Test",` + fields + `,"difficulties":[{"id":"Hard_Test","nodes":[{"reward_rarity":[1, 5]}]}]}]`
+		if err := json.Unmarshal([]byte(raw), &events); err != nil {
+			t.Fatal(err)
+		}
+		return events
+	}
+	const goats = `"reward_heroes":["UNIT_AVVARGOATCOMMON","UNIT_AVVARGOATLEGENDARY"`
+	fresh := *c
+	fresh.Nexus = nil
+	if err := fresh.parseNexus(decode(goats + `]`)); err != nil || len(fresh.Nexus[0].RewardHeroes) != 2 {
+		t.Errorf("an event listing a Common and a Legendary goat loaded with %v", err)
+	}
+	for fields, refusal := range map[string]string{
+		goats + `,"UNIT_NOBODY"]`:                     "no hero the game hands out",
+		goats + `,"UNIT_MYTHICGIANTWISP"]`:            "no hero the game hands out",
+		goats + `,"UNIT_AVVARGOATCOMMON"]`:            "twice",
+		goats + `],"reward_faction":"Red"`:            "both its own hero list",
+		goats + `],"reward_pool":"wisps"`:             "both its own hero list",
+		`"reward_heroes":["UNIT_AVVARGOATLEGENDARY"]`: "rolls rarity 1",
+	} {
+		fresh := *c
+		fresh.Nexus = nil
+		if err := fresh.parseNexus(decode(fields)); err == nil || !strings.Contains(err.Error(), refusal) {
+			t.Errorf("an event with %s loaded with %v", fields, err)
+		}
+	}
+}
+
 func TestWeeklyLadderGemsFollowTheOriginalBrackets(t *testing.T) {
 	rewards := &mustDefault(t).Pvp.LadderRewards
 	for rank, want := range map[int]int{
@@ -444,5 +563,45 @@ func TestLadderBracketsMustTileTheRanksFromFirstPlace(t *testing.T) {
 	}
 	if err := (&PvpLadderRewards{Brackets: []PvpLadderBracket{{First: 1, Last: 50, Gems: 150}}}).check(); err == nil {
 		t.Error("rewards without a period were accepted")
+	}
+}
+
+func TestTheNexusRotationShowsThreeEventsAtATimeAsTheClientDoes(t *testing.T) {
+	c := mustDefault(t)
+	const rotationWindowStart = 1_899_676_800
+	for at, want := range map[int64][]string{
+		rotationWindowStart:          {"EnemiesOfTevinter", "Maric", "MaskedMayhem"},
+		rotationWindowStart + 259199: {"EnemiesOfTevinter", "Maric", "MaskedMayhem"},
+		rotationWindowStart + 259200: {"SkyHorror", "Tallis", "WinterWardenland"},
+	} {
+		var shown []string
+		for index, event := range c.Nexus {
+			if event.Rotates() && c.NexusRotationShows(index, time.Unix(at, 0)) {
+				shown = append(shown, event.ID)
+			}
+		}
+		if !slices.Equal(shown, want) {
+			t.Errorf("at %d the rotation shows %v, want %v", at, shown, want)
+		}
+	}
+	for index, event := range c.Nexus {
+		if !event.Rotates() && !c.NexusRotationShows(index, time.Unix(rotationWindowStart, 0)) {
+			t.Errorf("%s is held on a weekday or for a key, so it never rotates out", event.ID)
+		}
+	}
+}
+
+func TestTheNexusRotationShowsAsManyEventsAsTheClient(t *testing.T) {
+	client := filepath.Join("..", "..", "..", "hoda-custom-client")
+	if dir := os.Getenv("HOD_CLIENT_DIR"); dir != "" {
+		client = dir
+	}
+	source, err := os.ReadFile(filepath.Join(client, "source", "nexus.c"))
+	if err != nil {
+		t.Skipf("no client checkout at %s", client)
+	}
+	want := fmt.Sprintf("#define NEXUS_ROTATION_VISIBLE_EVENTS %d\n", NexusRotationVisibleEvents)
+	if !bytes.Contains(source, []byte(want)) {
+		t.Errorf("the client's nexus.c does not define %q", strings.TrimSpace(want))
 	}
 }

@@ -6,10 +6,12 @@ import (
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
+	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
 
 const (
 	AttackCooldown         RefusalCode = "attack_cooldown"
+	NoDefence              RefusalCode = "no_defence"
 	pvpRepeatAttackSeconds             = secondsPerDay
 )
 
@@ -88,6 +90,19 @@ func (p *player) ladderSquad(at int64) (battle.Side, error) {
 		return battle.Side{}, err
 	}
 	return duelSide(p.catalog.Battle, defender), nil
+}
+
+func (p *player) refuseWithoutDefence() error {
+	raw, err := json.Marshal(p.doc)
+	if err != nil {
+		return err
+	}
+	fielded, err := fieldsEventDefence(p.catalog, raw, p.now)
+	if err == nil && !fielded {
+		err = refuse(NoDefence, "squad %d needs a hero at home to defend before a PvP battle",
+			profile.EventDefenceSquad+1)
+	}
+	return err
 }
 
 func (p *player) ladderSquadHolds(attacker pvpOpponent, at int64) (bool, error) {

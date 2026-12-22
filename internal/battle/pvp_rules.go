@@ -9,7 +9,7 @@ import (
 const (
 	maxRuleSides = 4
 	maxRuleNames = 8
-	anySide      = -1
+	AnyEventSide = -1
 )
 
 const (
@@ -176,7 +176,7 @@ func violation(kind string, heroes []fieldedHero, index, side int) *SquadViolati
 }
 
 func (r *squadRules) judgeSide(heroes []fieldedHero, side int) (int, *SquadViolation) {
-	if side != anySide {
+	if side != AnyEventSide {
 		if side < 0 || side >= len(r.sides) {
 			return side, violation(ViolationSide, heroes, 0, side)
 		}
@@ -235,7 +235,7 @@ func (d *Data) fieldedHeroes(units []Unit) ([]fieldedHero, error) {
 
 func (r *squadRules) fieldsAgainst(heroes []fieldedHero, playerSide int) bool {
 	if len(r.sides) == 0 {
-		_, v := r.judge(heroes, anySide)
+		_, v := r.judge(heroes, AnyEventSide)
 		return v == nil
 	}
 	if _, v := r.judge(heroes, playerSide); v == nil {

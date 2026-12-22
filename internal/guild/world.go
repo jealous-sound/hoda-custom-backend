@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/jealous-sound/hoda-custom-backend/internal/playertext"
 )
 
 const (
@@ -76,6 +78,9 @@ func chatLine(text string) (string, error) {
 	}
 	if hasMarkup(text) {
 		return "", refuse(InvalidArgument, "message cannot contain < or >")
+	}
+	if playertext.HasHidden(text) || !playertext.HasVisible(text) {
+		return "", refuse(InvalidArgument, "message cannot contain control or invisible characters")
 	}
 	return text, nil
 }
