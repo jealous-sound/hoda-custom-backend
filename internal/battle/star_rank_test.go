@@ -49,6 +49,21 @@ func TestEveryMergedCopyIsOneBonusLevel(t *testing.T) {
 	}
 }
 
+func TestStarsCostMoreGoldInEachTier(t *testing.T) {
+	for _, test := range []struct {
+		rank, reached int
+		gold          int64
+	}{
+		{0, 1, 500}, {4, 5, 500}, {5, 6, 1000}, {9, 10, 1000}, {10, 11, 1500}, {14, 15, 1500},
+		{0, 5, 2500}, {5, 10, 5000}, {10, 15, 7500}, {4, 6, 1500}, {0, StarRankMax, 15000},
+		{3, 3, 0}, {6, 5, 0}, {StarRankMax, StarRankMax + 1, 0}, {-1, 1, 500},
+	} {
+		if got := StarGoldCost(test.rank, test.reached); got != test.gold {
+			t.Errorf("rank %d to %d costs %d gold, want %d", test.rank, test.reached, got, test.gold)
+		}
+	}
+}
+
 func TestTheHighestCatalogMaxLevelSizesTheAscendedDefaultTable(t *testing.T) {
 	d := loadTestData(t)
 	highest := 0

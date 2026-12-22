@@ -81,6 +81,9 @@ func (p *player) MergeStars(request StarMergeRequest) (BattleResult, error) {
 		}
 		copies = append(copies, candidate)
 	}
+	if err := p.account.spendGold(battle.StarGoldCost(target.starRank, reached)); err != nil {
+		return BattleResult{}, err
+	}
 	target.starRank = reached
 	return BattleResult{}, p.feedHeroes(r, target, copies)
 }

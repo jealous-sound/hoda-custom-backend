@@ -12,6 +12,7 @@ import (
 
 const (
 	goldStarLevels  = 30
+	starMergeGold   = 20000
 	starTarget      = 1
 	starredHero     = "UNIT_ELVENMAGE"
 	goldStarredHero = "UNIT_VIVIENNE"
@@ -29,6 +30,7 @@ func starProfile(t *testing.T, rank int, edit func(doc map[string]any), copies .
 		if rank > 0 {
 			target[starRankField] = rank
 		}
+		section(doc, "account")["gold"] = starMergeGold
 		if edit != nil {
 			edit(doc)
 		}
@@ -74,15 +76,19 @@ func TestStarMergeTakesSpareCopiesForTheNextStar(t *testing.T) {
 	for _, test := range []struct {
 		rank, reached int
 		copies        []int64
+		gold          float64
 	}{
-		{0, 1, []int64{3}}, {4, 5, []int64{4}}, {5, 6, []int64{3, 4}}, {9, 10, []int64{5, 3}},
-		{10, 11, []int64{3, 4, 5}}, {14, 15, []int64{5, 4, 3}},
-		{0, 2, []int64{3, 4}}, {0, 3, []int64{5, 4, 3}}, {4, 6, []int64{3, 4, 5}},
+		{0, 1, []int64{3}, 500}, {4, 5, []int64{4}, 500}, {5, 6, []int64{3, 4}, 1000}, {9, 10, []int64{5, 3}, 1000},
+		{10, 11, []int64{3, 4, 5}, 1500}, {14, 15, []int64{5, 4, 3}, 1500},
+		{0, 2, []int64{3, 4}, 1000}, {0, 3, []int64{5, 4, 3}, 1500}, {4, 6, []int64{3, 4, 5}, 1500},
 	} {
 		raw := starProfile(t, test.rank, withGearOn(gearEntry(3)), starCopy(3), starCopy(4), starCopy(5))
 		doc, result := mustAct(t, raw, &profile.ServerState{}, ActionStarMerge, starMergeBody(t, test.copies...))
 		if got := starRankOf(t, doc, starTarget); got != float64(test.reached) {
 			t.Errorf("rank %d with %v rose to %v", test.rank, test.copies, got)
+		}
+		if paid := starMergeGold - number(t, doc, "account", "gold"); paid != test.gold {
+			t.Errorf("rank %d with %v cost %v gold, want %v", test.rank, test.copies, paid, test.gold)
 		}
 		spent := map[float64]bool{}
 		for _, instance := range test.copies {
@@ -148,6 +154,29 @@ func TestStarMergeRefusesWhatCannotBeMerged(t *testing.T) {
 	}
 }
 
+func TestStarMergeRefusesWhatTheWalletCannotPay(t *testing.T) {
+	for _, test := range []struct {
+		rank   int
+		copies []int64
+		gold   int
+	}{
+		{0, []int64{3}, 500}, {5, []int64{3, 4}, 1000}, {10, []int64{3, 4, 5}, 1500}, {0, []int64{3, 4, 5}, 1500},
+	} {
+		wallet := func(gold int) json.RawMessage {
+			return starProfile(t, test.rank, func(doc map[string]any) { section(doc, "account")["gold"] = gold },
+				starCopy(3), starCopy(4), starCopy(5))
+		}
+		body := starMergeBody(t, test.copies...)
+		if _, _, err := act(t, wallet(test.gold-1), &profile.ServerState{}, ActionStarMerge, body); refusalCode(err) != CantAfford {
+			t.Errorf("rank %d with %v and %d gold: %v", test.rank, test.copies, test.gold-1, err)
+		}
+		doc, _ := mustAct(t, wallet(test.gold), &profile.ServerState{}, ActionStarMerge, body)
+		if left := number(t, doc, "account", "gold"); left != 0 {
+			t.Errorf("rank %d with %v left %v of %d gold", test.rank, test.copies, left, test.gold)
+		}
+	}
+}
+
 func TestOneMergeCanEarnEveryStar(t *testing.T) {
 	copies, instances := []map[string]any{}, []int64{}
 	for instance := 3; len(copies) < goldStarLevels; instance++ {
@@ -158,6 +187,9 @@ func TestOneMergeCanEarnEveryStar(t *testing.T) {
 	doc, _ := mustAct(t, raw, &profile.ServerState{}, ActionStarMerge, starMergeBody(t, instances...))
 	if got := starRankOf(t, doc, starTarget); got != float64(battle.StarRankMax) {
 		t.Errorf("%d copies raised the hero to rank %v", len(instances), got)
+	}
+	if paid := starMergeGold - number(t, doc, "account", "gold"); paid != 15000 {
+		t.Errorf("every star at once cost %v gold", paid)
 	}
 	if hasHero(doc, 3) || !hasHero(doc, float64(kept)) {
 		t.Error("the merge did not take exactly the copies it named")
