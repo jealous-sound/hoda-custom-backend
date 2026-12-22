@@ -72,15 +72,16 @@ func starRankOf(t *testing.T, doc map[string]any, instance float64) float64 {
 
 func TestStarMergeTakesSpareCopiesForTheNextStar(t *testing.T) {
 	for _, test := range []struct {
-		rank   int
-		copies []int64
+		rank, reached int
+		copies        []int64
 	}{
-		{0, []int64{3}}, {4, []int64{4}}, {5, []int64{3, 4}}, {9, []int64{5, 3}}, {10, []int64{3, 4, 5}},
-		{14, []int64{5, 4, 3}},
+		{0, 1, []int64{3}}, {4, 5, []int64{4}}, {5, 6, []int64{3, 4}}, {9, 10, []int64{5, 3}},
+		{10, 11, []int64{3, 4, 5}}, {14, 15, []int64{5, 4, 3}},
+		{0, 2, []int64{3, 4}}, {0, 3, []int64{5, 4, 3}}, {4, 6, []int64{3, 4, 5}},
 	} {
 		raw := starProfile(t, test.rank, withGearOn(gearEntry(3)), starCopy(3), starCopy(4), starCopy(5))
 		doc, result := mustAct(t, raw, &profile.ServerState{}, ActionStarMerge, starMergeBody(t, test.copies...))
-		if got := starRankOf(t, doc, starTarget); got != float64(test.rank+1) {
+		if got := starRankOf(t, doc, starTarget); got != float64(test.reached) {
 			t.Errorf("rank %d with %v rose to %v", test.rank, test.copies, got)
 		}
 		spent := map[float64]bool{}
@@ -124,7 +125,8 @@ func TestStarMergeRefusesWhatCannotBeMerged(t *testing.T) {
 		"a target with every star":    {battle.StarRankMax, nil, []map[string]any{starCopy(3)}, starMergeBody(t, 3)},
 		"no copies":                   {0, nil, []map[string]any{starCopy(3)}, starMergeBody(t)},
 		"too few copies":              {5, nil, []map[string]any{starCopy(3), starCopy(4)}, starMergeBody(t, 3)},
-		"too many copies":             {0, nil, []map[string]any{starCopy(3), starCopy(4)}, starMergeBody(t, 3, 4)},
+		"one copy past a star":        {4, nil, []map[string]any{starCopy(3), starCopy(4)}, starMergeBody(t, 3, 4)},
+		"more copies than Gold takes": {14, nil, []map[string]any{starCopy(3), starCopy(4), starCopy(5), starCopy(6)}, starMergeBody(t, 3, 4, 5, 6)},
 		"the target as its own copy":  {0, nil, nil, starMergeBody(t, starTarget)},
 		"a copy twice":                {5, nil, []map[string]any{starCopy(3)}, starMergeBody(t, 3, 3)},
 		"an unknown copy":             {0, nil, nil, starMergeBody(t, 9)},
@@ -143,6 +145,22 @@ func TestStarMergeRefusesWhatCannotBeMerged(t *testing.T) {
 		if _, _, err := act(t, raw, &profile.ServerState{}, ActionStarMerge, test.body); refusalCode(err) != Unavailable {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+}
+
+func TestOneMergeCanEarnEveryStar(t *testing.T) {
+	copies, instances := []map[string]any{}, []int64{}
+	for instance := 3; len(copies) < goldStarLevels; instance++ {
+		copies, instances = append(copies, starCopy(instance)), append(instances, int64(instance))
+	}
+	kept := 3 + goldStarLevels
+	raw := starProfile(t, 0, nil, append(copies, starCopy(kept))...)
+	doc, _ := mustAct(t, raw, &profile.ServerState{}, ActionStarMerge, starMergeBody(t, instances...))
+	if got := starRankOf(t, doc, starTarget); got != float64(battle.StarRankMax) {
+		t.Errorf("%d copies raised the hero to rank %v", len(instances), got)
+	}
+	if hasHero(doc, 3) || !hasHero(doc, float64(kept)) {
+		t.Error("the merge did not take exactly the copies it named")
 	}
 }
 

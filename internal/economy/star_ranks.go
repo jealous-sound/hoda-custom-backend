@@ -65,14 +65,13 @@ func (p *player) MergeStars(request StarMergeRequest) (BattleResult, error) {
 	if target.tier != target.def.MaxTier {
 		return BattleResult{}, refuse(Unavailable, "hero %d is not at its top tier", request.Target)
 	}
-	needed := battle.StarCopiesNeeded(target.starRank)
-	if needed == 0 {
-		return BattleResult{}, refuse(Unavailable, "hero %d has every star", request.Target)
+	reached := battle.StarRankWithCopies(target.starRank, len(request.Copies))
+	spent := battle.StarBonusLevels(reached) - battle.StarBonusLevels(target.starRank)
+	if reached == target.starRank || len(request.Copies) != spent {
+		return BattleResult{}, refuse(Unavailable, "%d copies do not end on a star above rank %d", len(request.Copies),
+			target.starRank)
 	}
-	if len(request.Copies) != needed {
-		return BattleResult{}, refuse(Unavailable, "star rank %d takes %d copies", target.starRank+1, needed)
-	}
-	copies := make([]*hero, 0, needed)
+	copies := make([]*hero, 0, spent)
 	for index, instance := range request.Copies {
 		candidate := r.find(instance)
 		if candidate == nil || instance == request.Target || slices.Contains(request.Copies[:index], instance) ||
@@ -82,6 +81,6 @@ func (p *player) MergeStars(request StarMergeRequest) (BattleResult, error) {
 		}
 		copies = append(copies, candidate)
 	}
-	target.starRank++
+	target.starRank = reached
 	return BattleResult{}, p.feedHeroes(r, target, copies)
 }

@@ -37,6 +37,15 @@ func StarCopiesNeeded(rank int) int {
 	return copiesPerStar[StarTierOf(rank+1)]
 }
 
+func StarRankWithCopies(rank, copies int) int {
+	rank = clampStarRank(rank)
+	for rank < StarRankMax && copies >= StarCopiesNeeded(rank) {
+		copies -= StarCopiesNeeded(rank)
+		rank++
+	}
+	return rank
+}
+
 func StarBonusLevels(rank int) int {
 	levels := 0
 	for reached := 1; reached <= clampStarRank(rank); reached++ {
