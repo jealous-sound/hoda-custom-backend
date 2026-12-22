@@ -310,6 +310,40 @@ func TestNexusRollsHeroesAtTheRarityTheyPlayAtButNeverALegendary(t *testing.T) {
 	}
 }
 
+func TestLegendaryCowsDropOnlyFromTheHardestBossesAndRarely(t *testing.T) {
+	bossLegendaryOneIn := map[string]int{"Insane": 6, "Nightmare": 4}
+	seen := 0
+	for _, event := range mustDefault(t).Nexus {
+		if event.ID != "SecretCowLevel" {
+			continue
+		}
+		for _, difficulty := range event.Difficulties {
+			name, _, _ := strings.Cut(difficulty.ID, "_")
+			for step, node := range difficulty.Nodes {
+				seen++
+				legendary := 0
+				for _, rarity := range node.RewardRarity {
+					if Rarity(rarity) == RarityLegendary {
+						legendary++
+					}
+				}
+				oneIn := bossLegendaryOneIn[name]
+				boss := step == len(difficulty.Nodes)-1
+				if !boss || oneIn == 0 {
+					if legendary != 0 {
+						t.Errorf("%s step %d rolls a Legendary cow", difficulty.ID, step+1)
+					}
+				} else if legendary != 1 || len(node.RewardRarity) != oneIn {
+					t.Errorf("%s boss rolls %v, want a Legendary one time in %d", difficulty.ID, node.RewardRarity, oneIn)
+				}
+			}
+		}
+	}
+	if seen == 0 {
+		t.Fatal("the Secret Cow Level has no nodes")
+	}
+}
+
 func TestFactionDailiesRewardOnlyHeroesOfTheirFaction(t *testing.T) {
 	c := mustDefault(t)
 	dailies := map[string]Faction{
