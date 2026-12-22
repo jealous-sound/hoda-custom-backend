@@ -59,8 +59,8 @@
      "DAMAGE_SELF"
     ]
    },
-   "equipped_rune": "aura_plus50hp_cows_stacking_drainimmune_sunhorn_cinderhoof_fadeborn_defender50_25dmgres_cows",
-   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Power drain immunity for Sunhorn Heifer, Cinderhoof and Fadeborn Heifer. 50% Defender. +25% damage resist for Cows.</color>",
+   "equipped_rune": "aura_ladder_blightmother",
+   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Power drain immunity for Sunhorn Heifer, Cinderhoof and Fadeborn Heifer. 50% Defender. +25% damage resist for Cows. +35% stun resist for Creatures and Reavers.</color>",
    "target_weight": "AURA_TAUNT",
    "target_weight_text": "<color=orange>More likely to be hit.</color>",
    "models": {
@@ -259,8 +259,8 @@
      "LEVY"
     ]
    },
-   "equipped_rune": "aura_plus50hp_cows_stacking_slowimmune_sunhorn_fadeborn_blightmother_25bnsdmg_cows_gain20power_onhit",
-   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Slow immunity for Sunhorn Heifer, Fadeborn Heifer and Blightmother. +25% bonus damage for Cows. Gains 20% Power when hit.</color>",
+   "equipped_rune": "aura_ladder_cinderhoof",
+   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Slow immunity for Sunhorn Heifer, Fadeborn Heifer and Blightmother. +25% bonus damage for Cows. Gains 20% Power when hit. +50% stun resist.</color>",
    "target_weight": "",
    "target_weight_text": "",
    "models": {
@@ -367,8 +367,8 @@
      "GAIN_POWER_ALLIES"
     ]
    },
-   "equipped_rune": "aura_plus50hp_cows_stacking_curseimmune_sunhorn_cinderhoof_blightmother_75stuncurseres_allies_drain5_onhit",
-   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Curse immunity for Sunhorn Heifer, Cinderhoof and Blightmother. +75% stun and curse resist for allies. When hit, drains 5% power from all enemies.</color>",
+   "equipped_rune": "aura_ladder_fadebornheifer",
+   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Curse immunity for Sunhorn Heifer, Cinderhoof and Blightmother. +75% stun and curse resist for allies. When hit, drains 5% power from all enemies. Immune to power drain.</color>",
    "target_weight": "",
    "target_weight_text": "",
    "models": {
@@ -659,8 +659,8 @@
      "ATTACK"
     ]
    },
-   "equipped_rune": "aura_plus15hp_cows_stacking_defender25",
-   "equipped_rune_text": "<color=green>+15% Health and Power for Cows (stacking). 25% Defender.</color>",
+   "equipped_rune": "aura_ladder_pasturecow",
+   "equipped_rune_text": "<color=green>+15% Health and Power for Cows (stacking).</color>",
    "target_weight": "AURA_TAUNT",
    "target_weight_text": "<color=orange>More likely to be hit.</color>",
    "models": {
@@ -763,8 +763,8 @@
      "GAIN_DAMAGE_ALLIES"
     ]
    },
-   "equipped_rune": "aura_plus50hp_cows_stacking_stunimmune_cinderhoof_fadeborn_blightmother_stunimmune_allies_heal50_enemydeath",
-   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Stun immunity for Cinderhoof, Fadeborn Heifer and Blightmother. Immune to stun. Allies heal 50% when an enemy dies.</color>",
+   "equipped_rune": "aura_ladder_sunhornheifer",
+   "equipped_rune_text": "<color=green>+50% Health and Power for Cows (stacking). Stun immunity for Cinderhoof, Fadeborn Heifer and Blightmother. Immune to stun. Allies heal 50% when an enemy dies. +35% power drain resist.</color>",
    "target_weight": "",
    "target_weight_text": "",
    "models": {
@@ -867,8 +867,8 @@
      "CURSE_HEALTH"
     ]
    },
-   "equipped_rune": "aura_plus25healthpowercurseresist_to_spiritsdemonsinquisitionbluefaction_and_healthpower50_on_ally_death",
-   "equipped_rune_text": "<color=green>+25% Health, Power and curse resist for Spirits, Demons, Inquisition and blue faction (stacking). Gains 50% Health and Power when allies die.</color>",
+   "equipped_rune": "aura_ladder_solas",
+   "equipped_rune_text": "<color=green>+25% Health, Power and curse resist for Spirits, Demons, Inquisition and blue faction (stacking). Gains 50% Health and Power when allies die. On ally hit, gains +10% power and health.</color> <color=red>-15% Power to Demon and Blood Mage enemies. -15% power drain resist to enemies.</color>",
    "target_weight": "",
    "target_weight_text": "",
    "models": {

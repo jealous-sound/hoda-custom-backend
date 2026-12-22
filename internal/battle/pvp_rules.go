@@ -145,7 +145,7 @@ func (h fieldedHero) shownRarity() rarity {
 	if h.ascended {
 		return rarityMythic
 	}
-	return h.hero.originalRarity
+	return h.hero.rarity
 }
 
 func (r *squadRules) sideMisfit(heroes []fieldedHero, side int) int {

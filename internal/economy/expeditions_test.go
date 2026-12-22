@@ -27,7 +27,7 @@ func expeditionProfile(t *testing.T, level int, edit func(doc map[string]any)) j
 		roster["additions"] = append(roster["additions"].([]any),
 			rosterEntry("UNIT_BLACKSTONEIRREGULAR", benchFerelden, "I"),
 			rosterEntry("UNIT_CARTATHUG", benchDwarf, "I"),
-			rosterEntry("UNIT_DALISHWARRIOR", benchRare, "I"),
+			rosterEntry("UNIT_DALISHARCANEWARRIOR", benchRare, "I"),
 			rosterEntry("UNIT_FENRIS", benchEpic, "I"),
 			rosterEntry("UNIT_OGRE", benchGiant, "I"),
 		)

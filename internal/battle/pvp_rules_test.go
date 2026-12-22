@@ -15,7 +15,7 @@ func squadRanksBelow(squad, weaker pvpSquad) bool {
 }
 
 func ruleHero(id string, r rarity, f faction, giant bool, groups ...string) fieldedHero {
-	return fieldedHero{hero: &character{id: id, rarity: r, originalRarity: r, faction: f, giant: giant, groups: groups}}
+	return fieldedHero{hero: &character{id: id, rarity: r, faction: f, giant: giant, groups: groups}}
 }
 
 func squadOf(heroes ...fieldedHero) []fieldedHero {
@@ -73,20 +73,16 @@ func TestSquadRulesCapAndListRarities(t *testing.T) {
 	wantViolation(t, "the same rare twice", v, ViolationDuplicate, 2)
 }
 
-func TestSquadRulesJudgeTheRarityOnTheCard(t *testing.T) {
-	drawnLegendary := ruleHero("UNIT_A", rarityRare, factionRed, false)
-	drawnLegendary.hero.originalRarity = rarityLegendary
-	drawnRare := ruleHero("UNIT_B", rarityEpic, factionRed, false)
-	drawnRare.hero.originalRarity = rarityRare
+func TestSquadRulesJudgeTheRarityOnThePanel(t *testing.T) {
+	drawnLegendaryPlaysRare := (rawCharacter{ID: "UNIT_A", Rarity: "Rare", Faction: "Red"}).parse()
+	fielded := fieldedHero{hero: drawnLegendaryPlaysRare}
 
 	rares := mustRules(t, rawSquadRules{Rarities: []string{"Rare"}})
-	_, v := rares.judge(squadOf(drawnLegendary), AnyEventSide)
-	wantViolation(t, "a card drawn Legendary", v, ViolationRarity, 0)
-	_, v = rares.judge(squadOf(drawnRare), AnyEventSide)
-	wantViolation(t, "a card drawn Rare", v, "", 0)
-	drawnRare.ascended = true
-	_, v = rares.judge(squadOf(drawnRare), AnyEventSide)
-	wantViolation(t, "an ascended card", v, ViolationRarity, 0)
+	_, v := rares.judge(squadOf(fielded), AnyEventSide)
+	wantViolation(t, "a hero that plays Rare", v, "", 0)
+	fielded.ascended = true
+	_, v = rares.judge(squadOf(fielded), AnyEventSide)
+	wantViolation(t, "an ascended hero", v, ViolationRarity, 0)
 }
 
 func TestSquadRulesFactionsLetLargeCreaturesJoinButGroupsDoNot(t *testing.T) {

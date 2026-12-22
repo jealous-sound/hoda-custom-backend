@@ -601,7 +601,7 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 			for _, rawNode := range rawDifficulty.Nodes {
 				for _, shown := range rawNode.RewardRarity {
 					if len(c.NexusEventRewardPool(&event, Rarity(shown))) == 0 {
-						return fmt.Errorf("nexus %s rolls rarity %d, which no %s is shown at", rawDifficulty.ID,
+						return fmt.Errorf("nexus %s rolls rarity %d, which no %s has", rawDifficulty.ID,
 							shown, nexusRewardWords(raw))
 					}
 				}
