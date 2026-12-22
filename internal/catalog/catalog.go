@@ -137,20 +137,19 @@ type Pack struct {
 }
 
 type Hero struct {
-	ID             string
-	Rarity         Rarity
-	OriginalRarity Rarity
-	Stars          int
-	Obtainable     bool
-	InitialTier    string
-	Name           string
-	Factions       Faction
-	Groups         []string
-	Giant          bool
-	MaxTier        int
-	Tiers          [TierCount]HeroTier
-	Consume        *ConsumeProfile
-	RewardPool     string
+	ID          string
+	Rarity      Rarity
+	Stars       int
+	Obtainable  bool
+	InitialTier string
+	Name        string
+	Factions    Faction
+	Groups      []string
+	Giant       bool
+	MaxTier     int
+	Tiers       [TierCount]HeroTier
+	Consume     *ConsumeProfile
+	RewardPool  string
 }
 
 type Rune struct {
@@ -209,7 +208,6 @@ type Catalog struct {
 	heroIndex    map[string]int
 	runeIndex    map[string]int
 	rarityPool   [RarityLegendary + 1][]int
-	nexusPool    [RarityMythic + 1][]int
 	wispPool     [RarityMythic + 1][]int
 	heroPools    map[string]*[RarityMythic + 1][]int
 }
@@ -304,15 +302,15 @@ func (c *Catalog) RarityPool(rarity Rarity) []int {
 	return c.rarityPool[rarity]
 }
 
-func (c *Catalog) NexusRewardPool(shown Rarity, factions Faction) []int {
-	if shown < RarityCommon || shown > RarityMythic {
+func (c *Catalog) NexusRewardPool(rarity Rarity, factions Faction) []int {
+	if rarity >= RarityLegendary {
 		return nil
 	}
 	if factions == AnyFaction {
-		return c.nexusPool[shown]
+		return c.RarityPool(rarity)
 	}
 	var pool []int
-	for _, index := range c.nexusPool[shown] {
+	for _, index := range c.RarityPool(rarity) {
 		if c.Heroes[index].Factions&factions != 0 {
 			pool = append(pool, index)
 		}
@@ -320,29 +318,38 @@ func (c *Catalog) NexusRewardPool(shown Rarity, factions Faction) []int {
 	return pool
 }
 
-func (c *Catalog) NexusEventRewardPool(event *NexusEvent, shown Rarity) []int {
+func (c *Catalog) NexusHighestRewardPool(event *NexusEvent, rolled Rarity) []int {
+	for rarity := rolled; rarity >= RarityCommon; rarity-- {
+		if pool := c.NexusEventRewardPool(event, rarity); len(pool) > 0 {
+			return pool
+		}
+	}
+	return nil
+}
+
+func (c *Catalog) NexusEventRewardPool(event *NexusEvent, rarity Rarity) []int {
 	if event == nil {
-		return c.NexusRewardPool(shown, AnyFaction)
+		return c.NexusRewardPool(rarity, AnyFaction)
 	}
 	if len(event.RewardHeroes) > 0 {
 		var pool []int
 		for _, index := range event.RewardHeroes {
-			if c.Heroes[index].OriginalRarity == shown {
+			if c.Heroes[index].Rarity == rarity {
 				pool = append(pool, index)
 			}
 		}
 		return pool
 	}
 	if event.RewardsWisps || event.RewardHeroPool != "" {
-		if shown < RarityCommon || shown > RarityMythic {
+		if rarity < RarityCommon || rarity > RarityMythic {
 			return nil
 		}
 		if event.RewardsWisps {
-			return c.wispPool[shown]
+			return c.wispPool[rarity]
 		}
-		return c.heroPools[event.RewardHeroPool][shown]
+		return c.heroPools[event.RewardHeroPool][rarity]
 	}
-	return c.NexusRewardPool(shown, event.RewardFactions)
+	return c.NexusRewardPool(rarity, event.RewardFactions)
 }
 
 func (c *Catalog) hasHeroPool(name string) bool {
@@ -452,19 +459,18 @@ type rawStore struct {
 type rawHeroPool struct {
 	Version int `json:"version"`
 	Heroes  []struct {
-		ID             string         `json:"id"`
-		Rarity         string         `json:"rarity"`
-		OriginalRarity string         `json:"original_rarity"`
-		Stars          int            `json:"stars"`
-		Obtainable     bool           `json:"obtainable"`
-		InitialTier    string         `json:"initial_tier"`
-		Name           string         `json:"name"`
-		Faction        string         `json:"faction"`
-		Groups         []string       `json:"groups"`
-		Giant          bool           `json:"giant"`
-		MaxTier        string         `json:"max_tier"`
-		TierLevels     map[string]int `json:"tier_levels"`
-		RewardPool     string         `json:"reward_pool"`
+		ID          string         `json:"id"`
+		Rarity      string         `json:"rarity"`
+		Stars       int            `json:"stars"`
+		Obtainable  bool           `json:"obtainable"`
+		InitialTier string         `json:"initial_tier"`
+		Name        string         `json:"name"`
+		Faction     string         `json:"faction"`
+		Groups      []string       `json:"groups"`
+		Giant       bool           `json:"giant"`
+		MaxTier     string         `json:"max_tier"`
+		TierLevels  map[string]int `json:"tier_levels"`
+		RewardPool  string         `json:"reward_pool"`
 	} `json:"heroes"`
 }
 
@@ -538,10 +544,6 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 			InitialTier: raw.InitialTier, Name: raw.Name, Factions: parseFactions(raw.Faction), Groups: raw.Groups,
 			Giant: raw.Giant, MaxTier: maxTier, RewardPool: raw.RewardPool,
 		}
-		hero.OriginalRarity = hero.Rarity
-		if raw.OriginalRarity != "" {
-			hero.OriginalRarity = ParseRarity(raw.OriginalRarity)
-		}
 		for name, level := range raw.TierLevels {
 			tier, ok := TierIndex(name)
 			if !ok {
@@ -554,22 +556,19 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 	}
 	for index, hero := range c.Heroes {
 		if heroSellable(hero) && strings.Contains(hero.ID, wispHeroMark) {
-			c.wispPool[hero.OriginalRarity] = append(c.wispPool[hero.OriginalRarity], index)
+			c.wispPool[hero.Rarity] = append(c.wispPool[hero.Rarity], index)
 		}
 		if hero.RewardPool != defaultRewardPool && heroInRewardPool(hero, hero.RewardPool) {
 			if c.heroPools[hero.RewardPool] == nil {
 				c.heroPools[hero.RewardPool] = &[RarityMythic + 1][]int{}
 			}
 			pool := c.heroPools[hero.RewardPool]
-			pool[hero.OriginalRarity] = append(pool[hero.OriginalRarity], index)
+			pool[hero.Rarity] = append(pool[hero.Rarity], index)
 		}
 		if !heroInDefaultPool(hero) {
 			continue
 		}
 		c.rarityPool[hero.Rarity] = append(c.rarityPool[hero.Rarity], index)
-		if hero.Rarity < RarityLegendary {
-			c.nexusPool[hero.OriginalRarity] = append(c.nexusPool[hero.OriginalRarity], index)
-		}
 	}
 	for _, index := range c.rarityPool[RarityLegendary] {
 		if stars := c.Heroes[index].Stars; stars < 1 || stars > LegendaryStarMax {
