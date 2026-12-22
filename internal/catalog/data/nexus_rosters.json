@@ -19464,22 +19464,22 @@
       {
        "id": "UNIT_SUNHORNHEIFER",
        "tier": "II",
-       "level": 85
+       "level": 80
       },
       {
        "id": "UNIT_CINDERHOOF",
        "tier": "II",
-       "level": 85
+       "level": 80
       },
       {
        "id": "UNIT_FADEBORNHEIFER",
        "tier": "II",
-       "level": 85
+       "level": 80
       },
       {
        "id": "UNIT_BLIGHTMOTHER",
        "tier": "II",
-       "level": 85
+       "level": 80
       },
       null
      ]
@@ -19491,23 +19491,23 @@
      "roster": [
       {
        "id": "UNIT_SUNHORNHEIFER",
-       "tier": "II",
-       "level": 85
+       "tier": "I",
+       "level": 80
       },
       {
        "id": "UNIT_CINDERHOOF",
-       "tier": "II",
-       "level": 85
+       "tier": "I",
+       "level": 80
       },
       {
        "id": "UNIT_FADEBORNHEIFER",
-       "tier": "II",
-       "level": 85
+       "tier": "I",
+       "level": 80
       },
       {
        "id": "UNIT_BLIGHTMOTHER",
-       "tier": "II",
-       "level": 85
+       "tier": "I",
+       "level": 80
       },
       {
        "id": "UNIT_HERDLORD",
@@ -19531,23 +19531,23 @@
      "roster": [
       {
        "id": "UNIT_SUNHORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 80
       },
       {
        "id": "UNIT_CINDERHOOF",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 80
       },
       {
        "id": "UNIT_FADEBORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 80
       },
       {
        "id": "UNIT_BLIGHTMOTHER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 80
       },
       null
      ]
@@ -19558,23 +19558,23 @@
      "roster": [
       {
        "id": "UNIT_SUNHORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 80
       },
       {
        "id": "UNIT_CINDERHOOF",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 80
       },
       {
        "id": "UNIT_FADEBORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 80
       },
       {
        "id": "UNIT_BLIGHTMOTHER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 80
       },
       null
      ]
@@ -19585,29 +19585,25 @@
      "roster": [
       {
        "id": "UNIT_SUNHORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
       {
        "id": "UNIT_CINDERHOOF",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
       {
        "id": "UNIT_FADEBORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
       {
        "id": "UNIT_BLIGHTMOTHER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
-      {
-       "id": "UNIT_HERDLORD",
-       "tier": "IV",
-       "level": 95
-      }
+      null
      ]
     },
     {
@@ -19616,29 +19612,25 @@
      "roster": [
       {
        "id": "UNIT_SUNHORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
       {
        "id": "UNIT_CINDERHOOF",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
       {
        "id": "UNIT_FADEBORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
       {
        "id": "UNIT_BLIGHTMOTHER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
-      {
-       "id": "UNIT_HERDLORD",
-       "tier": "IV",
-       "level": 95
-      }
+      null
      ]
     },
     {
@@ -19647,29 +19639,25 @@
      "roster": [
       {
        "id": "UNIT_SUNHORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "III",
+       "level": 80
       },
       {
        "id": "UNIT_CINDERHOOF",
-       "tier": "IV",
-       "level": 95
+       "tier": "III",
+       "level": 80
       },
       {
        "id": "UNIT_FADEBORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "III",
+       "level": 80
       },
       {
        "id": "UNIT_BLIGHTMOTHER",
-       "tier": "IV",
-       "level": 95
+       "tier": "III",
+       "level": 80
       },
-      {
-       "id": "UNIT_HERDLORD",
-       "tier": "IV",
-       "level": 95
-      }
+      null
      ]
     },
     {
@@ -19679,23 +19667,23 @@
      "roster": [
       {
        "id": "UNIT_SUNHORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
       {
        "id": "UNIT_CINDERHOOF",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
       {
        "id": "UNIT_FADEBORNHEIFER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
       {
        "id": "UNIT_BLIGHTMOTHER",
-       "tier": "IV",
-       "level": 95
+       "tier": "II",
+       "level": 85
       },
       {
        "id": "UNIT_HERDLORD",
