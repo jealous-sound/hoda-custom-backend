@@ -15,6 +15,7 @@ type Unit struct {
 	Level      int            `json:"level"`
 	ConsumeXP  int            `json:"consume_xp,omitempty"`
 	Ascended   bool           `json:"ascended,omitempty"`
+	StarRank   int            `json:"star_rank,omitempty"`
 	Gear       []string       `json:"gear,omitempty"`
 	Fortify    []FortifyChild `json:"fortify,omitempty"`
 }
@@ -117,6 +118,14 @@ type side struct {
 	renown SideRenown
 }
 
+func (u Unit) bonusLevels() int {
+	levels := StarBonusLevels(u.StarRank)
+	if u.Ascended {
+		levels += ascensionBonusLevels
+	}
+	return levels
+}
+
 func (d *Data) buildHero(u Unit, heroBuild bool) (*hero, error) {
 	if u.Slot < 0 || u.Slot >= SlotCount {
 		return nil, fmt.Errorf("unit %s has slot %d", u.ID, u.Slot)
@@ -138,10 +147,9 @@ func (d *Data) buildHero(u Unit, heroBuild bool) (*hero, error) {
 	if !heroBuild {
 		return h, nil
 	}
-	if u.Ascended {
-		for t := range h.stats {
-			h.stats[t].maxLevel += ascensionBonusLevels
-		}
+	bonusLevels := u.bonusLevels()
+	for t := range h.stats {
+		h.stats[t].maxLevel += bonusLevels
 	}
 	profile, ok := d.consume[def.id]
 	if !ok {

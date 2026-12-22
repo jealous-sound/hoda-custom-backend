@@ -266,7 +266,7 @@ server's clock. Anything that grants or spends is an
 action, handled in `internal/economy/actions.go`:
 
 - Battles: `battle_start`, `battle`, `pvp_match`, `pvp_defend`
-- Heroes: `consume`, `fortify`, `remove_fortify`, `ascend`
+- Heroes: `consume`, `fortify`, `remove_fortify`, `ascend`, `star_merge` with `{"target", "copies"}`
 - Expeditions: `expedition_start`, `expedition_claim`, `expedition_recall`
 - Bounties: `quest_claim`, `quest_swap`, `quest_chest`
 - Renown: `renown_upgrade`
@@ -304,6 +304,17 @@ the rank the ladder showed them at that moment, counting the bots and the player
 inside the reward table are kept in `ladder_week.json`. `pvp_ladder_claim` pays the caller's bracket for that week
 once. Only the latest closed week can be claimed; a reward left unclaimed lapses when the next week closes. The week
 running when the server first starts following weeks is the first one that pays.
+
+A hero at its top tier earns a star by `star_merge`, which spends spare copies of the same hero: 1 copy for each of
+the five Bronze stars (`star_rank` 1-5), 2 for each Silver star (6-10) and 3 for each Gold star (11-15). One action can
+earn several stars, as long as its copies pay for them exactly: 30 copies take a hero from none to 15. A spare copy is
+unstarred, unascended, wears no gear, has no prestige slot or fortify children, is in no squad and is not on an
+expedition. Every copy merged is one level above the hero's cap (30 at 15 stars). `unit-level-Default` is first
+stretched to 100 rows (the highest catalog cap of 95 and 5 for ascension), then every XP table a hero uses as its
+`level_table` gets 30 more rows on its last step: 130 for `unit-level-Default`, 131 for `giant-unit-level-1` and 81
+for `unit-level-C-UC`, so each hero reaches its catalog cap plus 35. `star_rank` sits on the roster entry, only while
+above 0, and is server-owned; a starred hero cannot be consumed or sacrificed to fortify. It travels with the hero
+into replays and duel opponents as `star_rank`, left out at 0.
 
 Account XP is not capped at level 100. Every `levels_per_rank` levels of XP is one Renown rank (`renown.json`), and
 each rank is one point for `renown_upgrade` to spend on a perk. Perks that add up to more than the earned rank are
@@ -348,8 +359,8 @@ squads field no hero of their roster is left off the Proving Grounds ladder and 
 first squad fields none is left off the event ladder and out of the running event's ranks, so nobody listed is out of
 reach. The answer is `{"id", "name", "level", "trophies", "renown_rank", "vault_tier", "units", "runes",
 "hero_builds": true}`. Each unit
-carries `consume_xp`, `ascended`, five `gear` slots (an item counts once per hero) and its `fortify` children beside
-`slot`, `id`, `tier` and `level`, in the shape of a replay unit. The client sends that squad back as the `enemy` of
+carries `consume_xp`, `ascended`, `star_rank` (left out at 0), five `gear` slots (an item counts once per hero) and its
+`fortify` children beside `slot`, `id`, `tier` and `level`, in the shape of a replay unit. The client sends that squad back as the `enemy` of
 `battle_start` with `"hero_builds": true`, and the replay then builds the enemy heroes like the attacker's: ascension,
 consume level, fortify and gear. A side without the flag, such as a bot's squad or a PvE roster, fights on tier and
 level alone. An older client that leaves the builds out is refused with `opponent_changed`, so this needs a client

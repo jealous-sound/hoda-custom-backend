@@ -134,7 +134,7 @@ func (p *player) FortifyHero(request FortifyRequest) (BattleResult, error) {
 		chosen[slot.Index] = true
 		child := r.find(slot.Unit)
 		if child == nil || slot.Unit == request.Parent || slices.Contains(sacrificed, slot.Unit) ||
-			inAnySquad(p.doc, slot.Unit) {
+			inAnySquad(p.doc, slot.Unit) || child.starRank > 0 {
 			return BattleResult{}, refuse(Unavailable, "hero %d cannot fortify", slot.Unit)
 		}
 		merged, replaceable := fortifyInto(slots[slot.Index], child.asFortifyChild())

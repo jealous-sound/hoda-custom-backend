@@ -30,6 +30,7 @@ type DuelUnit struct {
 	Level     int                   `json:"level"`
 	ConsumeXP int                   `json:"consume_xp"`
 	Ascended  bool                  `json:"ascended"`
+	StarRank  int                   `json:"star_rank,omitempty"`
 	Gear      []string              `json:"gear"`
 	Fortify   []battle.FortifyChild `json:"fortify"`
 }
@@ -146,7 +147,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 			loadout := gear[unit.InstanceID]
 			opponent.Units = append(opponent.Units, DuelUnit{
 				Slot: slot, ID: unit.ID, Tier: unit.Tier, Level: max(unit.Level, 1),
-				ConsumeXP: unit.ConsumeXP, Ascended: unit.Ascended || loadout.Ascended,
+				ConsumeXP: unit.ConsumeXP, Ascended: unit.Ascended || loadout.Ascended, StarRank: unit.StarRank,
 				Gear: wornOnce(loadout.Slots), Fortify: append([]battle.FortifyChild{}, unit.Fortify...),
 			})
 		}

@@ -30,6 +30,7 @@ const (
 	ActionPvpMatch       = "pvp_match"
 	ActionFortify        = "fortify"
 	ActionRemoveFortify  = "remove_fortify"
+	ActionStarMerge      = "star_merge"
 
 	ActionExpeditionStart  = "expedition_start"
 	ActionExpeditionClaim  = "expedition_claim"
@@ -94,6 +95,7 @@ var actionHandlers = map[string]actionHandler{
 	ActionPvpMatch:         withBody((*player).MatchPvp),
 	ActionFortify:          withBody((*player).FortifyHero),
 	ActionRemoveFortify:    withBody((*player).RemoveFortify),
+	ActionStarMerge:        withBody((*player).MergeStars),
 	ActionExpeditionStart:  withBody((*player).StartExpedition),
 	ActionExpeditionClaim:  withBody((*player).ClaimExpeditions),
 	ActionExpeditionRecall: withBody((*player).RecallExpedition),
