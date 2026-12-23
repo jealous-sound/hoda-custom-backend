@@ -200,6 +200,7 @@ type Catalog struct {
 	Vault            VaultRules
 	ChallengeDrops   ChallengeDrops
 	GuildBoss        GuildBossRules
+	Gauntlets        Gauntlets
 	Battle           *battle.Data
 
 	packIndex    map[string]int
@@ -658,6 +659,9 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 	}
 	c.Battle = battleData
 	if err := c.loadGuildBoss(read); err != nil {
+		return nil, err
+	}
+	if err := c.loadGauntlets(read); err != nil {
 		return nil, err
 	}
 	return c, nil

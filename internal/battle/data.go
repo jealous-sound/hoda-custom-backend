@@ -18,6 +18,7 @@ const (
 	CampaignRostersFile   = "campaign_rosters.json"
 	NexusRostersFile      = "nexus_rosters.json"
 	NexusGameChangersFile = "nexus_game_changers.json"
+	GauntletRostersFile   = "gauntlet_rosters.json"
 	PvpRulesFile          = "pvp_rules.json"
 	FortifyFile           = "fortify_tables.json"
 )
@@ -36,6 +37,7 @@ type Data struct {
 	campaignRosters  map[rosterKey]Side
 	nexusRosters     map[rosterKey]Side
 	nexusChangers    map[string]*Changer
+	gauntletRosters  map[rosterKey]Side
 	pvp              *pvpTables
 	statBudget       *statBudget
 }
@@ -61,6 +63,7 @@ func Load(read func(name string) ([]byte, error)) (*Data, error) {
 		{CampaignRostersFile, func(b []byte) (err error) { d.campaignRosters, err = loadRosters(b); return }},
 		{NexusRostersFile, func(b []byte) (err error) { d.nexusRosters, err = loadRosters(b); return }},
 		{NexusGameChangersFile, func(b []byte) (err error) { d.nexusChangers, err = loadNexusChangers(b); return }},
+		{GauntletRostersFile, func(b []byte) (err error) { d.gauntletRosters, err = loadRosters(b); return }},
 		{PvpRulesFile, func(b []byte) (err error) {
 			if d.pvp, err = loadPvpTables(b, d.characters); err != nil {
 				return err
@@ -205,6 +208,11 @@ func (d *Data) CampaignRoster(campaign string, step int) (Side, bool) {
 
 func (d *Data) NexusRoster(difficulty string, step int) (Side, bool) {
 	roster, ok := d.nexusRosters[rosterKey{difficulty, step}]
+	return roster, ok
+}
+
+func (d *Data) GauntletRoster(mapID string, step int) (Side, bool) {
+	roster, ok := d.gauntletRosters[rosterKey{mapID, step}]
 	return roster, ok
 }
 

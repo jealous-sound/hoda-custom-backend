@@ -82,6 +82,7 @@ type PendingBattle struct {
 	Event      int           `json:"event,omitempty"`
 	Difficulty int           `json:"difficulty,omitempty"`
 	Step       int           `json:"step,omitempty"`
+	Gauntlet   string        `json:"gauntlet,omitempty"`
 	PvpEvent   bool          `json:"pvp_event,omitempty"`
 	Opponent   PendingRival  `json:"opponent,omitempty"`
 	BannerPct  int           `json:"banner_pct,omitempty"`
