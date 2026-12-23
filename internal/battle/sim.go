@@ -1749,7 +1749,8 @@ func (s *sim) applySecondaryEffects(actorIdx int, fx *secondaryEffects) {
 	if fx.selfDamagePct != 0 {
 		st.HealthDelta += lround(mul(float32(actor.power), percent(fx.selfDamagePct)))
 	}
-	if st.PowerDelta != 0 || st.HealthDelta != 0 || st.DamageBonusDelta != 0 {
+	gains := st.PowerDelta != 0 || st.HealthDelta != 0 || st.DamageBonusDelta != 0
+	if actor.alive && gains {
 		s.applyTarget(sec, st)
 	}
 	if hasAlly {
