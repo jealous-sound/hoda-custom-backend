@@ -156,12 +156,28 @@ func (p *player) settleGauntlet(pending profile.PendingBattle, outcome battle.Ou
 	}
 	m, _ := rules.Map(g.mapID)
 	node := &m.Nodes[g.step-1]
-	if err := p.payBattle(&result, int64(node.Gold), int64(node.XP), outcome.Crits, true); err != nil {
+	best, err := g.best.optionalInt(m.ID)
+	if err != nil {
+		return BattleResult{}, refuse(BadProfile, "%v", err)
+	}
+	cleared := p.payableFirstClears(m, best, g.step)
+	xp := int64(node.XP)
+	for _, first := range cleared {
+		xp = saturatingAdd(xp, int64(first.FirstClearXP))
+	}
+	if err := p.payBattle(&result, int64(node.Gold), xp, outcome.Crits, true); err != nil {
 		return BattleResult{}, err
 	}
 	drops := rules.Roll(m, g.step, p.rng.below)
-	if result.FirstWin, err = p.payDueFirstClears(g, m); err != nil {
-		return BattleResult{}, err
+	for _, first := range cleared {
+		if err := p.payGauntletFirstClear(first.FirstClear); err != nil {
+			return BattleResult{}, err
+		}
+	}
+	if len(cleared) > 0 {
+		best += len(cleared)
+		g.best.setInt(m.ID, int64(best))
+		result.FirstWin = best == g.step
 	}
 	if err := p.grantGauntletDrops(drops); err != nil {
 		return BattleResult{}, err
@@ -179,22 +195,18 @@ func (p *player) settleGauntlet(pending profile.PendingBattle, outcome battle.Ou
 	return result, nil
 }
 
-func (p *player) payDueFirstClears(g *gauntletState, m *catalog.GauntletMap) (bool, error) {
-	best, err := g.best.optionalInt(m.ID)
-	if err != nil {
-		return false, refuse(BadProfile, "%v", err)
+func (p *player) payableFirstClears(m *catalog.GauntletMap, best, step int) []catalog.GauntletNode {
+	if best < 0 || best >= step {
+		return nil
 	}
-	for step := best + 1; step <= g.step; step++ {
-		reward := m.Nodes[step-1].FirstClear
-		if rewardUnits(reward) > p.rosterRoom() {
-			return false, nil
+	due, room := m.Nodes[best:step], p.rosterRoom()
+	for index, node := range due {
+		room -= rewardUnits(node.FirstClear)
+		if room < 0 {
+			return due[:index]
 		}
-		if err := p.payGauntletFirstClear(reward); err != nil {
-			return false, err
-		}
-		g.best.setInt(m.ID, int64(step))
 	}
-	return g.step > best, nil
+	return due
 }
 
 func (p *player) payGauntletFirstClear(reward catalog.PvpReward) error {

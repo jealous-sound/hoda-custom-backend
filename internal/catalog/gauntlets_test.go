@@ -41,8 +41,8 @@ func TestTheGauntletsKeepTheirOriginalLengthEnergyAndPay(t *testing.T) {
 		nodes, energy, lastGold, lastXP int
 		firstClears                     []int
 	}{
-		{"origins", 15, 75, 6678, 4037, []int{3, 6, 9, 12, 15}},
-		{"civil_war", 40, 200, 2500, 2100, []int{10, 15, 20, 25, 30, 35, 40}},
+		{"origins", 15, 75, 6678, 3937, []int{3, 6, 9, 12, 15}},
+		{"civil_war", 40, 200, 2500, 2000, []int{10, 15, 20, 25, 30, 35, 40}},
 	} {
 		m := gauntletMap(t, c, want.id)
 		last := m.Nodes[len(m.Nodes)-1]
@@ -53,8 +53,13 @@ func TestTheGauntletsKeepTheirOriginalLengthEnergyAndPay(t *testing.T) {
 		}
 		var paid []int
 		for index, node := range m.Nodes {
+			bonusXP := 0
 			if node.FirstClear.Gold > 0 || len(node.FirstClear.Prizes) > 0 {
 				paid = append(paid, index+1)
+				bonusXP = 100
+			}
+			if node.FirstClearXP != bonusXP {
+				t.Errorf("%s: node %d pays %d bonus xp, want %d", want.id, index+1, node.FirstClearXP, bonusXP)
 			}
 		}
 		if !slices.Equal(paid, want.firstClears) {

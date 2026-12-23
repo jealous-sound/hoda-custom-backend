@@ -304,12 +304,13 @@ The Gauntlet (`gauntlets.json`, enemies in `gauntlet_rosters.json`) opens for fr
 `max_runs` runs or `unlock_duration` seconds, whichever ends first, and can be opened again only once that is used up.
 Battles may still start for the same grace after the time is up. Every `battle_start` costs `node_energy`, retries
 included, and there are no revives. A won node pays at once: its gold and account experience, one hero, a chance of gear
-and of a Tome, and the first time ever that the map reaches this node its `first_clear` reward. A first-clear hero that
-finds the roster full is paid with a later win. The `gauntlet` section of the profile holds the unlock, the runs left,
-the current map and the next `step` (one past the last node once the map is complete), the `best` node whose first clear
-is paid and the `completions` of each map; the server owns all of it. A battle the client never reported is settled and
-paid by the next start, unlock or reset; if that settled win makes the requested start stale, the refusal keeps the win.
-A start is refused with `inventory_full` when the roster has no room for the heroes the node can pay.
+and of a Tome, and the first time ever that the map reaches this node its `first_clear` reward and `first_clear_xp`. A
+first-clear hero that finds the roster full is paid with a later win, together with that experience. The `gauntlet`
+section of the profile holds the unlock, the runs left, the current map and the next `step` (one past the last node once
+the map is complete), the `best` node whose first clear is paid and the `completions` of each map; the server owns all
+of it. A battle the client never reported is settled and paid by the next start, unlock or reset; if that settled win
+makes the requested start stale, the refusal keeps the win. A start is refused with `inventory_full` when the roster has
+no room for the heroes the node can pay.
 
 The Proving Grounds ladder pays gems once a week (`ladder_rewards` in `pvp_rules.json`; weeks turn on Monday 00:00
 UTC). The first player request of a new week closes the week that ended: every named player who has fought PvP gets

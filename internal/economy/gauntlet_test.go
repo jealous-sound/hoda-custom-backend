@@ -116,18 +116,19 @@ func TestALostGauntletNodeIsRetriedForEnergy(t *testing.T) {
 
 func TestAGauntletFirstClearPaysOnce(t *testing.T) {
 	c := mustCatalog(t)
-	prize := originsNode(t, 3).FirstClear.Prizes[0]
+	node := originsNode(t, 3)
+	prize := node.FirstClear.Prizes[0]
 	for _, run := range []struct {
-		best, vouchers int
-		first          bool
-	}{{2, prize.Count, true}, {3, 0, false}} {
+		best, vouchers, xp int
+		first              bool
+	}{{2, prize.Count, node.XP + node.FirstClearXP, true}, {3, 0, node.XP, false}} {
 		raw, squad := gauntletProfile(t, gauntletSave(ruleNow, 2, originsMap, 3, map[string]any{originsMap: run.best}))
 		seed := uint32(3)
 		for contractWinDrops(seed, len(c.Vouchers), 0, 0).voucher >= 0 {
 			seed++
 		}
 		won, result, _ := fight(t, raw, &profile.ServerState{StoreRNG: seed}, gauntletStart(t, originsMap, 3, squad), true)
-		if result.FirstWin != run.first || len(result.Granted.Vouchers) != run.vouchers ||
+		if result.FirstWin != run.first || len(result.Granted.Vouchers) != run.vouchers || result.XP != int64(run.xp) ||
 			number(t, won, "gauntlet", "best", originsMap) != 3 {
 			t.Errorf("best %d: result = %+v gauntlet = %v", run.best, result, won["gauntlet"])
 		}
@@ -320,11 +321,14 @@ func TestAFirstClearHeroWithoutRoomComesWithALaterWin(t *testing.T) {
 		return encoded, result
 	}
 	full, result := settle(fillRoster(t, raw, 0), wispNode)
-	if result.FirstWin || number(t, asMap(t, full), "gauntlet", "best", originsMap) != wispNode-1 {
+	if result.FirstWin || result.XP != int64(originsNode(t, wispNode).XP) ||
+		number(t, asMap(t, full), "gauntlet", "best", originsMap) != wispNode-1 {
 		t.Errorf("full roster: %+v %v", result, asMap(t, full)["gauntlet"])
 	}
 	roomy, result := settle(fillRoster(t, full, 5), wispNode+1)
-	if number(t, asMap(t, roomy), "gauntlet", "best", originsMap) != wispNode+1 || len(result.Granted.Heroes) != 2 ||
+	laterXP := originsNode(t, wispNode+1).XP + originsNode(t, wispNode).FirstClearXP
+	if !result.FirstWin || result.XP != int64(laterXP) || len(result.Granted.Heroes) != 2 ||
+		number(t, asMap(t, roomy), "gauntlet", "best", originsMap) != wispNode+1 ||
 		result.Granted.Heroes[0].ID != hero {
 		t.Errorf("with room: %+v %v", result.Granted, asMap(t, roomy)["gauntlet"])
 	}
