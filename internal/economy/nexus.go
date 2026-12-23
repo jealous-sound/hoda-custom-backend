@@ -291,24 +291,24 @@ func (n *nexusState) resetRun() {
 	}
 }
 
-func (p *player) endNexusRun(n *nexusState) {
-	if p.server.Battle != nil && p.server.Battle.Mode == BattleNexus {
-		p.server.Battle = nil
-		p.server.BattleChecks.Abandon()
-	}
-	n.resetRun()
-}
-
 func (p *player) ResetNexusRun() (BattleResult, error) {
+	settled, err := p.settleUnreportedBattle(BattleNexus)
+	if err != nil {
+		return BattleResult{}, err
+	}
 	n, err := p.loadNexus()
 	if err != nil {
 		return BattleResult{}, err
 	}
-	p.endNexusRun(n)
-	return BattleResult{}, nil
+	n.resetRun()
+	return BattleResult{Settled: settled}, nil
 }
 
 func (p *player) AwardNexusRun() (BattleResult, error) {
+	settled, err := p.settleUnreportedBattle(BattleNexus)
+	if err != nil {
+		return BattleResult{}, err
+	}
 	n, err := p.loadNexus()
 	if err != nil {
 		return BattleResult{}, err
@@ -319,7 +319,7 @@ func (p *player) AwardNexusRun() (BattleResult, error) {
 	if _, _, difficulty, err := p.activeDifficulty(n); err != nil || !n.runComplete(difficulty) {
 		return BattleResult{}, refuse(Unavailable, "the nexus run is not complete")
 	}
-	result := BattleResult{Gold: n.int(n.run, "escrow_gold")}
+	result := BattleResult{Gold: n.int(n.run, "escrow_gold"), Settled: settled}
 	p.addGold(result.Gold)
 	if err := p.addPotions(n.int(n.run, "escrow_potions")); err != nil {
 		return BattleResult{}, err
@@ -364,7 +364,7 @@ func (p *player) AwardNexusRun() (BattleResult, error) {
 		rows[eventIndex] = numberArray(values)
 		n.events["completions"] = rows
 	}
-	p.endNexusRun(n)
+	n.resetRun()
 	result.Granted = p.granted
 	return result, nil
 }

@@ -507,6 +507,64 @@ func TestAnUnfinishedBattleSettlesAtTheNextStart(t *testing.T) {
 	}
 }
 
+func wonUnreportedCampaignBattle(t *testing.T) (json.RawMessage, *profile.ServerState) {
+	t.Helper()
+	request := campaignStart(t, 0, 0)
+	seed, _ := seedFor(t, request, true)
+	server := &profile.ServerState{StoreRNG: 3}
+	started, _, err := startBattle(t, gameProfile(t, nil), server, request, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return started, server
+}
+
+func TestAModeThatRefusesAStartKeepsTheBattleItSettled(t *testing.T) {
+	rules := &mustCatalog(t).GuildBoss
+	for _, refused := range []struct {
+		mode    string
+		request BattleStartRequest
+		code    RefusalCode
+	}{
+		{BattleCampaign, campaignStart(t, 1, 0), Unavailable},
+		{BattlePvp, BattleStartRequest{Mode: BattlePvp, Match: 7, Squad: fixtureSquad()}, OpponentChanged},
+		{BattleNexus, nexusStart(t, 2), Unavailable},
+		{BattleGauntlet, gauntletStart(t, originsMap, 1, fixtureSquad()), Unavailable},
+		{BattleGuildBoss, BattleStartRequest{Mode: BattleGuildBoss, Squad: fixtureSquad()}, NoBossAttacks},
+	} {
+		started, server := wonUnreportedCampaignBattle(t)
+		server.BossDay, server.BossAttacks = pvpDay(ruleNow.Unix()), rules.AttacksPerDay
+		before := asMap(t, started)
+		settled, result, err := startBattle(t, started, server, refused.request, 1)
+		if refusalCode(err) != refused.code || !CommittedRefusal(err) || result.Settled == nil || !result.Settled.Won {
+			t.Errorf("%s: result = %+v, %v", refused.mode, result, err)
+			continue
+		}
+		after := asMap(t, settled)
+		if server.Battle != nil || server.BattleChecks.Abandoned != 1 ||
+			number(t, after, "account", "gold") != number(t, before, "account", "gold")+float64(result.Settled.Gold) {
+			t.Errorf("%s: battle = %+v checks = %+v account = %v", refused.mode, server.Battle, server.BattleChecks,
+				after["account"])
+		}
+		if again, _, err := startBattle(t, settled, server, refused.request, 1); CommittedRefusal(err) || again != nil {
+			t.Errorf("%s: a refusal with nothing to settle was stored: %v", refused.mode, err)
+		}
+	}
+}
+
+func TestAStartRefusedAfterItsModeAcceptedItLeavesTheUnreportedBattlePending(t *testing.T) {
+	stranger := campaignStart(t, 0, 0)
+	stranger.Squad.Units[1].InstanceID = 99
+	weaker := campaignStart(t, 0, 0)
+	weaker.Enemy.Units = weaker.Enemy.Units[:1]
+	for name, request := range map[string]BattleStartRequest{"squad": stranger, "enemy": weaker} {
+		started, server := wonUnreportedCampaignBattle(t)
+		if _, _, err := startBattle(t, started, server, request, 1); err == nil || CommittedRefusal(err) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
 func TestSettlingAnUnfinishedBattleDoesNotRefuseTheSquadThatFoughtIt(t *testing.T) {
 	c := mustCatalog(t)
 	def, _ := c.Hero("UNIT_ARCANEMARIANHAWKE")

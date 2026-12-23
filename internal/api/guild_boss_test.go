@@ -189,6 +189,25 @@ func TestGuildBossAttacksDrainTheGuildsHealthByTheReplayedDamage(t *testing.T) {
 	}
 }
 
+func TestARefusedBossStartCreditsTheAttackLeftUnreported(t *testing.T) {
+	h := newHarness(t)
+	leader, _, _ := h.guildFromLastWeek(t)
+	rules := &h.catalog().GuildBoss
+	revision := int64(2)
+	var reported int64
+	for attack := range rules.AttacksPerDay - 1 {
+		fight := h.fightBoss("local", leader, revision, fmt.Sprintf("boss-%d", attack), uint32(11+attack))
+		revision, reported = fight.revision, reported+fight.hit.Damage
+	}
+	response, body := h.startBoss("local", leader, revision, "boss-unreported", 13)
+	expectStatus(t, response, body, http.StatusOK)
+	response, body = h.startBoss("local", leader, revision+1, "boss-refused", 14)
+	expectStatus(t, response, body, http.StatusUnprocessableEntity)
+	if board := h.bossBoard("local", leader); board.Me.Attacks != rules.AttacksPerDay || board.Me.Damage <= reported {
+		t.Fatalf("board = %+v, want the unreported attack on top of %d damage", board.Me, reported)
+	}
+}
+
 func TestGuildBossNeedsAGuild(t *testing.T) {
 	h := newHarness(t)
 	token := h.guildPlayer("local", "Hawke", 9, 10)
