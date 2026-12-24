@@ -128,6 +128,7 @@ type DuelMatch struct {
 	Name     string
 	Level    int
 	Trophies int
+	Banners  int
 }
 
 type Duels interface {

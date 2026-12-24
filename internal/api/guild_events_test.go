@@ -265,8 +265,7 @@ func TestADuelFightsTheMembersFirstSquadAndLandsOnThem(t *testing.T) {
 	if want := int64(rewards.WinGoldBase + rewards.WinGoldPerLevel*14); duel.Granted.Gold < want {
 		t.Fatalf("duel gold = %d, want at least %d", duel.Granted.Gold, want)
 	}
-	trophies := shop.Pvp.Trophies
-	gain := trophies.BaseGain + 120/trophies.PointsPerStep
+	const gain = gainAgainstRivalTrophies
 	if duel.Granted.TrophyDelta != gain {
 		t.Fatalf("duel against 120 trophies gained %d, want %d", duel.Granted.TrophyDelta, gain)
 	}

@@ -375,8 +375,8 @@ read from their stored profile. An event duel (`"event": true`) meets the first 
 defence, meets the second squad, or the first while the second fields no hero. A player whose first and second
 squads field no hero of their roster is left off the Proving Grounds ladder and its weekly ranks, and one whose
 first squad fields none is left off the event ladder and out of the running event's ranks, so nobody listed is out of
-reach. The answer is `{"id", "name", "level", "trophies", "renown_rank", "vault_tier", "units", "runes",
-"hero_builds": true}`. Each unit
+reach. The answer is `{"id", "name", "level", "trophies", "banners", "renown_rank", "vault_tier", "units", "runes",
+"hero_builds": true}`; `banners` is an event rival's total in the running event, left out at 0. Each unit
 carries `consume_xp`, `ascended`, `star_rank` (left out at 0), five `gear` slots (an item counts once per hero) and its
 `fortify` children beside `slot`, `id`, `tier` and `level`, in the shape of a replay unit. The client sends that squad back as the `enemy` of
 `battle_start` with `"hero_builds": true`, and the replay then builds the enemy heroes like the attacker's: ascension,

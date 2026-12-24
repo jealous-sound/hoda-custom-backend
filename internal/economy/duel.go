@@ -40,6 +40,7 @@ type DuelOpponent struct {
 	Name       string             `json:"name"`
 	Level      int                `json:"level"`
 	Trophies   int                `json:"trophies"`
+	Banners    int                `json:"banners,omitempty"`
 	RenownRank int                `json:"renown_rank,omitempty"`
 	VaultTier  int                `json:"vault_tier,omitempty"`
 	Units      []DuelUnit         `json:"units"`

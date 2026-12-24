@@ -71,9 +71,13 @@ func (d playerDuels) DuelOpponent(rival string) (economy.DuelMatch, error) {
 	guildmate, err := d.server.duelMember(d.player, rival)
 	switch {
 	case err == nil:
-		return economy.DuelMatch{Name: guildmate.Name, Level: guildmate.Level, Trophies: stored.Trophies}, nil
+		return economy.DuelMatch{
+			Name: guildmate.Name, Level: guildmate.Level, Trophies: stored.Trophies, Banners: stored.Banners,
+		}, nil
 	case d.onLadder(rival):
-		return economy.DuelMatch{Name: stored.Name, Level: stored.Level, Trophies: stored.Trophies}, nil
+		return economy.DuelMatch{
+			Name: stored.Name, Level: stored.Level, Trophies: stored.Trophies, Banners: stored.Banners,
+		}, nil
 	}
 	return economy.DuelMatch{}, d.refusal(rival, err)
 }

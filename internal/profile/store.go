@@ -75,19 +75,20 @@ type PvpMatch struct {
 }
 
 type PendingBattle struct {
-	ID         int64         `json:"id"`
-	Mode       string        `json:"mode"`
-	Map        int           `json:"map,omitempty"`
-	Node       int           `json:"node,omitempty"`
-	Event      int           `json:"event,omitempty"`
-	Difficulty int           `json:"difficulty,omitempty"`
-	Step       int           `json:"step,omitempty"`
-	Gauntlet   string        `json:"gauntlet,omitempty"`
-	PvpEvent   bool          `json:"pvp_event,omitempty"`
-	Opponent   PendingRival  `json:"opponent,omitempty"`
-	BannerPct  int           `json:"banner_pct,omitempty"`
-	StartedAt  int64         `json:"started_at"`
-	Replay     battle.Replay `json:"replay"`
+	ID              int64         `json:"id"`
+	Mode            string        `json:"mode"`
+	Map             int           `json:"map,omitempty"`
+	Node            int           `json:"node,omitempty"`
+	Event           int           `json:"event,omitempty"`
+	Difficulty      int           `json:"difficulty,omitempty"`
+	Step            int           `json:"step,omitempty"`
+	Gauntlet        string        `json:"gauntlet,omitempty"`
+	PvpEvent        bool          `json:"pvp_event,omitempty"`
+	Opponent        PendingRival  `json:"opponent,omitempty"`
+	BannerPct       int           `json:"banner_pct,omitempty"`
+	FromLeaderboard bool          `json:"from_leaderboard,omitempty"`
+	StartedAt       int64         `json:"started_at"`
+	Replay          battle.Replay `json:"replay"`
 }
 
 type PendingRival struct {

@@ -16,6 +16,8 @@ import (
 const (
 	rivalLevel    = 14
 	rivalTrophies = 120
+
+	gainAgainstRivalTrophies = 26
 )
 
 func rankedProfile(name string, trophies, pvpWins int) string {
@@ -129,8 +131,7 @@ func TestALadderRivalIsFoughtWithoutSharingAGuild(t *testing.T) {
 	fought := h.battle("local", challenger, 1, "ladder-duel", economy.BattleStartRequest{
 		Mode: economy.BattlePvp, Duel: "rival", Enemy: enemy,
 	})
-	trophies := h.catalog().Pvp.Trophies
-	if want := trophies.BaseGain + rivalTrophies/trophies.PointsPerStep; fought.Granted.TrophyDelta != want {
+	if want := gainAgainstRivalTrophies; fought.Granted.TrophyDelta != want {
 		t.Fatalf("beating a rival with %d trophies gained %d, want %d", rivalTrophies, fought.Granted.TrophyDelta, want)
 	}
 
@@ -203,6 +204,28 @@ func TestEventRivalsDefendWithTheFirstSquadAndLadderRivalsWithTheSecond(t *testi
 	h.battle("local", challenger, 1, "event-duel", h.rivalDuel(true, event))
 	second := h.guildPlayer("second", "Anders", 9, 12000)
 	h.battle("second", second, 1, "ladder-duel", h.rivalDuel(false, ladder))
+}
+
+func TestAnEventRivalShowsTheBannersOfTheRunningEvent(t *testing.T) {
+	h := newHarness(t)
+	challenger := h.guildPlayer("local", "Hawke", 9, 12000)
+	h.eventPlayer("rival", "Isabela", profile.PvpEventState{Cycle: h.currentEvent(), Banners: 640})
+	h.eventPlayer("absent", "Merrill", profile.PvpEventState{Cycle: h.currentEvent() - 1, Banners: 900})
+	for route, want := range map[string]int{
+		"pvp/event/ladder/rival": 640, "pvp/event/ladder/absent": 0, "pvp/ladder/rival": 0,
+	} {
+		response, body := h.do("GET", "/v1/players/local/"+route, challenger, "", "")
+		expectStatus(t, response, body, http.StatusOK)
+		var opponent economy.DuelOpponent
+		if err := json.Unmarshal([]byte(body), &opponent); err != nil || opponent.Banners != want {
+			t.Errorf("%s shows %d banners (%v), want %d", route, opponent.Banners, err, want)
+		}
+	}
+	event := h.rivalDuel(true, h.rivalSide(challenger, "/v1/players/local/pvp/event/ladder/rival"))
+	fought := h.battle("local", challenger, 1, "event-duel", event)
+	if want := h.catalog().Pvp.Events.LeaderboardWinBanners; fought.Granted.Banners != want {
+		t.Errorf("a leaderboard attack won %d banners, want %d", fought.Granted.Banners, want)
+	}
 }
 
 type nobodyAhead struct{}

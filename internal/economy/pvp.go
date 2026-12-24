@@ -65,12 +65,30 @@ func maxBannersPerWin(events *catalog.PvpEvents, banners int) int {
 	ladder := events.LadderBanners
 	step := max(ladder/events.WinBannersStepsToPeak, 1)
 	midpoint := ladder / 2
-	peak := events.WinBannersStart + events.WinBannersPeakBonus
-	position := min(banners, ladder)
-	if position <= midpoint {
-		return events.WinBannersStart + position/step
+	if banners <= midpoint {
+		return events.WinBannersStart + banners/step
 	}
-	return peak - (position-midpoint)/(step*events.WinBannersDeclineSlowdown)
+	peak := events.WinBannersStart + events.WinBannersPeakBonus
+	full := percent * ladder
+	return peak * full / (full + events.WinBannersDeclinePct*(banners-midpoint))
+}
+
+func maxBannersFromLeaderboard(events *catalog.PvpEvents, banners int) int {
+	climbed := min(max(banners, 0), events.LadderBanners)
+	return events.LeaderboardWinBanners * (events.LadderBanners - climbed) / events.LadderBanners
+}
+
+func pvpBannerPct(events *catalog.PvpEvents, banners, opponentBanners int) int {
+	lead := min(max(banners-opponentBanners, 0), events.WinBannersFloorLead)
+	return percent - (percent-events.WinBannersFloorPct)*lead/events.WinBannersFloorLead
+}
+
+func bannersWon(events *catalog.PvpEvents, banners, stakePct int, fromLeaderboard bool) int {
+	won := maxBannersPerWin(events, banners) * stakePct / percent
+	if fromLeaderboard {
+		return min(won, maxBannersFromLeaderboard(events, banners))
+	}
+	return won
 }
 
 func botBanners(rules *catalog.PvpRules, bot int, cycle, elapsed int64) int64 {
@@ -206,19 +224,12 @@ func (p *player) payMilestones(result *BattleResult) error {
 	return nil
 }
 
-func pvpBannerPct(rules *catalog.PvpRules, trophies, opponentTrophies int) int {
-	span := rules.Trophies.MaxGain - rules.Trophies.MinGain
-	floor := rules.Events.WinBannersFloorPct
-	if span <= 0 {
-		return floor
-	}
-	gain := trophyGain(rules, trophies, opponentTrophies)
-	return floor + (percent-floor)*(gain-rules.Trophies.MinGain)/span
-}
-
 func (p *player) startPvp(request BattleStartRequest) (battleStart, error) {
 	if err := p.refuseWithoutDefence(); err != nil {
 		return battleStart{}, err
+	}
+	if request.Event {
+		p.syncPvpEvent()
 	}
 	stats := readPvpStats(p.doc)
 	rival, enemy, changer, err := p.pvpRival(request, &stats)
@@ -232,10 +243,11 @@ func (p *player) startPvp(request BattleStartRequest) (battleStart, error) {
 		Bot: rival.bot, Squad: rival.squad, Level: rival.level, Trophies: rival.trophies, Seed: rival.seed,
 		Name: rival.name, Player: rival.player,
 	}}
-	if request.Event {
-		pending.BannerPct = pvpBannerPct(&p.catalog.Pvp, stats.Trophies, rival.trophies)
-	}
 	matched := request.Duel == "" && request.RevengeAt == 0
+	if request.Event {
+		pending.BannerPct = pvpBannerPct(&p.catalog.Pvp.Events, p.server.PvpEvent.Banners, rival.banners)
+		pending.FromLeaderboard = !matched || p.server.PvpMatch.Chosen
+	}
 	start := battleStart{pending: pending, enemy: enemy, changer: changer, matched: matched}
 	if request.Event {
 		start.squadRule = p.eventRuleFor(matched)
@@ -266,7 +278,7 @@ func (p *player) settlePvp(pending profile.PendingBattle, outcome battle.Outcome
 		state := &p.server.PvpEvent
 		earned := rules.Events.LossBanners
 		if outcome.Won {
-			earned = maxBannersPerWin(&rules.Events, state.Banners) * pending.BannerPct / percent
+			earned = bannersWon(&rules.Events, state.Banners, pending.BannerPct, pending.FromLeaderboard)
 		}
 		state.Banners += earned
 		result.Banners = earned

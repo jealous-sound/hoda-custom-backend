@@ -125,11 +125,14 @@ func (p *player) matchedRival(request BattleStartRequest) (pvpOpponent, battle.S
 	if err != nil {
 		return pvpOpponent{}, battle.Side{}, nil, refuse(Unavailable, "%v", err)
 	}
+	rival := rivalOf(opponent)
 	var changer *battle.Changer
 	if match.Event {
 		changer = data.PvpEventChanger(cycle)
+		rules := &p.catalog.Pvp
+		rival.banners = int(botBanners(rules, match.Bot, cycle, match.At%rules.Events.DurationSeconds))
 	}
-	return rivalOf(opponent), enemy, changer, nil
+	return rival, enemy, changer, nil
 }
 
 func (p *player) useUpPvpMatch() {
