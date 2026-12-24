@@ -67,8 +67,11 @@ func MergeUpload(c *catalog.Catalog, current profile.Record, server *profile.Ser
 	if returning {
 		keepFinishedTutorialSteps(next, stored)
 		keepPlayerName(next, stored)
+	} else {
+		dropUnreadableTutorial(next)
 	}
 	restored := keepRoster(c, next, stored)
+	clearMisplacedHeroes(c, next)
 	keepGear(c, next, stored, restored)
 	if activations := keepRunes(c, next, stored, now); activations > 0 {
 		if err := addMissionCounter(next, statRunesUsed, activations); err != nil {
@@ -99,6 +102,7 @@ func keepEventDefence(c *catalog.Catalog, next, stored document, now time.Time) 
 	if fielded || !restoreSquad(next, stored, profile.EventDefenceSquad) {
 		return merged, nil
 	}
+	clearMisplacedHeroes(c, next)
 	restored, err := next.encode()
 	if err != nil {
 		return nil, err
@@ -152,6 +156,12 @@ func keepPlayerName(next, stored document) {
 }
 
 var tutorialStepFlags = []string{"complete", "consume_complete"}
+
+func dropUnreadableTutorial(next document) {
+	if _, readable := next["tutorial"].(map[string]any); !readable {
+		delete(next, "tutorial")
+	}
+}
 
 func keepFinishedTutorialSteps(next, stored document) {
 	if _, uploaded := next["tutorial"]; !uploaded {
@@ -278,6 +288,37 @@ func keepRoster(c *catalog.Catalog, next, stored document) map[int64]bool {
 	}
 	roster.setInt("starter_count", int64(len(roster["starters"].([]any))))
 	return restored
+}
+
+func rosterHeroIDs(doc document) map[int64]string {
+	ids := map[int64]string{}
+	roster, _ := doc.optionalSection("roster")
+	for _, list := range rosterLists {
+		entries, _ := roster.array(list)
+		for _, entry := range entries {
+			object, _ := entry.(map[string]any)
+			instance, err := numberValue(object["instance_id"], "instance_id")
+			if id, named := object["id"].(string); err == nil && named {
+				ids[instance] = id
+			}
+		}
+	}
+	return ids
+}
+
+func clearMisplacedHeroes(c *catalog.Catalog, doc document) {
+	ids := rosterHeroIDs(doc)
+	squads, _ := doc.array("squads")
+	for _, entry := range squads {
+		cells, _ := entry.([]any)
+		for slot := range min(len(cells), profile.SquadCells) {
+			instance, err := numberValue(cells[slot], "squad slot")
+			id, owned := ids[instance]
+			if err == nil && owned && c.Battle.Knows(id) && !c.Battle.FitsSlot(id, slot) {
+				cells[slot] = nil
+			}
+		}
+	}
 }
 
 func rosterInstances(c *catalog.Catalog, doc document) map[int64]bool {

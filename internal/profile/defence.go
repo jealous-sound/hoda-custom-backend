@@ -1,6 +1,9 @@
 package profile
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"slices"
+)
 
 const (
 	SquadCells         = 5
@@ -8,7 +11,7 @@ const (
 	LadderDefenceSquad = 1
 )
 
-func SquadFields(squads [][]*int64, squad int, owned func(instance int64) bool) bool {
+func SquadFields(squads [][]*int64, squad int, stands func(slot int, instance int64) bool) bool {
 	if squad >= len(squads) {
 		return false
 	}
@@ -16,24 +19,44 @@ func SquadFields(squads [][]*int64, squad int, owned func(instance int64) bool) 
 		if slot >= SquadCells || cell == nil {
 			continue
 		}
-		if owned(*cell) {
+		if stands(slot, *cell) {
 			return true
 		}
 	}
 	return false
 }
 
-type rosterInstance struct {
-	InstanceID int64 `json:"instance_id"`
+type Defender struct {
+	Squad, Slot int
+	Hero        string
 }
 
-func rosterInstances(lists ...[]json.RawMessage) map[int64]bool {
-	instances := map[int64]bool{}
+type SlotRule func(hero string, slot int) bool
+
+func (s Summary) DefendsEvents(fits SlotRule) bool {
+	return s.fields(EventDefenceSquad, fits)
+}
+
+func (s Summary) DefendsLadder(fits SlotRule) bool {
+	return s.fields(EventDefenceSquad, fits) || s.fields(LadderDefenceSquad, fits)
+}
+
+func (s Summary) fields(squad int, fits SlotRule) bool {
+	return slices.ContainsFunc(s.Defenders, func(d Defender) bool { return d.Squad == squad && fits(d.Hero, d.Slot) })
+}
+
+type rosterInstance struct {
+	InstanceID int64  `json:"instance_id"`
+	ID         string `json:"id"`
+}
+
+func rosterInstances(lists ...[]json.RawMessage) map[int64]string {
+	instances := map[int64]string{}
 	for _, list := range lists {
 		for _, raw := range list {
 			var hero rosterInstance
 			if json.Unmarshal(raw, &hero) == nil {
-				instances[hero.InstanceID] = true
+				instances[hero.InstanceID] = hero.ID
 			}
 		}
 	}
@@ -72,8 +95,18 @@ func (s *Summary) readDefence(squadsRaw, expeditionsRaw json.RawMessage, starter
 	if !readable {
 		return
 	}
-	instances := rosterInstances(starters, additions)
-	owned := func(instance int64) bool { return instances[instance] && !away[instance] }
-	s.EventDefence = SquadFields(squads, EventDefenceSquad, owned)
-	s.LadderDefence = s.EventDefence || SquadFields(squads, LadderDefenceSquad, owned)
+	heroes := rosterInstances(starters, additions)
+	for _, squad := range []int{EventDefenceSquad, LadderDefenceSquad} {
+		if squad >= len(squads) {
+			continue
+		}
+		for slot, cell := range squads[squad] {
+			if slot >= SquadCells || cell == nil {
+				continue
+			}
+			if hero, owned := heroes[*cell]; owned && !away[*cell] {
+				s.Defenders = append(s.Defenders, Defender{Squad: squad, Slot: slot, Hero: hero})
+			}
+		}
+	}
 }
