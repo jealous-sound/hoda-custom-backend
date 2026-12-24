@@ -3,6 +3,7 @@ package battle
 import (
 	"errors"
 	"math"
+	"slices"
 )
 
 const (
@@ -1499,6 +1500,34 @@ func (s *sim) pickAssassinationVictim(actor *unit, choices []int) int {
 	return choices[len(choices)-1]
 }
 
+func (s *sim) rollAssassinations(actor *unit, hit *attackRecipe, picked []int) []int {
+	if hit.assassinatePct <= 0 {
+		return nil
+	}
+	if !hit.assassinateEach && !s.chance(hit.assassinatePct) {
+		return nil
+	}
+	var choices []int
+	for _, idx := range picked {
+		if !s.units[idx].giant() {
+			choices = append(choices, idx)
+		}
+	}
+	if len(choices) == 0 {
+		return nil
+	}
+	if !hit.assassinateEach {
+		return []int{s.pickAssassinationVictim(actor, choices)}
+	}
+	var victims []int
+	for _, idx := range choices {
+		if s.chance(hit.assassinatePct) {
+			victims = append(victims, idx)
+		}
+	}
+	return victims
+}
+
 type landedHit struct {
 	target   Target
 	ailments uint32
@@ -1599,18 +1628,7 @@ func (s *sim) attack(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks,
 
 	hits := make([]landedHit, 0, n)
 	reflected := 0
-	assassinateTarget := -1
-	if hit.assassinatePct > 0 && s.chance(hit.assassinatePct) {
-		var choices []int
-		for i := range n {
-			if !s.units[picked[i]].giant() {
-				choices = append(choices, picked[i])
-			}
-		}
-		if len(choices) > 0 {
-			assassinateTarget = s.pickAssassinationVictim(actor, choices)
-		}
-	}
+	assassinated := s.rollAssassinations(actor, hit, picked)
 
 	for i := range n {
 		t := &s.units[picked[i]]
@@ -1639,7 +1657,7 @@ func (s *sim) attack(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks,
 		if s.effectLands(hit.curseHealthPct, resistOrImmune(g.curseHealthImmune, g.curseHealthResistPct)) {
 			ailments |= ailCurseHealth
 		}
-		if picked[i] == assassinateTarget {
+		if slices.Contains(assassinated, picked[i]) {
 			if extra < t.health {
 				bt.HealthDelta, bt.HealthFactionDelta = extra-t.health, -extra
 			} else {
