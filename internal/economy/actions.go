@@ -157,11 +157,12 @@ func (noRivals) RivalsAhead(int64, int) int {
 }
 
 type Env struct {
-	Duels  Duels
-	Seeds  SeedSource
-	Luck   SeedSource
-	Rivals EventStandings
-	Ladder LadderStandings
+	Duels   Duels
+	Seeds   SeedSource
+	Luck    SeedSource
+	Rivals  EventStandings
+	Ladder  LadderStandings
+	Players LadderPlayers
 }
 
 func CommittedRefusal(err error) bool {
@@ -187,6 +188,9 @@ func ActWith(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerStat
 	}
 	if env.Ladder != nil {
 		p.ladder = env.Ladder
+	}
+	if env.Players != nil {
+		p.players = env.Players
 	}
 	result, err := p.dispatch(action, body)
 	if err != nil && !CommittedRefusal(err) {

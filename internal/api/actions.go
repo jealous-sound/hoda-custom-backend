@@ -238,7 +238,8 @@ func (s *Server) playerAction(w http.ResponseWriter, r *http.Request, player str
 			next, result, err := economy.ActWith(s.catalog, record.Profile, &record.Server, request.Action, body,
 				s.now(), economy.Env{
 					Duels: duels, Seeds: s.battleSeeds, Luck: s.luck, Rivals: standings,
-					Ladder: weeklyLadder{weeks: s.ladderWeeks, player: player},
+					Ladder:  weeklyLadder{weeks: s.ladderWeeks, player: player},
+					Players: ladderPlayers{server: s, player: player},
 				})
 			if err != nil && !economy.CommittedRefusal(err) {
 				return nil, err
@@ -264,7 +265,7 @@ func (s *Server) landStrike(attacker string, strike economy.Strike) {
 	strike.Attacker = attacker
 	strike.AttackerName = cmp.Or(strike.AttackerName, attacker)
 	_, err := s.profiles.AmendKeepingRevision(strike.Defender, func(record *profile.Record) error {
-		next, err := economy.LandStrike(record.Profile, strike)
+		next, err := economy.LandStrike(record.Profile, &record.Server, strike)
 		record.Profile = next
 		return err
 	})

@@ -241,7 +241,7 @@ func (p *player) startPvp(request BattleStartRequest) (battleStart, error) {
 	}
 	pending := profile.PendingBattle{PvpEvent: request.Event, Opponent: profile.PendingRival{
 		Bot: rival.bot, Squad: rival.squad, Level: rival.level, Trophies: rival.trophies, Seed: rival.seed,
-		Name: rival.name, Player: rival.player,
+		Name: rival.name, Player: rival.player, Matched: rival.matched,
 	}}
 	matched := request.Duel == "" && request.RevengeAt == 0
 	if request.Event {
@@ -269,7 +269,7 @@ func (p *player) settlePvp(pending profile.PendingBattle, outcome battle.Outcome
 	rival := pvpOpponent{
 		bot: pending.Opponent.Bot, squad: pending.Opponent.Squad, level: pending.Opponent.Level,
 		trophies: pending.Opponent.Trophies, seed: pending.Opponent.Seed, name: pending.Opponent.Name,
-		player: pending.Opponent.Player,
+		player: pending.Opponent.Player, matched: pending.Opponent.Matched,
 	}
 	result := BattleResult{}
 	gold := pvpGold(rules, rival.level, outcome.Won)

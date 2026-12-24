@@ -171,6 +171,7 @@ type pvpOpponent struct {
 	seed     uint32
 	name     string
 	player   string
+	matched  bool
 }
 
 func nonZeroSeed(seed uint32) uint32 {
@@ -203,8 +204,7 @@ func botTrophies(rules *catalog.PvpRules, bot int, day int64) int {
 
 func pickBot(rules *catalog.PvpRules, trophies int, day int64, seed uint32) int {
 	inWindow := func(bot int) bool {
-		delta := botTrophies(rules, bot, day) - trophies
-		return delta >= -rules.Matchmaking.WindowBelow && delta <= rules.Matchmaking.WindowAbove
+		return inTrophyWindow(rules, trophies, botTrophies(rules, bot, day))
 	}
 	candidates, closest, closestDistance := 0, 0, -1
 	for bot := range rules.Bots {

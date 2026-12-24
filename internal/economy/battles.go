@@ -66,6 +66,7 @@ type BattleResult struct {
 	Settled     *BattleResult     `json:"settled,omitempty"`
 	TrophyDelta int               `json:"trophy_delta,omitempty"`
 	Match       *profile.PvpMatch `json:"match,omitempty"`
+	Rival       *DuelOpponent     `json:"rival,omitempty"`
 	Boss        *BossHit          `json:"boss,omitempty"`
 	Strike      *Strike           `json:"-"`
 }
