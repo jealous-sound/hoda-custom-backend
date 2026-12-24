@@ -8,10 +8,15 @@ import (
 const pvpMatchSalt = 0x6C2E95
 
 type PvpMatchRequest struct {
-	Event bool `json:"event"`
-	Bot   *int `json:"bot"`
-	Next  bool `json:"next"`
-	Side  int  `json:"side"`
+	Event   bool `json:"event"`
+	Bot     *int `json:"bot"`
+	Next    bool `json:"next"`
+	Side    int  `json:"side"`
+	Players bool `json:"players"`
+}
+
+func (r PvpMatchRequest) takesPlayers() bool {
+	return r.Players && !r.Event && r.Bot == nil
 }
 
 func (s *pvpStats) spendNext(limit int, day int64) bool {
@@ -72,6 +77,9 @@ func (p *player) MatchPvp(request PvpMatchRequest) (BattleResult, error) {
 		if err := stats.write(p.doc); err != nil {
 			return BattleResult{}, err
 		}
+		if request.takesPlayers() {
+			passOver(p.server, p.server.PvpMatch, pvpDay(now))
+		}
 		p.server.PvpRoll = 0
 	}
 	roll, err := p.pvpRollSeed()
@@ -81,8 +89,18 @@ func (p *player) MatchPvp(request PvpMatchRequest) (BattleResult, error) {
 	p.syncPvpEvent()
 	seed := pvpMatchSeed(roll, request.Event, bot)
 	level, day := p.account.Level, pvpDay(now)
+	match := profile.PvpMatch{Event: request.Event, Chosen: request.Bot != nil, Seed: seed, At: now, Side: request.Side}
+	var rival *DuelOpponent
+	if request.takesPlayers() {
+		if rival, err = p.drawLadderPlayer(&stats, roll); err != nil {
+			return BattleResult{}, err
+		}
+	}
 	var opponent battle.PvpOpponent
 	switch {
+	case rival != nil:
+		match.Player = rival.ID
+		opponent.Level, opponent.Trophies = duelLevel(rival.Level), max(rival.Trophies, 0)
 	case request.Bot != nil && request.Event:
 		opponent = data.PvpEventOpponentFromBot(bot, level, now, request.Side, seed)
 	case request.Bot != nil:
@@ -92,18 +110,17 @@ func (p *player) MatchPvp(request PvpMatchRequest) (BattleResult, error) {
 	default:
 		opponent = data.PvpLadderOpponent(level, stats.Trophies, day, seed)
 	}
+	match.Bot, match.Squad, match.Level, match.Trophies = opponent.Bot, opponent.Squad, opponent.Level, opponent.Trophies
 	p.server.PvpMatches++
-	match := profile.PvpMatch{
-		ID: p.server.PvpMatches, Event: request.Event, Chosen: request.Bot != nil, Bot: opponent.Bot,
-		Squad: opponent.Squad, Level: opponent.Level, Trophies: opponent.Trophies, Seed: opponent.Seed, At: now,
-		Side: request.Side,
-	}
+	match.ID = p.server.PvpMatches
 	stored := match
 	p.server.PvpMatch = &stored
-	return BattleResult{Match: &match, Granted: p.granted}, nil
+	return BattleResult{Match: &match, Rival: rival, Granted: p.granted}, nil
 }
 
-func (p *player) matchedRival(request BattleStartRequest) (pvpOpponent, battle.Side, *battle.Changer, error) {
+func (p *player) matchedRival(request BattleStartRequest, stats *pvpStats) (
+	pvpOpponent, battle.Side, *battle.Changer, error,
+) {
 	if request.Match == 0 {
 		return pvpOpponent{}, battle.Side{}, nil, refuse(Unavailable, "match an opponent with pvp_match first")
 	}
@@ -111,6 +128,10 @@ func (p *player) matchedRival(request BattleStartRequest) (pvpOpponent, battle.S
 	if match == nil || match.ID != request.Match || match.Event != request.Event {
 		return pvpOpponent{}, battle.Side{}, nil, refuse(OpponentChanged, "opponent %d is no longer offered",
 			request.Match)
+	}
+	if match.Player != "" {
+		rival, enemy, err := p.matchedPlayer(match, stats)
+		return rival, enemy, nil, err
 	}
 	data := p.catalog.Battle
 	cycle := data.PvpEventCycle(match.At)

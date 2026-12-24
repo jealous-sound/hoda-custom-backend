@@ -90,7 +90,7 @@ func defenderProfile(t *testing.T) json.RawMessage {
 func landed(t *testing.T, strike Strike) map[string]any {
 	t.Helper()
 	strike.Attacker = "attacker"
-	next, err := LandStrike(defenderProfile(t), strike)
+	next, err := LandStrike(defenderProfile(t), &profile.ServerState{}, strike)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -317,7 +317,7 @@ func TestRevengeIsOfferedOnceOnAWonBotDefence(t *testing.T) {
 
 func TestRevengeOnAPlayerIsADuelNotABotRevenge(t *testing.T) {
 	strike := Strike{Defender: "me", Attacker: "attacker", AttackerName: "Hawke", AttackerWon: true, At: ruleNow.Unix()}
-	defended, err := LandStrike(attackerProfile(t), strike)
+	defended, err := LandStrike(attackerProfile(t), &profile.ServerState{}, strike)
 	if err != nil {
 		t.Fatal(err)
 	}

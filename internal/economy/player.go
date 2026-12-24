@@ -31,6 +31,7 @@ type player struct {
 	duels        Duels
 	rivals       EventStandings
 	ladder       LadderStandings
+	players      LadderPlayers
 	counters     missionCounters
 	seeds        SeedSource
 	fighters     []int64
@@ -57,7 +58,7 @@ func openPlayer(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerS
 	}
 	p := &player{
 		catalog: c, doc: doc, account: a, server: server, now: now, duels: noDuels{}, rivals: noRivals{},
-		ladder: noLadder{}, seeds: RandomSeeds, rng: luckyStream,
+		ladder: noLadder{}, players: nobodyOnLadder{}, seeds: RandomSeeds, rng: luckyStream,
 		granted: Granted{Heroes: []GrantedHero{}, Runes: []string{}, Gear: []string{}},
 	}
 	return p, nil

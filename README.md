@@ -358,7 +358,7 @@ before it is added, so results do not depend on the CPU fusing multiply-adds.
 
 1. `battle_start` sends the squad, its active runes, the enemy and the game changer. The server checks them against its
    own state and data, refusing a mismatch with `squad_changed` or `opponent_changed`. It then spends the energy or
-   stamina and answers `{"battle_id", "seed"}`. PvP opponents come only from `pvp_match`. While the tutorial runs, its
+   stamina and answers `{"battle_id", "seed"}`. PvP opponents come only from `pvp_match` or a `duel`. While the tutorial runs, its
    first two campaign maps refill energy that runs short, and a `tutorial_outcome` of `victory` or `defeat` picks a
    seed with that result; no other battle does either. The server counts those battles and allows the 8 the client's
    main tutorial fights plus 4 for restarts; past that a `tutorial_outcome` gets an ordinary seed and nothing refills.
@@ -383,6 +383,21 @@ carries `consume_xp`, `ascended`, `star_rank` (left out at 0), five `gear` slots
 consume level, fortify and gear. A side without the flag, such as a bot's squad or a PvE roster, fights on tier and
 level alone. An older client that leaves the builds out is refused with `opponent_changed`, so this needs a client
 release and a raised `HOD_MIN_CLIENT_VERSION` before it goes live.
+
+`pvp_match` answers `granted.match`, and `battle_start` sends its `id` back as `match`. Proving Grounds matchmaking
+offers real players when the client asks with `"players": true`: `granted.match.player` is then the defender's id and
+`granted.rival` their Proving Grounds defence in the shape above, which `battle_start` checks like any duel opponent.
+A client that leaves the flag out gets bots only, and so do event matches and a chosen `bot`.
+
+- A ranked player is offered while their trophies are inside the trophy window (`window_below`, `window_above`), their
+  defence can be fought and the caller has not attacked them within `attack_cooldown`. With nobody left, a bot is.
+- The same roll keeps offering the same player, so leaving and coming back does not change the opponent. `"next": true`
+  spends one of the day's Nexts and passes the player over for the rest of the day.
+- `matchmaking.player_attacks_per_day` is how many matched attacks a player takes in any 24 hours before they stop
+  being offered. An attack picked from the ladder does not count, and is not held back by it.
+- The offer is checked again at `battle_start`. A defender who has since changed squad, left the ladder or met their
+  last attacker is refused with `opponent_changed`, and the client asks for another match.
+- The trophies are a swap, as in a ladder duel: the defender moves by the exact opposite of the attacker.
 
 A PvP event can carry `squad_rules` in `pvp_rules.json`: a rarity cap (`max_rarity`) or allowed set (`rarities`),
 `unique_heroes`, `members` (every hero from one of the listed factions or groups; large creatures have no faction

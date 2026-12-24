@@ -110,11 +110,12 @@ type PvpRules struct {
 		MinGain     int `json:"min_gain"`
 	} `json:"trophies"`
 	Matchmaking struct {
-		WindowBelow   int `json:"window_below"`
-		WindowAbove   int `json:"window_above"`
-		DailyNexts    int `json:"daily_nexts"`
-		BotDailyDrift int `json:"bot_daily_drift"`
-		LevelSpread   int `json:"level_spread"`
+		WindowBelow         int `json:"window_below"`
+		WindowAbove         int `json:"window_above"`
+		DailyNexts          int `json:"daily_nexts"`
+		BotDailyDrift       int `json:"bot_daily_drift"`
+		LevelSpread         int `json:"level_spread"`
+		PlayerAttacksPerDay int `json:"player_attacks_per_day"`
 	} `json:"matchmaking"`
 	Squads struct {
 		Candidates int `json:"candidates"`
@@ -618,7 +619,7 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 func (c *Catalog) checkPvp() error {
 	events := c.Pvp.Events
 	if len(c.Pvp.Bots) == 0 || len(c.Pvp.SquadPool) == 0 || c.Pvp.Squads.Candidates <= 0 ||
-		c.Pvp.Defense.AttackIntervalSeconds <= 0 ||
+		c.Pvp.Defense.AttackIntervalSeconds <= 0 || c.Pvp.Matchmaking.PlayerAttacksPerDay <= 0 ||
 		len(events.Catalog) == 0 || events.DurationSeconds <= 0 ||
 		events.WinBannersStepsToPeak <= 0 || events.WinBannersDeclinePct <= 0 || events.WinBannersFloorLead <= 0 ||
 		events.LadderBanners <= 0 ||

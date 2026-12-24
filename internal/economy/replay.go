@@ -218,6 +218,10 @@ func (s *pvpStats) botDefenseAt(at int64, seed uint32) *pvpBattle {
 	return nil
 }
 
+func duelLevel(level int) int {
+	return min(max(level, 1), pvpMaxLevel)
+}
+
 func rivalOf(opponent battle.PvpOpponent) pvpOpponent {
 	return pvpOpponent{
 		bot: opponent.Bot, squad: opponent.Squad, level: opponent.Level, trophies: opponent.Trophies,
@@ -249,7 +253,7 @@ func (p *player) pvpRival(request BattleStartRequest, stats *pvpStats) (
 			return pvpOpponent{}, battle.Side{}, nil, err
 		}
 		rival := pvpOpponent{
-			level: min(max(match.Level, 1), pvpMaxLevel), trophies: max(match.Trophies, 0),
+			level: duelLevel(match.Level), trophies: max(match.Trophies, 0),
 			banners: match.Banners, seed: nonZeroSeed(o.Seed), name: match.Name, player: request.Duel,
 		}
 		var changer *battle.Changer
@@ -266,7 +270,7 @@ func (p *player) pvpRival(request BattleStartRequest, stats *pvpStats) (
 		}
 		target.Revenged = true
 		opponent := battle.PvpOpponent{
-			Bot: target.Bot, Squad: target.Squad, Level: min(max(target.Level, 1), pvpMaxLevel),
+			Bot: target.Bot, Squad: target.Squad, Level: duelLevel(target.Level),
 			Trophies: target.OpponentTrophies, Seed: target.Seed,
 		}
 		enemy, err := data.PvpRoster(opponent)
@@ -275,7 +279,7 @@ func (p *player) pvpRival(request BattleStartRequest, stats *pvpStats) (
 		}
 		return rivalOf(opponent), enemy, nil, nil
 	}
-	return p.matchedRival(request)
+	return p.matchedRival(request, stats)
 }
 
 func (p *player) duelEnemy(member string) (battle.Side, error) {
@@ -290,8 +294,19 @@ func (p *player) duelEnemy(member string) (battle.Side, error) {
 	return enemy, nil
 }
 
+func sideWithinLimits(data *battle.Data, side battle.Side) battle.Side {
+	limited := canonicalSide(side)
+	for i := range limited.Units {
+		if side.HeroBuilds {
+			limited.Units[i] = data.WithinLimits(limited.Units[i])
+		}
+	}
+	return limited
+}
+
 func (p *player) checkEnemy(request BattleStartRequest, enemy battle.Side, changer *battle.Changer) error {
-	if !sameJSON(canonicalSide(enemy), canonicalSide(request.Enemy)) ||
+	data := p.catalog.Battle
+	if !sameJSON(sideWithinLimits(data, enemy), sideWithinLimits(data, request.Enemy)) ||
 		!sameJSON(canonicalChanger(changer), canonicalChanger(request.Changer)) {
 		return refuse(OpponentChanged, "the opponent differs from the server's")
 	}
