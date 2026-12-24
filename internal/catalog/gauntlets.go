@@ -21,11 +21,12 @@ type GauntletWeights struct {
 type gauntletLoot [RarityMythic + 1][]string
 
 type GauntletNode struct {
-	Gold       int
-	XP         int
-	FirstClear PvpReward
-	heroes     gauntletLoot
-	gear       gauntletLoot
+	Gold         int
+	XP           int
+	FirstClearXP int
+	FirstClear   PvpReward
+	heroes       gauntletLoot
+	gear         gauntletLoot
 }
 
 type GauntletMap struct {
@@ -56,12 +57,13 @@ type rawGauntletMap struct {
 	TomeChancePct int               `json:"tome_chance_pct"`
 	HeroWeights   []GauntletWeights `json:"hero_rarity_weights"`
 	Nodes         []struct {
-		Step       int       `json:"step"`
-		Gold       int       `json:"gold"`
-		XP         int       `json:"xp"`
-		Heroes     []string  `json:"heroes"`
-		Gear       []string  `json:"gear"`
-		FirstClear PvpReward `json:"first_clear"`
+		Step         int       `json:"step"`
+		Gold         int       `json:"gold"`
+		XP           int       `json:"xp"`
+		FirstClearXP int       `json:"first_clear_xp"`
+		Heroes       []string  `json:"heroes"`
+		Gear         []string  `json:"gear"`
+		FirstClear   PvpReward `json:"first_clear"`
 	} `json:"nodes"`
 }
 
@@ -206,8 +208,10 @@ func (c *Catalog) parseGauntletMap(raw rawGauntletMap) (GauntletMap, error) {
 	}
 	for index, entry := range raw.Nodes {
 		step := index + 1
-		node := GauntletNode{Gold: entry.Gold, XP: entry.XP, FirstClear: entry.FirstClear}
-		if entry.Step != step || entry.Gold < 0 || entry.XP < 0 {
+		node := GauntletNode{
+			Gold: entry.Gold, XP: entry.XP, FirstClearXP: entry.FirstClearXP, FirstClear: entry.FirstClear,
+		}
+		if entry.Step != step || entry.Gold < 0 || entry.XP < 0 || entry.FirstClearXP < 0 {
 			return m, fmt.Errorf("node %d is step %d or has negative pay", step, entry.Step)
 		}
 		if _, ok := c.Battle.GauntletRoster(raw.ID, step); !ok {
