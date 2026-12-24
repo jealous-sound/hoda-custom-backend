@@ -4602,11 +4602,20 @@
           "repeat": 1,
           "attack": {
             "target": "one",
-            "damage_pct": 100,
-            "assassinate_pct": 7
+            "damage_pct": 100
           },
           "effects": {
             "ally_heal_pct": 50
+          }
+        },
+        {
+          "chance_pct": 100,
+          "repeat": 3,
+          "attack": {
+            "target": "one",
+            "damage_pct": 0,
+            "status_only": true,
+            "assassinate_pct": 7
           }
         }
       ],
@@ -4750,7 +4759,7 @@
           "attack": {
             "target": "one",
             "damage_pct": 100,
-            "assassinate_pct": 25
+            "assassinate_pct": 10
           }
         }
       ],
@@ -12777,7 +12786,8 @@
           "attack": {
             "target": "row",
             "damage_pct": 100,
-            "assassinate_pct": 10
+            "assassinate_pct": 5,
+            "assassinate_each": true
           },
           "effects_once": true
         }

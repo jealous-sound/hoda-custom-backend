@@ -24,22 +24,23 @@ var recipeTargetNames = map[string]recipeTarget{
 }
 
 type attackRecipe struct {
-	dmgPct         int
-	stunPct        int
-	slowPct        int
-	slowAmt        int
-	drainPct       int
-	drainChance    int
-	cursePowerPct  int
-	curseHealthPct int
-	curseTurns     int
-	levyPct        int
-	assassinatePct int
-	markPct        int
-	selfHealPct    int
-	selfCritPct    int
-	target         recipeTarget
-	statusOnly     bool
+	dmgPct          int
+	stunPct         int
+	slowPct         int
+	slowAmt         int
+	drainPct        int
+	drainChance     int
+	cursePowerPct   int
+	curseHealthPct  int
+	curseTurns      int
+	levyPct         int
+	assassinatePct  int
+	assassinateEach bool
+	markPct         int
+	selfHealPct     int
+	selfCritPct     int
+	target          recipeTarget
+	statusOnly      bool
 }
 
 type secondaryEffects struct {
@@ -87,22 +88,23 @@ type abilityRecipe struct {
 }
 
 type rawAttack struct {
-	Target         string `json:"target"`
-	DamagePct      int    `json:"damage_pct"`
-	StunPct        int    `json:"stun_pct"`
-	SlowPct        int    `json:"slow_pct"`
-	SlowAmt        int    `json:"slow_amt"`
-	DrainPct       int    `json:"drain_pct"`
-	DrainChance    int    `json:"drain_chance"`
-	CursePowerPct  int    `json:"curse_power_pct"`
-	CurseHealthPct int    `json:"curse_health_pct"`
-	CurseTurns     int    `json:"curse_turns"`
-	LevyPct        int    `json:"levy_pct"`
-	AssassinatePct int    `json:"assassinate_pct"`
-	MarkPct        int    `json:"mark_pct"`
-	SelfHealPct    int    `json:"self_heal_pct"`
-	SelfCritPct    int    `json:"self_crit_pct"`
-	StatusOnly     bool   `json:"status_only"`
+	Target          string `json:"target"`
+	DamagePct       int    `json:"damage_pct"`
+	StunPct         int    `json:"stun_pct"`
+	SlowPct         int    `json:"slow_pct"`
+	SlowAmt         int    `json:"slow_amt"`
+	DrainPct        int    `json:"drain_pct"`
+	DrainChance     int    `json:"drain_chance"`
+	CursePowerPct   int    `json:"curse_power_pct"`
+	CurseHealthPct  int    `json:"curse_health_pct"`
+	CurseTurns      int    `json:"curse_turns"`
+	LevyPct         int    `json:"levy_pct"`
+	AssassinatePct  int    `json:"assassinate_pct"`
+	AssassinateEach bool   `json:"assassinate_each"`
+	MarkPct         int    `json:"mark_pct"`
+	SelfHealPct     int    `json:"self_heal_pct"`
+	SelfCritPct     int    `json:"self_crit_pct"`
+	StatusOnly      bool   `json:"status_only"`
 }
 
 func (raw rawAttack) parse() attackRecipe {
@@ -110,7 +112,8 @@ func (raw rawAttack) parse() attackRecipe {
 		dmgPct: raw.DamagePct, stunPct: raw.StunPct, slowPct: raw.SlowPct, slowAmt: raw.SlowAmt,
 		drainPct: raw.DrainPct, drainChance: raw.DrainChance, cursePowerPct: raw.CursePowerPct,
 		curseHealthPct: raw.CurseHealthPct, curseTurns: raw.CurseTurns, levyPct: raw.LevyPct,
-		assassinatePct: raw.AssassinatePct, markPct: raw.MarkPct, selfHealPct: raw.SelfHealPct,
+		assassinatePct: raw.AssassinatePct, assassinateEach: raw.AssassinateEach,
+		markPct: raw.MarkPct, selfHealPct: raw.SelfHealPct,
 		selfCritPct: raw.SelfCritPct, target: recipeTargetNames[raw.Target], statusOnly: raw.StatusOnly,
 	}
 }
