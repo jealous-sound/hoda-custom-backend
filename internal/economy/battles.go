@@ -1,6 +1,8 @@
 package economy
 
 import (
+	"errors"
+
 	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
@@ -22,6 +24,7 @@ type BattleStartRequest struct {
 	Map             int                `json:"map"`
 	Node            int                `json:"node"`
 	Step            int                `json:"step"`
+	Gauntlet        string             `json:"gauntlet"`
 	Revive          bool               `json:"revive"`
 	Event           bool               `json:"event"`
 	Duel            string             `json:"duel"`
@@ -101,6 +104,11 @@ func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
 		start, err = p.startPvp(request)
 	case BattleNexus:
 		start, err = p.startNexus(request)
+	case BattleGauntlet:
+		start, err = p.startGauntlet(request)
+		if err != nil && result.Settled != nil {
+			return result, keepingTheSettledBattle(err)
+		}
 	case BattleGuildBoss:
 		start, err = p.startGuildBoss()
 	default:
@@ -151,6 +159,14 @@ func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
 	return result, nil
 }
 
+func keepingTheSettledBattle(err error) error {
+	var refusal *Refusal
+	if !errors.As(err, &refusal) || refusal.Code == BadProfile {
+		return err
+	}
+	return &Refusal{Code: refusal.Code, Message: refusal.Message, Committed: true}
+}
+
 func (p *player) spendForBattle(request BattleStartRequest, start *battleStart) error {
 	switch request.Mode {
 	case BattleCampaign:
@@ -170,6 +186,8 @@ func (p *player) spendForBattle(request BattleStartRequest, start *battleStart) 
 	case BattleGuildBoss:
 		p.spendBossAttack()
 		return nil
+	case BattleGauntlet:
+		return p.commitGauntletNode(request)
 	}
 	return p.commitNexusStep(request, start)
 }
@@ -227,6 +245,8 @@ func (p *player) settlePending() (BattleResult, error) {
 		result, err = p.settlePvp(pending, outcome)
 	case BattleNexus:
 		result, err = p.settleNexus(pending, outcome)
+	case BattleGauntlet:
+		result, err = p.settleGauntlet(pending, outcome)
 	case BattleGuildBoss:
 		result = p.settleGuildBoss(pending, outcome)
 	}

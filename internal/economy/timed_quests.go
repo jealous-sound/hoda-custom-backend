@@ -259,6 +259,7 @@ func (p *player) recordQuestBattle(mode string, won bool, crits int, factionHit 
 			BattleCampaign: catalog.QuestStatCampaignWins,
 			BattlePvp:      catalog.QuestStatPvpWins,
 			BattleNexus:    catalog.QuestStatNexusWins,
+			BattleGauntlet: catalog.QuestStatNexusWins,
 		}
 		counts = append(counts, questCount{catalog.QuestStatBattleWins, 1}, questCount{wins[mode], 1})
 	}

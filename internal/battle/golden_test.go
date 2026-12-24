@@ -62,6 +62,7 @@ type goldenCorpus struct {
 	Battles         []goldenBattle `json:"battles"`
 	CampaignRosters []goldenRoster `json:"campaign_rosters"`
 	NexusRosters    []goldenRoster `json:"nexus_rosters"`
+	GauntletRosters []goldenRoster `json:"gauntlet_rosters"`
 	NexusChangers   []struct {
 		Event   string   `json:"event"`
 		Changer *Changer `json:"changer"`
@@ -136,6 +137,17 @@ func TestRecordedRostersMatchTheClient(t *testing.T) {
 		roster, ok := d.NexusRoster(golden.Map, golden.Step)
 		if !ok {
 			t.Errorf("no nexus roster %s/%d", golden.Map, golden.Step)
+			continue
+		}
+		sameJSON(t, golden.Map, golden.Enemy, roster)
+	}
+	if len(corpus.GauntletRosters) == 0 {
+		t.Error("the client recorded no gauntlet rosters")
+	}
+	for _, golden := range corpus.GauntletRosters {
+		roster, ok := d.GauntletRoster(golden.Map, golden.Step)
+		if !ok {
+			t.Errorf("no gauntlet roster %s/%d", golden.Map, golden.Step)
 			continue
 		}
 		sameJSON(t, golden.Map, golden.Enemy, roster)

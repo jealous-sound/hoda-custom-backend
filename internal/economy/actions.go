@@ -16,6 +16,8 @@ const (
 	ActionNexusAward     = "nexus_award"
 	ActionNexusReset     = "nexus_reset"
 	ActionNexusUnlock    = "nexus_unlock"
+	ActionGauntletUnlock = "gauntlet_unlock"
+	ActionGauntletReset  = "gauntlet_reset"
 	ActionMissionClaim   = "mission_claim"
 	ActionPvpEventClaim  = "pvp_event_claim"
 	ActionPvpLadderClaim = "pvp_ladder_claim"
@@ -81,6 +83,8 @@ var actionHandlers = map[string]actionHandler{
 	ActionNexusAward:       withoutBody((*player).AwardNexusRun),
 	ActionNexusReset:       withoutBody((*player).ResetNexusRun),
 	ActionNexusUnlock:      withBody((*player).UnlockNexusEvent),
+	ActionGauntletUnlock:   withoutBody((*player).UnlockGauntlet),
+	ActionGauntletReset:    withoutBody((*player).ResetGauntletRun),
 	ActionMissionClaim:     withBody((*player).ClaimMission),
 	ActionPvpEventClaim:    withBody((*player).ClaimPvpEvent),
 	ActionPvpLadderClaim:   withBody((*player).ClaimPvpLadder),
