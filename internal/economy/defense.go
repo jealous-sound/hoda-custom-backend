@@ -23,6 +23,7 @@ type Strike struct {
 	AttackerTrophies int
 	AttackerWon      bool
 	Event            bool
+	Matched          bool
 	Trophies         int
 	At               int64
 }
@@ -133,8 +134,8 @@ func (p *player) strikeOn(rival pvpOpponent, attackerTrophies, attackerDelta int
 	}
 	return &Strike{
 		Defender: rival.player, AttackerName: p.account.name(), AttackerLevel: p.account.Level,
-		AttackerTrophies: attackerTrophies, AttackerWon: won, Event: event, Trophies: -attackerDelta,
-		At: p.now.Unix(),
+		AttackerTrophies: attackerTrophies, AttackerWon: won, Event: event, Matched: rival.matched,
+		Trophies: -attackerDelta, At: p.now.Unix(),
 	}
 }
 
@@ -149,7 +150,7 @@ func (r BattleResult) Strikes() []Strike {
 	return strikes
 }
 
-func LandStrike(raw json.RawMessage, strike Strike) (json.RawMessage, error) {
+func LandStrike(raw json.RawMessage, server *profile.ServerState, strike Strike) (json.RawMessage, error) {
 	doc, err := parseDocument(raw)
 	if err != nil {
 		return nil, refuse(BadProfile, "%v", err)
@@ -165,6 +166,9 @@ func LandStrike(raw json.RawMessage, strike Strike) (json.RawMessage, error) {
 	stats.push(line)
 	if err := stats.write(doc); err != nil {
 		return nil, err
+	}
+	if strike.Matched {
+		noteMatchedAttack(server, strike.At)
 	}
 	return doc.encode()
 }

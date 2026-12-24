@@ -105,20 +105,17 @@ func (e *NexusEvent) Rotates() bool {
 
 type PvpRules struct {
 	Trophies struct {
-		BaseGain      int `json:"base_gain"`
-		BaseLoss      int `json:"base_loss"`
-		PointsPerStep int `json:"points_per_step"`
-		MinGain       int `json:"min_gain"`
-		MaxGain       int `json:"max_gain"`
-		MinLoss       int `json:"min_loss"`
-		MaxLoss       int `json:"max_loss"`
+		Pot         int `json:"pot"`
+		RatingScale int `json:"rating_scale"`
+		MinGain     int `json:"min_gain"`
 	} `json:"trophies"`
 	Matchmaking struct {
-		WindowBelow   int `json:"window_below"`
-		WindowAbove   int `json:"window_above"`
-		DailyNexts    int `json:"daily_nexts"`
-		BotDailyDrift int `json:"bot_daily_drift"`
-		LevelSpread   int `json:"level_spread"`
+		WindowBelow         int `json:"window_below"`
+		WindowAbove         int `json:"window_above"`
+		DailyNexts          int `json:"daily_nexts"`
+		BotDailyDrift       int `json:"bot_daily_drift"`
+		LevelSpread         int `json:"level_spread"`
+		PlayerAttacksPerDay int `json:"player_attacks_per_day"`
 	} `json:"matchmaking"`
 	Squads struct {
 		Candidates int `json:"candidates"`
@@ -195,18 +192,20 @@ func (r *PvpLadderRewards) check() error {
 }
 
 type PvpEvents struct {
-	DurationSeconds           int64             `json:"duration_seconds"`
-	WinBannersStart           int               `json:"win_banners_start"`
-	WinBannersPeakBonus       int               `json:"win_banners_peak_bonus"`
-	WinBannersStepsToPeak     int               `json:"win_banners_steps_to_peak"`
-	WinBannersDeclineSlowdown int               `json:"win_banners_decline_slowdown"`
-	WinBannersFloorPct        int               `json:"win_banners_floor_pct"`
-	LossBanners               int               `json:"loss_banners"`
-	TopBotBanners             int64             `json:"top_bot_banners"`
-	LadderBanners             int               `json:"ladder_banners"`
-	Catalog                   []PvpEventDetails `json:"catalog"`
-	GuildEveryCycles          int64             `json:"guild_every_cycles"`
-	GuildCatalog              []PvpEventDetails `json:"guild_catalog"`
+	DurationSeconds       int64             `json:"duration_seconds"`
+	WinBannersStart       int               `json:"win_banners_start"`
+	WinBannersPeakBonus   int               `json:"win_banners_peak_bonus"`
+	WinBannersStepsToPeak int               `json:"win_banners_steps_to_peak"`
+	WinBannersDeclinePct  int               `json:"win_banners_decline_pct"`
+	WinBannersFloorPct    int               `json:"win_banners_floor_pct"`
+	WinBannersFloorLead   int               `json:"win_banners_floor_lead"`
+	LeaderboardWinBanners int               `json:"leaderboard_win_banners"`
+	LossBanners           int               `json:"loss_banners"`
+	TopBotBanners         int64             `json:"top_bot_banners"`
+	LadderBanners         int               `json:"ladder_banners"`
+	Catalog               []PvpEventDetails `json:"catalog"`
+	GuildEveryCycles      int64             `json:"guild_every_cycles"`
+	GuildCatalog          []PvpEventDetails `json:"guild_catalog"`
 }
 
 func (e *PvpEvents) IsGuildCycle(cycle int64) bool {
@@ -620,10 +619,11 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 func (c *Catalog) checkPvp() error {
 	events := c.Pvp.Events
 	if len(c.Pvp.Bots) == 0 || len(c.Pvp.SquadPool) == 0 || c.Pvp.Squads.Candidates <= 0 ||
-		c.Pvp.Defense.AttackIntervalSeconds <= 0 ||
+		c.Pvp.Defense.AttackIntervalSeconds <= 0 || c.Pvp.Matchmaking.PlayerAttacksPerDay <= 0 ||
 		len(events.Catalog) == 0 || events.DurationSeconds <= 0 ||
-		events.WinBannersStepsToPeak <= 0 || events.WinBannersDeclineSlowdown <= 0 || events.LadderBanners <= 0 ||
-		c.Pvp.Trophies.PointsPerStep <= 0 || c.Pvp.Trophies.MaxGain <= c.Pvp.Trophies.MinGain {
+		events.WinBannersStepsToPeak <= 0 || events.WinBannersDeclinePct <= 0 || events.WinBannersFloorLead <= 0 ||
+		events.LadderBanners <= 0 ||
+		c.Pvp.Trophies.Pot <= 0 || c.Pvp.Trophies.RatingScale <= 0 {
 		return fmt.Errorf("pvp_rules.json is incomplete")
 	}
 	if len(events.GuildCatalog) > 0 && events.GuildEveryCycles <= 0 {

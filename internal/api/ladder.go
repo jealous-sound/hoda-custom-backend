@@ -315,8 +315,9 @@ func (s *Server) eventLadder(w http.ResponseWriter, _ *http.Request, player stri
 }
 
 type duelRival struct {
-	opponent economy.DuelOpponent
-	ranked   bool
+	opponent       economy.DuelOpponent
+	ranked         bool
+	matchedAttacks []int64
 }
 
 func (s *Server) duelRival(playerID string, defence economy.Defence) (duelRival, error) {
@@ -328,7 +329,49 @@ func (s *Server) duelRival(playerID string, defence economy.Defence) (duelRival,
 	if err != nil {
 		return duelRival{}, err
 	}
-	return duelRival{opponent: opponent, ranked: ranked(profile.Summarize(record), s.catalog.Battle.FitsSlot)}, nil
+	summary, fits := profile.Summarize(record), s.catalog.Battle.FitsSlot
+	if defence == economy.EventDefence {
+		opponent.Banners = challengeableBanners(summary, s.currentCycle(), fits)
+	}
+	return duelRival{
+		opponent: opponent, ranked: ranked(summary, fits), matchedAttacks: summary.MatchedAttacks,
+	}, nil
+}
+
+type ladderPlayers struct {
+	server *Server
+	player string
+}
+
+func (l ladderPlayers) Listed() ([]economy.LadderPlayer, error) {
+	ranked, err := l.server.rankedByTrophies(ladderMaxAge)
+	if err != nil {
+		return nil, err
+	}
+	others := []economy.LadderPlayer{}
+	for _, listed := range ranked {
+		if listed.PlayerID != l.player {
+			others = append(others, economy.LadderPlayer{
+				ID: listed.PlayerID, Trophies: listed.Trophies, MatchedAttacks: listed.MatchedAttacks,
+			})
+		}
+	}
+	return others, nil
+}
+
+func (l ladderPlayers) Defender(playerID string) (economy.LadderDefender, bool) {
+	rival, err := l.server.duelRival(playerID, economy.LadderDefence)
+	if err != nil && !noSuchRival(err) {
+		l.server.log.Error("read matched player", "player", l.player, "rival", playerID, "error", err)
+	}
+	return economy.LadderDefender{Opponent: rival.opponent, MatchedAttacks: rival.matchedAttacks},
+		err == nil && rival.ranked && playerID != l.player
+}
+
+func noSuchRival(err error) bool {
+	var unreadable *economy.Refusal
+	return errors.Is(err, profile.ErrNotFound) || errors.Is(err, profile.ErrInvalidPlayerID) ||
+		errors.As(err, &unreadable)
 }
 
 func (s *Server) ladderRival(w http.ResponseWriter, r *http.Request, player string) {
@@ -342,15 +385,12 @@ func (s *Server) eventLadderRival(w http.ResponseWriter, r *http.Request, player
 func (s *Server) writeRival(w http.ResponseWriter, r *http.Request, player string, defence economy.Defence) {
 	rivalID := r.PathValue("rival")
 	rival, err := s.duelRival(rivalID, defence)
-	var unreadable *economy.Refusal
-	noSuchPlayer := errors.Is(err, profile.ErrNotFound) || errors.Is(err, profile.ErrInvalidPlayerID) ||
-		errors.As(err, &unreadable)
-	if err != nil && !noSuchPlayer {
+	if err != nil && !noSuchRival(err) {
 		s.log.Error("read ladder rival", "player", player, "rival", rivalID, "error", err)
 		writeError(w, http.StatusInternalServerError, "could not read the rival")
 		return
 	}
-	if noSuchPlayer || rivalID == player || !rival.ranked || len(rival.opponent.Units) == 0 {
+	if err != nil || rivalID == player || !rival.ranked || len(rival.opponent.Units) == 0 {
 		writeError(w, http.StatusNotFound, "no such rival on the ladder")
 		return
 	}

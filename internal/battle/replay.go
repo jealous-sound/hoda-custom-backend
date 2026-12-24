@@ -208,6 +208,18 @@ func (d *Data) buildSide(s Side, heroBuilds bool) (*side, error) {
 	return built, nil
 }
 
+func (d *Data) WithinLimits(u Unit) Unit {
+	if h, err := d.buildHero(u, true); err == nil {
+		u.Level, u.ConsumeXP = h.level, h.consumeXP
+	}
+	return u
+}
+
+func (d *Data) Fields(s Side) bool {
+	_, err := d.buildSide(s, s.HeroBuilds)
+	return err == nil && len(s.Units) > 0
+}
+
 func (d *Data) Run(r Replay) (Outcome, error) {
 	player, err := d.buildSide(r.Player, true)
 	if err != nil {

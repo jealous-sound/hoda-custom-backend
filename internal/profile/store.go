@@ -50,6 +50,8 @@ type ServerState struct {
 	PvpRoll         uint32           `json:"pvp_roll,omitempty"`
 	PvpMatches      int64            `json:"pvp_matches,omitempty"`
 	PvpMatch        *PvpMatch        `json:"pvp_match,omitempty"`
+	PvpPassed       PassedPlayers    `json:"pvp_passed,omitzero"`
+	MatchedAttacks  []int64          `json:"matched_attacks,omitempty"`
 	LadderWeekPaid  int64            `json:"ladder_week_paid,omitempty"`
 	BossDay         int64            `json:"boss_day,omitempty"`
 	BossAttacks     int              `json:"boss_attacks,omitempty"`
@@ -72,22 +74,29 @@ type PvpMatch struct {
 	Seed     uint32 `json:"seed"`
 	At       int64  `json:"at"`
 	Side     int    `json:"side,omitempty"`
+	Player   string `json:"player,omitempty"`
+}
+
+type PassedPlayers struct {
+	Day     int64    `json:"day"`
+	Players []string `json:"players"`
 }
 
 type PendingBattle struct {
-	ID         int64         `json:"id"`
-	Mode       string        `json:"mode"`
-	Map        int           `json:"map,omitempty"`
-	Node       int           `json:"node,omitempty"`
-	Event      int           `json:"event,omitempty"`
-	Difficulty int           `json:"difficulty,omitempty"`
-	Step       int           `json:"step,omitempty"`
-	Gauntlet   string        `json:"gauntlet,omitempty"`
-	PvpEvent   bool          `json:"pvp_event,omitempty"`
-	Opponent   PendingRival  `json:"opponent,omitempty"`
-	BannerPct  int           `json:"banner_pct,omitempty"`
-	StartedAt  int64         `json:"started_at"`
-	Replay     battle.Replay `json:"replay"`
+	ID              int64         `json:"id"`
+	Mode            string        `json:"mode"`
+	Map             int           `json:"map,omitempty"`
+	Node            int           `json:"node,omitempty"`
+	Event           int           `json:"event,omitempty"`
+	Difficulty      int           `json:"difficulty,omitempty"`
+	Step            int           `json:"step,omitempty"`
+	Gauntlet        string        `json:"gauntlet,omitempty"`
+	PvpEvent        bool          `json:"pvp_event,omitempty"`
+	Opponent        PendingRival  `json:"opponent,omitempty"`
+	BannerPct       int           `json:"banner_pct,omitempty"`
+	FromLeaderboard bool          `json:"from_leaderboard,omitempty"`
+	StartedAt       int64         `json:"started_at"`
+	Replay          battle.Replay `json:"replay"`
 }
 
 type PendingRival struct {
@@ -98,6 +107,7 @@ type PendingRival struct {
 	Seed     uint32 `json:"seed,omitempty"`
 	Name     string `json:"name,omitempty"`
 	Player   string `json:"player,omitempty"`
+	Matched  bool   `json:"matched,omitempty"`
 }
 
 type PvpEventState struct {
@@ -120,6 +130,8 @@ func (s ServerState) Clone() ServerState {
 	s.TutorialRewards = append([]string(nil), s.TutorialRewards...)
 	s.PvpResults = append([]PvpEventResult(nil), s.PvpResults...)
 	s.MissionProgress = maps.Clone(s.MissionProgress)
+	s.PvpPassed.Players = append([]string(nil), s.PvpPassed.Players...)
+	s.MatchedAttacks = append([]int64(nil), s.MatchedAttacks...)
 	if s.Battle != nil {
 		pending := *s.Battle
 		s.Battle = &pending
