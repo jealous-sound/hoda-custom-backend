@@ -105,12 +105,17 @@ func (d *duelProfile) sideRenown(rules *catalog.RenownRules) *battle.SideRenown 
 	return readRenown(rules, section).withinRank(d.Account.Experience).sideBonus()
 }
 
-func (d *duelProfile) defendingSquad(defence Defence, units map[int64]storedHero) int {
-	owned := func(instance int64) bool {
-		_, found := units[instance]
-		return found
+func standingAt(data *battle.Data, units map[int64]storedHero, slot int, instance int64) (storedHero, bool) {
+	unit, found := units[instance]
+	return unit, found && data.FitsSlot(unit.ID, slot)
+}
+
+func (d *duelProfile) defendingSquad(data *battle.Data, defence Defence, units map[int64]storedHero) int {
+	stands := func(slot int, instance int64) bool {
+		_, standing := standingAt(data, units, slot, instance)
+		return standing
 	}
-	if defence == LadderDefence && profile.SquadFields(d.Squads, profile.LadderDefenceSquad, owned) {
+	if defence == LadderDefence && profile.SquadFields(d.Squads, profile.LadderDefenceSquad, stands) {
 		return profile.LadderDefenceSquad
 	}
 	return profile.EventDefenceSquad
@@ -132,7 +137,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 		opponent.Name = playerID
 	}
 	units := stored.heroesAtHome()
-	squad := stored.defendingSquad(defence, units)
+	squad := stored.defendingSquad(c.Battle, defence, units)
 	if squad >= len(stored.Squads) {
 		return opponent, nil
 	}
@@ -144,7 +149,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 		if slot >= profile.SquadCells || cell == nil {
 			continue
 		}
-		if unit, found := units[*cell]; found {
+		if unit, standing := standingAt(c.Battle, units, slot, *cell); standing {
 			loadout := gear[unit.InstanceID]
 			opponent.Units = append(opponent.Units, DuelUnit{
 				Slot: slot, ID: unit.ID, Tier: unit.Tier, Level: max(unit.Level, 1),

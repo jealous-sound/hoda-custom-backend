@@ -34,8 +34,7 @@ type Summary struct {
 	Heroes           int
 	PacksOpened      int
 	TutorialComplete bool
-	LadderDefence    bool
-	EventDefence     bool
+	Defenders        []Defender
 	Unreadable       bool
 	Event            PvpEventState
 	EventResults     []PvpEventResult

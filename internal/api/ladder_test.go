@@ -357,6 +357,7 @@ func TestOnlyRivalsWhoCanBeAttackedAreListed(t *testing.T) {
 		"Foldy":   `[]`,
 		"Merrill": `[[9,null,null,null,null]]`,
 		"Probe":   `[{"count":5,"value":[7,null,null,null,null]}]`,
+		"Shade":   `[[null,null,null,null,7],[null,null,null,null,7]]`,
 	} {
 		h.storedAs(strings.ToLower(id), rivalFielding(id, squads))
 		h.holdingBanners(strings.ToLower(id), 40)
@@ -376,9 +377,41 @@ func TestOnlyRivalsWhoCanBeAttackedAreListed(t *testing.T) {
 	if !slices.Equal(ladder, []string{"Fenris", "Isabela"}) || !slices.Equal(event, []string{"Isabela"}) {
 		t.Fatalf("the ladder lists %v and the event ladder %v, want only rivals who can defend there", ladder, event)
 	}
-	for _, rival := range []string{"foldy", "merrill", "probe", "sebastian"} {
+	for _, rival := range []string{"foldy", "merrill", "probe", "sebastian", "shade"} {
 		response, body := h.do("GET", "/v1/players/local/pvp/ladder/"+rival, token, "", "")
 		expectStatus(t, response, body, http.StatusNotFound)
+	}
+}
+
+func TestAnUploadCannotHideTheDefenceBehindAHeroTheBattleRefuses(t *testing.T) {
+	for name, squads := range map[string]string{
+		"a hero in the giant slot":  `[[null,null,null,null,7]]`,
+		"a hero in both squads":     `[[null,null,null,null,7],[null,null,null,null,7]]`,
+		"a refused second squad":    `[[7,null,null,null,null],[null,null,null,null,7]]`,
+		"an honest defence to boot": `[[7,null,null,null,null]]`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t)
+			attacker := h.guildPlayer("local", "Hawke", 9, 12000)
+			defender := h.storedPlayer("rival", "Shade", rivalTrophies, 4)
+			stored, err := h.profiles.Get("rival")
+			if err != nil {
+				t.Fatal(err)
+			}
+			upload := strings.Replace(rankedProfile("Shade", rivalTrophies, 4), `"squads":[[7,null,null,null,null]]`,
+				`"squads":`+squads, 1)
+			response, body := h.do("PUT", "/v1/players/rival/profile", defender, fmt.Sprint(stored.Revision), upload)
+			expectStatus(t, response, body, http.StatusOK)
+
+			response, body = h.do("GET", "/v1/players/local/pvp/ladder/rival", attacker, "", "")
+			expectStatus(t, response, body, http.StatusOK)
+			enemy := duelSide(t, body)
+			if len(enemy.Units) != 1 || enemy.Units[0].Slot != 0 {
+				t.Fatalf("the ladder rival fields %+v, want the hero back in a slot the battle takes", enemy.Units)
+			}
+			response, body = h.startRivalDuel("local", attacker, "strike-shade", h.rivalDuel(false, enemy))
+			expectStatus(t, response, body, http.StatusOK)
+		})
 	}
 }
 

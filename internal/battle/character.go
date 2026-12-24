@@ -347,6 +347,10 @@ func (raw rawCharacter) parse() *character {
 	return c
 }
 
+func (c *character) fitsSlot(slot int) bool {
+	return slot >= 0 && slot < SlotCount && c.giant == (slot == GiantSlot)
+}
+
 func (c *character) hasGroup(group string) bool {
 	for _, g := range c.groups {
 		if g == group {

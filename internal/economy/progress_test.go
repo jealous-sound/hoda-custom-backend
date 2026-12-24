@@ -2,6 +2,7 @@ package economy
 
 import (
 	"encoding/json"
+	"reflect"
 	"testing"
 	"time"
 
@@ -445,6 +446,52 @@ func TestUploadCannotLeaveTheFirstSquadWithoutAHeroAtHome(t *testing.T) {
 	moved := merge(t, gameProfile(t, nil), gameProfile(t, withSquad(2)), &profile.ServerState{})
 	if first := moved["squads"].([]any)[0].([]any); first[0] != float64(2) {
 		t.Errorf("a new hero in squad 1 was not kept: %v", first)
+	}
+}
+
+func TestUploadCannotPutAHeroWhereTheBattleRefusesIt(t *testing.T) {
+	withOgre := func(squads []any) func(doc map[string]any) {
+		return func(doc map[string]any) {
+			roster := section(doc, "roster")
+			roster["next_instance_id"] = 4
+			roster["additions"] = append(roster["additions"].([]any),
+				map[string]any{"id": "UNIT_OGRE", "instance_id": 3, "tier": "I", "level": 1, "xp": 0,
+					"ascended": false, "consume_xp": 0})
+			if squads != nil {
+				doc["squads"] = squads
+			}
+		}
+	}
+	stored := gameProfile(t, withOgre(nil))
+	upload := gameProfile(t, withOgre([]any{
+		[]any{1, nil, nil, nil, 2}, []any{3, nil, nil, nil, nil}, []any{2, nil, nil, nil, 3},
+	}))
+	squads := merge(t, stored, upload, &profile.ServerState{})["squads"].([]any)
+	want := []any{
+		[]any{float64(1), nil, nil, nil, nil}, []any{nil, nil, nil, nil, nil},
+		[]any{float64(2), nil, nil, nil, float64(3)},
+	}
+	if !reflect.DeepEqual(squads, want) {
+		t.Errorf("squads after the upload = %v, want %v", squads, want)
+	}
+
+	hidden := gameProfile(t, withOgre([]any{[]any{nil, nil, nil, nil, 1}}))
+	first := merge(t, stored, hidden, &profile.ServerState{})["squads"].([]any)[0]
+	if !reflect.DeepEqual(first, []any{float64(1), nil, nil, nil, nil}) {
+		t.Errorf("a first squad of only a refused hero left %v, want the stored defence back", first)
+	}
+}
+
+func TestAFirstSaveWithAnUnreadableTutorialStaysReadable(t *testing.T) {
+	for name, tutorial := range map[string]any{"number": 5, "list": []any{}, "text": "x", "null": nil} {
+		upload := gameProfile(t, func(doc map[string]any) { doc["tutorial"] = tutorial })
+		merged, err := MergeUpload(mustCatalog(t), profile.Record{}, &profile.ServerState{}, upload, ruleNow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if summary := profile.Summarize(profile.Record{Profile: merged}); summary.Unreadable {
+			t.Errorf("a first save with a %s tutorial cannot be read for the ladder", name)
+		}
 	}
 }
 
