@@ -188,6 +188,92 @@ func (h *harness) battle(player, token string, revision int64, id string, reques
 	return h.act(player, token, started.Revision, finish)
 }
 
+func (h *harness) rotatingNexusEvent() int {
+	h.t.Helper()
+	for index, event := range h.catalog().Nexus {
+		if event.Rotates() && h.catalog().NexusRotationShows(index, *h.now) {
+			return index
+		}
+	}
+	h.t.Fatal("no Nexus event is in the rotation")
+	return 0
+}
+
+func (h *harness) nexusPlayer(player string, event int) string {
+	h.t.Helper()
+	stored := map[string]any{}
+	if err := json.Unmarshal([]byte(guildProfile("Hawke", 9, 10)), &stored); err != nil {
+		h.t.Fatal(err)
+	}
+	stored["account"].(map[string]any)["energy"] = 30
+	stored["nexus"] = map[string]any{"run": map[string]any{"event_index": event, "current_node_step": 1}}
+	raw, _ := json.Marshal(stored)
+	return h.storedAs(player, string(raw))
+}
+
+func (h *harness) nexusStart(player string, event, step int) economy.BattleStartRequest {
+	h.t.Helper()
+	c := h.catalog()
+	enemy, ok := c.Battle.NexusRoster(c.Nexus[event].Difficulties[0].ID, step)
+	if !ok {
+		h.t.Fatalf("no roster for step %d of %s", step, c.Nexus[event].ID)
+	}
+	return economy.BattleStartRequest{
+		Mode: economy.BattleNexus, Step: step, Squad: h.storedSquad(player), Enemy: enemy,
+		Changer: c.Battle.NexusChanger(c.Nexus[event].ID),
+	}
+}
+
+func (h *harness) start(player, token string, revision int64, id string, request economy.BattleStartRequest) (
+	*http.Response, string,
+) {
+	h.t.Helper()
+	fields := map[string]any{}
+	raw, _ := json.Marshal(request)
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		h.t.Fatal(err)
+	}
+	fields["request_id"], fields["action"] = id, economy.ActionBattleStart
+	raw, _ = json.Marshal(fields)
+	return h.do("POST", "/v1/players/"+player+"/actions", token, fmt.Sprint(revision), string(raw))
+}
+
+func TestANexusRunGoesOnAfterABattleThatWasNeverReported(t *testing.T) {
+	h := newHarness(t)
+	event := h.rotatingNexusEvent()
+	token := h.nexusPlayer("local", event)
+	first := h.nexusStart("local", event, 1)
+	*h.seed, _ = h.winningSeed(first)
+	response, body := h.start("local", token, 1, "nexus-unreported", first)
+	expectStatus(t, response, body, http.StatusOK)
+
+	stale := h.nexusStart("local", event, 1)
+	response, body = h.start("local", token, 2, "nexus-stale", stale)
+	expectStatus(t, response, body, http.StatusUnprocessableEntity)
+	var refused struct {
+		Revision int64 `json:"revision"`
+		Profile  struct {
+			Nexus struct {
+				Run struct {
+					Step int   `json:"current_node_step"`
+					Gold int64 `json:"escrow_gold"`
+				} `json:"run"`
+			} `json:"nexus"`
+		} `json:"profile"`
+	}
+	if err := json.Unmarshal([]byte(body), &refused); err != nil {
+		t.Fatal(err)
+	}
+	if run := refused.Profile.Nexus.Run; run.Step != 2 || run.Gold == 0 || refused.Revision != 3 ||
+		response.Header.Get(RevisionHeader) != "3" {
+		t.Fatalf("the refusal answered revision %d with run %+v", refused.Revision, run)
+	}
+	response, resent := h.start("local", token, 2, "nexus-stale", stale)
+	expectStatus(t, response, resent, http.StatusUnprocessableEntity)
+	response, body = h.start("local", token, 3, "nexus-next", h.nexusStart("local", event, refused.Profile.Nexus.Run.Step))
+	expectStatus(t, response, body, http.StatusOK)
+}
+
 func TestAMismatchedClaimIsRefusedButTheReplaySettles(t *testing.T) {
 	h := newHarness(t)
 	token := h.guildPlayer("local", "Hawke", 9, 10)

@@ -298,7 +298,8 @@ moving every `duration` seconds of server time, with 5 minutes of grace after a 
 after it rotates out. A key event with an `unlock_duration` is open for that long (plus the same grace) after
 `nexus_unlock`; once it lapses, or its weekday ends everywhere, a committed run is expired as in the client and can only
 be reset. Difficulties are not gated, as in the client. `nexus_award` pays only a complete run, the last step won, read
-from the server's own run state; a run lost or left part way is forfeited with `nexus_reset`.
+from the server's own run state; a run lost or left part way is forfeited with `nexus_reset`. Both first settle a
+Nexus battle the client never reported, so its experience is paid and its win counts toward the run being awarded.
 
 The Gauntlet (`gauntlets.json`, enemies in `gauntlet_rosters.json`) opens for free with `gauntlet_unlock`, for
 `max_runs` runs or `unlock_duration` seconds, whichever ends first, and can be opened again only once that is used up.
@@ -308,9 +309,8 @@ and of a Tome, and the first time ever that the map reaches this node its `first
 first-clear hero that finds the roster full is paid with a later win, together with that experience. The `gauntlet`
 section of the profile holds the unlock, the runs left, the current map and the next `step` (one past the last node once
 the map is complete), the `best` node whose first clear is paid and the `completions` of each map; the server owns all
-of it. A battle the client never reported is settled and paid by the next start, unlock or reset; if that settled win
-makes the requested start stale, the refusal keeps the win. A start is refused with `inventory_full` when the roster has
-no room for the heroes the node can pay.
+of it. A battle the client never reported is settled and paid by the next start, unlock or reset. A start is refused
+with `inventory_full` when the roster has no room for the heroes the node can pay.
 
 The Proving Grounds ladder pays gems once a week (`ladder_rewards` in `pvp_rules.json`; weeks turn on Monday 00:00
 UTC). The first player request of a new week closes the week that ended: every named player who has fought PvP gets
@@ -367,6 +367,8 @@ before it is added, so results do not depend on the CPU fusing multiply-adds.
    on the replay and the answer is `422 outcome_mismatch`. A battle that is never finished settles at the next
    `battle_start`, which checks its squad against the heroes as they stood before that settlement: the client has not
    seen the settled battle's XP, so the squad that fought it is not refused.
+   When the mode refuses the new start, for example because the settled win moved the run past the requested step, the
+   `422` still keeps the settled battle: its `profile` is the settled one and its `revision` is one higher.
 
 A duel opponent, a guildmate from `guild/members/{member}/duel` or a ladder rival, is one of the defender's squads
 read from their stored profile. An event duel (`"event": true`) meets the first squad; any other duel, and every bot

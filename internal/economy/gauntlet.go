@@ -238,25 +238,13 @@ func (p *player) grantGauntletDrops(drops catalog.GauntletDrops) error {
 	return nil
 }
 
-func (p *player) settleUnreportedGauntletBattle() (*BattleResult, error) {
-	if p.server.Battle == nil || p.server.Battle.Mode != BattleGauntlet {
-		return nil, nil
-	}
-	settled, err := p.settlePending()
-	if err != nil {
-		return nil, err
-	}
-	p.server.BattleChecks.Abandon()
-	return &settled, nil
-}
-
 func (g *gauntletState) endRun() {
 	g.mapID, g.step = "", 0
 }
 
 func (p *player) UnlockGauntlet() (BattleResult, error) {
 	rules := &p.catalog.Gauntlets
-	settled, err := p.settleUnreportedGauntletBattle()
+	settled, err := p.settleUnreportedBattle(BattleGauntlet)
 	if err != nil {
 		return BattleResult{}, err
 	}
@@ -274,7 +262,7 @@ func (p *player) UnlockGauntlet() (BattleResult, error) {
 }
 
 func (p *player) ResetGauntletRun() (BattleResult, error) {
-	settled, err := p.settleUnreportedGauntletBattle()
+	settled, err := p.settleUnreportedBattle(BattleGauntlet)
 	if err != nil {
 		return BattleResult{}, err
 	}

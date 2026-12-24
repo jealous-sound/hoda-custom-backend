@@ -106,13 +106,13 @@ func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
 		start, err = p.startNexus(request)
 	case BattleGauntlet:
 		start, err = p.startGauntlet(request)
-		if err != nil && result.Settled != nil {
-			return result, keepingTheSettledBattle(err)
-		}
 	case BattleGuildBoss:
 		start, err = p.startGuildBoss()
 	default:
 		return BattleResult{}, refuse(Unavailable, "no battle mode %q", request.Mode)
+	}
+	if err != nil && result.Settled != nil {
+		return result, keepingTheSettledBattle(err)
 	}
 	if err != nil {
 		return BattleResult{}, err
@@ -222,6 +222,18 @@ func (p *player) FinishBattle(request BattleRequest) (BattleResult, error) {
 		}
 	}
 	return result, nil
+}
+
+func (p *player) settleUnreportedBattle(mode string) (*BattleResult, error) {
+	if p.server.Battle == nil || p.server.Battle.Mode != mode {
+		return nil, nil
+	}
+	settled, err := p.settlePending()
+	if err != nil {
+		return nil, err
+	}
+	p.server.BattleChecks.Abandon()
+	return &settled, nil
 }
 
 func (p *player) settlePending() (BattleResult, error) {

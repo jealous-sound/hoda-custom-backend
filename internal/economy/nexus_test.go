@@ -302,14 +302,114 @@ func startedNexusBattle(t *testing.T) (map[string]any, *profile.ServerState, Bat
 	return asMap(t, started), server, claim
 }
 
-func TestANexusResetForfeitsTheBattleInProgress(t *testing.T) {
+func TestAStaleNexusStartKeepsTheWinItSettled(t *testing.T) {
+	started, server, _ := startedNexusBattle(t)
+	stale := squadFor(nexusStart(t, runInitialStep), true)
+	moved, result, err := startBattle(t, reencode(t, started), server, stale, 1)
+	if refusalCode(err) != Unavailable || !CommittedRefusal(err) || result.Settled == nil || !result.Settled.Won {
+		t.Fatalf("result = %+v, %v", result, err)
+	}
+	doc := asMap(t, moved)
+	if run := section(doc, "nexus", "run"); server.Battle != nil || run["current_node_step"] != float64(2) ||
+		run["escrow_gold"] != float64(result.Settled.Gold) {
+		t.Fatalf("battle = %+v run = %v", server.Battle, run)
+	}
+	next := nexusStart(t, 2)
+	next.Squad = squadOf(t, doc)
+	if _, _, err := startBattle(t, moved, server, next, 1); err != nil {
+		t.Errorf("the next step: %v", err)
+	}
+}
+
+func TestANexusStartRefusedForAnUnreportedLossAsksForTheRevive(t *testing.T) {
+	raw := gameProfile(t, func(doc map[string]any) { section(doc, "account")["energy"] = 99 })
+	server := &profile.ServerState{StoreRNG: 3}
+	request := squadFor(nexusStart(t, runInitialStep), false)
+	seed, _ := seedFor(t, request, false)
+	started, _, err := startBattle(t, raw, server, request, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lost, result, err := startBattle(t, started, server, request, seed)
+	if refusalCode(err) != Unavailable || !CommittedRefusal(err) || result.Settled == nil || result.Settled.Won {
+		t.Fatalf("result = %+v, %v", result, err)
+	}
+	if doc := asMap(t, lost); section(doc, "nexus", "run")["reset"] != true || number(t, doc, "nexus", "potions") != 2 {
+		t.Fatalf("nexus = %v", doc["nexus"])
+	}
+	request.Revive = true
+	if _, _, err := startBattle(t, lost, server, request, seed); err != nil {
+		t.Errorf("reviving after the settled loss: %v", err)
+	}
+}
+
+func TestANexusResetPaysTheUnreportedWinBeforeItEndsTheRun(t *testing.T) {
 	started, server, claim := startedNexusBattle(t)
-	reset, _ := mustAct(t, reencode(t, started), server, ActionNexusReset, "{}")
+	xp := number(t, started, "account", "experience")
+	reset, result := mustAct(t, reencode(t, started), server, ActionNexusReset, "{}")
 	if server.Battle != nil {
 		t.Fatalf("battle %d is still pending after the reset", server.Battle.ID)
 	}
+	if result.Settled == nil || !result.Settled.Won || result.Settled.XP == 0 ||
+		number(t, reset, "account", "experience") != xp+float64(result.Settled.XP) {
+		t.Errorf("settled = %+v account = %v", result.Settled, reset["account"])
+	}
+	if run := section(reset, "nexus", "run"); run["committed"] != false || run["escrow_gold"] != float64(0) ||
+		run["current_node_step"] != float64(runInitialStep) {
+		t.Errorf("run = %v", run)
+	}
 	if _, _, err := finishBattle(t, reencode(t, reset), server, claim); refusalCode(err) != Unavailable {
-		t.Fatalf("finishing the forfeited battle: %v", err)
+		t.Fatalf("finishing the battle the reset settled: %v", err)
+	}
+}
+
+func TestANexusAwardCountsTheUnreportedWinOfTheLastStep(t *testing.T) {
+	event := rotatingNexusEvent(t)
+	last := len(mustCatalog(t).Nexus[event].Difficulties[0].Nodes)
+	raw, squad := veteranProfile(t)
+	doc := asMap(t, raw)
+	run := section(doc, "nexus", "run")
+	completeNexusRun(t, run, event)
+	run["nodes"].([]any)[last-1].(map[string]any)["wins"] = 0
+	server := &profile.ServerState{StoreRNG: 3}
+	request := nexusStart(t, last)
+	request.Squad = squad
+	seed, _ := seedFor(t, request, true)
+	started, _, err := startBattle(t, reencode(t, doc), server, request, seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gold := number(t, asMap(t, started), "account", "gold")
+	awarded, result := mustAct(t, started, server, ActionNexusAward, "{}")
+	if result.Settled == nil || !result.Settled.Won || result.Gold != result.Settled.Gold ||
+		number(t, awarded, "account", "gold") != gold+float64(result.Gold) {
+		t.Errorf("result = %+v settled = %+v account = %v", result, result.Settled, awarded["account"])
+	}
+	if server.Battle != nil || section(awarded, "nexus", "run")["committed"] != false {
+		t.Errorf("battle = %+v run = %v", server.Battle, section(awarded, "nexus", "run"))
+	}
+}
+
+func TestANexusAwardBeforeTheRunIsCompleteLeavesTheUnreportedBattlePending(t *testing.T) {
+	started, server, _ := startedNexusBattle(t)
+	_, _, err := act(t, reencode(t, started), server, ActionNexusAward, "{}")
+	if refusalCode(err) != Unavailable || CommittedRefusal(err) {
+		t.Errorf("awarded a run after its first step: %v", err)
+	}
+}
+
+func TestANexusUnlockLeavesTheUnreportedBattleToTheNextStart(t *testing.T) {
+	started, server, _ := startedNexusBattle(t)
+	section(started, "nexus")["keys"] = []any{0, 0, 0, 1}
+	body := fmt.Sprintf(`{"event":%d}`, nexusEventNamed(t, "SecretCowLevel"))
+	unlocked, _ := mustAct(t, reencode(t, started), server, ActionNexusUnlock, body)
+	if server.Battle == nil {
+		t.Fatal("the unlock dropped the battle in progress")
+	}
+	stale := squadFor(nexusStart(t, runInitialStep), true)
+	_, result, err := startBattle(t, reencode(t, unlocked), server, stale, 1)
+	if !CommittedRefusal(err) || result.Settled == nil || !result.Settled.Won || result.Settled.RunStep != 2 {
+		t.Errorf("settled = %+v, %v", result.Settled, err)
 	}
 }
 
