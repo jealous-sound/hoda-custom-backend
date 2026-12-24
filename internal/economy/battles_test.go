@@ -961,8 +961,9 @@ func TestPvpChosenBotsKeepTheirTrophiesAndTheServersSeed(t *testing.T) {
 		if entry["bot"].(float64) != float64(bot) || entry["opponent_trophies"].(float64) != float64(want.Trophies) {
 			t.Errorf("event %v history = %v", event, entry)
 		}
-		if event && result.Banners != maxBannersPerWin(&c.Pvp.Events, 0)*pvpBannerPct(&c.Pvp, 0, want.Trophies)/100 {
-			t.Errorf("banners = %d against bot %d", result.Banners, bot)
+		if event && result.Banners != c.Pvp.Events.LeaderboardWinBanners {
+			t.Errorf("banners = %d for picking bot %d from the leaderboard, want %d", result.Banners, bot,
+				c.Pvp.Events.LeaderboardWinBanners)
 		}
 	}
 }
@@ -975,7 +976,7 @@ func TestPvpEventBannersComeFromTheServer(t *testing.T) {
 	request := pvpStartFor(t, match)
 	request.Squad = squad
 	_, result, _ := fight(t, raw, server, request, true)
-	want := maxBannersPerWin(&c.Pvp.Events, 0) * pvpBannerPct(&c.Pvp, 0, match.Trophies) / 100
+	want := c.Pvp.Events.WinBannersStart
 	if want <= 0 || result.Banners != want || server.PvpEvent.Banners != want {
 		t.Fatalf("banners = %d, want %d", result.Banners, want)
 	}

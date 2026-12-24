@@ -250,7 +250,7 @@ func (p *player) pvpRival(request BattleStartRequest, stats *pvpStats) (
 		}
 		rival := pvpOpponent{
 			level: min(max(match.Level, 1), pvpMaxLevel), trophies: max(match.Trophies, 0),
-			seed: nonZeroSeed(o.Seed), name: match.Name, player: request.Duel,
+			banners: match.Banners, seed: nonZeroSeed(o.Seed), name: match.Name, player: request.Duel,
 		}
 		var changer *battle.Changer
 		if request.Event {

@@ -296,7 +296,7 @@ func TestPvpBattleKeepsTheRecordOnTheServer(t *testing.T) {
 	won, result, _ := fight(t, raw, server, first, true)
 	pvp := section(won, "pvp")
 	gained := pvp["trophies"].(float64)
-	if gained < float64(c.Pvp.Trophies.MinGain) || gained > float64(c.Pvp.Trophies.MaxGain) ||
+	if gained < float64(c.Pvp.Trophies.MinGain) || gained > float64(c.Pvp.Trophies.Pot) ||
 		result.TrophyDelta != int(gained) || pvp["wins"].(float64) != 1 || pvp["win_streak"].(float64) != 1 ||
 		pvp["trophies_won"].(float64) != gained || pvp["defense_checked_at"].(float64) != float64(ruleNow.Unix()) {
 		t.Errorf("after a win pvp = %v result = %+v", pvp, result)

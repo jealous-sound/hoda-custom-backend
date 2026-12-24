@@ -328,7 +328,11 @@ func (s *Server) duelRival(playerID string, defence economy.Defence) (duelRival,
 	if err != nil {
 		return duelRival{}, err
 	}
-	return duelRival{opponent: opponent, ranked: ranked(profile.Summarize(record), s.catalog.Battle.FitsSlot)}, nil
+	summary, fits := profile.Summarize(record), s.catalog.Battle.FitsSlot
+	if defence == economy.EventDefence {
+		opponent.Banners = challengeableBanners(summary, s.currentCycle(), fits)
+	}
+	return duelRival{opponent: opponent, ranked: ranked(summary, fits)}, nil
 }
 
 func (s *Server) ladderRival(w http.ResponseWriter, r *http.Request, player string) {

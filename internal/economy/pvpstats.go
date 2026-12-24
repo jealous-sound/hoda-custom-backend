@@ -3,6 +3,7 @@ package economy
 import (
 	"bytes"
 	"encoding/json"
+	"math"
 	"slices"
 	"strings"
 
@@ -166,6 +167,7 @@ type pvpOpponent struct {
 	squad    int
 	level    int
 	trophies int
+	banners  int
 	seed     uint32
 	name     string
 	player   string
@@ -179,14 +181,18 @@ func pvpDay(at int64) int64 {
 	return at / secondsPerDay
 }
 
+func expectedWinShare(rules *catalog.PvpRules, trophies, opponent int) float64 {
+	gap := float64(opponent-trophies) / float64(rules.Trophies.RatingScale)
+	return 1 / (1 + math.Pow(10, gap))
+}
+
 func trophyGain(rules *catalog.PvpRules, trophies, opponent int) int {
-	t := rules.Trophies
-	return min(max(t.BaseGain+(opponent-trophies)/t.PointsPerStep, t.MinGain), t.MaxGain)
+	gain := int(float64(rules.Trophies.Pot) * (1 - expectedWinShare(rules, trophies, opponent)))
+	return max(gain, rules.Trophies.MinGain)
 }
 
 func trophyLoss(rules *catalog.PvpRules, trophies, opponent int) int {
-	t := rules.Trophies
-	return min(max(t.BaseLoss+(trophies-opponent)/t.PointsPerStep, t.MinLoss), t.MaxLoss)
+	return int(float64(rules.Trophies.Pot) * expectedWinShare(rules, trophies, opponent))
 }
 
 func botTrophies(rules *catalog.PvpRules, bot int, day int64) int {
