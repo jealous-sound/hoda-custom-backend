@@ -65,13 +65,13 @@ type summaryCache struct {
 	everWasRead bool
 }
 
-func ranked(summary profile.Summary) bool {
+func ranked(summary profile.Summary, fits profile.SlotRule) bool {
 	foughtPvp := summary.PvpWins+summary.PvpLosses > 0
-	return !summary.Unreadable && summary.Name != "" && foughtPvp && summary.LadderDefence
+	return !summary.Unreadable && summary.Name != "" && foughtPvp && summary.DefendsLadder(fits)
 }
 
-func challengeableBanners(rival profile.Summary, cycle int64) int {
-	if !rival.EventDefence {
+func challengeableBanners(rival profile.Summary, cycle int64, fits profile.SlotRule) int {
+	if !rival.DefendsEvents(fits) {
 		return 0
 	}
 	return rival.EventBanners(cycle)
@@ -82,7 +82,7 @@ func (s *Server) readRankedPlayers() ([]profile.Summary, error) {
 	if err != nil {
 		return nil, err
 	}
-	players := slices.DeleteFunc(summaries, func(summary profile.Summary) bool { return !ranked(summary) })
+	players := slices.DeleteFunc(summaries, func(summary profile.Summary) bool { return !ranked(summary, s.catalog.Battle.FitsSlot) })
 	slices.SortFunc(players, func(a, b profile.Summary) int {
 		return cmp.Or(cmp.Compare(b.Trophies, a.Trophies), cmp.Compare(a.PlayerID, b.PlayerID))
 	})
@@ -223,12 +223,13 @@ func (s *Server) ladderWeekOf(player string, byTrophies []profile.Summary) (ladd
 type eventRivals struct {
 	player string
 	ranked []profile.Summary
+	fits   profile.SlotRule
 }
 
 func (r eventRivals) RivalsAhead(cycle int64, banners int) int {
 	ahead := 0
 	for _, rival := range r.ranked {
-		if rival.PlayerID != r.player && challengeableBanners(rival, cycle) > banners {
+		if rival.PlayerID != r.player && challengeableBanners(rival, cycle, r.fits) > banners {
 			ahead++
 		}
 	}
@@ -253,7 +254,7 @@ func (r finalEventRivals) RivalsAhead(cycle int64, banners int) int {
 func (r eventRivals) top(cycle int64, c *catalog.Catalog) []eventLadderPlayer {
 	players := []eventLadderPlayer{}
 	for _, rival := range r.ranked {
-		if banners := challengeableBanners(rival, cycle); banners > 0 && rival.PlayerID != r.player {
+		if banners := challengeableBanners(rival, cycle, r.fits); banners > 0 && rival.PlayerID != r.player {
 			players = append(players, eventLadderPlayer{
 				ID: rival.PlayerID, Name: rival.Name, Banners: banners,
 				RenownRank: economy.RenownRank(&c.Renown, rival.Experience),
@@ -278,7 +279,7 @@ func (s *Server) eventRivalsFor(player, action string) (economy.EventStandings, 
 		return s.finalEventRivals(player, rereadBeforeAClaim)
 	case economy.ActionBattle, economy.ActionBattleStart:
 		ranked, err := s.rankedByTrophies(ladderMaxAge)
-		return eventRivals{player: player, ranked: ranked}, err
+		return eventRivals{player: player, ranked: ranked, fits: s.catalog.Battle.FitsSlot}, err
 	}
 	return nil, nil
 }
@@ -290,7 +291,7 @@ func (s *Server) eventLadder(w http.ResponseWriter, _ *http.Request, player stri
 		writeError(w, http.StatusInternalServerError, "could not read the event ladder")
 		return
 	}
-	rivals := eventRivals{player: player, ranked: ranked}
+	rivals := eventRivals{player: player, ranked: ranked, fits: s.catalog.Battle.FitsSlot}
 	running := s.currentCycle()
 	reply := eventLadderResponse{
 		Cycle: running, Players: rivals.top(running, s.catalog), Results: []economy.EventStanding{},
@@ -327,7 +328,7 @@ func (s *Server) duelRival(playerID string, defence economy.Defence) (duelRival,
 	if err != nil {
 		return duelRival{}, err
 	}
-	return duelRival{opponent: opponent, ranked: ranked(profile.Summarize(record))}, nil
+	return duelRival{opponent: opponent, ranked: ranked(profile.Summarize(record), s.catalog.Battle.FitsSlot)}, nil
 }
 
 func (s *Server) ladderRival(w http.ResponseWriter, r *http.Request, player string) {

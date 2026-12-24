@@ -225,6 +225,11 @@ func (d *Data) Knows(id string) bool {
 	return ok
 }
 
+func (d *Data) FitsSlot(id string, slot int) bool {
+	c, ok := d.characters[id]
+	return ok && c.fitsSlot(slot)
+}
+
 func (d *Data) HasPrestigeGearSlot(id string) bool {
 	c, ok := d.characters[id]
 	return ok && c.prestige && c.gearSlots >= prestigeMinGearSlots

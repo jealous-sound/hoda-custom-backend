@@ -135,7 +135,7 @@ func (d *Data) buildHero(u Unit, heroBuild bool) (*hero, error) {
 		return nil, fmt.Errorf("unknown unit %s", u.ID)
 	}
 	h := &hero{def: def, rarity: def.rarity, tier: ParseTier(u.Tier), level: max(u.Level, 1), stats: def.stats}
-	if !def.hasTier[h.tier] || def.giant != (u.Slot == GiantSlot) {
+	if !def.hasTier[h.tier] || !def.fitsSlot(u.Slot) {
 		return nil, fmt.Errorf("unit %s cannot stand in slot %d at tier %s", u.ID, u.Slot, u.Tier)
 	}
 	h.recipe = d.recipeFor(def.ability.key, def.ability.mechanics)

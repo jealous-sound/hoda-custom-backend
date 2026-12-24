@@ -142,12 +142,24 @@ func TestProvingGroundsAreDefendedByTheSecondSquadAndEventsByTheFirst(t *testing
 func TestTheFirstSquadDefendsProvingGroundsWhileTheSecondFieldsNobody(t *testing.T) {
 	first := []any{1, nil, nil, nil, nil}
 	for name, squads := range map[string][]any{
-		"no second squad":                  {first},
-		"an empty second squad":            {first, []any{nil, nil, nil, nil, nil}},
-		"a second squad of missing heroes": {first, []any{99, nil, nil, nil, nil}},
+		"no second squad":                   {first},
+		"an empty second squad":             {first, []any{nil, nil, nil, nil, nil}},
+		"a second squad of missing heroes":  {first, []any{99, nil, nil, nil, nil}},
+		"a second squad the battle refuses": {first, []any{nil, nil, nil, nil, 2}},
 	} {
 		if units, runes := fieldedBy(t, squads, LadderDefence); units != "UNIT_ELVENMAGE" || runes != "rune-power-1" {
 			t.Errorf("%s: the ladder defence fields %s with %s", name, units, runes)
+		}
+	}
+}
+
+func TestADefenceLeavesOutHeroesStandingWhereTheBattleRefusesThem(t *testing.T) {
+	for defence, squads := range map[Defence][]any{
+		EventDefence:  {[]any{1, nil, nil, nil, 2}},
+		LadderDefence: {[]any{nil, nil, nil, nil, 2}, []any{1, nil, nil, nil, 2}},
+	} {
+		if units, _ := fieldedBy(t, squads, defence); units != "UNIT_ELVENMAGE" {
+			t.Errorf("defence %d fields %s, want only the hero in a slot the battle takes", defence, units)
 		}
 	}
 }
