@@ -22,8 +22,12 @@ var (
 )
 
 func rivalDuels(rival battle.Unit) fixedDuels {
+	return rivalDuelsAt(rival, rivalTrophies)
+}
+
+func rivalDuelsAt(rival battle.Unit, trophies int) fixedDuels {
 	return fixedDuels{
-		match: DuelMatch{Name: "Rival", Level: 7, Trophies: rivalTrophies},
+		match: DuelMatch{Name: "Rival", Level: 7, Trophies: trophies},
 		squad: DuelOpponent{ID: "rival", Units: []DuelUnit{
 			{Slot: rival.Slot, ID: rival.ID, Tier: rival.Tier, Level: rival.Level},
 		}},
@@ -62,12 +66,19 @@ func duel(t *testing.T, raw json.RawMessage, server *profile.ServerState, reques
 	at time.Time,
 ) (json.RawMessage, BattleResult) {
 	t.Helper()
+	return duelAt(t, raw, server, request, won, rivalTrophies, at)
+}
+
+func duelAt(t *testing.T, raw json.RawMessage, server *profile.ServerState, request BattleStartRequest, won bool,
+	trophies int, at time.Time,
+) (json.RawMessage, BattleResult) {
+	t.Helper()
 	rival := rivalFor(won)
 	request.Squad = squadOf(t, asMap(t, raw))
 	request.Enemy.Units = []battle.Unit{rival}
 	seed, outcome := seedFor(t, request, won)
 	started, start, err := ActWith(mustCatalog(t), raw, server, ActionBattleStart, encodeBody(t, request), at,
-		Env{Luck: steadyLuck, Duels: rivalDuels(rival), Seeds: fixedSeed(seed)})
+		Env{Luck: steadyLuck, Duels: rivalDuelsAt(rival, trophies), Seeds: fixedSeed(seed)})
 	if err != nil {
 		t.Fatalf("battle_start: %v", err)
 	}
@@ -198,6 +209,23 @@ func TestALostAttackOnAPlayerGivesTheDefenderWhatTheAttackerLoses(t *testing.T) 
 	if pvp["trophies"].(float64) != float64(rivalTrophies+loss) || pvp["defense_wins"].(float64) != 1 ||
 		line["won"] != true || line["trophy_delta"].(float64) != float64(loss) {
 		t.Errorf("the defender after holding: %v", pvp)
+	}
+}
+
+func TestHoldingAgainstAFarWeakerPlayerSwapsOneTrophy(t *testing.T) {
+	const leader = 7070
+	for attackerTrophies, swapped := range map[int]int{801: 1, 1: 1, 0: 0} {
+		raw := gameProfile(t, func(doc map[string]any) {
+			doc["pvp"] = map[string]any{"trophies": attackerTrophies, "wins": 1}
+		})
+		finished, result := duelAt(t, raw, &profile.ServerState{StoreRNG: 3}, duelRequest(t, false), false, leader, ruleNow)
+		left := section(asMap(t, finished), "pvp")["trophies"].(float64)
+		if left != float64(attackerTrophies-swapped) || result.TrophyDelta != -swapped {
+			t.Errorf("an attacker with %d trophies kept %v after losing: %+v", attackerTrophies, left, result)
+		}
+		if pvp := landed(t, *result.Strike); pvp["trophies"].(float64) != float64(rivalTrophies+swapped) {
+			t.Errorf("holding against %d trophies left the defender at %v", attackerTrophies, pvp["trophies"])
+		}
 	}
 }
 

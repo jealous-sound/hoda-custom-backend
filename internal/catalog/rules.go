@@ -108,6 +108,7 @@ type PvpRules struct {
 		Pot         int `json:"pot"`
 		RatingScale int `json:"rating_scale"`
 		MinGain     int `json:"min_gain"`
+		MinLoss     int `json:"min_loss"`
 	} `json:"trophies"`
 	Matchmaking struct {
 		WindowBelow         int `json:"window_below"`

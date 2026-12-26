@@ -3,11 +3,11 @@
   "pot": 40,
   "rating_scale": 400,
   "min_gain": 1,
+  "min_loss": 1,
   "base_gain": 20,
   "base_loss": 20,
   "points_per_step": 20,
   "max_gain": 39,
-  "min_loss": 0,
   "max_loss": 39
  },
  "matchmaking": {
@@ -85,6 +85,8 @@
   "leaderboard_win_banners": 10,
   "win_banners_decline_slowdown": 1,
   "matchmaking_banner_window": 150,
+  "matchmaking_nearest_bots": 12,
+  "squad_pool_pct": 3,
   "loss_banners": 0,
   "top_bot_banners": 3000,
   "ladder_banners": 2000,
