@@ -950,6 +950,9 @@ func TestPvpChosenBotsKeepTheirTrophiesAndTheServersSeed(t *testing.T) {
 		server := &profile.ServerState{StoreRNG: 3}
 		_, match := matchOpponent(t, raw, server, PvpMatchRequest{Event: event, Bot: &bot}, 5)
 		want := c.Battle.PvpOpponentFromBot(bot, 5, day, pvpMatchSeed(5, event, bot))
+		if event {
+			want = c.Battle.PvpEventOpponentFromBot(bot, 5, ruleNow.Unix(), 0, pvpMatchSeed(5, event, bot))
+		}
 		if !match.Chosen || match.Bot != bot || match.Seed != want.Seed || match.Squad != want.Squad ||
 			match.Trophies != want.Trophies {
 			t.Fatalf("event %v match = %+v, want %+v", event, match, want)

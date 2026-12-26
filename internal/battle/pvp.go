@@ -60,6 +60,7 @@ type pvpEvent struct {
 type pvpTables struct {
 	windowBelow, windowAbove, botDailyDrift, levelSpread int
 	candidates                                           int
+	eventNearestBots, eventSquadPoolPct                  int
 	eventDuration, eventBannerWindow, topBotBanners      int64
 	guildEveryCycles                                     int64
 	statBudget                                           bool
@@ -123,6 +124,8 @@ func loadPvpTables(data []byte, characters map[string]*character) (*pvpTables, e
 		Events struct {
 			DurationSeconds         int64      `json:"duration_seconds"`
 			MatchmakingBannerWindow int64      `json:"matchmaking_banner_window"`
+			MatchmakingNearestBots  int        `json:"matchmaking_nearest_bots"`
+			SquadPoolPct            int        `json:"squad_pool_pct"`
 			TopBotBanners           int64      `json:"top_bot_banners"`
 			GuildEveryCycles        int64      `json:"guild_every_cycles"`
 			Catalog                 []rawEvent `json:"catalog"`
@@ -150,13 +153,14 @@ func loadPvpTables(data []byte, characters map[string]*character) (*pvpTables, e
 		botDailyDrift: root.Matchmaking.BotDailyDrift, levelSpread: root.Matchmaking.LevelSpread,
 		candidates:    root.Squads.Candidates,
 		eventDuration: root.Events.DurationSeconds, eventBannerWindow: root.Events.MatchmakingBannerWindow,
+		eventNearestBots: root.Events.MatchmakingNearestBots, eventSquadPoolPct: root.Events.SquadPoolPct,
 		topBotBanners: root.Events.TopBotBanners, guildEveryCycles: root.Events.GuildEveryCycles,
 		statBudget: root.Battle.StatBudget,
 	}
 	if len(root.Bots) == 0 || len(root.Bots) > maxPvpBots || len(root.SquadPool) == 0 ||
 		len(root.SquadPool) > maxPvpSquads || len(root.Events.Catalog) == 0 ||
 		len(root.Events.Catalog) > maxPvpEvents || len(root.Events.GuildCatalog) > maxPvpGuildEvents ||
-		t.eventDuration <= 0 {
+		t.eventDuration <= 0 || t.eventNearestBots <= 0 {
 		return nil, fmt.Errorf("pvp rules: incomplete tables")
 	}
 	if len(root.Events.GuildCatalog) > 0 && t.guildEveryCycles <= 0 {
@@ -287,14 +291,18 @@ func (t *pvpTables) botStrengthRank(bot int) int {
 	return t.strengthRank(t.ladder, bot)
 }
 
-func (t *pvpTables) pickSquadFrom(pool []int, bot int, seed uint32) int {
-	weakest := min(max(t.strengthRank(pool, bot)-t.candidates/2, 0), max(len(pool)-t.candidates, 0))
-	span := min(t.candidates, len(pool))
+func (t *pvpTables) pickSquadFrom(pool []int, candidates, bot int, seed uint32) int {
+	weakest := min(max(t.strengthRank(pool, bot)-candidates/2, 0), max(len(pool)-candidates, 0))
+	span := min(candidates, len(pool))
 	return pool[weakest+pvpRoll(seed, pvpSquadSalt, span)]
 }
 
 func (t *pvpTables) pickSquad(bot int, seed uint32) int {
-	return t.pickSquadFrom(t.ladder, bot, seed)
+	return t.pickSquadFrom(t.ladder, t.candidates, bot, seed)
+}
+
+func (t *pvpTables) eventCandidates(pool []int) int {
+	return max(t.candidates, len(pool)*t.eventSquadPoolPct/percentScale)
 }
 
 func (t *pvpTables) eventFor(cycle int64) *pvpEvent {
@@ -359,24 +367,24 @@ func (d *Data) PvpSquadCount() int { return len(d.pvp.squads) }
 
 func (d *Data) PvpBotSquad(bot int, seed uint32) int { return d.pvp.pickSquad(bot, seed) }
 
-func (d *Data) pvpOpponentIn(pool []int, bot, level int, day int64, seed uint32) PvpOpponent {
+func (d *Data) pvpOpponentIn(pool []int, candidates, bot, level int, day int64, seed uint32) PvpOpponent {
 	t := d.pvp
 	if seed == 0 {
 		seed = defaultOpponentSeed
 	}
 	o := PvpOpponent{Bot: bot, Seed: seed, Trophies: t.botTrophies(bot, day)}
 	o.Level = min(max(level+pvpRoll(seed, pvpLevelSalt, t.levelSpread*2+1)-t.levelSpread, 1), PvpMaxLevel)
-	o.Squad = t.pickSquadFrom(pool, bot, seed)
+	o.Squad = t.pickSquadFrom(pool, candidates, bot, seed)
 	return o
 }
 
 func (d *Data) PvpOpponentFromBot(bot, level int, day int64, seed uint32) PvpOpponent {
-	return d.pvpOpponentIn(d.pvp.ladder, bot, level, day, seed)
+	return d.pvpOpponentIn(d.pvp.ladder, d.pvp.candidates, bot, level, day, seed)
 }
 
 func (d *Data) PvpEventOpponentFromBot(bot, level int, now int64, side int, seed uint32) PvpOpponent {
 	pool := d.pvp.eventPool(d.PvpEventCycle(now), side)
-	return d.pvpOpponentIn(pool, bot, level, now/SecondsPerDay, seed)
+	return d.pvpOpponentIn(pool, d.pvp.eventCandidates(pool), bot, level, now/SecondsPerDay, seed)
 }
 
 func (d *Data) PvpLadderOpponent(level, trophies int, day int64, seed uint32) PvpOpponent {
@@ -396,30 +404,28 @@ func (t *pvpTables) botBanners(bot int, cycle, elapsed int64) int {
 	return int(full * elapsed / t.eventDuration)
 }
 
+func (t *pvpTables) eventBotsInReach(banners int, cycle, elapsed int64) []int {
+	distances := make([]int, len(t.bots))
+	for bot := range t.bots {
+		distances[bot] = absInt(t.botBanners(bot, cycle, elapsed) - banners)
+	}
+	closestFirst := slices.Sorted(slices.Values(distances))
+	reach := int(t.eventBannerWindow)
+	if closestFirst[0] > reach {
+		reach = closestFirst[min(t.eventNearestBots, len(closestFirst))-1]
+	}
+	inReach := []int{}
+	for bot, distance := range distances {
+		if distance <= reach {
+			inReach = append(inReach, bot)
+		}
+	}
+	return inReach
+}
+
 func (t *pvpTables) pickEventBot(banners int, cycle, elapsed int64, seed uint32) int {
-	inWindow, closest, closestDistance := 0, 0, -1
-	for bot := range t.bots {
-		distance := absInt(t.botBanners(bot, cycle, elapsed) - banners)
-		if int64(distance) <= t.eventBannerWindow {
-			inWindow++
-		}
-		if closestDistance < 0 || distance < closestDistance {
-			closestDistance, closest = distance, bot
-		}
-	}
-	if inWindow == 0 {
-		return closest
-	}
-	pick := pvpRoll(seed, pvpBotSalt, inWindow)
-	for bot := range t.bots {
-		if int64(absInt(t.botBanners(bot, cycle, elapsed)-banners)) <= t.eventBannerWindow {
-			if pick == 0 {
-				return bot
-			}
-			pick--
-		}
-	}
-	return closest
+	inReach := t.eventBotsInReach(banners, cycle, elapsed)
+	return inReach[pvpRoll(seed, pvpBotSalt, len(inReach))]
 }
 
 func (d *Data) PvpEventCycle(now int64) int64 {

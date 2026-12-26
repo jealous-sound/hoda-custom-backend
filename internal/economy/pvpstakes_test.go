@@ -27,7 +27,7 @@ func TestTrophyStakesMatchOffersFilmedInTheOriginal(t *testing.T) {
 func TestTrophyStakesDependOnlyOnTheTrophyGap(t *testing.T) {
 	rules := &mustCatalog(t).Pvp
 	for gap, want := range map[int][2]int{
-		-1000: {1, 39}, -400: {3, 36}, -200: {9, 30}, 0: {20, 20}, 200: {30, 9}, 400: {36, 3}, 1000: {39, 0},
+		-1000: {1, 39}, -400: {3, 36}, -200: {9, 30}, 0: {20, 20}, 200: {30, 9}, 400: {36, 3}, 1000: {39, 1},
 	} {
 		for trophies := 1000; trophies <= 7000; trophies += 1500 {
 			got := [2]int{trophyGain(rules, trophies, trophies+gap), trophyLoss(rules, trophies, trophies+gap)}
@@ -35,6 +35,23 @@ func TestTrophyStakesDependOnlyOnTheTrophyGap(t *testing.T) {
 				t.Errorf("%d trophies against %d: +%d/-%d, want +%d/-%d", trophies, trophies+gap, got[0], got[1],
 					want[0], want[1])
 			}
+		}
+	}
+}
+
+func TestAHeldBotDefenceAlwaysPaysATrophy(t *testing.T) {
+	rules := &mustCatalog(t).Pvp
+	const defender = 7070
+	if rules.Trophies.MinLoss <= 0 {
+		t.Fatalf("a lost attack can cost %d trophies", rules.Trophies.MinLoss)
+	}
+	for bot := 0; bot <= defender; bot += 70 {
+		want := trophyLoss(rules, bot, defender) * rules.Defense.LossSharePct / percent
+		if want == 0 {
+			want = rules.Trophies.MinLoss
+		}
+		if got := botDefenseTrophies(rules, bot, defender, false); got != want {
+			t.Errorf("holding against a bot with %d trophies pays %d, want %d", bot, got, want)
 		}
 	}
 }

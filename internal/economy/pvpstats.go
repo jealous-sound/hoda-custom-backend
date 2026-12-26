@@ -193,7 +193,8 @@ func trophyGain(rules *catalog.PvpRules, trophies, opponent int) int {
 }
 
 func trophyLoss(rules *catalog.PvpRules, trophies, opponent int) int {
-	return int(float64(rules.Trophies.Pot) * expectedWinShare(rules, trophies, opponent))
+	loss := int(float64(rules.Trophies.Pot) * expectedWinShare(rules, trophies, opponent))
+	return max(loss, rules.Trophies.MinLoss)
 }
 
 func botTrophies(rules *catalog.PvpRules, bot int, day int64) int {

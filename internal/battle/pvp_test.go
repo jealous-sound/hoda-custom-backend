@@ -125,3 +125,77 @@ func TestPvpLoadoutsMustNameKnownGearAndRunes(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+const pvpTestCycle = int64(6900)
+
+func leadingBanners(tables *pvpTables, elapsed int64) int {
+	top := 0
+	for bot := range tables.bots {
+		top = max(top, tables.botBanners(bot, pvpTestCycle, elapsed))
+	}
+	return top
+}
+
+func TestEventMatchmakingOffersEveryBotInTheBannerWindow(t *testing.T) {
+	tables := loadTestData(t).pvp
+	elapsed := tables.eventDuration - 1
+	for banners := 200; banners <= 2400; banners += 200 {
+		want := []int{}
+		for bot := range tables.bots {
+			distance := absInt(tables.botBanners(bot, pvpTestCycle, elapsed) - banners)
+			if int64(distance) <= tables.eventBannerWindow {
+				want = append(want, bot)
+			}
+		}
+		if got := tables.eventBotsInReach(banners, pvpTestCycle, elapsed); len(want) == 0 || !slices.Equal(got, want) {
+			t.Errorf("%d banners meet bots %v, want %v", banners, got, want)
+		}
+	}
+}
+
+func TestEventLeadersMeetTheNearestBots(t *testing.T) {
+	tables := loadTestData(t).pvp
+	for elapsed := tables.eventDuration / 4; elapsed < tables.eventDuration; elapsed += tables.eventDuration / 4 {
+		top := leadingBanners(tables, elapsed)
+		banners := top + int(tables.eventBannerWindow) + 1
+		met := tables.eventBotsInReach(banners, pvpTestCycle, elapsed)
+		if len(met) < tables.eventNearestBots || len(met) > len(tables.bots)/2 {
+			t.Fatalf("a leader meets %d bots, want about %d", len(met), tables.eventNearestBots)
+		}
+		farthest := 0
+		for _, bot := range met {
+			farthest = max(farthest, banners-tables.botBanners(bot, pvpTestCycle, elapsed))
+		}
+		for bot := range tables.bots {
+			if lead := banners - tables.botBanners(bot, pvpTestCycle, elapsed); !slices.Contains(met, bot) && lead <= farthest {
+				t.Errorf("bot %d is %d banners behind, closer than one that is offered", bot, lead)
+			}
+		}
+	}
+}
+
+func TestEventLeadersRarelyMeetTheSameSquadAgain(t *testing.T) {
+	d := loadTestData(t)
+	const fights, banners = 30, 5000
+	for cycle := range int64(len(d.pvp.events)) {
+		now := (pvpTestCycle+cycle)*d.pvp.eventDuration + d.pvp.eventDuration/2
+		bots, squads := map[int]bool{}, map[int]bool{}
+		for seed := uint32(1); seed <= fights; seed++ {
+			o := d.PvpEventOpponent(100, banners, now, 0, seed)
+			bots[o.Bot], squads[o.Squad] = true, true
+		}
+		if len(bots) < 8 || len(squads) < 10 {
+			t.Errorf("event %d: %d fights met %d bots and %d squads", cycle, fights, len(bots), len(squads))
+		}
+	}
+}
+
+func TestEventBotsDrawMoreSquadsOnlyFromLargePools(t *testing.T) {
+	tables := loadTestData(t).pvp
+	if got := tables.eventCandidates(make([]int, 64)); got != tables.candidates {
+		t.Errorf("a pool of 64 squads offers %d for a bot, want %d", got, tables.candidates)
+	}
+	if got := tables.eventCandidates(tables.ladder); got <= 3*tables.candidates {
+		t.Errorf("the ladder pool of %d squads offers only %d for a bot", len(tables.ladder), got)
+	}
+}

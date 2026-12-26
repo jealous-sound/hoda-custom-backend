@@ -33,7 +33,7 @@ func botDefenseTrophies(rules *catalog.PvpRules, botTrophies, defenderTrophies i
 	if botWon {
 		return -trophyGain(rules, botTrophies, defenderTrophies) * share / percent
 	}
-	return trophyLoss(rules, botTrophies, defenderTrophies) * share / percent
+	return max(trophyLoss(rules, botTrophies, defenderTrophies)*share/percent, rules.Trophies.MinLoss)
 }
 
 func (s *pvpStats) attackCooldownLeft(rival string, now int64) int64 {
