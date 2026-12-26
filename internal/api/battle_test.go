@@ -159,10 +159,6 @@ func (h *harness) storedSquad(player string) battle.Side {
 	return squad
 }
 
-func (h *harness) letTheBattlePlayOut(outcome battle.Outcome) {
-	*h.now = h.now.Add(outcome.ShortestPlayback)
-}
-
 func (h *harness) battle(player, token string, revision int64, id string, request economy.BattleStartRequest) revisioned {
 	h.t.Helper()
 	request.Squad = h.storedSquad(player)
@@ -187,7 +183,6 @@ func (h *harness) battle(player, token string, revision int64, id string, reques
 	if err := json.Unmarshal([]byte(reply), &started); err != nil || started.Granted.Seed != seed {
 		h.t.Fatalf("start reply %s", reply)
 	}
-	h.letTheBattlePlayOut(outcome)
 	finish := fmt.Sprintf(`{"request_id":"%s-finish","action":"battle","battle_id":%d,"won":true,"crit_gold":%d}`,
 		id, started.Granted.BattleID, battle.CritGoldFor(outcome.Crits))
 	return h.act(player, token, started.Revision, finish)
@@ -302,7 +297,6 @@ func TestAMismatchedClaimIsRefusedButTheReplaySettles(t *testing.T) {
 	if err := json.Unmarshal([]byte(reply), &started); err != nil {
 		t.Fatal(err)
 	}
-	h.letTheBattlePlayOut(outcome)
 	claim := fmt.Sprintf(`{"request_id":"mismatch-finish","action":"battle","battle_id":%d,"won":true,"crit_gold":%d}`,
 		started.Granted.BattleID, battle.CritGoldFor(outcome.Crits+3))
 	response, reply = h.do("POST", "/v1/players/local/actions", token, fmt.Sprint(started.Revision), claim)

@@ -2,7 +2,6 @@ package economy
 
 import (
 	"errors"
-	"time"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
@@ -210,9 +209,6 @@ func (p *player) FinishBattle(request BattleRequest) (BattleResult, error) {
 		return BattleResult{}, refuse(Unavailable, "battle %d is not in progress", request.BattleID)
 	}
 	outcome := p.replayPending()
-	if wait := p.playbackLeft(outcome); wait > 0 {
-		return BattleResult{}, &StillPlaying{Wait: wait}
-	}
 	matched := request.Won == outcome.Won && request.CritGold == battle.CritGoldFor(outcome.Crits)
 	p.server.BattleChecks.Finish(matched, p.now.Unix())
 	if !matched {
@@ -261,11 +257,6 @@ func (p *player) replayPending() battle.Outcome {
 		return battle.Outcome{}
 	}
 	return outcome
-}
-
-func (p *player) playbackLeft(outcome battle.Outcome) time.Duration {
-	longestSinceStart := time.Duration(p.now.Unix()-p.server.Battle.StartedAt+1) * time.Second
-	return outcome.ShortestPlayback - longestSinceStart
 }
 
 func (p *player) settlePending(outcome battle.Outcome) (BattleResult, error) {
