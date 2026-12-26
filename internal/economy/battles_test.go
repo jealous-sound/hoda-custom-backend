@@ -2,6 +2,7 @@ package economy
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -233,10 +234,19 @@ func startBattle(t *testing.T, raw json.RawMessage, server *profile.ServerState,
 		Env{Luck: steadyLuck, Seeds: fixedSeed(seed)})
 }
 
+const longerThanAnyTestBattle = 5 * 60
+
+func letTheBattlePlayOut(server *profile.ServerState) {
+	if server.Battle != nil {
+		server.Battle.StartedAt -= longerThanAnyTestBattle
+	}
+}
+
 func finishBattle(t *testing.T, raw json.RawMessage, server *profile.ServerState, claim BattleRequest) (
 	json.RawMessage, BattleResult, error,
 ) {
 	t.Helper()
+	letTheBattlePlayOut(server)
 	return ActWith(mustCatalog(t), raw, server, ActionBattle, encodeBody(t, claim), ruleNow, Env{Luck: steadyLuck})
 }
 
@@ -390,7 +400,7 @@ func TestEveryBattleIsCheckedAndMismatchesAreCounted(t *testing.T) {
 	if _, _, err := startBattle(t, left, server, request, seed); err != nil {
 		t.Fatal(err)
 	}
-	want.Abandoned = 1
+	want.Abandoned, want.Recent = 1, 0b11
 	if server.BattleChecks != want {
 		t.Fatalf("checks after leaving a battle unfinished = %+v, want %+v", server.BattleChecks, want)
 	}
@@ -517,6 +527,80 @@ func wonUnreportedCampaignBattle(t *testing.T) (json.RawMessage, *profile.Server
 		t.Fatal(err)
 	}
 	return started, server
+}
+
+func flaggedChecks() profile.BattleChecks {
+	var checks profile.BattleChecks
+	for range profile.FlaggedRecentMismatches {
+		checks.Finish(false, ruleNow.Unix())
+	}
+	return checks
+}
+
+func TestABattleCannotBeReportedBeforeItCouldBePlayed(t *testing.T) {
+	started, server := wonUnreportedCampaignBattle(t)
+	outcome, err := mustCatalog(t).Battle.Run(server.Battle.Replay)
+	if err != nil {
+		t.Fatal(err)
+	}
+	claim := encodeBody(t, BattleRequest{
+		BattleID: server.Battle.ID, Won: true, CritGold: battle.CritGoldFor(outcome.Crits),
+	})
+	reportAfter := func(played time.Duration) error {
+		_, _, err := ActWith(mustCatalog(t), started, server, ActionBattle, claim, ruleNow.Add(played),
+			Env{Luck: steadyLuck})
+		return err
+	}
+	var stillPlaying *StillPlaying
+	if err := reportAfter(0); !errors.As(err, &stillPlaying) || stillPlaying.Wait <= 0 ||
+		stillPlaying.Wait > outcome.ShortestPlayback {
+		t.Fatalf("a battle of at least %s reported at once: %v", outcome.ShortestPlayback, err)
+	}
+	if server.Battle == nil || server.BattleChecks != (profile.BattleChecks{}) {
+		t.Fatalf("an early report settled the battle: %+v %+v", server.Battle, server.BattleChecks)
+	}
+	if err := reportAfter(outcome.ShortestPlayback); err != nil {
+		t.Fatalf("a battle reported after its shortest playback: %v", err)
+	}
+}
+
+func TestAFlaggedPlayerIsPaidForCorrectReportsOnly(t *testing.T) {
+	report := func(checks profile.BattleChecks, extraCrits int) (BattleResult, error) {
+		started, server := wonUnreportedCampaignBattle(t)
+		server.BattleChecks = checks
+		outcome, err := mustCatalog(t).Battle.Run(server.Battle.Replay)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, result, err := finishBattle(t, started, server, BattleRequest{
+			BattleID: server.Battle.ID, Won: true, CritGold: battle.CritGoldFor(outcome.Crits + extraCrits),
+		})
+		return result, err
+	}
+	if result, err := report(flaggedChecks(), 0); err != nil || !result.Won || result.Gold == 0 {
+		t.Errorf("a correct report from a flagged player = %+v, %v", result, err)
+	}
+	if result, err := report(flaggedChecks(), 1); refusalCode(err) != OutcomeMismatch || result.Won || result.Gold != 0 {
+		t.Errorf("a wrong report from a flagged player = %+v, %v", result, err)
+	}
+	if result, err := report(profile.BattleChecks{}, 1); refusalCode(err) != OutcomeMismatch || !result.Won ||
+		result.Gold == 0 {
+		t.Errorf("a wrong report from anyone else = %+v, %v", result, err)
+	}
+}
+
+func TestAFlaggedPlayersUnfinishedBattleIsADefeat(t *testing.T) {
+	for name, player := range map[string]struct {
+		checks profile.BattleChecks
+		won    bool
+	}{"flagged": {flaggedChecks(), false}, "anyone else": {profile.BattleChecks{}, true}} {
+		started, server := wonUnreportedCampaignBattle(t)
+		server.BattleChecks = player.checks
+		_, result, err := startBattle(t, started, server, campaignStart(t, 0, 0), 1)
+		if err != nil || result.Settled == nil || result.Settled.Won != player.won {
+			t.Errorf("%s: next start = %+v, %v", name, result, err)
+		}
+	}
 }
 
 func TestAModeThatRefusesAStartKeepsTheBattleItSettled(t *testing.T) {
@@ -855,6 +939,7 @@ func TestAFullSquadOfLowLevelHeroesWinsALevelledLadderBattleAndIsPaid(t *testing
 		t.Fatal(err)
 	}
 	claim := BattleRequest{BattleID: start.BattleID, Won: true, CritGold: battle.CritGoldFor(won.Crits)}
+	letTheBattlePlayOut(server)
 	_, result, err := ActWith(levelled, started, server, ActionBattle, encodeBody(t, claim), ruleNow,
 		Env{Luck: steadyLuck})
 	if err != nil {

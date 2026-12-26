@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
 	"github.com/jealous-sound/hoda-custom-backend/internal/ratelimit"
 	"github.com/jealous-sound/hoda-custom-backend/internal/traffic"
@@ -60,4 +61,24 @@ func TestRetriedBattleStartsDoNotUseUpTheLimit(t *testing.T) {
 	response, body := h.battleStart("local", token, revision+5, "stale-start")
 	expectStatus(t, response, body, http.StatusConflict)
 	h.battle("local", token, revision, "only", request)
+}
+
+func TestAReportSentBeforeTheBattleCouldBePlayedIsToldToWait(t *testing.T) {
+	h := newHarness(t)
+	token := h.guildPlayer("local", "Hawke", 9, 10)
+	request, revision := h.matchedStart("local", token, 1, "hasty", false, 12)
+	request.Squad = h.storedSquad("local")
+	seed, outcome := h.winningSeed(request)
+	*h.seed = seed
+	started := h.act("local", token, revision, battleStartBody(t, "hasty-start", request))
+	finish := fmt.Sprintf(`{"request_id":"hasty-finish","action":"battle","battle_id":1,"won":true,"crit_gold":%d}`,
+		battle.CritGoldFor(outcome.Crits))
+
+	response, body := h.do("POST", "/v1/players/local/actions", token, fmt.Sprint(started.Revision), finish)
+	expectTooMany(t, response, body)
+	if stored := h.storedRecord("local"); stored.Revision != started.Revision || stored.Server.Battle == nil {
+		t.Fatalf("an early report changed the profile: %d, battle %+v", stored.Revision, stored.Server.Battle)
+	}
+	h.letTheBattlePlayOut(outcome)
+	h.act("local", token, started.Revision, finish)
 }

@@ -172,10 +172,10 @@ guesses, such as a shared outbound address.
 | `/admin/chat/world`, `/admin/reports` | the world chat history and the newest 500 abuse reports |
 
 Every player also carries `battle_checks`: battles finished, those whose claimed outcome the server's replay
-contradicted, battles left unfinished, and how many of the last 64 finished battles mismatched. A player with 16 or more
-of those is `flagged` and listed in the overview, newest mismatch first. A flag changes nothing in play: the replay's
-result is always the one paid. A client a release behind the battle simulation also mismatches, so check `client`
-before acting on a flag.
+contradicted, battles left unfinished, and how many of the last 64 battles mismatched or were left unfinished. A player
+with 16 or more of those is `flagged` and listed in the overview, newest mismatch first. While the flag lasts, a battle
+reported wrong or never reported settles as a defeat; a correct report is still paid in full, and enough of them lift
+the flag. A client a release behind the battle simulation also mismatches, so check `client` before acting on a flag.
 
 A player is online for 5 minutes after their last authorised request. The history lives in `activity.json` and is
 sampled once a minute; traffic counters start over with the process.
@@ -364,7 +364,10 @@ before it is added, so results do not depend on the CPU fusing multiply-adds.
    main tutorial fights plus 4 for restarts; past that a `tutorial_outcome` gets an ordinary seed and nothing refills.
    The count starts over with a reset.
 2. `battle` replays the battle and pays the server's result. If the client's claim differs, the battle still settles
-   on the replay and the answer is `422 outcome_mismatch`. A battle that is never finished settles at the next
+   on the replay and the answer is `422 outcome_mismatch`. A report sent before the client could have shown the battle,
+   even at its fast speed, gets `429` with `Retry-After` and changes nothing; the client sends it again like any `429`.
+   `internal/battle/playback.go` works that time out from the client's own timings, so change both together. Early
+   reports are listed in `/admin/traffic` with the code `still_playing`. A battle that is never finished settles at the next
    `battle_start`, which checks its squad against the heroes as they stood before that settlement: the client has not
    seen the settled battle's XP, so the squad that fought it is not refused.
    When the mode refuses the new start, for example because the settled win moved the run past the requested step, the

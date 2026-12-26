@@ -53,6 +53,14 @@ func (r *Refusal) Error() string {
 	return fmt.Sprintf("%s: %s", r.Code, r.Message)
 }
 
+type StillPlaying struct {
+	Wait time.Duration
+}
+
+func (s *StillPlaying) Error() string {
+	return fmt.Sprintf("the battle is still playing for %s", s.Wait)
+}
+
 func refuse(code RefusalCode, format string, args ...any) *Refusal {
 	return &Refusal{Code: code, Message: fmt.Sprintf(format, args...)}
 }
