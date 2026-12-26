@@ -83,7 +83,6 @@ func duelAt(t *testing.T, raw json.RawMessage, server *profile.ServerState, requ
 		t.Fatalf("battle_start: %v", err)
 	}
 	claim := BattleRequest{BattleID: start.BattleID, Won: outcome.Won, CritGold: battle.CritGoldFor(outcome.Crits)}
-	letTheBattlePlayOut(server)
 	finished, result, err := ActWith(mustCatalog(t), started, server, ActionBattle, encodeBody(t, claim), at,
 		Env{Luck: steadyLuck})
 	if err != nil {

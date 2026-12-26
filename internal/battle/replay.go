@@ -5,7 +5,6 @@ import (
 	"encoding/hex"
 	"fmt"
 	"math"
-	"time"
 )
 
 type Unit struct {
@@ -77,8 +76,6 @@ type Outcome struct {
 	Damage      int64  `json:"damage"`
 	FactionHit  bool   `json:"faction_hit"`
 	SquadBuffed bool   `json:"squad_buffed"`
-
-	ShortestPlayback time.Duration `json:"-"`
 }
 
 const CritGoldPerCrit = 10
@@ -243,7 +240,6 @@ func (d *Data) Run(r Replay) (Outcome, error) {
 	return Outcome{
 		Won: s.playerWon, Crits: s.critSwings(0), Rounds: s.rounds, Actions: len(s.actions),
 		Timeline: s.digest(), Damage: damage, FactionHit: factionHit, SquadBuffed: s.squadBuffed(),
-		ShortestPlayback: shortestPlayback(s.actions),
 	}, nil
 }
 

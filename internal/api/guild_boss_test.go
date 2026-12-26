@@ -106,7 +106,6 @@ func (h *harness) fightBoss(player, token string, revision int64, id string, see
 	if err != nil {
 		h.t.Fatal(err)
 	}
-	h.letTheBattlePlayOut(outcome)
 	finish := fmt.Sprintf(`{"request_id":"%s-finish","action":"battle","battle_id":%d,"won":%v,"crit_gold":%d}`,
 		id, started.Granted.BattleID, outcome.Won, battle.CritGoldFor(outcome.Crits))
 	response, reply = h.do("POST", "/v1/players/"+player+"/actions", token, fmt.Sprint(started.Revision), finish)

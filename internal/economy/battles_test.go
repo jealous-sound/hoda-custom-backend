@@ -2,7 +2,6 @@ package economy
 
 import (
 	"encoding/json"
-	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -234,19 +233,10 @@ func startBattle(t *testing.T, raw json.RawMessage, server *profile.ServerState,
 		Env{Luck: steadyLuck, Seeds: fixedSeed(seed)})
 }
 
-const longerThanAnyTestBattle = 5 * 60
-
-func letTheBattlePlayOut(server *profile.ServerState) {
-	if server.Battle != nil {
-		server.Battle.StartedAt -= longerThanAnyTestBattle
-	}
-}
-
 func finishBattle(t *testing.T, raw json.RawMessage, server *profile.ServerState, claim BattleRequest) (
 	json.RawMessage, BattleResult, error,
 ) {
 	t.Helper()
-	letTheBattlePlayOut(server)
 	return ActWith(mustCatalog(t), raw, server, ActionBattle, encodeBody(t, claim), ruleNow, Env{Luck: steadyLuck})
 }
 
@@ -537,30 +527,20 @@ func flaggedChecks() profile.BattleChecks {
 	return checks
 }
 
-func TestABattleCannotBeReportedBeforeItCouldBePlayed(t *testing.T) {
+func TestAReportSentTheMomentTheBattleStartsIsPaid(t *testing.T) {
 	started, server := wonUnreportedCampaignBattle(t)
 	outcome, err := mustCatalog(t).Battle.Run(server.Battle.Replay)
 	if err != nil {
 		t.Fatal(err)
 	}
-	claim := encodeBody(t, BattleRequest{
+	if server.Battle.StartedAt != ruleNow.Unix() {
+		t.Fatalf("the battle started at %d, want %d", server.Battle.StartedAt, ruleNow.Unix())
+	}
+	_, result, err := finishBattle(t, started, server, BattleRequest{
 		BattleID: server.Battle.ID, Won: true, CritGold: battle.CritGoldFor(outcome.Crits),
 	})
-	reportAfter := func(played time.Duration) error {
-		_, _, err := ActWith(mustCatalog(t), started, server, ActionBattle, claim, ruleNow.Add(played),
-			Env{Luck: steadyLuck})
-		return err
-	}
-	var stillPlaying *StillPlaying
-	if err := reportAfter(0); !errors.As(err, &stillPlaying) || stillPlaying.Wait <= 0 ||
-		stillPlaying.Wait > outcome.ShortestPlayback {
-		t.Fatalf("a battle of at least %s reported at once: %v", outcome.ShortestPlayback, err)
-	}
-	if server.Battle == nil || server.BattleChecks != (profile.BattleChecks{}) {
-		t.Fatalf("an early report settled the battle: %+v %+v", server.Battle, server.BattleChecks)
-	}
-	if err := reportAfter(outcome.ShortestPlayback); err != nil {
-		t.Fatalf("a battle reported after its shortest playback: %v", err)
+	if err != nil || !result.Won || result.Gold == 0 {
+		t.Fatalf("an immediate report = %+v, %v", result, err)
 	}
 }
 
@@ -939,7 +919,6 @@ func TestAFullSquadOfLowLevelHeroesWinsALevelledLadderBattleAndIsPaid(t *testing
 		t.Fatal(err)
 	}
 	claim := BattleRequest{BattleID: start.BattleID, Won: true, CritGold: battle.CritGoldFor(won.Crits)}
-	letTheBattlePlayOut(server)
 	_, result, err := ActWith(levelled, started, server, ActionBattle, encodeBody(t, claim), ruleNow,
 		Env{Luck: steadyLuck})
 	if err != nil {

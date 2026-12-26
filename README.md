@@ -364,12 +364,11 @@ before it is added, so results do not depend on the CPU fusing multiply-adds.
    main tutorial fights plus 4 for restarts; past that a `tutorial_outcome` gets an ordinary seed and nothing refills.
    The count starts over with a reset.
 2. `battle` replays the battle and pays the server's result. If the client's claim differs, the battle still settles
-   on the replay and the answer is `422 outcome_mismatch`. A report sent before the client could have shown the battle,
-   even at its fast speed, gets `429` with `Retry-After` and changes nothing; the client sends it again like any `429`.
-   `internal/battle/playback.go` works that time out from the client's own timings, so change both together. Early
-   reports are listed in `/admin/traffic` with the code `still_playing`. A battle that is never finished settles at the next
-   `battle_start`, which checks its squad against the heroes as they stood before that settlement: the client has not
-   seen the settled battle's XP, so the squad that fought it is not refused.
+   on the replay and the answer is `422 outcome_mismatch`. The client simulates the battle and reports it as soon as
+   `battle_start` answers, before it plays the animation, so the time between the two says nothing about the player.
+   A battle that is never reported settles at the next `battle_start`, which checks its squad against the heroes as
+   they stood before that settlement: the client has not seen the settled battle's XP, so the squad that fought it is
+   not refused.
    When the mode refuses the new start, for example because the settled win moved the run past the requested step, the
    `422` still keeps the settled battle: its `profile` is the settled one and its `revision` is one higher.
 

@@ -22,7 +22,6 @@ const (
 	onslaughtClaimAction = "onslaught_claim"
 	namedInBody          = ""
 	rateLimitedCode      = "rate_limited"
-	stillPlayingCode     = "still_playing"
 )
 
 var requestIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{8,64}$`)
@@ -78,7 +77,6 @@ func (s *Server) runAction(
 
 	var refusal *economy.Refusal
 	var badRequest *economy.BadRequest
-	var stillPlaying *economy.StillPlaying
 	var granted json.RawMessage
 	stale := false
 	limited, retry := false, time.Duration(0)
@@ -114,7 +112,7 @@ func (s *Server) runAction(
 			})
 			return nil
 		}
-		if errors.As(err, &refusal) || errors.As(err, &badRequest) || errors.As(err, &stillPlaying) {
+		if errors.As(err, &refusal) || errors.As(err, &badRequest) {
 			return profile.ErrNoChange
 		}
 		if err != nil {
@@ -143,9 +141,6 @@ func (s *Server) runAction(
 	case limited:
 		s.traffic.Action(player, name, rateLimitedCode)
 		writeLimited(w, retry)
-	case stillPlaying != nil:
-		s.traffic.Action(player, name, stillPlayingCode)
-		writeRetryable(w, http.StatusTooManyRequests, "the battle is still playing", stillPlaying.Wait)
 	case refusal != nil:
 		if refusal.Code == economy.OutcomeMismatch {
 			s.log.Warn("battle outcome mismatch", "player", player, "request", envelope.RequestID)
