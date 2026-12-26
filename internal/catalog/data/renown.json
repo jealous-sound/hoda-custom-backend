@@ -1,6 +1,7 @@
 {
   "version": 1,
   "levels_per_rank": 10,
+  "rank_xp_past_level_cap": 250000,
   "rank_gems": 10,
   "perk_max_rank": 5,
   "tier_ranks": {

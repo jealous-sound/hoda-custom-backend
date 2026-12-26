@@ -311,8 +311,23 @@ func (p *player) payBattle(result *BattleResult, gold, xp int64, crits int, won 
 	}
 	p.addGold(gold)
 	p.addGems(result.Gems)
-	p.account.awardBattleXP(xp)
+	if err := p.awardAccountXP(xp); err != nil {
+		return err
+	}
 	return p.awardSquadXP(p.squadXPFor(xp))
+}
+
+func (p *player) awardAccountXP(xp int64) error {
+	levelBefore := p.account.Level
+	p.account.awardBattleXP(xp)
+	reward := p.catalog.AccountLevels.RewardBetween(levelBefore, p.account.Level)
+	p.addGold(int64(reward.Gold))
+	for _, prize := range reward.Prizes {
+		if err := p.addVoucher(prize.Index, prize.Count); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 type campaignProgress struct {
@@ -457,7 +472,7 @@ func (p *player) settleCampaign(pending profile.PendingBattle, outcome battle.Ou
 	case node.Grind:
 		gold, xp, gems = gold+int64(node.GrindGold), xp+int64(node.GrindXP), int64(node.GrindGems)
 	case result.FirstWin:
-		gems = int64(node.FirstWinGems)
+		xp, gems = xp+int64(node.FirstWinXP), int64(node.FirstWinGems)
 	case result.Mastered:
 		gems = int64(node.MasteryGems)
 	}

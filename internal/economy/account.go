@@ -9,7 +9,6 @@ import (
 )
 
 const (
-	MaxPlayerLevel    = 100
 	StartEnergyMax    = 12
 	StartStaminaMax   = 8
 	StartGold         = 1725
@@ -17,38 +16,18 @@ const (
 	StartPotions      = 3
 	StartPotionMax    = 10
 	RegenPeriod       = 300 * time.Second
-	xpQuadratic       = 5
-	xpLinear          = 15
 	energyRegenTimer  = "energy_regen_timer"
 	staminaRegenTimer = "stamina_regen_timer"
+	levelCurveField   = "level_curve"
+	refillDayField    = "refill_day"
 )
 
-func cumulativeXPThroughLevel(level int) int64 {
-	if level <= 0 {
-		return 0
-	}
-	l := int64(level)
-	return xpQuadratic*l*l + xpLinear*l
-}
-
-func clampLevel(level int) int {
-	return min(max(level, 1), MaxPlayerLevel)
-}
-
-func xpForCurrentLevel(level int) int64 {
-	return cumulativeXPThroughLevel(clampLevel(level) - 1)
-}
-
-func xpForNextLevel(level int) int64 {
-	level = clampLevel(level)
-	if level == MaxPlayerLevel {
-		return xpForCurrentLevel(level)
-	}
-	return cumulativeXPThroughLevel(level)
+var refillCountFields = map[string]string{
+	catalog.RefillEnergy: "energy_refills", catalog.RefillStamina: "stamina_refills",
 }
 
 func energyMaxForLevel(level int) int64 {
-	return StartEnergyMax + int64(clampLevel(level)) - 1
+	return StartEnergyMax + int64(catalog.ClampAccountLevel(level)) - 1
 }
 
 func saturatingAdd(value, amount int64) int64 {
@@ -63,6 +42,7 @@ func saturatingAdd(value, amount int64) int64 {
 
 type account struct {
 	doc        document
+	levels     *catalog.AccountLevels
 	renown     *renown
 	Level      int
 	Experience int64
@@ -74,17 +54,17 @@ type account struct {
 	Gems       int64
 }
 
-func loadAccount(doc document, rules *catalog.RenownRules) (*account, error) {
+func loadAccount(doc document, c *catalog.Catalog) (*account, error) {
 	section, err := doc.section("account")
 	if err != nil {
 		return nil, refuse(BadProfile, "%v", err)
 	}
-	a := &account{doc: section, renown: loadRenown(rules, doc)}
+	a := &account{doc: section, levels: &c.AccountLevels, renown: loadRenown(&c.Renown, doc)}
 	level, err := section.intField("level")
 	if err != nil {
 		return nil, refuse(BadProfile, "%v", err)
 	}
-	a.Level = clampLevel(level)
+	a.Level = catalog.ClampAccountLevel(level)
 	fields := map[string]*int64{
 		"experience": &a.Experience, "energy": &a.Energy, "energy_max": &a.EnergyMax,
 		"stamina": &a.Stamina, "stamina_max": &a.StaminaMax, "gold": &a.Gold, "gems": &a.Gems,
@@ -109,8 +89,8 @@ func (a *account) name() string {
 }
 
 func (a *account) experienceBounds() (low, high int64) {
-	if a.Level < MaxPlayerLevel {
-		return xpForCurrentLevel(a.Level), xpForNextLevel(a.Level)
+	if a.Level < catalog.MaxAccountLevel {
+		return a.levels.XPToReach(a.Level), a.levels.XPToReach(a.Level + 1)
 	}
 	return a.renown.rankExperienceBounds(a.Experience)
 }
@@ -167,7 +147,7 @@ func (a *account) awardBattleXP(xp int64) {
 	}
 	levelBefore, rankBefore := a.Level, a.renown.rank(a.Experience)
 	a.Experience = saturatingAdd(a.Experience, xp)
-	for a.Level < MaxPlayerLevel && a.Experience >= xpForNextLevel(a.Level) {
+	for a.Level < catalog.MaxAccountLevel && a.Experience >= a.levels.XPToReach(a.Level+1) {
 		a.Level++
 	}
 	rankAfter := a.renown.rank(a.Experience)
@@ -182,6 +162,30 @@ func (a *account) awardBattleXP(xp int64) {
 	a.Stamina = a.StaminaMax
 	a.doc.setFloat(energyRegenTimer, 0)
 	a.doc.setFloat(staminaRegenTimer, 0)
+}
+
+func (a *account) refillsOn(day int64, kind string) int64 {
+	if counted, _ := a.doc.optionalInt64(refillDayField); counted != day {
+		return 0
+	}
+	used, _ := a.doc.optionalInt64(refillCountFields[kind])
+	return used
+}
+
+func (a *account) payForRefill(kind string, day int64) error {
+	used := map[string]int64{}
+	for counted := range refillCountFields {
+		used[counted] = a.refillsOn(day, counted)
+	}
+	if err := a.spendGems(a.levels.RefillGems(kind, used[kind])); err != nil {
+		return err
+	}
+	used[kind]++
+	a.doc.setInt(refillDayField, day)
+	for counted, field := range refillCountFields {
+		a.doc.setInt(field, used[counted])
+	}
+	return nil
 }
 
 type regenPool struct {

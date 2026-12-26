@@ -34,7 +34,7 @@ func gauntletProfile(t *testing.T, save map[string]any) (json.RawMessage, battle
 	raw := gameProfile(t, func(doc map[string]any) {
 		squad = enlistVeterans(doc)
 		account := section(doc, "account")
-		account["energy"], account["level"] = 99, MaxPlayerLevel
+		account["energy"], account["level"] = 99, catalog.MaxAccountLevel
 		if save != nil {
 			doc["gauntlet"] = save
 		}

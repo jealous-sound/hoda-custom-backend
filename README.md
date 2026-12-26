@@ -215,7 +215,7 @@ The wire contract is shared with the client's `source/backend.c`; change both to
 | `GET` | `/v1/players/{id}/profile` | the save JSON, revision in `X-Profile-Revision` |
 | `PUT` | `/v1/players/{id}/profile` | uploads the save; `If-Match: 0` creates it |
 | `POST` | `/v1/players/{id}/store/purchases` | `{"request_id", "pack", "currency", "price", "scripted"}` |
-| `POST` | `/v1/players/{id}/refills` | `{"request_id", "kind": "energy" or "stamina"}`; fills the pool for 3 gems (energy) or 6 (stamina), the same price every time |
+| `POST` | `/v1/players/{id}/refills` | `{"request_id", "kind": "energy" or "stamina"}`; fills the pool for the next price of the day in `refill_gems` of `account_levels.json`; a full pool or too few gems is refused and does not raise the price |
 | `POST` | `/v1/players/{id}/actions` | `{"request_id", "action", ...}` |
 | | `/v1/players/{id}/guild…`, `/guilds…`, `/reports` | guilds, chat, Onslaught, duels and abuse reports; see `internal/api/server.go` |
 | `GET` | `/v1/players/{id}/pvp/ladder` | `{"players": [{"id", "name", "level", "trophies", "renown_rank", "vault_tier"}], "weekly": {"week", "seconds_left", "rank", "reward": {"week", "rank", "gems"}, "finished": {"week", "rank", "gems", "claimed"}}}`: up to 100 other named players who have fought PvP, most trophies first; the seconds left in the ladder week, the caller's current ladder rank (0 until they have fought PvP) and, when the week that just ended pays them, `finished` with its rank, gems and whether they claimed it. `reward` repeats it only while unclaimed, for v0.34 and v0.35 clients that claim from a popup |
@@ -332,9 +332,20 @@ for `unit-level-C-UC`, so each hero reaches its catalog cap plus 35. `star_rank`
 above 0, and is server-owned; a starred hero cannot be consumed or sacrificed to fortify. It travels with the hero
 into replays and duel opponents as `star_rank`, left out at 0.
 
-Account XP is not capped at level 100. Every `levels_per_rank` levels of XP is one Renown rank (`renown.json`), and
-each rank is one point for `renown_upgrade` to spend on a perk. Perks that add up to more than the earned rank are
-read as no perks at all.
+Account levels follow `account_levels.json`: `xp_to_finish_level` holds the total XP that finishes each level, recorded
+from the original game where a recording exists. Each level gained in battle pays `gold_per_level` times the level and
+the vouchers `level_rewards` lists for it. The client works those out from the levels in the battle result, so
+`granted` leaves them out. `refill_day`, `energy_refills` and `stamina_refills` count the refills of the current UTC day.
+
+Saves from before `account_levels.json` used a much shorter curve. At start the server moves every such save to the new
+one: level, Renown rank and the share of the way to the next stay as they were, the revision too. A save counts as
+moved when `level_curve` is 1 and `experience_max` fits the new curve, because servers from before the change keep a
+`level_curve` a newer client uploads next to XP on the old curve. An older server misreads moved saves, so back up the
+data directory before the first start.
+
+Account XP is not capped at level 100. Up to there every `levels_per_rank` levels is one Renown rank (`renown.json`);
+past it every `rank_xp_past_level_cap` XP is one. Each rank is one point for `renown_upgrade` to spend on a perk. Perks
+that add up to more than the earned rank are read as no perks at all.
 
 Every entry about another player carries that player's `renown_rank`, left out at rank 0: guild members, applications
 and Onslaught contributions, guild and world chat lines, PvP ladder and event ladder rows, and duel opponents. The

@@ -1,30 +1,14 @@
 package economy
 
 import (
-	"math"
-
 	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 )
 
 const (
-	renownSection     = "renown"
-	renownPerksField  = "perks"
-	experienceCeiling = math.MaxInt32
+	renownSection    = "renown"
+	renownPerksField = "perks"
 )
-
-func virtualLevel(xp int64) int {
-	xp = min(xp, experienceCeiling)
-	level := 1
-	for cumulativeXPThroughLevel(level) <= xp {
-		level++
-	}
-	return level
-}
-
-func RenownRank(rules *catalog.RenownRules, xp int64) int {
-	return virtualLevel(xp) / rules.LevelsPerRank
-}
 
 type renown struct {
 	rules *catalog.RenownRules
@@ -84,7 +68,7 @@ func (r *renown) spent() int {
 }
 
 func (r *renown) rank(xp int64) int {
-	return RenownRank(r.rules, xp)
+	return r.rules.RankFor(xp)
 }
 
 func (r *renown) freePoints(xp int64) int {
@@ -92,8 +76,8 @@ func (r *renown) freePoints(xp int64) int {
 }
 
 func (r *renown) rankExperienceBounds(xp int64) (low, high int64) {
-	rank, levels := r.rank(xp), r.rules.LevelsPerRank
-	return cumulativeXPThroughLevel(levels*rank - 1), cumulativeXPThroughLevel(levels*(rank+1) - 1)
+	rank := r.rank(xp)
+	return r.rules.XPToReachRank(rank), r.rules.XPToReachRank(rank + 1)
 }
 
 func (r *renown) sideBonus() *battle.SideRenown {

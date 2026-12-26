@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "source_note": "xp_to_finish_level is the total XP that finishes each level. recorded_levels were read from recordings of the original game; the original server sent the full table and it is lost, so the levels between follow the 2.35 x level^3 that the recordings fit up to level 171. Gold, packs and refill prices are local balance.",
+  "recorded_levels": [5, 7, 10, 14, 16, 56],
+  "xp_to_finish_level": [80, 200, 350, 540, 760, 1020, 1300, 1630, 2000, 2400, 3090, 3890, 4810, 5850, 7810, 9830, 11890, 14180, 16720, 19510, 22570, 25920, 29570, 33530, 37820, 42450, 47420, 52770, 58500, 64610, 71140, 78090, 85470, 93300, 101590, 110360, 119610, 129370, 139650, 150450, 161800, 173700, 186170, 199230, 212880, 227150, 242040, 257570, 273750, 290590, 308110, 326330, 345250, 364890, 385270, 406390, 428880, 452160, 476270, 501210, 526990, 553630, 581140, 609540, 638850, 669070, 700220, 732310, 765360, 799380, 834390, 870400, 907420, 945470, 984570, 1024720, 1065940, 1108240, 1151650, 1196170, 1241810, 1288600, 1336540, 1385650, 1435940, 1487430, 1540130, 1594060, 1649230, 1705650, 1763340, 1822310, 1882580, 1944150, 2007050, 2071290, 2136880, 2203840, 2272180],
+  "gold_per_level": 100,
+  "level_rewards": [
+    {"level": 10, "prizes": [{"kind": "voucher", "id": "champion", "count": 1, "icon": "cache:tex.Voucher_ChampPack", "index": 2}]},
+    {"level": 20, "prizes": [{"kind": "voucher", "id": "iron", "count": 1, "icon": "cache:tex.Voucher_IronPack", "index": 3}]},
+    {"level": 30, "prizes": [{"kind": "voucher", "id": "champion", "count": 2, "icon": "cache:tex.Voucher_ChampPack", "index": 2}]},
+    {"level": 40, "prizes": [{"kind": "voucher", "id": "iron", "count": 2, "icon": "cache:tex.Voucher_IronPack", "index": 3}]},
+    {"level": 50, "prizes": [{"kind": "voucher", "id": "bloodstone", "count": 1, "icon": "cache:tex.Voucher_BloodstonePack", "index": 4}]},
+    {"level": 60, "prizes": [{"kind": "voucher", "id": "champion", "count": 3, "icon": "cache:tex.Voucher_ChampPack", "index": 2}]},
+    {"level": 70, "prizes": [{"kind": "voucher", "id": "iron", "count": 3, "icon": "cache:tex.Voucher_IronPack", "index": 3}]},
+    {"level": 80, "prizes": [{"kind": "voucher", "id": "champion", "count": 4, "icon": "cache:tex.Voucher_ChampPack", "index": 2}]},
+    {"level": 90, "prizes": [{"kind": "voucher", "id": "iron", "count": 4, "icon": "cache:tex.Voucher_IronPack", "index": 3}]},
+    {"level": 100, "prizes": [{"kind": "voucher", "id": "bloodstone", "count": 2, "icon": "cache:tex.Voucher_BloodstonePack", "index": 4}]}
+  ],
+  "refill_gems": {
+    "energy": [3, 3, 5, 8, 12, 16],
+    "stamina": [6, 6, 10, 16, 24, 32]
+  }
+}

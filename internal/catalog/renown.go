@@ -26,15 +26,39 @@ var RenownPerks = []string{
 }
 
 type RenownRules struct {
-	LevelsPerRank int
-	RankGems      int
-	PerkMaxRank   int
-	PerkPerRank   map[string]int
+	Levels             AccountLevels
+	LevelsPerRank      int
+	RankXPPastLevelCap int64
+	RankGems           int
+	PerkMaxRank        int
+	PerkPerRank        map[string]int
 }
 
 func (r RenownRules) KnowsPerk(perk string) bool {
 	_, known := r.PerkPerRank[perk]
 	return known
+}
+
+func (r RenownRules) levelCapRank() int {
+	return MaxAccountLevel / r.LevelsPerRank
+}
+
+func (r RenownRules) RankFor(xp int64) int {
+	pastCap := xp - r.Levels.XPToReach(MaxAccountLevel)
+	if pastCap < 0 {
+		return r.Levels.LevelFor(xp) / r.LevelsPerRank
+	}
+	return r.levelCapRank() + int(pastCap/r.RankXPPastLevelCap)
+}
+
+func (r RenownRules) XPToReachRank(rank int) int64 {
+	if rank <= 0 {
+		return 0
+	}
+	if rank <= r.levelCapRank() {
+		return r.Levels.XPToReach(rank * r.LevelsPerRank)
+	}
+	return r.Levels.XPToReach(MaxAccountLevel) + int64(rank-r.levelCapRank())*r.RankXPPastLevelCap
 }
 
 func (r RenownRules) ClampPerkRank(rank int) int {
@@ -47,11 +71,12 @@ func (r RenownRules) PerkValue(perk string, rank int) int {
 
 func (c *Catalog) loadRenown(read func(name string) ([]byte, error)) error {
 	var raw struct {
-		Version       int            `json:"version"`
-		LevelsPerRank int            `json:"levels_per_rank"`
-		RankGems      int            `json:"rank_gems"`
-		PerkMaxRank   int            `json:"perk_max_rank"`
-		Perks         map[string]int `json:"perks"`
+		Version            int            `json:"version"`
+		LevelsPerRank      int            `json:"levels_per_rank"`
+		RankXPPastLevelCap int64          `json:"rank_xp_past_level_cap"`
+		RankGems           int            `json:"rank_gems"`
+		PerkMaxRank        int            `json:"perk_max_rank"`
+		Perks              map[string]int `json:"perks"`
 	}
 	if err := decodeFile(read, RenownFile, &raw); err != nil {
 		return err
@@ -59,11 +84,14 @@ func (c *Catalog) loadRenown(read func(name string) ([]byte, error)) error {
 	if raw.Version != supportedRenown {
 		return fmt.Errorf("%s version %d, want %d", RenownFile, raw.Version, supportedRenown)
 	}
-	if raw.LevelsPerRank <= 0 || raw.RankGems <= 0 || raw.PerkMaxRank <= 0 {
-		return fmt.Errorf("%s needs positive levels_per_rank, rank_gems and perk_max_rank", RenownFile)
+	if raw.LevelsPerRank <= 0 || raw.RankXPPastLevelCap <= 0 || raw.RankGems <= 0 || raw.PerkMaxRank <= 0 {
+		return fmt.Errorf("%s needs positive levels_per_rank, rank_xp_past_level_cap, rank_gems and perk_max_rank",
+			RenownFile)
 	}
 	rules := RenownRules{
-		LevelsPerRank: raw.LevelsPerRank, RankGems: raw.RankGems, PerkMaxRank: raw.PerkMaxRank,
+		Levels:        c.AccountLevels,
+		LevelsPerRank: raw.LevelsPerRank, RankXPPastLevelCap: raw.RankXPPastLevelCap, RankGems: raw.RankGems,
+		PerkMaxRank: raw.PerkMaxRank,
 		PerkPerRank: map[string]int{},
 	}
 	for _, perk := range RenownPerks {

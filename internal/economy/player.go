@@ -52,7 +52,7 @@ func openPlayer(c *catalog.Catalog, raw json.RawMessage, server *profile.ServerS
 	if err := regenerate(doc, regenSince(server), now); err != nil {
 		return nil, err
 	}
-	a, err := loadAccount(doc, &c.Renown)
+	a, err := loadAccount(doc, c)
 	if err != nil {
 		return nil, err
 	}

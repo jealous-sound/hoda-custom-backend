@@ -25,8 +25,9 @@ func gameProfile(t *testing.T, edit func(doc map[string]any)) json.RawMessage {
 	}
 	doc := map[string]any{
 		"version": 8,
-		"account": map[string]any{"level": 5, "experience": 160, "experience_min": 120, "experience_max": 200,
-			"energy": 20, "energy_max": 16, "energy_regen_timer": 0, "stamina": 8, "stamina_max": 8,
+		"account": map[string]any{"level": 5, "experience": 600, "experience_min": 540, "experience_max": 760,
+			levelCurveField: originalLevelCurve,
+			"energy":        20, "energy_max": 16, "energy_regen_timer": 0, "stamina": 8, "stamina_max": 8,
 			"stamina_regen_timer": 0, "gold": 1000, "gems": 200},
 		"store": map[string]any{"rng_state": 5, "opened_total": 0, "opened_by_pack": []any{0, 0, 0, 0},
 			"champion_since_legendary": 0, "vouchers": make([]any, 0)},

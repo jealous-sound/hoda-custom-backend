@@ -104,7 +104,7 @@ func (s *Server) identityFrom(playerID string, raw json.RawMessage) (guild.Playe
 	}
 	return guild.Player{
 		ID: playerID, Name: name, Level: identity.Account.Level,
-		RenownRank: economy.RenownRank(&s.catalog.Renown, identity.Account.Experience),
+		RenownRank: s.catalog.Renown.RankFor(identity.Account.Experience),
 		VaultTier:  economy.VaultTier(s.catalog, identity.Vault.Locked),
 	}, nil
 }

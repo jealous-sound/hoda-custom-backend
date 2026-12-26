@@ -83,7 +83,8 @@ func TestBattleGrantsHeroXPToTheSquadThatFought(t *testing.T) {
 	request.Squad.Units = request.Squad.Units[:1]
 	doc, _, _ := fight(t, raw, &profile.ServerState{StoreRNG: 3}, request, true)
 	fought := rosterHero(t, doc, 1)
-	if fought["xp"].(float64) != float64(75+c.Campaign[0].Nodes[0].XP) || fought["level"].(float64) != 4 {
+	node := c.Campaign[0].Nodes[0]
+	if fought["xp"].(float64) != float64(75+node.XP+node.FirstWinXP) || fought["level"].(float64) != 4 {
 		t.Errorf("squad hero = %v", fought)
 	}
 	if benched := rosterHero(t, doc, 2); benched["xp"].(float64) != 0 || benched["level"].(float64) != 1 {
