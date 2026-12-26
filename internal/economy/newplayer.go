@@ -41,8 +41,9 @@ func newPlayerEconomy(c *catalog.Catalog, upload document, now time.Time) docume
 	account := document{}
 	account.setInt("level", newPlayerLevel)
 	account.setInt("experience", 0)
-	account.setInt("experience_min", xpForCurrentLevel(newPlayerLevel))
-	account.setInt("experience_max", xpForNextLevel(newPlayerLevel))
+	account.setInt("experience_min", c.AccountLevels.XPToReach(newPlayerLevel))
+	account.setInt("experience_max", c.AccountLevels.XPToReach(newPlayerLevel+1))
+	account.setInt(levelCurveField, originalLevelCurve)
 	perks := newRenown(&c.Renown)
 	account.setInt("energy", energyMaxWith(newPlayerLevel, perks))
 	account.setInt("energy_max", energyMaxWith(newPlayerLevel, perks))

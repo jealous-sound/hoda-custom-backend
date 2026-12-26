@@ -32,6 +32,7 @@ type CampaignNode struct {
 	Gold          int
 	XP            int
 	Gems          int
+	FirstWinXP    int
 	FirstWinGems  int
 	MasteryGems   int
 	Grind         bool
@@ -302,6 +303,7 @@ type rawCampaignMap struct {
 		EnergyCost    int  `json:"energy_cost"`
 		Gold          int  `json:"gold"`
 		XP            int  `json:"xp"`
+		FirstWinXP    int  `json:"first_clear_xp"`
 		Gems          int  `json:"gems"`
 		Grind         bool `json:"grind"`
 		WinsToMaster  int  `json:"wins_to_master"`
@@ -482,7 +484,8 @@ func (c *Catalog) parseCampaign(maps []rawCampaignMap) error {
 		}
 		for index, rawNode := range raw.Nodes {
 			node := CampaignNode{
-				EnergyCost: rawNode.EnergyCost, Gold: rawNode.Gold, XP: rawNode.XP, FirstWinGems: rawNode.Gems,
+				EnergyCost: rawNode.EnergyCost, Gold: rawNode.Gold, XP: rawNode.XP,
+				FirstWinXP: rawNode.FirstWinXP, FirstWinGems: rawNode.Gems,
 				Grind: rawNode.Grind, WinsToMaster: rawNode.WinsToMaster,
 				ChallengeGold: rawNode.ChallengeGold, ChallengeXP: rawNode.ChallengeXP,
 				ChallengeGems: rawNode.ChallengeGems, GrindGold: rawNode.GrindGold, GrindXP: rawNode.GrindXP,

@@ -16,8 +16,6 @@ const (
 	RosterCapacity          = 2048
 	RuneInventoryCapacity   = 512
 	RuneInventoryLifetime   = 30 * 24 * time.Hour
-	EnergyRefillGemCost     = 3
-	StaminaRefillGemCost    = 6
 	RevivePotionGemCost     = 5
 	voucherOfferPrice       = 1
 	firstRuneUUID           = 1

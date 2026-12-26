@@ -17,6 +17,7 @@ import (
 	"github.com/jealous-sound/hoda-custom-backend/internal/api"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/clientversion"
+	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
 	"github.com/jealous-sound/hoda-custom-backend/internal/guild"
 	"github.com/jealous-sound/hoda-custom-backend/internal/ladder"
 	"github.com/jealous-sound/hoda-custom-backend/internal/maintenance"
@@ -238,6 +239,13 @@ func run(o options, log *slog.Logger) error {
 	shopCatalog, err := catalog.Default()
 	if err != nil {
 		return fmt.Errorf("load store catalog: %w", err)
+	}
+	moved, err := economy.MovePlayersToOriginalLevelCurve(store, shopCatalog)
+	if err != nil {
+		log.Error("some players stay on the released level curve", "error", err)
+	}
+	if moved > 0 {
+		log.Info("moved players to the original level curve", "count", moved)
 	}
 	guilds, err := guild.NewStore(o.dataDir)
 	if err != nil {

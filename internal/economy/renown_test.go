@@ -13,10 +13,11 @@ import (
 )
 
 const (
-	levelCapXP      = 50490
-	rankElevenXP    = 61040
-	rankTwelveXP    = 72590
-	cappedEnergyMax = StartEnergyMax + MaxPlayerLevel - 1
+	levelCapXP      = 2272180
+	rankElevenXP    = 2522180
+	rankTwelveXP    = 2772180
+	insideRankTenXP = 2422180
+	cappedEnergyMax = StartEnergyMax + catalog.MaxAccountLevel - 1
 	dropSeedsTried  = 3000
 	mostKeysOfAKind = 99
 )
@@ -37,10 +38,10 @@ func rankFor(perks map[string]any) int {
 
 func withEarnedRenown(t *testing.T, perks map[string]any) func(doc map[string]any) {
 	t.Helper()
-	firstLevel := mustCatalog(t).Renown.LevelsPerRank * rankFor(perks)
+	rules := mustCatalog(t).Renown
 	return func(doc map[string]any) {
-		if firstLevel > 0 {
-			seasoned(min(firstLevel, MaxPlayerLevel), cumulativeXPThroughLevel(firstLevel-1))(doc)
+		if xp := rules.XPToReachRank(rankFor(perks)); xp > 0 {
+			seasoned(rules.Levels.LevelFor(xp), xp)(doc)
 		}
 		withRenown(perks)(doc)
 	}
@@ -76,7 +77,7 @@ func accountOf(t *testing.T, raw json.RawMessage) *account {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a, err := loadAccount(doc, &mustCatalog(t).Renown)
+	a, err := loadAccount(doc, mustCatalog(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,29 +93,25 @@ func storedPerks(t *testing.T, doc map[string]any) map[string]any {
 	return perks
 }
 
-func TestRenownRankIsTheVirtualLevelInTens(t *testing.T) {
+func TestRenownRankIsTheLevelInTensAndThenAFlatPrice(t *testing.T) {
 	rules := &mustCatalog(t).Renown
 	cases := []struct {
 		xp          int64
 		level, rank int
 	}{
-		{-5, 1, 0}, {0, 1, 0}, {19, 1, 0}, {20, 2, 0}, {539, 9, 0}, {540, 10, 1}, {2089, 19, 1}, {2090, 20, 2},
-		{levelCapXP - 1, 99, 9}, {levelCapXP, 100, 10}, {rankElevenXP - 1, 109, 10}, {rankElevenXP, 110, 11},
-		{rankTwelveXP - 1, 119, 11}, {rankTwelveXP, 120, 12},
+		{-5, 1, 0}, {0, 1, 0}, {79, 1, 0}, {80, 2, 0}, {1999, 9, 0}, {2000, 10, 1}, {16719, 19, 1},
+		{16720, 20, 2}, {levelCapXP - 1, 99, 9}, {levelCapXP, 100, 10}, {rankElevenXP - 1, 100, 10},
+		{rankElevenXP, 100, 11}, {rankTwelveXP - 1, 100, 11}, {rankTwelveXP, 100, 12},
 	}
 	for _, c := range cases {
-		if level, rank := virtualLevel(c.xp), RenownRank(rules, c.xp); level != c.level || rank != c.rank {
-			t.Errorf("%d xp is virtual level %d rank %d, want level %d rank %d", c.xp, level, rank, c.level, c.rank)
+		if level, rank := rules.Levels.LevelFor(c.xp), rules.RankFor(c.xp); level != c.level || rank != c.rank {
+			t.Errorf("%d xp is level %d rank %d, want level %d rank %d", c.xp, level, rank, c.level, c.rank)
 		}
 	}
-	for level := 2; level <= 400; level++ {
-		reached := cumulativeXPThroughLevel(level - 1)
-		if virtualLevel(reached) != level || virtualLevel(reached-1) != level-1 {
-			t.Fatalf("virtual level %d does not start at %d xp", level, reached)
+	for rank := 1; rank <= 45; rank++ {
+		if reached := rules.XPToReachRank(rank); rules.RankFor(reached) != rank || rules.RankFor(reached-1) != rank-1 {
+			t.Fatalf("rank %d does not start at %d xp", rank, reached)
 		}
-	}
-	if virtualLevel(math.MaxInt64) != virtualLevel(math.MaxInt32) {
-		t.Error("experience past the saturation point still raises the virtual level")
 	}
 }
 
@@ -124,11 +121,11 @@ func TestStoredExperienceBoundsSpanTheRankAtTheLevelCap(t *testing.T) {
 		experience       int64
 		wantMin, wantMax float64
 	}{
-		{5, 160, 140, 200},
-		{MaxPlayerLevel - 1, levelCapXP - 1, 49490, levelCapXP},
-		{MaxPlayerLevel, levelCapXP, levelCapXP, rankElevenXP},
-		{MaxPlayerLevel, rankElevenXP - 1, levelCapXP, rankElevenXP},
-		{MaxPlayerLevel, rankElevenXP, rankElevenXP, rankTwelveXP},
+		{5, 600, 540, 760},
+		{catalog.MaxAccountLevel - 1, levelCapXP - 1, 2203840, levelCapXP},
+		{catalog.MaxAccountLevel, levelCapXP, levelCapXP, rankElevenXP},
+		{catalog.MaxAccountLevel, rankElevenXP - 1, levelCapXP, rankElevenXP},
+		{catalog.MaxAccountLevel, rankElevenXP, rankElevenXP, rankTwelveXP},
 	}
 	for _, c := range cases {
 		doc, _ := mustAct(t, edited(t, seasoned(c.level, c.experience)), &profile.ServerState{}, ActionPvpDefend, `{}`)
@@ -146,7 +143,7 @@ func TestRenownUpgradeSpendsAFreePointAndRaisesTheMaxima(t *testing.T) {
 	rules := mustCatalog(t).Renown
 	energyPerRank := float64(rules.PerkPerRank[catalog.RenownEnergyMax])
 	staminaPerRank := float64(rules.PerkPerRank[catalog.RenownStaminaMax])
-	raw := edited(t, seasoned(MaxPlayerLevel, levelCapXP), withAccount(map[string]any{
+	raw := edited(t, seasoned(catalog.MaxAccountLevel, levelCapXP), withAccount(map[string]any{
 		"energy": 7, "energy_max": cappedEnergyMax, "stamina": 3,
 	}))
 	server := &profile.ServerState{}
@@ -188,7 +185,7 @@ func TestRenownUpgradeSpendsAFreePointAndRaisesTheMaxima(t *testing.T) {
 }
 
 func TestRenownUpgradeRefusesUnknownPerksFullPerksAndNoFreePoint(t *testing.T) {
-	onePointLeft := edited(t, seasoned(MaxPlayerLevel, levelCapXP), withRenown(map[string]any{
+	onePointLeft := edited(t, seasoned(catalog.MaxAccountLevel, levelCapXP), withRenown(map[string]any{
 		catalog.RenownPowerPct: 5, catalog.RenownHealthPct: 4,
 	}))
 	server := &profile.ServerState{}
@@ -210,11 +207,11 @@ func TestRenownUpgradeRefusesUnknownPerksFullPerksAndNoFreePoint(t *testing.T) {
 		t.Errorf("a full perk with every point spent: %v", err)
 	}
 
-	unranked := edited(t, seasoned(9, 539))
+	unranked := edited(t, seasoned(9, 1999))
 	if _, _, err := act(t, unranked, server, ActionRenownUpgrade, `{"perk":"gold_pct"}`); refusalCode(err) != CantAfford {
 		t.Errorf("an upgrade below the first rank: %v", err)
 	}
-	firstRank := edited(t, seasoned(10, 540))
+	firstRank := edited(t, seasoned(10, 2000))
 	doc, _ = mustAct(t, firstRank, server, ActionRenownUpgrade, `{"perk":"gold_pct"}`)
 	_, _, err = act(t, reencode(t, doc), server, ActionRenownUpgrade, `{"perk":"key_pct"}`)
 	if refusalCode(err) != CantAfford {
@@ -235,7 +232,7 @@ func TestExperiencePastTheLevelCapKeepsGrowingAndRanksUp(t *testing.T) {
 	rules := mustCatalog(t).Renown
 	const energyPerkRank = 2
 	energyPerk := int64(energyPerkRank * rules.PerkPerRank[catalog.RenownEnergyMax])
-	a := accountOf(t, edited(t, seasoned(MaxPlayerLevel, rankElevenXP-5),
+	a := accountOf(t, edited(t, seasoned(catalog.MaxAccountLevel, rankElevenXP-5),
 		withRenown(map[string]any{catalog.RenownEnergyMax: energyPerkRank}),
 		withAccount(map[string]any{
 			"energy": 4, "energy_max": cappedEnergyMax + energyPerk, "stamina": 2, "stamina_max": 9,
@@ -243,13 +240,13 @@ func TestExperiencePastTheLevelCapKeepsGrowingAndRanksUp(t *testing.T) {
 		})))
 
 	a.awardBattleXP(3)
-	if a.Experience != rankElevenXP-2 || a.Level != MaxPlayerLevel || a.Gems != 200 || a.Energy != 4 || a.Stamina != 2 ||
+	if a.Experience != rankElevenXP-2 || a.Level != catalog.MaxAccountLevel || a.Gems != 200 || a.Energy != 4 || a.Stamina != 2 ||
 		timerOf(t, a, energyRegenTimer) != 55 || timerOf(t, a, staminaRegenTimer) != 66 {
 		t.Errorf("xp inside a rank changed more than the experience: %+v", a)
 	}
 
 	a.awardBattleXP(5)
-	if a.Experience != rankElevenXP+3 || a.Level != MaxPlayerLevel {
+	if a.Experience != rankElevenXP+3 || a.Level != catalog.MaxAccountLevel {
 		t.Errorf("experience %d at level %d, want %d past the cap", a.Experience, a.Level, rankElevenXP+3)
 	}
 	if a.Gems != 200+int64(rules.RankGems) {
@@ -274,15 +271,15 @@ func TestBattleXPPaysEveryRankCrossedAndRefillsOnLevelOrRank(t *testing.T) {
 		wantRefill           bool
 		wantEnergyMaxIfRefil int64
 	}{
-		{"three ranks at once", MaxPlayerLevel, levelCapXP, cumulativeXPThroughLevel(129) - levelCapXP,
-			MaxPlayerLevel, cumulativeXPThroughLevel(129), gems(3), true, cappedEnergyMax},
-		{"the first rank below the cap", 9, 539, 1, 10, 540, gems(1), true, energyMaxForLevel(10)},
-		{"a level without a rank", 5, 199, 1, 6, 200, gems(0), true, energyMaxForLevel(6)},
-		{"reaching the cap", MaxPlayerLevel - 1, levelCapXP - 1, 1, MaxPlayerLevel, levelCapXP, gems(1), true,
+		{"three ranks at once", catalog.MaxAccountLevel, levelCapXP, 3 * mustCatalog(t).Renown.RankXPPastLevelCap,
+			catalog.MaxAccountLevel, levelCapXP + 3*mustCatalog(t).Renown.RankXPPastLevelCap, gems(3), true, cappedEnergyMax},
+		{"the first rank below the cap", 9, 1999, 1, 10, 2000, gems(1), true, energyMaxForLevel(10)},
+		{"a level without a rank", 5, 759, 1, 6, 760, gems(0), true, energyMaxForLevel(6)},
+		{"reaching the cap", catalog.MaxAccountLevel - 1, levelCapXP - 1, 1, catalog.MaxAccountLevel, levelCapXP, gems(1), true,
 			cappedEnergyMax},
-		{"no level and no rank", 5, 160, 39, 5, 199, gems(0), false, 0},
-		{"no experience", 5, 160, 0, 5, 160, gems(0), false, 0},
-		{"the saturation point", MaxPlayerLevel, math.MaxInt32 - 1, 10, MaxPlayerLevel, math.MaxInt32, gems(0), false, 0},
+		{"no level and no rank", 5, 600, 39, 5, 639, gems(0), false, 0},
+		{"no experience", 5, 600, 0, 5, 600, gems(0), false, 0},
+		{"the saturation point", catalog.MaxAccountLevel, math.MaxInt32 - 1, 10, catalog.MaxAccountLevel, math.MaxInt32, gems(0), false, 0},
 	}
 	for _, c := range cases {
 		a := accountOf(t, edited(t, seasoned(c.level, c.experience), withAccount(map[string]any{
@@ -311,10 +308,10 @@ func TestABattleAtTheLevelCapPaysTheRankUp(t *testing.T) {
 	node := c.Campaign[0].Nodes[0]
 	capped := withAccount(map[string]any{"energy": 50, "energy_max": cappedEnergyMax, "stamina": 1})
 
-	ranking := edited(t, seasoned(MaxPlayerLevel, rankElevenXP-1), capped)
+	ranking := edited(t, seasoned(catalog.MaxAccountLevel, rankElevenXP-1), capped)
 	doc, result, _ := fight(t, ranking, &profile.ServerState{StoreRNG: 3}, campaignStart(t, 0, 0), true)
-	if result.LevelsUp != 0 || number(t, doc, "account", "level") != MaxPlayerLevel ||
-		number(t, doc, "account", "experience") != float64(rankElevenXP-1+node.XP) ||
+	if result.LevelsUp != 0 || number(t, doc, "account", "level") != catalog.MaxAccountLevel ||
+		number(t, doc, "account", "experience") != float64(rankElevenXP-1+node.XP+node.FirstWinXP) ||
 		number(t, doc, "account", "experience_min") != rankElevenXP ||
 		number(t, doc, "account", "experience_max") != rankTwelveXP {
 		t.Errorf("result = %+v account = %v", result, doc["account"])
@@ -324,9 +321,9 @@ func TestABattleAtTheLevelCapPaysTheRankUp(t *testing.T) {
 		t.Errorf("a rank-up in battle paid and refilled %v", doc["account"])
 	}
 
-	settled := edited(t, seasoned(MaxPlayerLevel, levelCapXP), capped)
+	settled := edited(t, seasoned(catalog.MaxAccountLevel, levelCapXP), capped)
 	doc, _, _ = fight(t, settled, &profile.ServerState{StoreRNG: 3}, campaignStart(t, 0, 0), true)
-	if number(t, doc, "account", "experience") != float64(levelCapXP+node.XP) ||
+	if number(t, doc, "account", "experience") != float64(levelCapXP+node.XP+node.FirstWinXP) ||
 		number(t, doc, "account", "gems") != float64(200+node.FirstWinGems) ||
 		number(t, doc, "account", "energy") != float64(50-node.EnergyCost) || number(t, doc, "account", "stamina") != 1 {
 		t.Errorf("a battle inside a rank left %v", doc["account"])
@@ -349,7 +346,7 @@ func TestRenownGoldAndHeroXPPerksRaiseEveryBattlePayout(t *testing.T) {
 		perks(doc)
 		withRenown(map[string]any{})(doc)
 	}
-	startXP := cumulativeXPThroughLevel(c.Renown.LevelsPerRank*rankFor(bought) - 1)
+	startXP := c.Renown.XPToReachRank(rankFor(bought))
 	stronger := func(doc map[string]any) {
 		section(doc, "account")["energy"] = 99
 		for _, hero := range section(doc, "roster")["additions"].([]any) {
@@ -427,7 +424,7 @@ func TestRenownGoldPerkJoinsTheRuneGoldBonusInOnePercentage(t *testing.T) {
 	goldPct := c.Renown.PerkValue(catalog.RenownGoldPct, goldRank)
 	heroXPPct := c.Renown.PerkValue(catalog.RenownHeroXPPct, heroXPRank)
 	bought := map[string]any{catalog.RenownGoldPct: goldRank, catalog.RenownHeroXPPct: heroXPRank}
-	startXP := cumulativeXPThroughLevel(c.Renown.LevelsPerRank*rankFor(bought) - 1)
+	startXP := c.Renown.XPToReachRank(rankFor(bought))
 	raw := edited(t, withEarnedRenown(t, bought),
 		func(doc map[string]any) {
 			runes := section(doc, "runes")
@@ -446,7 +443,7 @@ func TestRenownGoldPerkJoinsTheRuneGoldBonusInOnePercentage(t *testing.T) {
 	request.Squad.Runes = []string{greed.ID, knowledge.ID}
 	doc, result, outcome := fight(t, raw, &profile.ServerState{StoreRNG: 3}, request, true)
 	wantGold := applyPct(int64(node.Gold)+creditedCritGold(outcome.Crits), greed.GoldPct+goldPct)
-	wantXP := applyPct(int64(node.XP), knowledge.XPPct)
+	wantXP := applyPct(int64(node.XP+node.FirstWinXP), knowledge.XPPct)
 	if result.Gold != wantGold || number(t, doc, "account", "gold") != float64(1000+wantGold) {
 		t.Errorf("gold = %d, want %d from one %d%% bonus", result.Gold, wantGold, greed.GoldPct+goldPct)
 	}
@@ -483,7 +480,7 @@ func TestABattlePaysTheRuneBonusOfTheRunesItFielded(t *testing.T) {
 	if want := int64(node.Gold) + creditedCritGold(outcome.Crits); result.Gold != want {
 		t.Errorf("gold = %d, want %d: the greed rune sat in the squad's slots but did not fight", result.Gold, want)
 	}
-	if want := applyPct(int64(node.XP), knowledge.XPPct); result.XP != want {
+	if want := applyPct(int64(node.XP+node.FirstWinXP), knowledge.XPPct); result.XP != want {
 		t.Errorf("account xp = %d, want %d from the knowledge rune that fought", result.XP, want)
 	}
 }
@@ -804,8 +801,8 @@ func TestADuelOpponentCarriesTheRenownRankItsExperienceEarned(t *testing.T) {
 		xp   int64
 		rank int
 	}{
-		"the first level of a rank": {cumulativeXPThroughLevel(firstLevel - 1), rank},
-		"the level before it":       {cumulativeXPThroughLevel(firstLevel-1) - 1, rank - 1},
+		"the first level of a rank": {c.Renown.XPToReachRank(rank), rank},
+		"the level before it":       {c.Renown.XPToReachRank(rank) - 1, rank - 1},
 		"a new account":             {0, 0},
 	} {
 		defender := asMap(t, grownDefender(t))
@@ -887,7 +884,7 @@ func TestAProfileWithoutARenownSectionHasNoPerks(t *testing.T) {
 		"no perks":         withRenown(map[string]any{}),
 	}
 	for name, shape := range shapes {
-		raw := edited(t, seasoned(MaxPlayerLevel, levelCapXP), shape)
+		raw := edited(t, seasoned(catalog.MaxAccountLevel, levelCapXP), shape)
 		doc, err := parseDocument(raw)
 		if err != nil {
 			t.Fatal(err)
@@ -915,7 +912,7 @@ func TestAProfileWithoutARenownSectionHasNoPerks(t *testing.T) {
 	if _, added := untouched[renownSection]; added {
 		t.Errorf("an action wrote a renown section into an old profile: %v", untouched[renownSection])
 	}
-	upgraded, _ := mustAct(t, edited(t, seasoned(MaxPlayerLevel, levelCapXP)), &profile.ServerState{},
+	upgraded, _ := mustAct(t, edited(t, seasoned(catalog.MaxAccountLevel, levelCapXP)), &profile.ServerState{},
 		ActionRenownUpgrade, `{"perk":"key_pct"}`)
 	if perks := storedPerks(t, upgraded); perks[catalog.RenownKeyPct].(float64) != 1 {
 		t.Errorf("the first upgrade of an old profile stored %v", perks)
@@ -966,14 +963,14 @@ func TestStoredPerkRanksAreReadWithinTheirLimits(t *testing.T) {
 func TestAMalformedStoredRenownSectionRefusesNothing(t *testing.T) {
 	c := mustCatalog(t)
 	for name, stored := range malformedRenownSections() {
-		raw := edited(t, seasoned(MaxPlayerLevel, levelCapXP), storing(stored))
+		raw := edited(t, seasoned(catalog.MaxAccountLevel, levelCapXP), storing(stored))
 		if _, _, err := act(t, raw, &profile.ServerState{}, ActionPvpDefend, `{}`); err != nil {
 			t.Errorf("%s: an action: %v", name, err)
 		}
 		if _, _, err := startBattle(t, raw, &profile.ServerState{}, campaignStart(t, 0, 0), 1); err != nil {
 			t.Errorf("%s: a battle with the bare squad: %v", name, err)
 		}
-		upload := edited(t, seasoned(MaxPlayerLevel, levelCapXP))
+		upload := edited(t, seasoned(catalog.MaxAccountLevel, levelCapXP))
 		current := profile.Record{Profile: raw, Revision: 1}
 		if _, err := MergeUpload(c, current, &profile.ServerState{}, upload, ruleNow); err != nil {
 			t.Errorf("%s: an upload over it: %v", name, err)
@@ -998,7 +995,7 @@ func TestAMalformedStoredRenownSectionRefusesNothing(t *testing.T) {
 func TestUploadCannotForgeRenownAndIsNeverRefusedForIt(t *testing.T) {
 	c := mustCatalog(t)
 	earned := map[string]any{catalog.RenownEnergyMax: 1, catalog.RenownStaminaMax: 1}
-	stored := edited(t, seasoned(MaxPlayerLevel, 60000), withRenown(earned), withAccount(map[string]any{
+	stored := edited(t, seasoned(catalog.MaxAccountLevel, insideRankTenXP), withRenown(earned), withAccount(map[string]any{
 		"experience_min": levelCapXP, "experience_max": rankElevenXP, "energy_max": cappedEnergyMax + 3, "stamina_max": 9,
 	}))
 	staleClient := withAccount(map[string]any{
@@ -1013,7 +1010,7 @@ func TestUploadCannotForgeRenownAndIsNeverRefusedForIt(t *testing.T) {
 		"named ranks":  withRenown(map[string]any{catalog.RenownPowerPct: "five"}),
 	}
 	for name, forge := range uploads {
-		upload := edited(t, seasoned(MaxPlayerLevel, 60000), withRenown(earned), staleClient, forge)
+		upload := edited(t, seasoned(catalog.MaxAccountLevel, insideRankTenXP), withRenown(earned), staleClient, forge)
 		if _, err := profile.Validate(upload); err != nil {
 			t.Errorf("%s: the upload is not valid: %v", name, err)
 		}
@@ -1029,7 +1026,7 @@ func TestUploadCannotForgeRenownAndIsNeverRefusedForIt(t *testing.T) {
 			perks[catalog.RenownStaminaMax].(float64) != 1 {
 			t.Errorf("%s: perks after the upload = %v", name, perks)
 		}
-		if number(t, doc, "account", "experience") != 60000 || number(t, doc, "account", "experience_min") != levelCapXP ||
+		if number(t, doc, "account", "experience") != insideRankTenXP || number(t, doc, "account", "experience_min") != levelCapXP ||
 			number(t, doc, "account", "experience_max") != rankElevenXP ||
 			number(t, doc, "account", "energy_max") != cappedEnergyMax+3 || number(t, doc, "account", "stamina_max") != 9 {
 			t.Errorf("%s: account after the upload = %v", name, doc["account"])
@@ -1042,13 +1039,13 @@ func TestUploadCannotForgeRenownAndIsNeverRefusedForIt(t *testing.T) {
 
 func TestPerksBeyondTheEarnedRankCountForNothing(t *testing.T) {
 	overspent := map[string]any{catalog.RenownPowerPct: 5, catalog.RenownHealthPct: 5, catalog.RenownEnergyMax: 1}
-	forged := edited(t, seasoned(MaxPlayerLevel, levelCapXP), withRenown(overspent))
+	forged := edited(t, seasoned(catalog.MaxAccountLevel, levelCapXP), withRenown(overspent))
 	a := accountOf(t, forged)
 	if a.renown.spent() != 0 || a.renown.freePoints(a.Experience) != 10 || a.renown.sideBonus() != nil {
 		t.Fatalf("11 points of perks at rank 10 count as %d spent with bonus %+v", a.renown.spent(), a.renown.sideBonus())
 	}
 	defender := asMap(t, grownDefender(t))
-	seasoned(MaxPlayerLevel, levelCapXP)(defender)
+	seasoned(catalog.MaxAccountLevel, levelCapXP)(defender)
 	withRenown(overspent)(defender)
 	if opponent := duelOpponent(t, reencode(t, defender)); opponent.Renown != nil {
 		t.Errorf("a defender with perks beyond its rank fights with %+v", opponent.Renown)
@@ -1063,7 +1060,7 @@ func TestPerksBeyondTheEarnedRankCountForNothing(t *testing.T) {
 	}
 
 	earned := map[string]any{catalog.RenownPowerPct: 5, catalog.RenownHealthPct: 5}
-	if a := accountOf(t, edited(t, seasoned(MaxPlayerLevel, levelCapXP), withRenown(earned))); a.renown.spent() != 10 {
+	if a := accountOf(t, edited(t, seasoned(catalog.MaxAccountLevel, levelCapXP), withRenown(earned))); a.renown.spent() != 10 {
 		t.Errorf("perks worth exactly the rank count as %d spent, want 10", a.renown.spent())
 	}
 }

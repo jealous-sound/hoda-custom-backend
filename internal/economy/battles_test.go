@@ -339,6 +339,7 @@ func TestCampaignRetryAfterALossIsFree(t *testing.T) {
 	won, _, _ := fight(t, reencode(t, lost), server, request, true)
 	section(won, "account")["energy"] = 0
 	again := &profile.ServerState{StoreRNG: 3}
+	request.Squad = squadFrom(t, won, request.Squad)
 	if _, _, err := startBattle(t, reencode(t, won), again, squadFor(request, true), 1); refusalCode(err) != CantAfford {
 		t.Errorf("a win should end the free retries: %v", err)
 	}
@@ -1164,8 +1165,10 @@ func TestNexusRunEscrowsAndAwards(t *testing.T) {
 	for _, count := range section(doc, "nexus", "run")["escrow_units"].([]any) {
 		escrowedHeroes += int(count.(float64))
 	}
+	startLevel, endLevel := int(number(t, asMap(t, raw), "account", "level")), int(number(t, doc, "account", "level"))
+	levelGold := float64(c.AccountLevels.RewardBetween(startLevel, endLevel).Gold)
 	awarded, result := mustAct(t, reencode(t, doc), server, ActionNexusAward, `{}`)
-	if number(t, awarded, "account", "gold") != 1000+wantEscrow ||
+	if number(t, awarded, "account", "gold") != 1000+levelGold+wantEscrow ||
 		section(awarded, "nexus", "run")["committed"] != false || len(result.Granted.Heroes) != escrowedHeroes {
 		t.Errorf("award = %+v account = %v", result, awarded["account"])
 	}

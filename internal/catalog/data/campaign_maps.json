@@ -13,7 +13,8 @@
     },
     "energy_cost": 2,
     "gold": 55,
-    "xp": 5
+    "xp": 5,
+    "first_clear_xp": 15
    },
    {
     "step": 2,
@@ -23,7 +24,8 @@
     },
     "energy_cost": 2,
     "gold": 55,
-    "xp": 5
+    "xp": 5,
+    "first_clear_xp": 15
    },
    {
     "step": 3,
@@ -33,7 +35,8 @@
     },
     "energy_cost": 2,
     "gold": 55,
-    "xp": 5
+    "xp": 5,
+    "first_clear_xp": 15
    },
    {
     "step": 4,
@@ -43,7 +46,8 @@
     },
     "energy_cost": 2,
     "gold": 55,
-    "xp": 5
+    "xp": 5,
+    "first_clear_xp": 15
    },
    {
     "step": 5,
@@ -54,6 +58,7 @@
     "energy_cost": 4,
     "gold": 140,
     "xp": 20,
+    "first_clear_xp": 60,
     "gems": 10
    }
   ],
@@ -96,7 +101,8 @@
     },
     "energy_cost": 4,
     "gold": 110,
-    "xp": 15
+    "xp": 15,
+    "first_clear_xp": 45
    },
    {
     "step": 2,
@@ -106,7 +112,8 @@
     },
     "energy_cost": 4,
     "gold": 110,
-    "xp": 15
+    "xp": 15,
+    "first_clear_xp": 45
    },
    {
     "step": 3,
@@ -116,7 +123,8 @@
     },
     "energy_cost": 4,
     "gold": 110,
-    "xp": 15
+    "xp": 15,
+    "first_clear_xp": 45
    },
    {
     "step": 4,
@@ -126,7 +134,8 @@
     },
     "energy_cost": 4,
     "gold": 110,
-    "xp": 15
+    "xp": 15,
+    "first_clear_xp": 45
    },
    {
     "step": 5,
@@ -137,6 +146,7 @@
     "energy_cost": 4,
     "gold": 110,
     "xp": 15,
+    "first_clear_xp": 45,
     "gems": 10
    },
    {
@@ -190,7 +200,8 @@
     },
     "energy_cost": 6,
     "gold": 170,
-    "xp": 25
+    "xp": 25,
+    "first_clear_xp": 75
    },
    {
     "step": 2,
@@ -200,7 +211,8 @@
     },
     "energy_cost": 6,
     "gold": 170,
-    "xp": 25
+    "xp": 25,
+    "first_clear_xp": 75
    },
    {
     "step": 3,
@@ -210,7 +222,8 @@
     },
     "energy_cost": 6,
     "gold": 170,
-    "xp": 25
+    "xp": 25,
+    "first_clear_xp": 75
    },
    {
     "step": 4,
@@ -220,7 +233,8 @@
     },
     "energy_cost": 6,
     "gold": 170,
-    "xp": 25
+    "xp": 25,
+    "first_clear_xp": 75
    },
    {
     "step": 5,
@@ -231,6 +245,7 @@
     "energy_cost": 6,
     "gold": 170,
     "xp": 25,
+    "first_clear_xp": 75,
     "gems": 10
    },
    {
@@ -284,7 +299,8 @@
     },
     "energy_cost": 8,
     "gold": 220,
-    "xp": 35
+    "xp": 35,
+    "first_clear_xp": 105
    },
    {
     "step": 2,
@@ -294,7 +310,8 @@
     },
     "energy_cost": 8,
     "gold": 220,
-    "xp": 35
+    "xp": 35,
+    "first_clear_xp": 105
    },
    {
     "step": 3,
@@ -304,7 +321,8 @@
     },
     "energy_cost": 8,
     "gold": 220,
-    "xp": 35
+    "xp": 35,
+    "first_clear_xp": 105
    },
    {
     "step": 4,
@@ -314,7 +332,8 @@
     },
     "energy_cost": 8,
     "gold": 220,
-    "xp": 35
+    "xp": 35,
+    "first_clear_xp": 105
    },
    {
     "step": 5,
@@ -325,6 +344,7 @@
     "energy_cost": 8,
     "gold": 220,
     "xp": 35,
+    "first_clear_xp": 105,
     "gems": 10
    },
    {
@@ -378,7 +398,8 @@
     },
     "energy_cost": 10,
     "gold": 280,
-    "xp": 45
+    "xp": 45,
+    "first_clear_xp": 135
    },
    {
     "step": 2,
@@ -388,7 +409,8 @@
     },
     "energy_cost": 10,
     "gold": 280,
-    "xp": 45
+    "xp": 45,
+    "first_clear_xp": 135
    },
    {
     "step": 3,
@@ -398,7 +420,8 @@
     },
     "energy_cost": 10,
     "gold": 280,
-    "xp": 45
+    "xp": 45,
+    "first_clear_xp": 135
    },
    {
     "step": 4,
@@ -408,7 +431,8 @@
     },
     "energy_cost": 10,
     "gold": 280,
-    "xp": 45
+    "xp": 45,
+    "first_clear_xp": 135
    },
    {
     "step": 5,
@@ -419,6 +443,7 @@
     "energy_cost": 10,
     "gold": 280,
     "xp": 45,
+    "first_clear_xp": 135,
     "gems": 10
    },
    {
@@ -472,7 +497,8 @@
     },
     "energy_cost": 12,
     "gold": 340,
-    "xp": 55
+    "xp": 55,
+    "first_clear_xp": 165
    },
    {
     "step": 2,
@@ -482,7 +508,8 @@
     },
     "energy_cost": 12,
     "gold": 340,
-    "xp": 55
+    "xp": 55,
+    "first_clear_xp": 165
    },
    {
     "step": 3,
@@ -492,7 +519,8 @@
     },
     "energy_cost": 12,
     "gold": 340,
-    "xp": 55
+    "xp": 55,
+    "first_clear_xp": 165
    },
    {
     "step": 4,
@@ -502,7 +530,8 @@
     },
     "energy_cost": 12,
     "gold": 340,
-    "xp": 55
+    "xp": 55,
+    "first_clear_xp": 165
    },
    {
     "step": 5,
@@ -513,6 +542,7 @@
     "energy_cost": 12,
     "gold": 340,
     "xp": 55,
+    "first_clear_xp": 165,
     "gems": 10
    },
    {
@@ -566,7 +596,8 @@
     },
     "energy_cost": 14,
     "gold": 390,
-    "xp": 65
+    "xp": 65,
+    "first_clear_xp": 195
    },
    {
     "step": 2,
@@ -576,7 +607,8 @@
     },
     "energy_cost": 14,
     "gold": 390,
-    "xp": 65
+    "xp": 65,
+    "first_clear_xp": 195
    },
    {
     "step": 3,
@@ -586,7 +618,8 @@
     },
     "energy_cost": 14,
     "gold": 390,
-    "xp": 65
+    "xp": 65,
+    "first_clear_xp": 195
    },
    {
     "step": 4,
@@ -596,7 +629,8 @@
     },
     "energy_cost": 14,
     "gold": 390,
-    "xp": 65
+    "xp": 65,
+    "first_clear_xp": 195
    },
    {
     "step": 5,
@@ -607,6 +641,7 @@
     "energy_cost": 14,
     "gold": 390,
     "xp": 65,
+    "first_clear_xp": 195,
     "gems": 10
    },
    {
@@ -660,7 +695,8 @@
     },
     "energy_cost": 16,
     "gold": 450,
-    "xp": 75
+    "xp": 75,
+    "first_clear_xp": 225
    },
    {
     "step": 2,
@@ -670,7 +706,8 @@
     },
     "energy_cost": 16,
     "gold": 450,
-    "xp": 75
+    "xp": 75,
+    "first_clear_xp": 225
    },
    {
     "step": 3,
@@ -680,7 +717,8 @@
     },
     "energy_cost": 16,
     "gold": 450,
-    "xp": 75
+    "xp": 75,
+    "first_clear_xp": 225
    },
    {
     "step": 4,
@@ -690,7 +728,8 @@
     },
     "energy_cost": 16,
     "gold": 450,
-    "xp": 75
+    "xp": 75,
+    "first_clear_xp": 225
    },
    {
     "step": 5,
@@ -701,6 +740,7 @@
     "energy_cost": 16,
     "gold": 450,
     "xp": 75,
+    "first_clear_xp": 225,
     "gems": 10
    },
    {
@@ -754,7 +794,8 @@
     },
     "energy_cost": 18,
     "gold": 500,
-    "xp": 90
+    "xp": 90,
+    "first_clear_xp": 270
    },
    {
     "step": 2,
@@ -764,7 +805,8 @@
     },
     "energy_cost": 18,
     "gold": 500,
-    "xp": 90
+    "xp": 90,
+    "first_clear_xp": 270
    },
    {
     "step": 3,
@@ -774,7 +816,8 @@
     },
     "energy_cost": 18,
     "gold": 500,
-    "xp": 90
+    "xp": 90,
+    "first_clear_xp": 270
    },
    {
     "step": 4,
@@ -784,7 +827,8 @@
     },
     "energy_cost": 18,
     "gold": 500,
-    "xp": 90
+    "xp": 90,
+    "first_clear_xp": 270
    },
    {
     "step": 5,
@@ -795,6 +839,7 @@
     "energy_cost": 18,
     "gold": 500,
     "xp": 90,
+    "first_clear_xp": 270,
     "gems": 10
    },
    {
@@ -848,7 +893,8 @@
     },
     "energy_cost": 20,
     "gold": 550,
-    "xp": 100
+    "xp": 100,
+    "first_clear_xp": 300
    },
    {
     "step": 2,
@@ -858,7 +904,8 @@
     },
     "energy_cost": 20,
     "gold": 550,
-    "xp": 100
+    "xp": 100,
+    "first_clear_xp": 300
    },
    {
     "step": 3,
@@ -868,7 +915,8 @@
     },
     "energy_cost": 20,
     "gold": 550,
-    "xp": 100
+    "xp": 100,
+    "first_clear_xp": 300
    },
    {
     "step": 4,
@@ -878,7 +926,8 @@
     },
     "energy_cost": 20,
     "gold": 550,
-    "xp": 100
+    "xp": 100,
+    "first_clear_xp": 300
    },
    {
     "step": 5,
@@ -889,6 +938,7 @@
     "energy_cost": 20,
     "gold": 550,
     "xp": 100,
+    "first_clear_xp": 300,
     "gems": 10
    },
    {
@@ -942,7 +992,8 @@
     },
     "energy_cost": 22,
     "gold": 625,
-    "xp": 120
+    "xp": 120,
+    "first_clear_xp": 360
    },
    {
     "step": 2,
@@ -952,7 +1003,8 @@
     },
     "energy_cost": 22,
     "gold": 625,
-    "xp": 120
+    "xp": 120,
+    "first_clear_xp": 360
    },
    {
     "step": 3,
@@ -962,7 +1014,8 @@
     },
     "energy_cost": 22,
     "gold": 625,
-    "xp": 120
+    "xp": 120,
+    "first_clear_xp": 360
    },
    {
     "step": 4,
@@ -972,7 +1025,8 @@
     },
     "energy_cost": 22,
     "gold": 625,
-    "xp": 120
+    "xp": 120,
+    "first_clear_xp": 360
    },
    {
     "step": 5,
@@ -982,7 +1036,8 @@
     },
     "energy_cost": 22,
     "gold": 625,
-    "xp": 120
+    "xp": 120,
+    "first_clear_xp": 360
    },
    {
     "step": 6,
@@ -992,7 +1047,8 @@
     },
     "energy_cost": 22,
     "gold": 625,
-    "xp": 120
+    "xp": 120,
+    "first_clear_xp": 360
    },
    {
     "step": 7,
@@ -1002,7 +1058,8 @@
     },
     "energy_cost": 22,
     "gold": 625,
-    "xp": 120
+    "xp": 120,
+    "first_clear_xp": 360
    },
    {
     "step": 8,
@@ -1012,7 +1069,8 @@
     },
     "energy_cost": 22,
     "gold": 625,
-    "xp": 120
+    "xp": 120,
+    "first_clear_xp": 360
    },
    {
     "step": 9,
@@ -1022,7 +1080,8 @@
     },
     "energy_cost": 22,
     "gold": 625,
-    "xp": 120
+    "xp": 120,
+    "first_clear_xp": 360
    },
    {
     "step": 10,
@@ -1033,6 +1092,7 @@
     "energy_cost": 22,
     "gold": 625,
     "xp": 120,
+    "first_clear_xp": 360,
     "gems": 10
    },
    {
@@ -1086,7 +1146,8 @@
     },
     "energy_cost": 24,
     "gold": 675,
-    "xp": 130
+    "xp": 130,
+    "first_clear_xp": 390
    },
    {
     "step": 2,
@@ -1096,7 +1157,8 @@
     },
     "energy_cost": 24,
     "gold": 675,
-    "xp": 130
+    "xp": 130,
+    "first_clear_xp": 390
    },
    {
     "step": 3,
@@ -1106,7 +1168,8 @@
     },
     "energy_cost": 24,
     "gold": 675,
-    "xp": 130
+    "xp": 130,
+    "first_clear_xp": 390
    },
    {
     "step": 4,
@@ -1116,7 +1179,8 @@
     },
     "energy_cost": 24,
     "gold": 675,
-    "xp": 130
+    "xp": 130,
+    "first_clear_xp": 390
    },
    {
     "step": 5,
@@ -1126,7 +1190,8 @@
     },
     "energy_cost": 24,
     "gold": 675,
-    "xp": 130
+    "xp": 130,
+    "first_clear_xp": 390
    },
    {
     "step": 6,
@@ -1136,7 +1201,8 @@
     },
     "energy_cost": 24,
     "gold": 675,
-    "xp": 130
+    "xp": 130,
+    "first_clear_xp": 390
    },
    {
     "step": 7,
@@ -1146,7 +1212,8 @@
     },
     "energy_cost": 24,
     "gold": 675,
-    "xp": 130
+    "xp": 130,
+    "first_clear_xp": 390
    },
    {
     "step": 8,
@@ -1156,7 +1223,8 @@
     },
     "energy_cost": 24,
     "gold": 675,
-    "xp": 130
+    "xp": 130,
+    "first_clear_xp": 390
    },
    {
     "step": 9,
@@ -1166,7 +1234,8 @@
     },
     "energy_cost": 24,
     "gold": 675,
-    "xp": 130
+    "xp": 130,
+    "first_clear_xp": 390
    },
    {
     "step": 10,
@@ -1177,6 +1246,7 @@
     "energy_cost": 24,
     "gold": 675,
     "xp": 130,
+    "first_clear_xp": 390,
     "gems": 10
    },
    {
@@ -1230,7 +1300,8 @@
     },
     "energy_cost": 26,
     "gold": 725,
-    "xp": 150
+    "xp": 150,
+    "first_clear_xp": 450
    },
    {
     "step": 2,
@@ -1240,7 +1311,8 @@
     },
     "energy_cost": 26,
     "gold": 725,
-    "xp": 150
+    "xp": 150,
+    "first_clear_xp": 450
    },
    {
     "step": 3,
@@ -1250,7 +1322,8 @@
     },
     "energy_cost": 26,
     "gold": 725,
-    "xp": 150
+    "xp": 150,
+    "first_clear_xp": 450
    },
    {
     "step": 4,
@@ -1260,7 +1333,8 @@
     },
     "energy_cost": 26,
     "gold": 725,
-    "xp": 150
+    "xp": 150,
+    "first_clear_xp": 450
    },
    {
     "step": 5,
@@ -1270,7 +1344,8 @@
     },
     "energy_cost": 26,
     "gold": 725,
-    "xp": 150
+    "xp": 150,
+    "first_clear_xp": 450
    },
    {
     "step": 6,
@@ -1280,7 +1355,8 @@
     },
     "energy_cost": 26,
     "gold": 725,
-    "xp": 150
+    "xp": 150,
+    "first_clear_xp": 450
    },
    {
     "step": 7,
@@ -1290,7 +1366,8 @@
     },
     "energy_cost": 26,
     "gold": 725,
-    "xp": 150
+    "xp": 150,
+    "first_clear_xp": 450
    },
    {
     "step": 8,
@@ -1300,7 +1377,8 @@
     },
     "energy_cost": 26,
     "gold": 725,
-    "xp": 150
+    "xp": 150,
+    "first_clear_xp": 450
    },
    {
     "step": 9,
@@ -1310,7 +1388,8 @@
     },
     "energy_cost": 26,
     "gold": 725,
-    "xp": 150
+    "xp": 150,
+    "first_clear_xp": 450
    },
    {
     "step": 10,
@@ -1321,6 +1400,7 @@
     "energy_cost": 26,
     "gold": 725,
     "xp": 150,
+    "first_clear_xp": 450,
     "gems": 10
    },
    {
@@ -1374,7 +1454,8 @@
     },
     "energy_cost": 28,
     "gold": 775,
-    "xp": 160
+    "xp": 160,
+    "first_clear_xp": 480
    },
    {
     "step": 2,
@@ -1384,7 +1465,8 @@
     },
     "energy_cost": 28,
     "gold": 775,
-    "xp": 160
+    "xp": 160,
+    "first_clear_xp": 480
    },
    {
     "step": 3,
@@ -1394,7 +1476,8 @@
     },
     "energy_cost": 28,
     "gold": 775,
-    "xp": 160
+    "xp": 160,
+    "first_clear_xp": 480
    },
    {
     "step": 4,
@@ -1404,7 +1487,8 @@
     },
     "energy_cost": 28,
     "gold": 775,
-    "xp": 160
+    "xp": 160,
+    "first_clear_xp": 480
    },
    {
     "step": 5,
@@ -1414,7 +1498,8 @@
     },
     "energy_cost": 28,
     "gold": 775,
-    "xp": 160
+    "xp": 160,
+    "first_clear_xp": 480
    },
    {
     "step": 6,
@@ -1424,7 +1509,8 @@
     },
     "energy_cost": 28,
     "gold": 775,
-    "xp": 160
+    "xp": 160,
+    "first_clear_xp": 480
    },
    {
     "step": 7,
@@ -1434,7 +1520,8 @@
     },
     "energy_cost": 28,
     "gold": 775,
-    "xp": 160
+    "xp": 160,
+    "first_clear_xp": 480
    },
    {
     "step": 8,
@@ -1444,7 +1531,8 @@
     },
     "energy_cost": 28,
     "gold": 775,
-    "xp": 160
+    "xp": 160,
+    "first_clear_xp": 480
    },
    {
     "step": 9,
@@ -1454,7 +1542,8 @@
     },
     "energy_cost": 28,
     "gold": 775,
-    "xp": 160
+    "xp": 160,
+    "first_clear_xp": 480
    },
    {
     "step": 10,
@@ -1465,6 +1554,7 @@
     "energy_cost": 28,
     "gold": 775,
     "xp": 160,
+    "first_clear_xp": 480,
     "gems": 10
    },
    {
@@ -1518,7 +1608,8 @@
     },
     "energy_cost": 30,
     "gold": 850,
-    "xp": 180
+    "xp": 180,
+    "first_clear_xp": 540
    },
    {
     "step": 2,
@@ -1528,7 +1619,8 @@
     },
     "energy_cost": 30,
     "gold": 850,
-    "xp": 180
+    "xp": 180,
+    "first_clear_xp": 540
    },
    {
     "step": 3,
@@ -1538,7 +1630,8 @@
     },
     "energy_cost": 30,
     "gold": 850,
-    "xp": 180
+    "xp": 180,
+    "first_clear_xp": 540
    },
    {
     "step": 4,
@@ -1548,7 +1641,8 @@
     },
     "energy_cost": 30,
     "gold": 850,
-    "xp": 180
+    "xp": 180,
+    "first_clear_xp": 540
    },
    {
     "step": 5,
@@ -1558,7 +1652,8 @@
     },
     "energy_cost": 30,
     "gold": 850,
-    "xp": 180
+    "xp": 180,
+    "first_clear_xp": 540
    },
    {
     "step": 6,
@@ -1568,7 +1663,8 @@
     },
     "energy_cost": 30,
     "gold": 850,
-    "xp": 180
+    "xp": 180,
+    "first_clear_xp": 540
    },
    {
     "step": 7,
@@ -1578,7 +1674,8 @@
     },
     "energy_cost": 30,
     "gold": 850,
-    "xp": 180
+    "xp": 180,
+    "first_clear_xp": 540
    },
    {
     "step": 8,
@@ -1588,7 +1685,8 @@
     },
     "energy_cost": 30,
     "gold": 850,
-    "xp": 180
+    "xp": 180,
+    "first_clear_xp": 540
    },
    {
     "step": 9,
@@ -1598,7 +1696,8 @@
     },
     "energy_cost": 30,
     "gold": 850,
-    "xp": 180
+    "xp": 180,
+    "first_clear_xp": 540
    },
    {
     "step": 10,
@@ -1609,6 +1708,7 @@
     "energy_cost": 30,
     "gold": 850,
     "xp": 180,
+    "first_clear_xp": 540,
     "gems": 10
    },
    {
@@ -1662,7 +1762,8 @@
     },
     "energy_cost": 32,
     "gold": 900,
-    "xp": 190
+    "xp": 190,
+    "first_clear_xp": 570
    },
    {
     "step": 2,
@@ -1672,7 +1773,8 @@
     },
     "energy_cost": 32,
     "gold": 900,
-    "xp": 190
+    "xp": 190,
+    "first_clear_xp": 570
    },
    {
     "step": 3,
@@ -1682,7 +1784,8 @@
     },
     "energy_cost": 32,
     "gold": 900,
-    "xp": 190
+    "xp": 190,
+    "first_clear_xp": 570
    },
    {
     "step": 4,
@@ -1692,7 +1795,8 @@
     },
     "energy_cost": 32,
     "gold": 900,
-    "xp": 190
+    "xp": 190,
+    "first_clear_xp": 570
    },
    {
     "step": 5,
@@ -1702,7 +1806,8 @@
     },
     "energy_cost": 32,
     "gold": 900,
-    "xp": 190
+    "xp": 190,
+    "first_clear_xp": 570
    },
    {
     "step": 6,
@@ -1712,7 +1817,8 @@
     },
     "energy_cost": 32,
     "gold": 900,
-    "xp": 190
+    "xp": 190,
+    "first_clear_xp": 570
    },
    {
     "step": 7,
@@ -1722,7 +1828,8 @@
     },
     "energy_cost": 32,
     "gold": 900,
-    "xp": 190
+    "xp": 190,
+    "first_clear_xp": 570
    },
    {
     "step": 8,
@@ -1732,7 +1839,8 @@
     },
     "energy_cost": 32,
     "gold": 900,
-    "xp": 190
+    "xp": 190,
+    "first_clear_xp": 570
    },
    {
     "step": 9,
@@ -1742,7 +1850,8 @@
     },
     "energy_cost": 32,
     "gold": 900,
-    "xp": 190
+    "xp": 190,
+    "first_clear_xp": 570
    },
    {
     "step": 10,
@@ -1753,6 +1862,7 @@
     "energy_cost": 32,
     "gold": 900,
     "xp": 190,
+    "first_clear_xp": 570,
     "gems": 10
    },
    {

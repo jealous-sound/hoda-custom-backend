@@ -26,7 +26,7 @@ func renownTable(t *testing.T, edit func(table map[string]any)) func(name string
 
 func TestRenownTableLoadsEveryPerk(t *testing.T) {
 	rules := mustDefault(t).Renown
-	if rules.LevelsPerRank != 10 || rules.RankGems != 10 || rules.PerkMaxRank != 5 {
+	if rules.LevelsPerRank != 10 || rules.RankXPPastLevelCap != 250000 || rules.RankGems != 10 || rules.PerkMaxRank != 5 {
 		t.Errorf("rules = %+v", rules)
 	}
 	if len(rules.PerkPerRank) != len(RenownPerks) {
@@ -56,6 +56,9 @@ func TestABrokenRenownTableIsRejected(t *testing.T) {
 	}{
 		{"another version", "version 2", func(table map[string]any) { table["version"] = 2 }},
 		{"no levels per rank", "levels_per_rank", func(table map[string]any) { table["levels_per_rank"] = 0 }},
+		{"free ranks past the cap", "rank_xp_past_level_cap", func(table map[string]any) {
+			delete(table, "rank_xp_past_level_cap")
+		}},
 		{"negative rank gems", "rank_gems", func(table map[string]any) { table["rank_gems"] = -10 }},
 		{"no perk limit", "perk_max_rank", func(table map[string]any) { delete(table, "perk_max_rank") }},
 		{"a perk left out", "missing perk " + RenownKeyPct, func(table map[string]any) {

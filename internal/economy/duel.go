@@ -130,7 +130,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 	}
 	opponent := DuelOpponent{
 		ID: playerID, Name: stored.Account.Name, Level: max(stored.Account.Level, 1), Trophies: stored.Pvp.Trophies,
-		RenownRank: RenownRank(&c.Renown, stored.Account.Experience), VaultTier: VaultTier(c, stored.Vault.Locked),
+		RenownRank: c.Renown.RankFor(stored.Account.Experience), VaultTier: VaultTier(c, stored.Vault.Locked),
 		Units: []DuelUnit{}, Runes: []string{}, HeroBuilds: true, Renown: stored.sideRenown(&c.Renown),
 	}
 	if opponent.Name == "" {

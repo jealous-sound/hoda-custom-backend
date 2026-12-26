@@ -8,7 +8,7 @@ FILES=(store_packs.json hero_pool.json runes.json gear.json tutorial_rewards.jso
     custom_heroes.json intrinsic_passives.json hero_auras.json ability_recipes.json consume_tables.json campaign_rosters.json nexus_rosters.json
     nexus_game_changers.json fortify_tables.json expeditions.json timed_quests.json stat_budget.json
     stat_budget_heroes.json renown.json vault.json challenge_drops.json guild_boss.json gauntlets.json
-    gauntlet_rosters.json)
+    gauntlet_rosters.json account_levels.json)
 BATTLE_TESTDATA="$BACKEND_DIR/internal/battle/testdata"
 
 if [[ ! -d "$CLIENT_DIR/data" ]]; then

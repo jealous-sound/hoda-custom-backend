@@ -13,13 +13,13 @@ import (
 )
 
 const (
-	firstRankXP         = 540
-	levelCapXP          = 50490
+	firstRankXP         = 2000
+	levelCapXP          = 2272180
 	sixthRankLevel      = 60
-	sixthRankXP         = 18290
-	sixthRankLevelEndXP = 18900
-	secondCapRankXP     = 61040
-	xpInsideFirstRank   = 60000
+	sixthRankXP         = 476270
+	sixthRankLevelEndXP = 501210
+	secondCapRankXP     = 2522180
+	xpInsideFirstRank   = 2422180
 )
 
 type renownProfile struct {
@@ -128,8 +128,8 @@ func TestRenownUpgradeIsAnActionThatReturnsTheProfile(t *testing.T) {
 		}
 	}
 
-	maxed := h.storedAs("maxed", editedProfile(t, editedProfile(t, guildProfile("Varric", economy.MaxPlayerLevel, 10),
-		withExperience(economy.MaxPlayerLevel, levelCapXP, levelCapXP, secondCapRankXP)),
+	maxed := h.storedAs("maxed", editedProfile(t, editedProfile(t, guildProfile("Varric", catalog.MaxAccountLevel, 10),
+		withExperience(catalog.MaxAccountLevel, levelCapXP, levelCapXP, secondCapRankXP)),
 		withPerks(map[string]any{catalog.RenownPowerPct: rules.PerkMaxRank})))
 	response, body = h.do("POST", "/v1/players/maxed/actions", maxed, "1",
 		upgradeRenown("renown-4", catalog.RenownPowerPct))
@@ -231,16 +231,16 @@ func TestALadderRivalPayloadCarriesTheDefendersRenown(t *testing.T) {
 func TestAnUploadIsNeverRefusedForExperienceBoundsOrRenown(t *testing.T) {
 	h := newHarness(t)
 	earned := map[string]any{catalog.RenownEnergyMax: 1}
-	capped := guildProfile("Hawke", economy.MaxPlayerLevel, 10)
-	earnedEnergyMax := int64(economy.StartEnergyMax + economy.MaxPlayerLevel - 1 +
+	capped := guildProfile("Hawke", catalog.MaxAccountLevel, 10)
+	earnedEnergyMax := int64(economy.StartEnergyMax + catalog.MaxAccountLevel - 1 +
 		h.catalog().Renown.PerkValue(catalog.RenownEnergyMax, 1))
 	stored := editedProfile(t, capped, func(doc map[string]any) {
-		withExperience(economy.MaxPlayerLevel, xpInsideFirstRank, levelCapXP, secondCapRankXP)(doc)
+		withExperience(catalog.MaxAccountLevel, xpInsideFirstRank, levelCapXP, secondCapRankXP)(doc)
 		withPerks(earned)(doc)
 		doc["account"].(map[string]any)["energy_max"] = earnedEnergyMax
 	})
 	token := h.storedAs("local", stored)
-	fromAClientWithoutTheTable := withExperience(economy.MaxPlayerLevel, xpInsideFirstRank, levelCapXP, levelCapXP)
+	fromAClientWithoutTheTable := withExperience(catalog.MaxAccountLevel, xpInsideFirstRank, levelCapXP, levelCapXP)
 
 	uploads := []struct {
 		name   string
@@ -277,8 +277,8 @@ func TestAnUploadIsNeverRefusedForExperienceBoundsOrRenown(t *testing.T) {
 
 func TestAProfileFromBeforeRenownGetsItsBoundsFromTheNextAction(t *testing.T) {
 	h := newHarness(t)
-	beforeRenown := editedProfile(t, guildProfile("Hawke", economy.MaxPlayerLevel, 10),
-		withExperience(economy.MaxPlayerLevel, levelCapXP, levelCapXP, levelCapXP))
+	beforeRenown := editedProfile(t, guildProfile("Hawke", catalog.MaxAccountLevel, 10),
+		withExperience(catalog.MaxAccountLevel, levelCapXP, levelCapXP, levelCapXP))
 	token := h.storedAs("local", beforeRenown)
 
 	response, body := h.do("PUT", "/v1/players/local/profile", token, "1", beforeRenown)

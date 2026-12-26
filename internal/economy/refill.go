@@ -11,8 +11,8 @@ import (
 type RefillKind string
 
 const (
-	RefillEnergy  RefillKind = "energy"
-	RefillStamina RefillKind = "stamina"
+	RefillEnergy  RefillKind = catalog.RefillEnergy
+	RefillStamina RefillKind = catalog.RefillStamina
 	RefillRevive  RefillKind = "revive"
 )
 
@@ -33,15 +33,15 @@ func Refill(
 		return p.close()
 	}
 	pool, maximum := &p.account.Energy, p.account.EnergyMax
-	timer, cost := energyRegenTimer, int64(EnergyRefillGemCost)
+	timer := energyRegenTimer
 	if kind == RefillStamina {
 		pool, maximum = &p.account.Stamina, p.account.StaminaMax
-		timer, cost = staminaRegenTimer, StaminaRefillGemCost
+		timer = staminaRegenTimer
 	}
 	if *pool >= maximum {
 		return nil, refuse(AlreadyFull, "%s is already full", kind)
 	}
-	if err := p.account.spendGems(cost); err != nil {
+	if err := p.account.payForRefill(string(kind), p.now.Unix()/secondsPerDay); err != nil {
 		return nil, err
 	}
 	*pool = maximum

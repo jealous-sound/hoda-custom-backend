@@ -308,7 +308,7 @@ func (p *player) syncMissions() error {
 }
 
 func syncMissions(c *catalog.Catalog, doc document, server *profile.ServerState, now time.Time) error {
-	a, err := loadAccount(doc, &c.Renown)
+	a, err := loadAccount(doc, c)
 	if err != nil {
 		return err
 	}

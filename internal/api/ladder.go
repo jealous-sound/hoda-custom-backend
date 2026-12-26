@@ -124,7 +124,7 @@ func (s *Server) ladder(w http.ResponseWriter, _ *http.Request, player string) {
 		if listed.PlayerID != player && len(rivals) < ladderPlayerLimit {
 			rivals = append(rivals, ladderPlayer{
 				ID: listed.PlayerID, Name: listed.Name, Level: max(listed.Level, 1), Trophies: listed.Trophies,
-				RenownRank: economy.RenownRank(&s.catalog.Renown, listed.Experience),
+				RenownRank: s.catalog.Renown.RankFor(listed.Experience),
 				VaultTier:  economy.VaultTier(s.catalog, listed.VaultLocked),
 			})
 		}
@@ -257,7 +257,7 @@ func (r eventRivals) top(cycle int64, c *catalog.Catalog) []eventLadderPlayer {
 		if banners := challengeableBanners(rival, cycle, r.fits); banners > 0 && rival.PlayerID != r.player {
 			players = append(players, eventLadderPlayer{
 				ID: rival.PlayerID, Name: rival.Name, Banners: banners,
-				RenownRank: economy.RenownRank(&c.Renown, rival.Experience),
+				RenownRank: c.Renown.RankFor(rival.Experience),
 				VaultTier:  economy.VaultTier(c, rival.VaultLocked),
 			})
 		}
