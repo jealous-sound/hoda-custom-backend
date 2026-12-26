@@ -27,10 +27,11 @@ func (c *BattleChecks) Finish(matched bool, at int64) {
 
 func (c *BattleChecks) Abandon() {
 	c.Abandoned++
+	c.Recent = c.Recent<<1 | 1
 }
 
 func (c BattleChecks) RecentFinished() int64 {
-	return min(c.Finished, RecentBattlesChecked)
+	return min(c.Finished+c.Abandoned, RecentBattlesChecked)
 }
 
 func (c BattleChecks) RecentMismatches() int {

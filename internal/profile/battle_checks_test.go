@@ -29,3 +29,13 @@ func TestTheFlagLooksAtTheLatestBattlesOnly(t *testing.T) {
 		t.Fatalf("lifetime counts = %+v", checks)
 	}
 }
+
+func TestBattlesLeftUnfinishedCountTowardsTheFlag(t *testing.T) {
+	var checks BattleChecks
+	for range FlaggedRecentMismatches {
+		checks.Abandon()
+	}
+	if !checks.Flagged() || checks.Mismatched != 0 || checks.RecentFinished() != FlaggedRecentMismatches {
+		t.Fatalf("checks after %d battles left unfinished = %+v", FlaggedRecentMismatches, checks)
+	}
+}

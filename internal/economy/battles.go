@@ -2,6 +2,7 @@ package economy
 
 import (
 	"errors"
+	"time"
 
 	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
@@ -89,11 +90,10 @@ func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
 	squad, squadRefusal := p.battleSquad(request.Squad, request.RuneIDs)
 	var result BattleResult
 	if p.server.Battle != nil {
-		settled, err := p.settlePending()
+		settled, err := p.settleAbandoned()
 		if err != nil {
 			return BattleResult{}, err
 		}
-		p.server.BattleChecks.Abandon()
 		result.Settled = &settled
 	}
 	var start battleStart
@@ -209,16 +209,23 @@ func (p *player) FinishBattle(request BattleRequest) (BattleResult, error) {
 	if p.server.Battle == nil || p.server.Battle.ID != request.BattleID {
 		return BattleResult{}, refuse(Unavailable, "battle %d is not in progress", request.BattleID)
 	}
-	result, err := p.settlePending()
+	outcome := p.replayPending()
+	if wait := p.playbackLeft(outcome); wait > 0 {
+		return BattleResult{}, &StillPlaying{Wait: wait}
+	}
+	matched := request.Won == outcome.Won && request.CritGold == battle.CritGoldFor(outcome.Crits)
+	p.server.BattleChecks.Finish(matched, p.now.Unix())
+	if !matched {
+		outcome = p.unconfirmed(outcome)
+	}
+	result, err := p.settlePending(outcome)
 	if err != nil {
 		return BattleResult{}, err
 	}
-	matched := request.Won == result.Won && request.CritGold == battle.CritGoldFor(result.Crits)
-	p.server.BattleChecks.Finish(matched, p.now.Unix())
 	if !matched {
 		return result, &Refusal{
 			Code:      OutcomeMismatch,
-			Message:   "the replayed battle has a different outcome; the server's result was applied",
+			Message:   "the replayed battle has a different outcome; the server settled it",
 			Committed: true,
 		}
 	}
@@ -229,15 +236,39 @@ func (p *player) settleUnreportedBattle(mode string) (*BattleResult, error) {
 	if p.server.Battle == nil || p.server.Battle.Mode != mode {
 		return nil, nil
 	}
-	settled, err := p.settlePending()
+	settled, err := p.settleAbandoned()
 	if err != nil {
 		return nil, err
 	}
-	p.server.BattleChecks.Abandon()
 	return &settled, nil
 }
 
-func (p *player) settlePending() (BattleResult, error) {
+func (p *player) settleAbandoned() (BattleResult, error) {
+	p.server.BattleChecks.Abandon()
+	return p.settlePending(p.unconfirmed(p.replayPending()))
+}
+
+func (p *player) unconfirmed(outcome battle.Outcome) battle.Outcome {
+	if p.server.BattleChecks.Flagged() {
+		return battle.Outcome{}
+	}
+	return outcome
+}
+
+func (p *player) replayPending() battle.Outcome {
+	outcome, err := p.catalog.Battle.Run(p.server.Battle.Replay)
+	if err != nil {
+		return battle.Outcome{}
+	}
+	return outcome
+}
+
+func (p *player) playbackLeft(outcome battle.Outcome) time.Duration {
+	longestSinceStart := time.Duration(p.now.Unix()-p.server.Battle.StartedAt+1) * time.Second
+	return outcome.ShortestPlayback - longestSinceStart
+}
+
+func (p *player) settlePending(outcome battle.Outcome) (BattleResult, error) {
 	pending := *p.server.Battle
 	p.server.Battle = nil
 	p.fighters = nil
@@ -246,11 +277,8 @@ func (p *player) settlePending() (BattleResult, error) {
 		p.fighters = append(p.fighters, unit.InstanceID)
 	}
 	levelBefore := p.account.Level
-	outcome, err := p.catalog.Battle.Run(pending.Replay)
-	if err != nil {
-		outcome = battle.Outcome{}
-	}
 	var result BattleResult
+	var err error
 	switch pending.Mode {
 	case BattleCampaign:
 		result, err = p.settleCampaign(pending, outcome)

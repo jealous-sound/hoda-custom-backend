@@ -109,6 +109,10 @@ func TestRecordedBattlesReplayIdentically(t *testing.T) {
 			t.Errorf("%s: %v", battle.Name, err)
 			continue
 		}
+		if outcome.ShortestPlayback <= clientTimeBeforeActions/clientFastSpeed {
+			t.Errorf("%s: %d actions played in %s", battle.Name, outcome.Actions, outcome.ShortestPlayback)
+		}
+		outcome.ShortestPlayback = 0
 		if outcome != battle.Outcome {
 			t.Errorf("%s: want %+v, got %+v", battle.Name, battle.Outcome, outcome)
 		}
