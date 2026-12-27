@@ -58,7 +58,7 @@ func (s *pvpStats) mayAttack(rival string, now int64) error {
 
 func duelSide(data *battle.Data, duel DuelOpponent) battle.Side {
 	side := battle.Side{
-		Units: []battle.Unit{}, Runes: []string{}, HeroBuilds: duel.HeroBuilds, Renown: duel.Renown.Canonical(),
+		Units: []battle.Unit{}, Runes: []string{}, HeroBuilds: duel.HeroBuilds, Talents: duel.Talents.Canonical(),
 	}
 	for _, unit := range duel.Units {
 		if unit.Slot < 0 || unit.Slot >= battle.SlotCount || unit.ID == "" || !data.Knows(unit.ID) {

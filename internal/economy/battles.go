@@ -31,6 +31,7 @@ type BattleStartRequest struct {
 	Opponent        PvpOpponentRequest `json:"opponent"`
 	Match           int64              `json:"match"`
 	Squad           battle.Side        `json:"squad"`
+	SquadIndex      int                `json:"squad_index"`
 	RuneIDs         []int64            `json:"rune_ids"`
 	Enemy           battle.Side        `json:"enemy"`
 	Changer         *battle.Changer    `json:"changer"`
@@ -86,7 +87,7 @@ type battleStart struct {
 }
 
 func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
-	squad, squadRefusal := p.battleSquad(request.Squad, request.RuneIDs)
+	squad, squadRefusal := p.battleSquad(request)
 	var result BattleResult
 	if p.server.Battle != nil {
 		settled, err := p.settleAbandoned()
@@ -130,7 +131,8 @@ func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
 	}
 	replay := battle.Replay{
 		Player: squad, Enemy: start.enemy, Changer: canonicalChanger(start.changer),
-		StatBudget: request.Mode == BattlePvp && p.catalog.Battle.PvpStatBudget(),
+		StatBudget:      request.Mode == BattlePvp && p.catalog.Battle.PvpStatBudget(),
+		StatTalentsOnly: request.Mode == BattleGuildBoss,
 	}
 	if _, err := p.catalog.Battle.Run(replay); err != nil {
 		return BattleResult{}, refuse(Unavailable, "%v", err)

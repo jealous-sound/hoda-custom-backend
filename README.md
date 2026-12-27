@@ -257,19 +257,20 @@ an upper-case letter or a non-ASCII character: Go's JSON decoder matches field n
 count. It is also refused when the merged save cannot be read back as a PvP defence, such as `squads` that is not a
 list of hero instance lists. Otherwise it is merged: the client's copy is kept, but the server's
 values win for account currencies, levels and timers, store counters, Nexus, campaign, missions, expeditions,
-`timed_quests`, PvP, gear, runes, Renown perks, the Vault, the roster's heroes with their progression, and any tutorial step
-already finished. Gear is counted only on heroes in the roster, one entry per hero: an entry for any other instance, or
-a second entry for the same hero, is dropped with its items, uploaded or stored, and a hero the server hands out never
-inherits an entry left at its instance. A rune activates only if the activation (`expire_at` less the rune's duration)
-falls before it left the inventory, and starter runes leave the inventory 30 days after the first upload on the
-server's clock. Anything that grants or spends is an
-action, handled in `internal/economy/actions.go`:
+`timed_quests`, PvP, gear, runes, Renown perks, talent builds, the Vault, the roster's heroes with their progression,
+and any tutorial step already finished. Gear is counted only on heroes in the roster, one entry per hero: an entry for
+any other instance, or a second entry for the same hero, is dropped with its items, uploaded or stored, and a hero the
+server hands out never inherits an entry left at its instance. A rune activates only if the activation (`expire_at`
+less the rune's duration) falls before it left the inventory, and starter runes leave the inventory 30 days after the
+first upload on the server's clock. Anything that grants or spends is an action, handled in
+`internal/economy/actions.go`:
 
 - Battles: `battle_start`, `battle`, `pvp_match`, `pvp_defend`
 - Heroes: `consume`, `fortify`, `remove_fortify`, `ascend`, `star_merge` with `{"target", "copies"}`
 - Expeditions: `expedition_start`, `expedition_claim`, `expedition_recall`
 - Bounties: `quest_claim`, `quest_swap`, `quest_chest`
 - Renown: `renown_upgrade`
+- Talents: `talents_set` with `{"squad", "talents"}`
 - Vault: `vault_deposit` and `vault_withdraw` with `{"gems"}`, `vault_claim`
 - Nexus: `nexus_unlock`, `nexus_award`, `nexus_reset`
 - Gauntlet: `gauntlet_unlock`, `gauntlet_reset`; its battles are `battle_start` with `"mode": "gauntlet"`, `"gauntlet"`
@@ -334,7 +335,17 @@ into replays and duel opponents as `star_rank`, left out at 0.
 
 Account XP is not capped at level 100. Every `levels_per_rank` levels of XP is one Renown rank (`renown.json`), and
 each rank is one point for `renown_upgrade` to spend on a perk. Perks that add up to more than the earned rank are
-read as no perks at all.
+read as no perks at all. The battle perks `power_pct`, `health_pct` and `crit_permille` are retired, since talents
+replaced them: a rank bought in one is ignored when a save is read, which frees its point, and `renown_upgrade` refuses
+all three with `unavailable`. `renown.json` still lists them.
+
+Talents (`talents.json`) are one build for each of the 4 squads, kept in the server-owned `talents` section as
+`{"squads": [{"<talent id>": rank}, ...]}`. Account XP earns the points, one at each step of `point_xp`, and every
+squad spends all of them on its own. `talents_set` takes `squad` (0-3) and `talents`, the squad's whole new build; `{}`
+clears it. It costs nothing and can be sent at any time. A row opens once the rows above it in the same tree hold its
+`points`, and a `choose_one` row gives one of its perks for free. A missing or unknown squad, an unknown talent, a rank
+outside its limits, a closed row or two perks of one row are refused with `unavailable`, more points than earned with
+`cant_afford`, and a refused build changes nothing. A stored build that breaks these rules is read as no talents.
 
 Every entry about another player carries that player's `renown_rank`, left out at rank 0: guild members, applications
 and Onslaught contributions, guild and world chat lines, PvP ladder and event ladder rows, and duel opponents. The
@@ -357,12 +368,15 @@ section is server-owned. Entries about another player carry `vault_tier` beside 
 before it is added, so results do not depend on the CPU fusing multiply-adds.
 
 1. `battle_start` sends the squad, its active runes, the enemy and the game changer. The server checks them against its
-   own state and data, refusing a mismatch with `squad_changed` or `opponent_changed`. It then spends the energy or
-   stamina and answers `{"battle_id", "seed"}`. PvP opponents come only from `pvp_match` or a `duel`. While the tutorial runs, its
-   first two campaign maps refill energy that runs short, and a `tutorial_outcome` of `victory` or `defeat` picks a
-   seed with that result; no other battle does either. The server counts those battles and allows the 8 the client's
-   main tutorial fights plus 4 for restarts; past that a `tutorial_outcome` gets an ordinary seed and nothing refills.
-   The count starts over with a reset.
+   own state and data, refusing a mismatch with `squad_changed` or `opponent_changed`. `squad_index` (0-3, 0 when left
+   out) names the squad that fights. Its side must carry the stored build of that squad as
+   `"talents": {"<talent id>": rank}`, left out when empty, and no `renown`. A Guild Boss fight sends the whole build
+   too, but only talents that raise nothing but power and health work in it. The server then spends the energy or
+   stamina and answers `{"battle_id", "seed"}`. PvP opponents come only from `pvp_match` or a `duel`. While the
+   tutorial runs, its first two campaign maps refill energy that runs short, and a `tutorial_outcome` of `victory` or
+   `defeat` picks a seed with that result; no other battle does either. The server counts those battles and allows the
+   8 the client's main tutorial fights plus 4 for restarts; past that a `tutorial_outcome` gets an ordinary seed and
+   nothing refills. The count starts over with a reset.
 2. `battle` replays the battle and pays the server's result. If the client's claim differs, the battle still settles
    on the replay and the answer is `422 outcome_mismatch`. The client simulates the battle and reports it as soon as
    `battle_start` answers, before it plays the animation, so the time between the two says nothing about the player.
@@ -372,19 +386,21 @@ before it is added, so results do not depend on the CPU fusing multiply-adds.
    When the mode refuses the new start, for example because the settled win moved the run past the requested step, the
    `422` still keeps the settled battle: its `profile` is the settled one and its `revision` is one higher.
 
-A duel opponent, a guildmate from `guild/members/{member}/duel` or a ladder rival, is one of the defender's squads
-read from their stored profile. An event duel (`"event": true`) meets the first squad; any other duel, and every bot
-defence, meets the second squad, or the first while the second fields no hero. A player whose first and second
-squads field no hero of their roster is left off the Proving Grounds ladder and its weekly ranks, and one whose
-first squad fields none is left off the event ladder and out of the running event's ranks, so nobody listed is out of
-reach. The answer is `{"id", "name", "level", "trophies", "banners", "renown_rank", "vault_tier", "units", "runes",
-"hero_builds": true}`; `banners` is an event rival's total in the running event, left out at 0. Each unit
-carries `consume_xp`, `ascended`, `star_rank` (left out at 0), five `gear` slots (an item counts once per hero) and its
-`fortify` children beside `slot`, `id`, `tier` and `level`, in the shape of a replay unit. The client sends that squad back as the `enemy` of
-`battle_start` with `"hero_builds": true`, and the replay then builds the enemy heroes like the attacker's: ascension,
-consume level, fortify and gear. A side without the flag, such as a bot's squad or a PvE roster, fights on tier and
-level alone. An older client that leaves the builds out is refused with `opponent_changed`, so this needs a client
-release and a raised `HOD_MIN_CLIENT_VERSION` before it goes live.
+A duel opponent, a guildmate from `guild/members/{member}/duel` or a ladder rival, is one of the defender's squads read
+from their stored profile. An event duel (`"event": true`) meets the first squad; any other duel, and every bot
+defence, meets the second squad, or the first while the second fields no hero. The squad fights with its own talents. A
+player whose first and second squads field no hero of their roster is left off the Proving Grounds ladder and its
+weekly ranks, and one whose first squad fields none is left off the event ladder and out of the running event's ranks,
+so nobody listed is out of reach. The answer is `{"id", "name", "level", "trophies", "banners", "renown_rank",
+"vault_tier", "units", "runes", "hero_builds": true, "talents"}`; `banners` is an event rival's total in the running
+event, left out at 0, and `talents` the build of the squad that defends, left out when empty. Each unit carries
+`consume_xp`, `ascended`, `star_rank` (left out at 0), five `gear` slots (an item counts once per hero) and its
+`fortify` children beside `slot`, `id`, `tier` and `level`, in the shape of a replay unit. The client sends that squad
+back as the `enemy` of `battle_start` with `"hero_builds": true`, and the replay then builds the enemy heroes like the
+attacker's: ascension, consume level, fortify, gear and talents. A side without the flag, such as a bot's squad or a
+PvE roster, fights on tier and level alone. An older client that leaves the builds or the talents out is refused with
+`opponent_changed`, and one that still adds its Renown bonus to its own squad with `squad_changed`, so both need a
+client release and a raised `HOD_MIN_CLIENT_VERSION` before they go live.
 
 `pvp_match` answers `granted.match`, and `battle_start` sends its `id` back as `match`. Proving Grounds matchmaking
 offers real players when the client asks with `"players": true`: `granted.match.player` is then the defender's id and

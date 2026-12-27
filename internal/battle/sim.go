@@ -30,6 +30,7 @@ const (
 	damageResistMaxPct          = 100
 	gearDeathPasses             = 4
 	gearActionReserve           = 64
+	healthLeftBySurvival        = 1
 	defenderAbsorbPct           = 25
 	roundCap                    = 10
 	defaultSeed                 = uint32(0x9E3779B9)
@@ -126,10 +127,24 @@ type gearState struct {
 	targetFrontRow, targetEvenRows               bool
 }
 
+type versusTalent struct {
+	foes      *talentFilter
+	damagePct int
+}
+
+type unitTalents struct {
+	effects         [talentEffectCount]int
+	versus          []versusTalent
+	rampDamagePct   int
+	stunnedByTalent bool
+	rising          bool
+}
+
 type unit struct {
 	hero                     *hero
 	recipe                   *abilityRecipe
 	gear                     gearState
+	talents                  unitTalents
 	targetRules              []*gearEffect
 	present, alive           bool
 	side, slot               int
@@ -137,6 +152,7 @@ type unit struct {
 	power, startPower        int
 	critPct, damageBonusPct  float32
 	initClass, curInitiative int
+	slowedThisRound          bool
 	stunned                  bool
 	cursePower, curseHealth  bool
 	cursePowerTurns          int
@@ -187,6 +203,10 @@ func (u *unit) passiveValuePct(effect *passiveEffect) float32 {
 	return mul(effect.valuePct, float32(100-u.passiveCutPct)) / 100
 }
 
+type talentOnce struct {
+	attackedAgain, stunned, survived bool
+}
+
 type sim struct {
 	units             [unitCount]unit
 	actions           []Action
@@ -198,6 +218,10 @@ type sim struct {
 	rng               uint32
 	gearPendingDeaths uint32
 	gearLastDamage    int
+	talentOnce        [2]talentOnce
+	talentFalls       uint32
+	talentCounters    uint32
+	fallen            [2]int
 	overflow          bool
 	budget            *statBudget
 	heroRules         *statBudget
@@ -949,6 +973,29 @@ func (s *sim) emit(actor int) *Action {
 	return &s.actions[len(s.actions)-1]
 }
 
+func unitBit(unitIdx int) uint32 { return 1 << unitIdx }
+
+func (s *sim) talentSurvives(u *unit, hit *Target) bool {
+	if !u.alive || u.health+hit.HealthDelta+hit.HealthFactionDelta > 0 {
+		return false
+	}
+	if u.talents.rising {
+		return true
+	}
+	if u.talents.effects[talentSurviveHealth] == 0 || s.talentOnce[u.side].survived {
+		return false
+	}
+	s.talentOnce[u.side].survived = true
+	u.talents.rising = true
+	return true
+}
+
+func hitLeavesAlive(u *unit, hit *Target) {
+	losable := u.health - healthLeftBySurvival
+	hit.HealthFactionDelta = max(hit.HealthFactionDelta, -losable)
+	hit.HealthDelta = -losable - hit.HealthFactionDelta
+}
+
 func (s *sim) applyTarget(a *Action, t Target) {
 	if a == nil || len(a.Targets) >= maxTargets {
 		return
@@ -957,6 +1004,9 @@ func (s *sim) applyTarget(a *Action, t Target) {
 	applied := t
 	if applied.PowerDelta < -u.power {
 		applied.PowerDelta = -u.power
+	}
+	if s.talentSurvives(u, &applied) {
+		hitLeavesAlive(u, &applied)
 	}
 	a.Targets = append(a.Targets, applied)
 	wasAlive := u.alive
@@ -973,7 +1023,9 @@ func (s *sim) applyTarget(a *Action, t Target) {
 		u.cursePower, u.curseHealth = false, false
 		u.cursePowerTurns, u.curseHealthTurns = 0, 0
 		if wasAlive {
-			s.gearPendingDeaths |= 1 << t.Unit
+			s.gearPendingDeaths |= unitBit(t.Unit)
+			s.talentFalls |= unitBit(t.Unit)
+			s.fallen[u.side]++
 			s.applyEnemyDeathPassives(a, t.Unit)
 		}
 	}
@@ -1119,7 +1171,7 @@ func resistAfterAuraCuts(resistPct, auraCutPct, floorPct int) int {
 }
 
 func (s *sim) stunResistPct(t *unit) int {
-	resist := s.runeBonus[t.side].stunResistPct + t.gear.stunResistPct
+	resist := s.runeBonus[t.side].stunResistPct + t.gear.stunResistPct + t.talents.effects[talentStunResist]
 	return resistOrImmune(t.gear.stunImmune,
 		resistAfterAuraCuts(resist, t.gear.stunResistAuraCutPct, stunResistAuraFloorPct))
 }
@@ -1162,11 +1214,37 @@ func damageResistPct(universal, versus int) int {
 	return min(universal, universalDamageResistMaxPct) + versus
 }
 
+func (u *unit) healthAtMost(pct int) bool {
+	return int64(u.health)*100 <= int64(u.maxHealth)*int64(pct)
+}
+
+func (s *sim) talentShelterPct(t *unit) int {
+	if t.talents.effects[talentShelter] != 0 {
+		return 0
+	}
+	shelterPct := 0
+	for slot := range SlotCount {
+		if guardian := s.unitAt(t.side, slot); guardian.alive {
+			shelterPct = max(shelterPct, guardian.talents.effects[talentShelter])
+		}
+	}
+	return shelterPct
+}
+
+func (s *sim) talentResistPct(t *unit) int {
+	own := &t.talents.effects
+	resistPct := own[talentResist] + s.talentShelterPct(t)
+	if t.healthAtMost(own[talentLastStandHealth]) {
+		resistPct += own[talentLastStandResist]
+	}
+	return resistPct
+}
+
 func (s *sim) mitigatedDamage(actor, t *unit, damage int) int {
 	bonus := &s.runeBonus[t.side]
 	shield := bonus.damageShield + t.gear.rawDamageResist
 	versusShield := s.gearVersusStat(t, actor, gearStatRawDamageResist)
-	universal := bonus.damageResistPct + t.gear.damageResistPct
+	universal := bonus.damageResistPct + t.gear.damageResistPct + s.talentResistPct(t)
 	versus := s.gearVersusStat(t, actor, gearStatDamageResist)
 	if s.budget != nil {
 		universal += s.budget.flatResistPct(shield)
@@ -1423,7 +1501,7 @@ func (s *sim) gearResolveDeaths(actorIdx int) {
 	s.gearPendingDeaths = 0
 }
 
-func (s *sim) gearReactToAttack(actorIdx int, hits []Target) {
+func (s *sim) gearReactToAttack(actorIdx int, hits []Target, repeatedByTalent bool) {
 	if !s.gearCanReact() {
 		return
 	}
@@ -1460,7 +1538,7 @@ func (s *sim) gearReactToAttack(actorIdx int, hits []Target) {
 		s.gearLastDamage = dealtTotal
 		for idx := range unitCount {
 			wearer := &s.units[idx]
-			if !wearer.alive || wearer.side != actor.side {
+			if repeatedByTalent || !wearer.alive || wearer.side != actor.side {
 				continue
 			}
 			on := onAllyAttack
@@ -1528,6 +1606,220 @@ func (s *sim) rollAssassinations(actor *unit, hit *attackRecipe, picked []int) [
 	return victims
 }
 
+func talentShare(stat, pct int) int {
+	return int(int64(stat) * int64(pct) / 100)
+}
+
+func (u *unit) talentHeal(amount int) int {
+	if !u.alive || u.curseHealth || amount <= 0 {
+		return 0
+	}
+	return min(amount, u.maxHealth-u.health)
+}
+
+func (u *unit) ailing() bool {
+	slowed := u.slowedThisRound || u.curInitiative < 0
+	return u.stunned || u.cursePower || u.curseHealth || slowed
+}
+
+func talentDamagePct(actor, t *unit) int {
+	own := &actor.talents
+	damagePct := own.effects[talentDamage] + own.rampDamagePct
+	if actor.healthAtMost(own.effects[talentRageHealth]) {
+		damagePct += own.effects[talentRageDamage]
+	}
+	if t.ailing() {
+		damagePct += own.effects[talentAilingDamage]
+	}
+	for _, versus := range own.versus {
+		if versus.foes.matches(t.hero.def) {
+			damagePct += versus.damagePct
+		}
+	}
+	return damagePct
+}
+
+func (s *sim) strongestStunnable(side int, hits []Target) int {
+	strongest := -1
+	for i := range hits {
+		t := &s.units[hits[i].Unit]
+		if t.side != side || !t.alive || t.stunned || t.talents.stunnedByTalent {
+			continue
+		}
+		if s.stunResistPct(t) >= immuneResistPct {
+			continue
+		}
+		if strongest < 0 || t.power > s.units[strongest].power {
+			strongest = hits[i].Unit
+		}
+	}
+	return strongest
+}
+
+func (s *sim) talentStun(actorIdx int, hit *attackRecipe, hits []Target) {
+	actor := &s.units[actorIdx]
+	once := &s.talentOnce[actor.side]
+	opening := actor.talents.effects[talentOpeningStun] != 0 && !once.stunned
+	if !actor.alive || !opening && hit.repeatedStunPct == 0 {
+		return
+	}
+	victimIdx := s.strongestStunnable(1-actor.side, hits)
+	if victimIdx < 0 {
+		return
+	}
+	victim := &s.units[victimIdx]
+	if !opening && !s.effectLands(hit.repeatedStunPct, s.stunResistPct(victim)) {
+		return
+	}
+	if opening {
+		once.stunned = true
+	}
+	a := s.emit(actorIdx)
+	if a == nil {
+		return
+	}
+	a.Ailments = ailStunned
+	s.applyTarget(a, Target{Unit: victimIdx})
+	victim.stunned, victim.talents.stunnedByTalent = true, true
+}
+
+func (s *sim) talentHealsAfterAttack(actorIdx int, hits []Target, healthLost []int) {
+	actor := &s.units[actorIdx]
+	var heals []Target
+	takenTotal := 0
+	for i := range hits {
+		t := &s.units[hits[i].Unit]
+		if t.side == actor.side || healthLost[i] <= 0 {
+			continue
+		}
+		takenTotal += healthLost[i]
+		if t.talents.rising || s.hitIsHidden(actor, t) {
+			continue
+		}
+		if heal := t.talentHeal(talentShare(t.maxHealth, t.talents.effects[talentHitHeal])); heal > 0 {
+			heals = append(heals, Target{Unit: hits[i].Unit, HealthDelta: heal})
+		}
+	}
+	if drained := actor.talentHeal(talentShare(takenTotal, actor.talents.effects[talentLifesteal])); drained > 0 {
+		heals = append(heals, Target{Unit: actorIdx, HealthDelta: drained})
+	}
+	if len(heals) == 0 {
+		return
+	}
+	a := s.emit(actorIdx)
+	for _, heal := range heals {
+		s.applyTarget(a, heal)
+	}
+}
+
+func (s *sim) talentReflects(actorIdx int, hits []Target, healthLost []int) {
+	actor := &s.units[actorIdx]
+	reflected := 0
+	for i := range hits {
+		t := &s.units[hits[i].Unit]
+		if t.side == actor.side || t.talents.effects[talentReflect] == 0 || s.hitIsHidden(actor, t) {
+			continue
+		}
+		reflected += talentShare(healthLost[i], t.talents.effects[talentReflect])
+	}
+	if reflected <= 0 || !actor.alive {
+		return
+	}
+	s.applyTarget(s.emit(actorIdx), Target{Unit: actorIdx, HealthDelta: -reflected})
+	s.gearResolveDeaths(actorIdx)
+}
+
+func (s *sim) talentReadyCounters(actorIdx int, hits []Target, healthLost []int) {
+	actor := &s.units[actorIdx]
+	for i := range hits {
+		t := &s.units[hits[i].Unit]
+		if t.side == actor.side || healthLost[i] <= 0 || t.talents.effects[talentCounterChance] == 0 {
+			continue
+		}
+		if !s.hitIsHidden(actor, t) {
+			s.talentCounters |= unitBit(hits[i].Unit)
+		}
+	}
+}
+
+func (s *sim) talentsReactToAttack(actorIdx int, hit *attackRecipe, hits []Target, healthLost []int) {
+	if !s.gearCanReact() {
+		return
+	}
+	s.talentStun(actorIdx, hit, hits)
+	s.talentHealsAfterAttack(actorIdx, hits, healthLost)
+	s.talentReflects(actorIdx, hits, healthLost)
+	s.talentReadyCounters(actorIdx, hits, healthLost)
+}
+
+func (s *sim) talentsRaiseSurvivors(actorIdx int) {
+	for idx := range unitCount {
+		u := &s.units[idx]
+		if !u.talents.rising {
+			continue
+		}
+		u.talents.rising = false
+		heal := talentShare(u.maxHealth, u.talents.effects[talentSurviveHealth]) - u.health
+		if heal <= 0 {
+			continue
+		}
+		s.applyTarget(s.emit(actorIdx), Target{Unit: idx, HealthDelta: heal})
+	}
+}
+
+func (s *sim) talentFallsThatStir(u *unit, effect talentEffect, falls uint32) int {
+	count := 0
+	for idx := range unitCount {
+		if falls&unitBit(idx) == 0 {
+			continue
+		}
+		dead := &s.units[idx]
+		stirs := dead.side != u.side
+		if effect == talentAllyFallPower {
+			stirs = dead.side == u.side && dead.talents.effects[effect] > 0
+		}
+		count += bit(stirs)
+	}
+	return count
+}
+
+func (s *sim) talentsAnswerFalls(actorIdx int, effect talentEffect, falls uint32) {
+	var a *Action
+	for idx := range unitCount {
+		u := &s.units[idx]
+		own := &u.talents.effects
+		if !u.alive || own[effect] == 0 {
+			continue
+		}
+		count := s.talentFallsThatStir(u, effect, falls)
+		gain := Target{Unit: idx}
+		if !u.cursePower {
+			gain.PowerDelta = count * talentShare(u.startPower, own[effect])
+		}
+		if effect == talentEnemyFallPower {
+			gain.HealthDelta = u.talentHeal(count * talentShare(u.maxHealth, own[talentEnemyFallHeal]))
+		}
+		if gain.PowerDelta == 0 && gain.HealthDelta == 0 {
+			continue
+		}
+		if a == nil {
+			a = s.emit(actorIdx)
+		}
+		s.applyTarget(a, gain)
+	}
+}
+
+func (s *sim) talentsSettle(actorIdx int) {
+	s.talentsRaiseSurvivors(actorIdx)
+	falls := s.talentFalls
+	s.talentFalls = 0
+	if falls == 0 {
+		return
+	}
+	s.talentsAnswerFalls(actorIdx, talentAllyFallPower, falls)
+	s.talentsAnswerFalls(actorIdx, talentEnemyFallPower, falls)
+}
+
 type landedHit struct {
 	target   Target
 	ailments uint32
@@ -1564,7 +1856,7 @@ func (s *sim) pickAttackTargets(actorIdx int, hit *attackRecipe, friendly bool) 
 	return picked
 }
 
-func (s *sim) attack(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks, applySecondary bool) {
+func (s *sim) attackOnce(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks, applySecondary bool) {
 	actor := &s.units[actorIdx]
 	friendly := hit.target == recipeTargetOneAlly
 	var picked []int
@@ -1598,6 +1890,9 @@ func (s *sim) attack(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks,
 			float32(s.gearVersusStat(actor, t, gearStatBonusDamage))
 		damageScale := mul(percent(dmgPct), 1+bonusPct/100)
 		base[i] = lround(mul(float32(actor.power), damageScale)) * critMultiplier
+		if t.side != actor.side {
+			base[i] = runeApplyPct(base[i], talentDamagePct(actor, t))
+		}
 		if !hit.statusOnly && hit.levyPct > 0 {
 			base[i] += lround(mul(float32(t.power), percent(hit.levyPct)))
 		}
@@ -1671,6 +1966,7 @@ func (s *sim) attack(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks,
 		hits = append(hits, landedHit{target: bt, ailments: ailments})
 	}
 
+	healthLost := make([]int, len(hits))
 	firstRecord := true
 	for mask := uint32(0); mask < 8; mask++ {
 		var a *Action
@@ -1688,8 +1984,10 @@ func (s *sim) attack(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks,
 				a.ReplayAttack = firstRecord && !hit.statusOnly
 				firstRecord = false
 			}
-			s.applyTarget(a, hits[i].target)
 			t := &s.units[hits[i].target.Unit]
+			healthBefore := t.health
+			s.applyTarget(a, hits[i].target)
+			healthLost[i] = healthBefore - t.health
 			if !t.alive {
 				continue
 			}
@@ -1724,7 +2022,10 @@ func (s *sim) attack(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks,
 	for i := range hits {
 		landed[i] = hits[i].target
 	}
-	s.gearReactToAttack(actorIdx, landed)
+	s.gearReactToAttack(actorIdx, landed, hit.repeated)
+	if !hit.statusOnly {
+		s.talentsReactToAttack(actorIdx, hit, landed, healthLost)
+	}
 
 	if applySecondary {
 		s.applySecondaryEffects(actorIdx, &r.fx)
@@ -1733,6 +2034,11 @@ func (s *sim) attack(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks,
 		}
 	}
 	s.applyRuneRetaliation(actorIdx, reflected)
+}
+
+func (s *sim) attack(actorIdx int, r *abilityRecipe, hit *attackRecipe, attacks, applySecondary bool) {
+	s.attackOnce(actorIdx, r, hit, attacks, applySecondary)
+	s.talentsSettle(actorIdx)
 }
 
 func (s *sim) applySecondaryEffects(actorIdx int, fx *secondaryEffects) {
@@ -1857,6 +2163,7 @@ func (s *sim) expireAilments(actorIdx int, unstun bool) {
 		}
 	}
 	u.stunned = false
+	u.slowedThisRound = false
 }
 
 func (s *sim) generatedTurn(actorIdx int, recipe *abilityRecipe, noAttack bool) {
@@ -1919,6 +2226,123 @@ func (s *sim) generatedTurn(actorIdx int, recipe *abilityRecipe, noAttack bool) 
 	}
 }
 
+func (u *unit) neverAttacks() bool {
+	return u.hero.def.ability.mechanics&mechanicAttackNone != 0 || u.hero.def.hasSpecialty(specAttackNone)
+}
+
+func (s *sim) talentGrantsRepeat(u *unit, killed bool) bool {
+	own := &u.talents.effects
+	once := &s.talentOnce[u.side]
+	if killed && own[talentKillAttackAgain] != 0 {
+		return true
+	}
+	if own[talentOpeningAttackAgain] != 0 && !once.attackedAgain {
+		once.attackedAgain = true
+		return true
+	}
+	chancePct := own[talentAgainChance]
+	if chancePct > 0 {
+		chancePct += own[talentAgainBonus]
+	}
+	return s.chance(chancePct)
+}
+
+func usualDrainPct(hit *attackRecipe) int {
+	if hit.drainChance == 0 {
+		return hit.drainPct
+	}
+	return hit.drainPct * hit.drainChance / alwaysPct
+}
+
+func repeatedAttack(u *unit, r *abilityRecipe) attackRecipe {
+	own := &u.talents.effects
+	hit := r.openingAttack()
+	if hit.drainChance == alwaysPct {
+		hit.drainChance = 0
+	}
+	if own[talentAgainDrain] > usualDrainPct(&hit) {
+		hit.drainPct = own[talentAgainDrain]
+		hit.drainChance = 0
+	}
+	hit.assassinatePct = max(hit.assassinatePct, own[talentAgainKill])
+	hit.selfHealPct, hit.selfCritPct = 0, 0
+	hit.repeated = true
+	hit.repeatedStunPct = own[talentAgainStun]
+	return hit
+}
+
+func (s *sim) talentAttackAgain(actorIdx int, r *abilityRecipe, killed bool) {
+	u := &s.units[actorIdx]
+	if !u.alive || r.hasNoAttack() || s.teamDead(1-u.side) || !s.gearCanReact() {
+		return
+	}
+	again := repeatedAttack(u, r)
+	if s.talentGrantsRepeat(u, killed) {
+		s.attack(actorIdx, r, &again, true, false)
+	}
+}
+
+func (s *sim) talentKillBlast(actorIdx int) {
+	u := &s.units[actorIdx]
+	blastPct := u.talents.effects[talentKillBlast]
+	if !u.alive || blastPct == 0 || s.teamDead(1-u.side) || !s.gearCanReact() {
+		return
+	}
+	a := s.emit(actorIdx)
+	for slot := range SlotCount {
+		t := s.unitAt(1-u.side, slot)
+		if !t.alive {
+			continue
+		}
+		damage := s.mitigatedDamage(u, t, talentShare(u.power, blastPct))
+		s.applyTarget(a, Target{Unit: (1-u.side)*SlotCount + slot, HealthDelta: -damage})
+	}
+	s.gearResolveDeaths(actorIdx)
+	s.talentsSettle(actorIdx)
+}
+
+func (u *unit) talentRampUp() {
+	own := &u.talents.effects
+	u.talents.rampDamagePct = min(u.talents.rampDamagePct+own[talentRampDamage], own[talentRampDamageMax])
+}
+
+func (s *sim) talentsAfterTurnAttacks(actorIdx int, r *abilityRecipe, enemiesFallenBefore int) {
+	u := &s.units[actorIdx]
+	killed := s.fallen[1-u.side] > enemiesFallenBefore
+	s.talentAttackAgain(actorIdx, r, killed)
+	if killed {
+		s.talentKillBlast(actorIdx)
+	}
+	u.talentRampUp()
+}
+
+func (s *sim) talentsStrikeBack(attackerIdx int) {
+	ready := s.talentCounters
+	s.talentCounters = 0
+	attacker := &s.units[attackerIdx]
+	for idx := range unitCount {
+		u := &s.units[idx]
+		if ready&unitBit(idx) == 0 || !u.alive || u.stunned || u.neverAttacks() {
+			continue
+		}
+		if !attacker.alive || !s.gearCanReact() {
+			return
+		}
+		if !s.chance(u.talents.effects[talentCounterChance]) {
+			continue
+		}
+		blow := talentShare(u.power, u.talents.effects[talentCounterPower])
+		a := s.emit(idx)
+		if a == nil {
+			return
+		}
+		a.ReplayAttack = true
+		s.applyTarget(a, Target{Unit: attackerIdx, HealthDelta: -s.mitigatedDamage(u, attacker, blow)})
+		s.gearResolveDeaths(idx)
+		s.talentsSettle(idx)
+	}
+}
+
 func (s *sim) takeTurn(actorIdx int) {
 	u := &s.units[actorIdx]
 	if !u.alive {
@@ -1929,7 +2353,8 @@ func (s *sim) takeTurn(actorIdx int) {
 		return
 	}
 	r := u.recipe
-	noAttack := u.hero.def.ability.mechanics&mechanicAttackNone != 0 || u.hero.def.hasSpecialty(specAttackNone)
+	noAttack := u.neverAttacks()
+	enemiesFallenBefore := s.fallen[1-u.side]
 	if r.generated {
 		s.generatedTurn(actorIdx, r, noAttack)
 	} else {
@@ -1961,7 +2386,11 @@ func (s *sim) takeTurn(actorIdx int) {
 			s.attack(actorIdx, r, &followup, !noAttack || hasHostileEffect(&followup), false)
 		}
 	}
+	if !noAttack {
+		s.talentsAfterTurnAttacks(actorIdx, r, enemiesFallenBefore)
+	}
 	s.expireAilments(actorIdx, false)
+	s.talentsStrikeBack(actorIdx)
 }
 
 func (s *sim) rollInitiative(u *unit) int {
@@ -1987,6 +2416,7 @@ func (s *sim) rollRoundOrder() []int {
 		}
 		order = append(order, i)
 		inits = append(inits, s.rollInitiative(&s.units[i]))
+		s.units[i].slowedThisRound = s.units[i].curInitiative < 0
 		s.units[i].curInitiative = 0
 	}
 	for i := 1; i < len(order); i++ {
@@ -2033,6 +2463,52 @@ func (s *sim) applyRenown(side int, renown *SideRenown) {
 		u.maxHealth = runeApplyPct(u.maxHealth, renown.HealthPct)
 		u.health = u.maxHealth
 		u.critPct += permilleAsPercent(renown.CritPermille)
+	}
+}
+
+func (s *sim) talentPackmates(u *unit, heroes *talentFilter) int {
+	packmates := 0
+	for slot := range SlotCount {
+		if other := s.unitAt(u.side, slot); other != u && other.present && heroes.matches(other.hero.def) {
+			packmates++
+		}
+	}
+	return packmates
+}
+
+func (s *sim) learnTalent(u *unit, talent *talentDef, rank int) {
+	own := &u.talents
+	for effect, valuePerRank := range talent.effects {
+		value := valuePerRank * rank
+		switch effect {
+		case talentPackmatePower:
+			own.effects[talentPower] += value * s.talentPackmates(u, &talent.heroes)
+		case talentVersusDamage:
+			own.versus = append(own.versus, versusTalent{foes: &talent.versus, damagePct: value})
+		case talentAgainChance:
+			own.effects[effect] = max(own.effects[effect], value)
+		default:
+			own.effects[effect] += value
+		}
+	}
+}
+
+func (s *sim) applyTalents(side int, build []learnedTalent) {
+	for slot := range SlotCount {
+		u := s.unitAt(side, slot)
+		if !u.present {
+			continue
+		}
+		for _, learned := range build {
+			if learned.talent.heroes.matches(u.hero.def) {
+				s.learnTalent(u, learned.talent, learned.rank)
+			}
+		}
+		u.power = runeApplyPct(u.power, u.talents.effects[talentPower])
+		u.startPower = u.power
+		u.maxHealth = runeApplyPct(u.maxHealth, u.talents.effects[talentHealth])
+		u.health = u.maxHealth
+		u.critPct += float32(u.talents.effects[talentCrit])
 	}
 }
 
@@ -2101,6 +2577,8 @@ func (s *sim) setup(player, enemy *side, changer *Changer) {
 	s.applyRuneBonus(1, &s.runeBonus[1])
 	s.applyRenown(0, &player.renown)
 	s.applyRenown(1, &enemy.renown)
+	s.applyTalents(0, player.talents)
+	s.applyTalents(1, enemy.talents)
 	s.applyChanger(changer)
 }
 
@@ -2120,6 +2598,7 @@ func (s *sim) run(player, enemy *side, changer *Changer, seed uint32) error {
 		for _, actorIdx := range s.rollRoundOrder() {
 			s.takeTurn(actorIdx)
 			s.gearResolveDeaths(actorIdx)
+			s.talentsSettle(actorIdx)
 			if s.overflow {
 				return ErrActionOverflow
 			}

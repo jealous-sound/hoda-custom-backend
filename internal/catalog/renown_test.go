@@ -48,6 +48,16 @@ func TestRenownTableLoadsEveryPerk(t *testing.T) {
 	}
 }
 
+func TestOnlyTheBattlePerksAreRetired(t *testing.T) {
+	rules := mustDefault(t).Renown
+	for _, perk := range RenownPerks {
+		inBattle := perk == RenownPowerPct || perk == RenownHealthPct || perk == RenownCritPermille
+		if RenownPerkRetired(perk) != inBattle || !rules.KnowsPerk(perk) {
+			t.Errorf("perk %s: retired %v, listed %v", perk, RenownPerkRetired(perk), rules.KnowsPerk(perk))
+		}
+	}
+}
+
 func TestABrokenRenownTableIsRejected(t *testing.T) {
 	perks := func(table map[string]any) map[string]any { return table["perks"].(map[string]any) }
 	broken := []struct {

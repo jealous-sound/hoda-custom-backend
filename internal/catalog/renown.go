@@ -25,6 +25,12 @@ var RenownPerks = []string{
 	RenownHeroXPPct, RenownEnergyMax, RenownStaminaMax,
 }
 
+var retiredRenownPerks = []string{RenownPowerPct, RenownHealthPct, RenownCritPermille}
+
+func RenownPerkRetired(perk string) bool {
+	return slices.Contains(retiredRenownPerks, perk)
+}
+
 type RenownRules struct {
 	LevelsPerRank int
 	RankGems      int

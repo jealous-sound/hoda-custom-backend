@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 	"github.com/jealous-sound/hoda-custom-backend/internal/economy"
 )
@@ -117,8 +116,9 @@ func TestRenownUpgradeIsAnActionThatReturnsTheProfile(t *testing.T) {
 	}
 
 	refused := map[string]string{
-		upgradeRenown("renown-2", catalog.RenownGoldPct): `"code":"cant_afford"`,
-		upgradeRenown("renown-3", "luck_pct"):            `"code":"unavailable"`,
+		upgradeRenown("renown-2", catalog.RenownGoldPct):  `"code":"cant_afford"`,
+		upgradeRenown("renown-3", "luck_pct"):             `"code":"unavailable"`,
+		upgradeRenown("renown-5", catalog.RenownPowerPct): `"code":"unavailable"`,
 	}
 	for request, code := range refused {
 		response, body = h.do("POST", "/v1/players/local/actions", token, "2", request)
@@ -130,101 +130,12 @@ func TestRenownUpgradeIsAnActionThatReturnsTheProfile(t *testing.T) {
 
 	maxed := h.storedAs("maxed", editedProfile(t, editedProfile(t, guildProfile("Varric", economy.MaxPlayerLevel, 10),
 		withExperience(economy.MaxPlayerLevel, levelCapXP, levelCapXP, secondCapRankXP)),
-		withPerks(map[string]any{catalog.RenownPowerPct: rules.PerkMaxRank})))
+		withPerks(map[string]any{catalog.RenownGoldPct: rules.PerkMaxRank})))
 	response, body = h.do("POST", "/v1/players/maxed/actions", maxed, "1",
-		upgradeRenown("renown-4", catalog.RenownPowerPct))
+		upgradeRenown("renown-4", catalog.RenownGoldPct))
 	expectStatus(t, response, body, http.StatusUnprocessableEntity)
 	if !strings.Contains(body, `"code":"already_full"`) {
 		t.Errorf("a full perk was answered %s", body)
-	}
-}
-
-func renownedDefender(t *testing.T, profile string) (string, *battle.SideRenown) {
-	t.Helper()
-	const powerRank, critRank = 2, 1
-	rules := unlevelledCatalog(t).Renown
-	perks := withPerks(map[string]any{
-		catalog.RenownPowerPct: powerRank, catalog.RenownCritPermille: critRank, catalog.RenownGoldPct: 3,
-	})
-	earned := withExperience(sixthRankLevel, sixthRankXP, sixthRankXP, sixthRankLevelEndXP)
-	return editedProfile(t, editedProfile(t, profile, earned), perks), battle.NewSideRenown(
-		rules.PerkValue(catalog.RenownPowerPct, powerRank), 0, rules.PerkValue(catalog.RenownCritPermille, critRank),
-	)
-}
-
-func (h *harness) expectDuelWithRenown(token string, revision int64, route, defender string, want *battle.SideRenown) {
-	h.t.Helper()
-	response, body := h.do("GET", route, token, "", "")
-	expectStatus(h.t, response, body, http.StatusOK)
-	var payload struct {
-		Renown *battle.SideRenown `json:"renown"`
-	}
-	if err := json.Unmarshal([]byte(body), &payload); err != nil {
-		h.t.Fatal(err)
-	}
-	onTheWire := fmt.Sprintf(`"renown":{"power_pct":%d,"health_pct":%d,"crit_permille":%d}`, want.PowerPct,
-		want.HealthPct, want.CritPermille)
-	if payload.Renown == nil || *payload.Renown != *want || !strings.Contains(body, onTheWire) {
-		h.t.Fatalf("%s answered %s, want %s at the top level", route, body, onTheWire)
-	}
-	enemy := duelSide(h.t, body)
-	if enemy.Renown == nil || *enemy.Renown != *want {
-		h.t.Fatalf("the payload read as a side fields renown %+v, want %+v", enemy.Renown, want)
-	}
-
-	stripped := enemy
-	stripped.Renown = nil
-	start, _ := json.Marshal(map[string]any{
-		"request_id": "stripped-" + defender, "action": economy.ActionBattleStart, "mode": economy.BattlePvp,
-		"duel": defender, "squad": h.storedSquad("local"), "enemy": stripped,
-	})
-	response, body = h.do("POST", "/v1/players/local/actions", token, fmt.Sprint(revision), string(start))
-	expectStatus(h.t, response, body, http.StatusUnprocessableEntity)
-	if !strings.Contains(body, `"code":"opponent_changed"`) {
-		h.t.Fatalf("a defender stripped of its renown was answered %s", body)
-	}
-	fought := h.battle("local", token, revision, "renowned-"+defender, economy.BattleStartRequest{
-		Mode: economy.BattlePvp, Duel: defender, Enemy: enemy,
-	})
-	if fought.Granted.Gold <= 0 {
-		h.t.Fatalf("the duel against %s paid %+v", defender, fought.Granted)
-	}
-}
-
-func TestAGuildDuelPayloadCarriesTheDefendersRenown(t *testing.T) {
-	h := newHarness(t)
-	leader, ally, _ := h.guildWithAlly(t)
-	route := "/v1/players/local/guild/members/ally/duel"
-
-	if _, err := h.profiles.Put("ally", 1, json.RawMessage(duelistProfile)); err != nil {
-		t.Fatal(err)
-	}
-	h.guilds(t, "ally", ally)
-	response, body := h.do("GET", route, leader, "", "")
-	expectStatus(t, response, body, http.StatusOK)
-	if strings.Contains(body, "renown") {
-		t.Fatalf("a defender without perks is sent as %s", body)
-	}
-
-	renowned, want := renownedDefender(t, duelistProfile)
-	if _, err := h.profiles.Put("ally", 2, json.RawMessage(renowned)); err != nil {
-		t.Fatal(err)
-	}
-	h.expectDuelWithRenown(leader, 2, route, "ally", want)
-}
-
-func TestALadderRivalPayloadCarriesTheDefendersRenown(t *testing.T) {
-	h := newHarness(t)
-	challenger := h.guildPlayer("local", "Hawke", 9, 12000)
-	renowned, want := renownedDefender(t, rankedProfile("Isabela", rivalTrophies, 4))
-	h.storedAs("rival", renowned)
-	h.storedPlayer("plain", "Merrill", rivalTrophies, 2)
-
-	h.expectDuelWithRenown(challenger, 1, "/v1/players/local/pvp/ladder/rival", "rival", want)
-	response, body := h.do("GET", "/v1/players/local/pvp/ladder/plain", challenger, "", "")
-	expectStatus(t, response, body, http.StatusOK)
-	if strings.Contains(body, "renown") {
-		t.Fatalf("a rival without perks is sent as %s", body)
 	}
 }
 
@@ -247,12 +158,12 @@ func TestAnUploadIsNeverRefusedForExperienceBoundsOrRenown(t *testing.T) {
 		renown func(doc map[string]any)
 	}{
 		{"the section it loaded", withPerks(earned)},
-		{"forged perks", withPerks(map[string]any{catalog.RenownPowerPct: 5, catalog.RenownEnergyMax: 5})},
+		{"forged perks", withPerks(map[string]any{catalog.RenownGoldPct: 5, catalog.RenownEnergyMax: 5})},
 		{"no section", func(doc map[string]any) { delete(doc, "renown") }},
 		{"a section of null", func(doc map[string]any) { doc["renown"] = nil }},
 		{"a section of text", func(doc map[string]any) { doc["renown"] = "max" }},
 		{"listed perks", func(doc map[string]any) { doc["renown"] = map[string]any{"perks": []any{5}} }},
-		{"named ranks", withPerks(map[string]any{catalog.RenownPowerPct: "five"})},
+		{"named ranks", withPerks(map[string]any{catalog.RenownGoldPct: "five"})},
 	}
 	revision := 1
 	for _, upload := range uploads {

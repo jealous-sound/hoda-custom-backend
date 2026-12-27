@@ -90,11 +90,12 @@ func newPlayerEconomy(c *catalog.Catalog, upload document, now time.Time) docume
 			"completions": zeroGrid(catalog.CampaignMaxMaps, catalog.CampaignMaxNodes),
 			"node_losses": zeros(catalog.CampaignMaxMaps * catalog.CampaignMaxNodes),
 		},
-		"missions":    map[string]any{"claimed": []any{}, "counters": map[string]any{}},
-		"roster":      map[string]any(starterRoster(c, upload)),
-		"gear":        map[string]any{"inventory": map[string]any{}, "heroes": []any{}, "tomes": json.Number("0")},
-		"runes":       map[string]any(starterRuneSet(upload, now)),
-		renownSection: map[string]any{renownPerksField: map[string]any{}},
+		"missions":     map[string]any{"claimed": []any{}, "counters": map[string]any{}},
+		"roster":       map[string]any(starterRoster(c, upload)),
+		"gear":         map[string]any{"inventory": map[string]any{}, "heroes": []any{}, "tomes": json.Number("0")},
+		"runes":        map[string]any(starterRuneSet(upload, now)),
+		renownSection:  map[string]any{renownPerksField: map[string]any{}},
+		talentsSection: talentBuilds{}.section(),
 	}
 }
 
