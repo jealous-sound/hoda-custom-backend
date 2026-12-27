@@ -25,13 +25,15 @@ func guildBossTable(t *testing.T, edit func(table map[string]any)) func(name str
 }
 
 func TestShippedGuildBossesStayUnderTheHealthCeiling(t *testing.T) {
-	rules := mustDefault(t).GuildBoss
+	shipped := mustDefault(t)
+	rules := shipped.GuildBoss
 	if len(rules.Bosses) == 0 {
 		t.Fatal("no guild bosses")
 	}
 	for _, boss := range rules.Bosses {
-		if boss.Health <= 0 || boss.Health > GuildBossMaxHealth {
-			t.Errorf("%s has %d health", boss.Unit.ID, boss.Health)
+		health, err := shipped.Battle.UnitMaxHealth(boss.Unit, boss.Renown)
+		if err != nil || health <= 0 || health > GuildBossMaxHealth {
+			t.Errorf("%s has %d health, %v", boss.Unit.ID, health, err)
 		}
 		if boss.Unit.Slot != 4 || boss.Unit.Tier != GuildBossUnitTier {
 			t.Errorf("%s stands in slot %d at tier %s", boss.Unit.ID, boss.Unit.Slot, boss.Unit.Tier)

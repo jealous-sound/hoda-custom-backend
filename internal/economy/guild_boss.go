@@ -45,8 +45,16 @@ func (p *player) spendBossAttack() {
 func (p *player) settleGuildBoss(pending profile.PendingBattle, outcome battle.Outcome) BattleResult {
 	rules := &p.catalog.GuildBoss
 	week := rules.Week(pending.StartedAt)
-	boss := rules.BossFor(week)
 	return BattleResult{Boss: &BossHit{
-		Week: week, Boss: rules.BossIndex(week), Damage: min(max(outcome.Damage, 0), boss.Health),
+		Week: week, Boss: rules.BossIndex(week),
+		Damage: min(max(outcome.Damage, 0), p.bossFightHealth(pending.Replay)),
 	}}
+}
+
+func (p *player) bossFightHealth(replay battle.Replay) int64 {
+	health, err := p.catalog.Battle.EnemyGiantFightHealth(replay)
+	if err != nil {
+		return 0
+	}
+	return health
 }
