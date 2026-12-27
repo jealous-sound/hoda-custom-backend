@@ -83,6 +83,7 @@ func (h *harness) startBoss(player, token string, revision int64, id string, see
 type bossFight struct {
 	revision int64
 	outcome  battle.Outcome
+	health   int64
 	hit      *economy.BossHit
 }
 
@@ -100,9 +101,12 @@ func (h *harness) fightBoss(player, token string, revision int64, id string, see
 	if err := json.Unmarshal([]byte(reply), &started); err != nil {
 		h.t.Fatal(err)
 	}
-	outcome, err := h.catalog().Battle.Run(battle.Replay{
-		Seed: seed, Player: request.Squad, Enemy: request.Enemy, Changer: request.Changer,
-	})
+	replay := battle.Replay{Seed: seed, Player: request.Squad, Enemy: request.Enemy, Changer: request.Changer}
+	outcome, err := h.catalog().Battle.Run(replay)
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	health, err := h.catalog().Battle.EnemyGiantFightHealth(replay)
 	if err != nil {
 		h.t.Fatal(err)
 	}
@@ -124,7 +128,7 @@ func (h *harness) fightBoss(player, token string, revision int64, id string, see
 	if finished.Granted.Boss == nil || finished.Granted.Gold != 0 || finished.Granted.XP != 0 {
 		h.t.Fatalf("finish reply %s", reply)
 	}
-	return bossFight{revision: finished.Revision, outcome: outcome, hit: finished.Granted.Boss}
+	return bossFight{revision: finished.Revision, outcome: outcome, health: health, hit: finished.Granted.Boss}
 }
 
 func (h *harness) guildFromLastWeek(t *testing.T) (leader, ally, guildID string) {
@@ -147,12 +151,11 @@ func TestGuildBossAttacksDrainTheGuildsHealthByTheReplayedDamage(t *testing.T) {
 		before.ChestThresholds[0] != before.FirstLevelHealth {
 		t.Fatalf("board before = %+v", before)
 	}
-	fightHealth := rules.BossFor(before.Week).Health
 	revision := int64(2)
 	var damage int64
 	for attack := range rules.AttacksPerDay {
 		fight := h.fightBoss("local", leader, revision, fmt.Sprintf("boss-%d", attack), uint32(11+attack))
-		if fight.hit.Damage != min(fight.outcome.Damage, fightHealth) || fight.hit.Damage <= 0 {
+		if fight.hit.Damage != min(fight.outcome.Damage, fight.health) || fight.hit.Damage <= 0 {
 			t.Fatalf("attack %d hit %+v from %d damage", attack, fight.hit, fight.outcome.Damage)
 		}
 		revision, damage = fight.revision, damage+fight.hit.Damage
