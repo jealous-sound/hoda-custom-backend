@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -29,7 +30,7 @@ type talentSave struct {
 }
 
 func (s talentSave) holds(builds ...battle.TalentBuild) bool {
-	if len(s.Talents.Squads) != economy.TalentSquads {
+	if len(s.Talents.Squads) != economy.PlayerMaxSquads {
 		return false
 	}
 	for squad, build := range s.Talents.Squads {
@@ -47,7 +48,7 @@ func (s talentSave) holds(builds ...battle.TalentBuild) bool {
 func withTalentPoints(builds ...battle.TalentBuild) func(doc map[string]any) {
 	return func(doc map[string]any) {
 		doc["account"].(map[string]any)["experience"] = tenTalentPointsXP
-		squads := make([]battle.TalentBuild, economy.TalentSquads)
+		squads := make([]battle.TalentBuild, economy.PlayerMaxSquads)
 		for squad := range squads {
 			squads[squad] = battle.TalentBuild{}
 			if squad < len(builds) {
@@ -102,7 +103,7 @@ func TestTalentsSetIsAnActionThatReturnsTheProfile(t *testing.T) {
 	crowded, twoPerks, closed := arcaneTalents(), arcaneTalents(), arcaneTalents()
 	crowded["thick_plate"], twoPerks["tevinter_dominion"], closed["melt_armor"] = 1, 1, 1
 	refused := map[string]struct{ request, code, reason string }{
-		"a squad past the last": {talentsSet("talents-2", economy.TalentSquads, arcaneTalents()), "unavailable", "squad"},
+		"a squad past the last": {talentsSet("talents-2", economy.PlayerMaxSquads, arcaneTalents()), "unavailable", "squad"},
 		"an unknown talent": {talentsSet("talents-3", 0, battle.TalentBuild{"luck": 1}), "unavailable",
 			"unknown talent"},
 		"a point too many": {talentsSet("talents-4", 0, crowded), "cant_afford", "11 of 10 points"},
@@ -146,7 +147,7 @@ func TestAnUploadNeverChangesTalents(t *testing.T) {
 	profile := guildProfile("Hawke", 60, 10)
 	token := h.storedAs("local", editedProfile(t, profile, withTalentPoints(arcaneTalents())))
 	uploads := map[string]func(doc map[string]any){
-		"forged builds": withTalentPoints(guardianTalents(), guardianTalents(), guardianTalents(), guardianTalents()),
+		"forged builds": withTalentPoints(slices.Repeat([]battle.TalentBuild{guardianTalents()}, economy.PlayerMaxSquads)...),
 		"no section":    func(map[string]any) {},
 		"null":          func(doc map[string]any) { doc["talents"] = nil },
 		"text":          func(doc map[string]any) { doc["talents"] = "max" },

@@ -17,7 +17,15 @@ const (
 	allPointsXP   = 221540
 	unearnedXP    = 0
 	lookAlikeKeyS = "ſ"
+	lastSquad     = PlayerMaxSquads - 1
 )
+
+func inLastSquad(build battle.TalentBuild, first ...battle.TalentBuild) []battle.TalentBuild {
+	builds := make([]battle.TalentBuild, PlayerMaxSquads)
+	copy(builds, first)
+	builds[lastSquad] = build
+	return builds
+}
 
 func arcaneBuild() battle.TalentBuild {
 	return battle.TalentBuild{"arcane_might": 5, "fade_shield": 5, "fist_of_the_maker": 1}
@@ -70,11 +78,11 @@ func savedTalents(t *testing.T, doc map[string]any) []battle.TalentBuild {
 func expectSaved(t *testing.T, name string, doc map[string]any, want ...battle.TalentBuild) {
 	t.Helper()
 	saved := savedTalents(t, doc)
-	for len(want) < TalentSquads {
+	for len(want) < PlayerMaxSquads {
 		want = append(want, nil)
 	}
-	if len(saved) != TalentSquads {
-		t.Errorf("%s: %d builds are saved, want %d", name, len(saved), TalentSquads)
+	if len(saved) != PlayerMaxSquads {
+		t.Errorf("%s: %d builds are saved, want %d", name, len(saved), PlayerMaxSquads)
 		return
 	}
 	for squad := range want {
@@ -99,10 +107,10 @@ func TestTalentsSetReplacesTheBuildOfOneSquad(t *testing.T) {
 		want  []battle.TalentBuild
 	}{
 		{"the first build of an old profile", 1, arcaneBuild(), []battle.TalentBuild{nil, arcaneBuild()}},
-		{"the last squad", 3, fullBuild(), []battle.TalentBuild{nil, arcaneBuild(), nil, fullBuild()}},
-		{"the same build again", 3, fullBuild(), []battle.TalentBuild{nil, arcaneBuild(), nil, fullBuild()}},
-		{"another tree", 1, guardianBuild(), []battle.TalentBuild{nil, guardianBuild(), nil, fullBuild()}},
-		{"a cleared build", 3, battle.TalentBuild{}, []battle.TalentBuild{nil, guardianBuild()}},
+		{"the last squad", lastSquad, fullBuild(), inLastSquad(fullBuild(), nil, arcaneBuild())},
+		{"the same build again", lastSquad, fullBuild(), inLastSquad(fullBuild(), nil, arcaneBuild())},
+		{"another tree", 1, guardianBuild(), inLastSquad(fullBuild(), nil, guardianBuild())},
+		{"a cleared build", lastSquad, battle.TalentBuild{}, []battle.TalentBuild{nil, guardianBuild()}},
 	}
 	for _, step := range steps {
 		doc, _ := mustAct(t, raw, server, ActionTalentsSet, setTalents(t, step.squad, step.build))
@@ -137,6 +145,37 @@ func TestTalentsSetSpendsThePointsTheExperienceEarned(t *testing.T) {
 	}
 }
 
+func levelAtPace(t *testing.T, pace string, xp int64) int {
+	t.Helper()
+	climber := account{Level: newPlayerLevel, Experience: xp, pace: pace, classic: &mustCatalog(t).ClassicLevels}
+	climber.climbToEarnedLevel()
+	return climber.Level
+}
+
+func TestBothLevelPacesEarnTheSamePoints(t *testing.T) {
+	if levelAtPace(t, LevelPaceClassic, tenPointsXP) >= levelAtPace(t, LevelPaceAccelerated, tenPointsXP) {
+		t.Fatalf("%d xp reaches the same level on both paces", tenPointsXP)
+	}
+	ten := setTalents(t, lastSquad, arcaneBuild())
+	for _, pace := range []string{LevelPaceChoosing, LevelPaceAccelerated, LevelPaceClassic} {
+		at := func(xp int64) json.RawMessage {
+			return edited(t, seasoned(levelAtPace(t, pace, xp), xp), atPace(pace))
+		}
+		doc, _ := mustAct(t, at(tenPointsXP), &profile.ServerState{}, ActionTalentsSet, ten)
+		expectSaved(t, "pace "+pace, doc, inLastSquad(arcaneBuild())...)
+		_, _, err := act(t, at(tenPointsXP-1), &profile.ServerState{}, ActionTalentsSet, ten)
+		if refusalCode(err) != CantAfford {
+			t.Errorf("pace %s spends ten points one xp too early: %v", pace, err)
+		}
+	}
+}
+
+func TestAnUploadFromAClientWithoutTalentsKeepsEverySquadsBuild(t *testing.T) {
+	builds := inLastSquad(guardianBuild(), arcaneBuild())
+	merged := merge(t, talented(t, tenPointsXP, builds...), edited(t, withSquad(1)), &profile.ServerState{})
+	expectSaved(t, "an older client's upload", merged, builds...)
+}
+
 func TestTalentsSetRefusesIllegalBuildsAndTouchesNothing(t *testing.T) {
 	raw := talented(t, allPointsXP, guardianBuild())
 	with := func(build battle.TalentBuild, id string, rank int) battle.TalentBuild {
@@ -155,7 +194,7 @@ func TestTalentsSetRefusesIllegalBuildsAndTouchesNothing(t *testing.T) {
 		{"no squad", `{"talents":{}}`, "squad", Unavailable},
 		{"a null squad", `{"squad":null,"talents":{}}`, "squad", Unavailable},
 		{"a negative squad", setTalents(t, -1, arcaneBuild()), "squad", Unavailable},
-		{"a fifth squad", setTalents(t, TalentSquads, arcaneBuild()), "squad", Unavailable},
+		{"a thirteenth squad", setTalents(t, PlayerMaxSquads, arcaneBuild()), "squad", Unavailable},
 		{"no build", `{"squad":0}`, "whole build", Unavailable},
 		{"a null build", `{"squad":0,"talents":null}`, "whole build", Unavailable},
 		{"an unknown talent", setTalents(t, 0, with(arcaneBuild(), "luck", 1)), `unknown talent "luck"`, Unavailable},
@@ -252,10 +291,11 @@ func TestAnIllegalStoredBuildCountsAsEmpty(t *testing.T) {
 }
 
 func TestOneIllegalBuildLeavesTheOtherSquadsTheirs(t *testing.T) {
-	raw := talented(t, tenPointsXP, arcaneBuild(), fullBuild(), guardianBuild(), battle.TalentBuild{"luck": 1},
-		arcaneBuild())
+	stored := inLastSquad(arcaneBuild(), arcaneBuild(), fullBuild(), guardianBuild(), battle.TalentBuild{"luck": 1})
+	raw := talented(t, tenPointsXP, append(stored, guardianBuild())...)
 	doc, _ := mustAct(t, raw, &profile.ServerState{}, ActionTalentsSet, setTalents(t, 3, guardianBuild()))
-	expectSaved(t, "after setting the fourth", doc, arcaneBuild(), nil, guardianBuild(), guardianBuild())
+	expectSaved(t, "after setting the fourth", doc,
+		inLastSquad(arcaneBuild(), arcaneBuild(), nil, guardianBuild(), guardianBuild())...)
 }
 
 func TestUploadCannotChangeTalentsAndIsNeverRefusedForThem(t *testing.T) {
@@ -337,9 +377,10 @@ func fielding(request BattleStartRequest, squad int, build battle.TalentBuild) B
 }
 
 func TestABattleIsFoughtWithTheBuildOfItsSquad(t *testing.T) {
-	raw := talented(t, tenPointsXP, arcaneBuild(), guardianBuild())
+	builds := inLastSquad(guardianBuild(), arcaneBuild(), guardianBuild())
+	raw := talented(t, tenPointsXP, builds...)
 	start := campaignStart(t, 0, 0)
-	for squad, build := range []battle.TalentBuild{arcaneBuild(), guardianBuild(), nil, nil} {
+	for squad, build := range builds {
 		server := &profile.ServerState{}
 		if _, _, err := startBattle(t, raw, server, fielding(start, squad, build), 1); err != nil {
 			t.Fatalf("squad %d with its build: %v", squad, err)
@@ -391,7 +432,7 @@ func TestBattleStartRefusesTalentsTheSquadDoesNotHave(t *testing.T) {
 			t.Errorf("%s: %v with %+v pending", name, err, server.Battle)
 		}
 	}
-	for _, squad := range []int{-1, TalentSquads, 1 << 40} {
+	for _, squad := range []int{-1, PlayerMaxSquads, 1 << 40} {
 		_, _, err := startBattle(t, raw, &profile.ServerState{}, fielding(start, squad, nil), 1)
 		if refusalCode(err) != Unavailable {
 			t.Errorf("squad %d: %v", squad, err)
@@ -412,13 +453,14 @@ func bossStart(t *testing.T, squad battle.Side) BattleStartRequest {
 }
 
 func TestEveryKindOfBattleFieldsTheTalentsOfItsSquad(t *testing.T) {
-	const squadIndex = 2
+	const squadIndex = lastSquad
 	raw := edited(t, func(doc map[string]any) {
 		enlistVeterans(doc)
+		doc[selectedSquadField] = squadIndex
 		seasoned(MaxPlayerLevel, allPointsXP)(doc)
 		section(doc, "account")["energy"] = 99
 		doc["gauntlet"] = gauntletSave(ruleNow, 3, "", 0, map[string]any{})
-		withTalents(nil, nil, fullBuild())(doc)
+		withTalents(inLastSquad(fullBuild(), guardianBuild(), guardianBuild())...)(doc)
 	})
 	rival := defenderFielding("rival-0", 0, defendingHero)
 	modes := map[string]func(server *profile.ServerState) BattleStartRequest{
@@ -522,7 +564,8 @@ func TestADefenceCarriesTheTalentsOfTheSquadThatDefends(t *testing.T) {
 	for _, c := range cases {
 		doc := asMap(t, defenderWithSquads(t, c.squads))
 		seasoned(MaxPlayerLevel, tenPointsXP)(doc)
-		withTalents(arcaneBuild(), guardianBuild(), arcaneBuild(), arcaneBuild())(doc)
+		withTalents(inLastSquad(fullBuild(), arcaneBuild(), guardianBuild())...)(doc)
+		doc[selectedSquadField] = lastSquad
 		opponent, err := DuelOpponentFrom(mustCatalog(t), "defender", reencode(t, doc), ruleNow, c.defence)
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)

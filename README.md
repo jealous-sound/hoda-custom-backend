@@ -348,9 +348,9 @@ read as no perks at all. The battle perks `power_pct`, `health_pct` and `crit_pe
 replaced them: a rank bought in one is ignored when a save is read, which frees its point, and `renown_upgrade` refuses
 all three with `unavailable`. `renown.json` still lists them.
 
-Talents (`talents.json`) are one build for each of the 4 squads, kept in the server-owned `talents` section as
+Talents (`talents.json`) are one build for each of the 12 squads, kept in the server-owned `talents` section as
 `{"squads": [{"<talent id>": rank}, ...]}`. Account XP earns the points, one at each step of `point_xp`, and every
-squad spends all of them on its own. `talents_set` takes `squad` (0-3) and `talents`, the squad's whole new build; `{}`
+squad spends all of them on its own. `talents_set` takes `squad` (0-11) and `talents`, the squad's whole new build; `{}`
 clears it. It costs nothing and can be sent at any time. A row opens once the rows above it in the same tree hold its
 `points`, and a `choose_one` row gives one of its perks for free. A missing or unknown squad, an unknown talent, a rank
 outside its limits, a closed row or two perks of one row are refused with `unavailable`, more points than earned with

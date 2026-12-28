@@ -9,14 +9,13 @@ import (
 const (
 	talentsSection    = "talents"
 	talentSquadsField = "squads"
-	TalentSquads      = 4
 	noPointLimit      = math.MaxInt
 )
 
-type talentBuilds [TalentSquads]battle.TalentBuild
+type talentBuilds [PlayerMaxSquads]battle.TalentBuild
 
 func hasTalentBuild(squad int) bool {
-	return squad >= 0 && squad < TalentSquads
+	return squad >= 0 && squad < PlayerMaxSquads
 }
 
 func readTalentBuild(rules *battle.TalentRules, stored any, points int) battle.TalentBuild {
@@ -39,7 +38,7 @@ func readTalents(rules *battle.TalentRules, section document, xp int64) talentBu
 	var builds talentBuilds
 	points := rules.PointsEarned(xp)
 	squads, _ := section.array(talentSquadsField)
-	for squad := range min(len(squads), TalentSquads) {
+	for squad := range min(len(squads), PlayerMaxSquads) {
 		builds[squad] = readTalentBuild(rules, squads[squad], points)
 	}
 	return builds
@@ -51,7 +50,7 @@ func loadTalents(rules *battle.TalentRules, doc document, xp int64) talentBuilds
 }
 
 func (b talentBuilds) section() map[string]any {
-	squads := make([]any, TalentSquads)
+	squads := make([]any, PlayerMaxSquads)
 	for squad, build := range b {
 		ranks := document{}
 		for id, rank := range build {
@@ -73,7 +72,7 @@ type TalentsRequest struct {
 
 func (p *player) SetTalents(request TalentsRequest) (BattleResult, error) {
 	if request.Squad == nil || !hasTalentBuild(*request.Squad) {
-		return BattleResult{}, refuse(Unavailable, "talents need a squad from 0 to %d", TalentSquads-1)
+		return BattleResult{}, refuse(Unavailable, "talents need a squad from 0 to %d", PlayerMaxSquads-1)
 	}
 	if request.Talents == nil {
 		return BattleResult{}, refuse(Unavailable, "talents need the squad's whole build")
