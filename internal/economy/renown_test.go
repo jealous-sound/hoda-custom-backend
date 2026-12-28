@@ -76,7 +76,7 @@ func accountOf(t *testing.T, raw json.RawMessage) *account {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a, err := loadAccount(doc, &mustCatalog(t).Renown)
+	a, err := loadAccount(doc, mustCatalog(t))
 	if err != nil {
 		t.Fatal(err)
 	}

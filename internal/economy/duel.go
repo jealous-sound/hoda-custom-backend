@@ -54,6 +54,7 @@ type duelProfile struct {
 		Name       string `json:"name"`
 		Level      int    `json:"level"`
 		Experience int64  `json:"experience"`
+		LevelPace  string `json:"level_pace"`
 	} `json:"account"`
 	Squads [][]*int64 `json:"squads"`
 	Roster struct {
@@ -121,6 +122,13 @@ func (d *duelProfile) defendingSquad(data *battle.Data, defence Defence, units m
 	return profile.EventDefenceSquad
 }
 
+func (d *duelProfile) levelForPvp() int {
+	if d.Account.LevelPace == LevelPaceClassic {
+		return acceleratedLevel(d.Account.Experience)
+	}
+	return max(d.Account.Level, 1)
+}
+
 func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, now time.Time, defence Defence) (
 	DuelOpponent, error,
 ) {
@@ -129,7 +137,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 		return DuelOpponent{}, refuse(BadProfile, "%v", err)
 	}
 	opponent := DuelOpponent{
-		ID: playerID, Name: stored.Account.Name, Level: max(stored.Account.Level, 1), Trophies: stored.Pvp.Trophies,
+		ID: playerID, Name: stored.Account.Name, Level: stored.levelForPvp(), Trophies: stored.Pvp.Trophies,
 		RenownRank: RenownRank(&c.Renown, stored.Account.Experience), VaultTier: VaultTier(c, stored.Vault.Locked),
 		Units: []DuelUnit{}, Runes: []string{}, HeroBuilds: true, Renown: stored.sideRenown(&c.Renown),
 	}

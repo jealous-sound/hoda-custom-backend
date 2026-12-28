@@ -261,7 +261,9 @@ func (p *player) settleNexus(pending profile.PendingBattle, outcome battle.Outco
 			n.run["escrow_units"] = numberArray(units)
 		}
 	}
-	p.account.awardBattleXP(result.XP)
+	if err := p.awardAccountXP(result.XP); err != nil {
+		return BattleResult{}, err
+	}
 	if err := p.awardSquadXP(p.squadXPFor(result.XP)); err != nil {
 		return BattleResult{}, err
 	}

@@ -270,6 +270,7 @@ action, handled in `internal/economy/actions.go`:
 - Expeditions: `expedition_start`, `expedition_claim`, `expedition_recall`
 - Bounties: `quest_claim`, `quest_swap`, `quest_chest`
 - Renown: `renown_upgrade`
+- Level pace: `level_pace_choose` with `{"pace": "classic" or "accelerated"}`, once per new account
 - Vault: `vault_deposit` and `vault_withdraw` with `{"gems"}`, `vault_claim`
 - Nexus: `nexus_unlock`, `nexus_award`, `nexus_reset`
 - Gauntlet: `gauntlet_unlock`, `gauntlet_reset`; its battles are `battle_start` with `"mode": "gauntlet"`, `"gauntlet"`
@@ -331,6 +332,14 @@ stretched to 100 rows (the highest catalog cap of 95 and 5 for ascension), then 
 for `unit-level-C-UC`, so each hero reaches its catalog cap plus 35. `star_rank` sits on the roster entry, only while
 above 0, and is server-owned; a starred hero cannot be consumed or sacrificed to fortify. It travels with the hero
 into replays and duel opponents as `star_rank`, left out at 0.
+
+A new account starts with `account.level_pace` at `choosing` and picks its pace once with `level_pace_choose`. Accounts
+without the field, from before the choice existed, are Accelerated and cannot choose. Both paces earn the same XP;
+Classic only needs more of it per level, following `classic_levels.json`, whose `xp_to_finish_level` holds the total XP
+that finishes each level of the original game. Each Classic level pays `gold_per_level` times the level and the vouchers
+`level_rewards` lists for it. The client works those out from the levels in the battle result, so `granted` leaves them
+out. Renown ranks follow the XP and PvP opponents follow the level that XP is worth on the Accelerated pace, so neither
+depends on the choice. Clients from before the choice cannot open a Classic account.
 
 Account XP is not capped at level 100. Every `levels_per_rank` levels of XP is one Renown rank (`renown.json`), and
 each rank is one point for `renown_upgrade` to spend on a perk. Perks that add up to more than the earned rank are

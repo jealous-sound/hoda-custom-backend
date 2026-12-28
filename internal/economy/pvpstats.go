@@ -237,7 +237,7 @@ func (p *player) botOpponent(bot int, day int64, seed uint32) pvpOpponent {
 	rules := &p.catalog.Pvp
 	seed = nonZeroSeed(seed)
 	opponent := pvpOpponent{bot: bot, seed: seed, trophies: botTrophies(rules, bot, day)}
-	opponent.level = pvpOpponentLevel(rules, p.account.Level, seed)
+	opponent.level = pvpOpponentLevel(rules, p.account.levelForPvp(), seed)
 	opponent.squad = p.catalog.Battle.PvpBotSquad(bot, seed)
 	return opponent
 }

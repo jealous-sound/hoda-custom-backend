@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	MaxPlayerLevel    = 100
+	MaxPlayerLevel    = catalog.MaxAccountLevel
 	StartEnergyMax    = 12
 	StartStaminaMax   = 8
 	StartGold         = 1725
@@ -35,18 +35,6 @@ func clampLevel(level int) int {
 	return min(max(level, 1), MaxPlayerLevel)
 }
 
-func xpForCurrentLevel(level int) int64 {
-	return cumulativeXPThroughLevel(clampLevel(level) - 1)
-}
-
-func xpForNextLevel(level int) int64 {
-	level = clampLevel(level)
-	if level == MaxPlayerLevel {
-		return xpForCurrentLevel(level)
-	}
-	return cumulativeXPThroughLevel(level)
-}
-
 func energyMaxForLevel(level int) int64 {
 	return StartEnergyMax + int64(clampLevel(level)) - 1
 }
@@ -64,6 +52,8 @@ func saturatingAdd(value, amount int64) int64 {
 type account struct {
 	doc        document
 	renown     *renown
+	classic    *catalog.ClassicLevels
+	pace       string
 	Level      int
 	Experience int64
 	Energy     int64
@@ -74,12 +64,14 @@ type account struct {
 	Gems       int64
 }
 
-func loadAccount(doc document, rules *catalog.RenownRules) (*account, error) {
+func loadAccount(doc document, c *catalog.Catalog) (*account, error) {
 	section, err := doc.section("account")
 	if err != nil {
 		return nil, refuse(BadProfile, "%v", err)
 	}
-	a := &account{doc: section, renown: loadRenown(rules, doc)}
+	a := &account{
+		doc: section, renown: loadRenown(&c.Renown, doc), classic: &c.ClassicLevels, pace: accountPace(section),
+	}
 	level, err := section.intField("level")
 	if err != nil {
 		return nil, refuse(BadProfile, "%v", err)
@@ -110,7 +102,7 @@ func (a *account) name() string {
 
 func (a *account) experienceBounds() (low, high int64) {
 	if a.Level < MaxPlayerLevel {
-		return xpForCurrentLevel(a.Level), xpForNextLevel(a.Level)
+		return a.xpToFinishLevel(a.Level - 1), a.xpToFinishLevel(a.Level)
 	}
 	return a.renown.rankExperienceBounds(a.Experience)
 }
@@ -127,6 +119,9 @@ func (a *account) store() {
 	a.doc.setInt("stamina_max", a.StaminaMax)
 	a.doc.setInt("gold", a.Gold)
 	a.doc.setInt("gems", a.Gems)
+	if a.asked() {
+		a.doc[levelPaceField] = a.pace
+	}
 }
 
 func (a *account) spendGold(cost int64) error {
@@ -167,9 +162,7 @@ func (a *account) awardBattleXP(xp int64) {
 	}
 	levelBefore, rankBefore := a.Level, a.renown.rank(a.Experience)
 	a.Experience = saturatingAdd(a.Experience, xp)
-	for a.Level < MaxPlayerLevel && a.Experience >= xpForNextLevel(a.Level) {
-		a.Level++
-	}
+	a.climbToEarnedLevel()
 	rankAfter := a.renown.rank(a.Experience)
 	if rankAfter > rankBefore {
 		a.Gems = saturatingAdd(a.Gems, int64(a.renown.rules.RankGems)*int64(rankAfter-rankBefore))
