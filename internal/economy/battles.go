@@ -313,7 +313,9 @@ func (p *player) payBattle(result *BattleResult, gold, xp int64, crits int, won 
 	}
 	p.addGold(gold)
 	p.addGems(result.Gems)
-	p.account.awardBattleXP(xp)
+	if err := p.awardAccountXP(xp); err != nil {
+		return err
+	}
 	return p.awardSquadXP(p.squadXPFor(xp))
 }
 

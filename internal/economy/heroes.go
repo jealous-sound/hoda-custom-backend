@@ -301,13 +301,8 @@ func (r *roster) remove(instances []int64) {
 }
 
 func squadInstances(doc document, squad int) []int64 {
-	squads, _ := doc.array("squads")
-	if squad < 0 || squad >= len(squads) {
-		return nil
-	}
-	cells, _ := squads[squad].([]any)
 	var instances []int64
-	for slot, cell := range cells {
+	for slot, cell := range squadCells(doc, squad) {
 		if slot >= squadSlotCount {
 			break
 		}
@@ -319,8 +314,7 @@ func squadInstances(doc document, squad int) []int64 {
 }
 
 func currentSquad(doc document) []int64 {
-	squad, _ := doc.intField("current_squad")
-	return squadInstances(doc, squad)
+	return squadInstances(doc, selectedSquad(doc))
 }
 
 func inAnySquad(doc document, instance int64) bool {

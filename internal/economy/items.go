@@ -8,7 +8,6 @@ import (
 
 const (
 	RunePrestigeGems   = 100
-	PlayerMaxSquads    = 4
 	TutorialGiant      = "giant"
 	TutorialGemPack    = "gem_pack"
 	TutorialPartingGft = "parting_gift"
@@ -150,12 +149,8 @@ func (p *player) UnlockRunePrestige(request RuneRequest) (BattleResult, error) {
 	if err != nil {
 		return BattleResult{}, refuse(BadProfile, "%v", err)
 	}
-	squads, _ := runes.array("squads")
-	for len(squads) < PlayerMaxSquads {
-		squads = append(squads, map[string]any{"prestige_unlocked": false, "slots": zeros(runeSlotsPerSquad)})
-	}
-	runes["squads"] = squads
-	squad, ok := squads[request.Squad].(map[string]any)
+	fillRuneSquads(runes)
+	squad, ok := runeSquad(runes, request.Squad)
 	if !ok {
 		return BattleResult{}, refuse(BadProfile, "rune squad %d is not an object", request.Squad)
 	}

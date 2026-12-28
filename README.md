@@ -271,6 +271,7 @@ first upload on the server's clock. Anything that grants or spends is an action,
 - Bounties: `quest_claim`, `quest_swap`, `quest_chest`
 - Renown: `renown_upgrade`
 - Talents: `talents_set` with `{"squad", "talents"}`
+- Level pace: `level_pace_choose` with `{"pace": "classic" or "accelerated"}`, once per new account
 - Vault: `vault_deposit` and `vault_withdraw` with `{"gems"}`, `vault_claim`
 - Nexus: `nexus_unlock`, `nexus_award`, `nexus_reset`
 - Gauntlet: `gauntlet_unlock`, `gauntlet_reset`; its battles are `battle_start` with `"mode": "gauntlet"`, `"gauntlet"`
@@ -333,6 +334,14 @@ for `unit-level-C-UC`, so each hero reaches its catalog cap plus 35. `star_rank`
 above 0, and is server-owned; a starred hero cannot be consumed or sacrificed to fortify. It travels with the hero
 into replays and duel opponents as `star_rank`, left out at 0.
 
+A new account starts with `account.level_pace` at `choosing` and picks its pace once with `level_pace_choose`. Accounts
+without the field, from before the choice existed, are Accelerated and cannot choose. Both paces earn the same XP;
+Classic only needs more of it per level, following `classic_levels.json`, whose `xp_to_finish_level` holds the total XP
+that finishes each level of the original game. Each Classic level pays `gold_per_level` times the level and the vouchers
+`level_rewards` lists for it. The client works those out from the levels in the battle result, so `granted` leaves them
+out. Renown ranks follow the XP and PvP opponents follow the level that XP is worth on the Accelerated pace, so neither
+depends on the choice. Clients from before the choice cannot open a Classic account.
+
 Account XP is not capped at level 100. Every `levels_per_rank` levels of XP is one Renown rank (`renown.json`), and
 each rank is one point for `renown_upgrade` to spend on a perk. Perks that add up to more than the earned rank are
 read as no perks at all. The battle perks `power_pct`, `health_pct` and `crit_permille` are retired, since talents
@@ -346,6 +355,10 @@ clears it. It costs nothing and can be sent at any time. A row opens once the ro
 `points`, and a `choose_one` row gives one of its perks for free. A missing or unknown squad, an unknown talent, a rank
 outside its limits, a closed row or two perks of one row are refused with `unavailable`, more points than earned with
 `cant_afford`, and a refused build changes nothing. A stored build that breaks these rules is read as no talents.
+
+A player has 12 squads. `squads` and `runes.squads` hold the first 4 and `current_squad` points into them, because
+clients up to v0.51 refuse a save with any other count. The other 8 are in `extra_squads` and `runes.extra_squads`, and
+`selected_squad` is the squad in use, counted over all 12. An upload without `extra_squads` keeps the stored ones.
 
 Every entry about another player carries that player's `renown_rank`, left out at rank 0: guild members, applications
 and Onslaught contributions, guild and world chat lines, PvP ladder and event ladder rows, and duel opponents. The

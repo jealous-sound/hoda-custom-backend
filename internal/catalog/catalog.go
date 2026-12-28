@@ -196,6 +196,7 @@ type Catalog struct {
 	Fortify          FortifyRules
 	Expeditions      ExpeditionRules
 	TimedQuests      TimedQuestRules
+	ClassicLevels    ClassicLevels
 	Renown           RenownRules
 	Vault            VaultRules
 	ChallengeDrops   ChallengeDrops
@@ -645,6 +646,9 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 		return nil, err
 	}
 	if err := c.loadTimedQuests(read); err != nil {
+		return nil, err
+	}
+	if err := c.loadClassicLevels(read); err != nil {
 		return nil, err
 	}
 	if err := c.loadRenown(read); err != nil {
