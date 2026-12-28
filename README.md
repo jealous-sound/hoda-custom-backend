@@ -336,6 +336,10 @@ Account XP is not capped at level 100. Every `levels_per_rank` levels of XP is o
 each rank is one point for `renown_upgrade` to spend on a perk. Perks that add up to more than the earned rank are
 read as no perks at all.
 
+A player has 12 squads. `squads` and `runes.squads` hold the first 4 and `current_squad` points into them, because
+clients up to v0.51 refuse a save with any other count. The other 8 are in `extra_squads` and `runes.extra_squads`, and
+`selected_squad` is the squad in use, counted over all 12. An upload without `extra_squads` keeps the stored ones.
+
 Every entry about another player carries that player's `renown_rank`, left out at rank 0: guild members, applications
 and Onslaught contributions, guild and world chat lines, PvP ladder and event ladder rows, and duel opponents. The
 server works it out from the account XP in the stored profile and reads it from no request. Ladders and duel opponents

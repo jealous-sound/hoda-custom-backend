@@ -70,6 +70,7 @@ func MergeUpload(c *catalog.Catalog, current profile.Record, server *profile.Ser
 	} else {
 		dropUnreadableTutorial(next)
 	}
+	keepExtraSquads(next, stored)
 	restored := keepRoster(c, next, stored)
 	clearMisplacedHeroes(c, next)
 	keepGear(c, next, stored, restored)
@@ -308,9 +309,8 @@ func rosterHeroIDs(doc document) map[int64]string {
 
 func clearMisplacedHeroes(c *catalog.Catalog, doc document) {
 	ids := rosterHeroIDs(doc)
-	squads, _ := doc.array("squads")
-	for _, entry := range squads {
-		cells, _ := entry.([]any)
+	for squad := range PlayerMaxSquads {
+		cells := squadCells(doc, squad)
 		for slot := range min(len(cells), profile.SquadCells) {
 			instance, err := numberValue(cells[slot], "squad slot")
 			id, owned := ids[instance]
@@ -629,24 +629,7 @@ func keepRunes(c *catalog.Catalog, next, stored document, now time.Time) int64 {
 	if value, ok := storedRunes["next_uuid"]; ok {
 		runes["next_uuid"] = value
 	}
+	keepExtraSquads(runes, storedRunes)
 	keepPrestigeSquads(runes, storedRunes)
 	return activations
-}
-
-func keepPrestigeSquads(runes, storedRunes document) {
-	storedSquads, _ := storedRunes.array("squads")
-	squads, _ := runes.array("squads")
-	for index, entry := range squads {
-		object, ok := entry.(map[string]any)
-		if !ok {
-			continue
-		}
-		unlocked := false
-		if index < len(storedSquads) {
-			if storedSquad, ok := storedSquads[index].(map[string]any); ok {
-				unlocked, _ = storedSquad["prestige_unlocked"].(bool)
-			}
-		}
-		object["prestige_unlocked"] = unlocked
-	}
 }
