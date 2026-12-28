@@ -88,7 +88,7 @@ func (p *player) MatchPvp(request PvpMatchRequest) (BattleResult, error) {
 	}
 	p.syncPvpEvent()
 	seed := pvpMatchSeed(roll, request.Event, bot)
-	level, day := p.account.Level, pvpDay(now)
+	level, day := p.account.levelForPvp(), pvpDay(now)
 	match := profile.PvpMatch{Event: request.Event, Chosen: request.Bot != nil, Seed: seed, At: now, Side: request.Side}
 	var rival *DuelOpponent
 	if request.takesPlayers() {

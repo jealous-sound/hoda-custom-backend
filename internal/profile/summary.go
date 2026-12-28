@@ -169,7 +169,7 @@ func (s *Store) takeChanged() ([]string, error) {
 	cache.mutex.Lock()
 	defer cache.mutex.Unlock()
 	if !cache.following {
-		stored, err := s.Players()
+		stored, err := s.storedPlayers()
 		if err != nil {
 			return nil, err
 		}
@@ -184,7 +184,7 @@ func (s *Store) takeChanged() ([]string, error) {
 	return changed, nil
 }
 
-func (s *Store) Players() ([]string, error) {
+func (s *Store) storedPlayers() ([]string, error) {
 	entries, err := os.ReadDir(s.dir)
 	if err != nil {
 		return nil, fmt.Errorf("list profiles: %w", err)

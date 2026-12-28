@@ -15,8 +15,7 @@ const runeActivationSlack = time.Minute
 var serverOwnedSections = map[string][]string{
 	"account": {
 		"level", "experience", "experience_min", "experience_max", "energy", "energy_max", "stamina", "stamina_max",
-		energyRegenTimer, staminaRegenTimer, "gold", "gems", levelCurveField, refillDayField,
-		refillCountFields[catalog.RefillEnergy], refillCountFields[catalog.RefillStamina],
+		energyRegenTimer, staminaRegenTimer, "gold", "gems", levelPaceField,
 	},
 	"store": {
 		"opened_total", "opened_by_pack", releasedClientPityCounter, packsSinceLegendary, packsSinceStarGuarantee,
