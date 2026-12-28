@@ -220,18 +220,26 @@ func (d *Data) Fields(s Side) bool {
 	return err == nil && len(s.Units) > 0
 }
 
-func (d *Data) Run(r Replay) (Outcome, error) {
+func (d *Data) prepare(r Replay) (*sim, *side, *side, error) {
 	player, err := d.buildSide(r.Player, true)
 	if err != nil {
-		return Outcome{}, fmt.Errorf("player side: %w", err)
+		return nil, nil, nil, fmt.Errorf("player side: %w", err)
 	}
 	enemy, err := d.buildSide(r.Enemy, r.Enemy.HeroBuilds)
 	if err != nil {
-		return Outcome{}, fmt.Errorf("enemy side: %w", err)
+		return nil, nil, nil, fmt.Errorf("enemy side: %w", err)
 	}
 	s := &sim{actions: make([]Action, 0, 256)}
 	if r.StatBudget {
 		s.useStatBudget(d.statBudget)
+	}
+	return s, player, enemy, nil
+}
+
+func (d *Data) Run(r Replay) (Outcome, error) {
+	s, player, enemy, err := d.prepare(r)
+	if err != nil {
+		return Outcome{}, err
 	}
 	if err := s.run(player, enemy, r.Changer, r.Seed); err != nil {
 		return Outcome{}, err

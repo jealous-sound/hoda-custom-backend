@@ -22,7 +22,6 @@ type GuildBoss struct {
 	Renown   *battle.SideRenown
 	Favoured *battle.Changer
 	TextKey  string
-	Health   int64
 }
 
 func (b *GuildBoss) Enemy() battle.Side {
@@ -161,7 +160,6 @@ func (c *Catalog) parseGuildBoss(raw rawGuildBoss) (GuildBoss, error) {
 	if health > GuildBossMaxHealth {
 		return GuildBoss{}, fmt.Errorf("%s has %d health, above the %d ceiling", raw.Unit, health, GuildBossMaxHealth)
 	}
-	boss.Health = health
 	if len(raw.Favoured.Effects) > 0 {
 		if boss.Favoured, err = battle.DecodeChanger(raw.Favoured.Effects); err != nil {
 			return GuildBoss{}, err
