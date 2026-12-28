@@ -27,6 +27,7 @@ var serverOwnedSections = map[string][]string{
 	expeditionsSection: {expeditionsActive, expeditionsCompleted, expeditionsPeriodStarts},
 	questsSection:      questSectionFields,
 	renownSection:      {renownPerksField},
+	talentsSection:     {talentSquadsField},
 	vaultSection:       vaultFields,
 	gauntletSection:    gauntletFields,
 }

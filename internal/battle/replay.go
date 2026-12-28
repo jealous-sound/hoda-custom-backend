@@ -45,6 +45,7 @@ type Side struct {
 	Runes      []string    `json:"runes"`
 	HeroBuilds bool        `json:"hero_builds,omitempty"`
 	Renown     *SideRenown `json:"renown,omitempty"`
+	Talents    TalentBuild `json:"talents,omitempty"`
 }
 
 type ChangerEffect struct {
@@ -60,11 +61,12 @@ type Changer struct {
 }
 
 type Replay struct {
-	Seed       uint32   `json:"seed"`
-	Player     Side     `json:"player"`
-	Enemy      Side     `json:"enemy"`
-	Changer    *Changer `json:"changer"`
-	StatBudget bool     `json:"stat_budget,omitempty"`
+	Seed            uint32   `json:"seed"`
+	Player          Side     `json:"player"`
+	Enemy           Side     `json:"enemy"`
+	Changer         *Changer `json:"changer"`
+	StatBudget      bool     `json:"stat_budget,omitempty"`
+	StatTalentsOnly bool     `json:"stat_talents_only,omitempty"`
 }
 
 type Outcome struct {
@@ -113,9 +115,10 @@ func (h *hero) statHealth() int {
 }
 
 type side struct {
-	heroes [SlotCount]*hero
-	runes  []*runeDef
-	renown SideRenown
+	heroes  [SlotCount]*hero
+	runes   []*runeDef
+	renown  SideRenown
+	talents []learnedTalent
 }
 
 func (u Unit) bonusLevels() int {
@@ -205,6 +208,11 @@ func (d *Data) buildSide(s Side, heroBuilds bool) (*side, error) {
 	if s.Renown != nil {
 		built.renown = *s.Renown
 	}
+	talents, err := d.talents.learned(s.Talents)
+	if err != nil {
+		return nil, err
+	}
+	built.talents = talents
 	return built, nil
 }
 
@@ -228,6 +236,9 @@ func (d *Data) prepare(r Replay) (*sim, *side, *side, error) {
 	enemy, err := d.buildSide(r.Enemy, r.Enemy.HeroBuilds)
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("enemy side: %w", err)
+	}
+	if r.StatTalentsOnly {
+		player.talents = statTalentsOnly(player.talents)
 	}
 	s := &sim{actions: make([]Action, 0, 256)}
 	if r.StatBudget {

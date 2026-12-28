@@ -46,7 +46,7 @@ type DuelOpponent struct {
 	Units      []DuelUnit         `json:"units"`
 	Runes      []string           `json:"runes"`
 	HeroBuilds bool               `json:"hero_builds"`
-	Renown     *battle.SideRenown `json:"renown,omitempty"`
+	Talents    battle.TalentBuild `json:"talents,omitempty"`
 }
 
 type duelProfile struct {
@@ -77,7 +77,7 @@ type duelProfile struct {
 	Pvp struct {
 		Trophies int `json:"trophies"`
 	} `json:"pvp"`
-	Renown      json.RawMessage `json:"renown"`
+	Talents     json.RawMessage `json:"talents"`
 	Vault       lockedVault     `json:"vault"`
 	Expeditions struct {
 		Active []struct {
@@ -101,9 +101,9 @@ func (d *duelProfile) heroesAtHome() map[int64]storedHero {
 	return units
 }
 
-func (d *duelProfile) sideRenown(rules *catalog.RenownRules) *battle.SideRenown {
-	section, _ := parseDocument(d.Renown)
-	return readRenown(rules, section).withinRank(d.Account.Experience).sideBonus()
+func (d *duelProfile) talentsOf(rules *battle.TalentRules, squad int) battle.TalentBuild {
+	section, _ := parseDocument(d.Talents)
+	return readTalents(rules, section, d.Account.Experience)[squad]
 }
 
 func standingAt(data *battle.Data, units map[int64]storedHero, slot int, instance int64) (storedHero, bool) {
@@ -139,7 +139,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 	opponent := DuelOpponent{
 		ID: playerID, Name: stored.Account.Name, Level: stored.levelForPvp(), Trophies: stored.Pvp.Trophies,
 		RenownRank: RenownRank(&c.Renown, stored.Account.Experience), VaultTier: VaultTier(c, stored.Vault.Locked),
-		Units: []DuelUnit{}, Runes: []string{}, HeroBuilds: true, Renown: stored.sideRenown(&c.Renown),
+		Units: []DuelUnit{}, Runes: []string{}, HeroBuilds: true,
 	}
 	if opponent.Name == "" {
 		opponent.Name = playerID
@@ -149,6 +149,7 @@ func DuelOpponentFrom(c *catalog.Catalog, playerID string, raw json.RawMessage, 
 	if squad >= len(stored.Squads) {
 		return opponent, nil
 	}
+	opponent.Talents = stored.talentsOf(c.Battle.Talents(), squad)
 	gear := map[int64]storedGear{}
 	for _, entry := range stored.Gear.Heroes {
 		gear[entry.InstanceID] = entry

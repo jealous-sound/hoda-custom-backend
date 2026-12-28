@@ -43,6 +43,7 @@ const (
 	ActionQuestChest = "quest_chest"
 
 	ActionRenownUpgrade = "renown_upgrade"
+	ActionTalentsSet    = "talents_set"
 	ActionLevelPace     = "level_pace_choose"
 
 	ActionVaultDeposit  = "vault_deposit"
@@ -108,6 +109,7 @@ var actionHandlers = map[string]actionHandler{
 	ActionQuestSwap:        withBody((*player).SwapQuest),
 	ActionQuestChest:       withBody((*player).OpenQuestChest),
 	ActionRenownUpgrade:    withBody((*player).UpgradeRenown),
+	ActionTalentsSet:       withBody((*player).SetTalents),
 	ActionLevelPace:        withBody((*player).ChooseLevelPace),
 	ActionVaultDeposit:     withBody((*player).DepositInVault),
 	ActionVaultWithdraw:    withBody((*player).WithdrawFromVault),

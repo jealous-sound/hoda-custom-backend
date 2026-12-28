@@ -146,11 +146,11 @@ func TestTriggerFiltersCheckWhoSetItOff(t *testing.T) {
 	seatGroupedTestUnit(s, 1, 2)
 	hit := []Target{{Unit: SlotCount + 2, HealthDelta: -100}}
 	powers := func() [3]int { return [3]int{s.units[1].power, s.units[2].power, s.units[3].power} }
-	s.gearReactToAttack(3, hit)
+	s.gearReactToAttack(3, hit, false)
 	if got := powers(); got != [3]int{1000, 1000, 1000} {
 		t.Errorf("an attack by a non-Inquisition ally gave power: %v", got)
 	}
-	s.gearReactToAttack(2, hit)
+	s.gearReactToAttack(2, hit, false)
 	if got := powers(); got != [3]int{1100, 1100, 1100} {
 		t.Errorf("an attack by an Inquisition ally left power at %v", got)
 	}

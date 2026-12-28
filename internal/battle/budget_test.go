@@ -412,7 +412,7 @@ func TestStatBudgetMetersWhatOneItemsTriggersGive(t *testing.T) {
 		for _, hit := range hits {
 			s.units[hit.Unit].health += hit.HealthDelta
 		}
-		s.gearReactToAttack(attackerIdx, hits)
+		s.gearReactToAttack(attackerIdx, hits, false)
 	}
 
 	s := seat(b, 40000)

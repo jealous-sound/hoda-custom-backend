@@ -46,7 +46,7 @@ func TestAnyPerceptiveSquadmateRevealsStealthHits(t *testing.T) {
 		seatGearTestUnit(s, 1, 2, 100000, rally)
 		seatGearTestUnit(s, 1, 3, 100000).gear.perceptive = perceptiveSquadmate
 		before := s.units[hitIdx].power
-		s.gearReactToAttack(attackerIdx, []Target{{Unit: hitIdx, HealthDelta: -100}})
+		s.gearReactToAttack(attackerIdx, []Target{{Unit: hitIdx, HealthDelta: -100}}, false)
 		return s.units[hitIdx].power - before
 	}
 	if got := gain(false); got != 0 {

@@ -93,7 +93,7 @@ func bySlot(units []battle.Unit) []battle.Unit {
 func canonicalSide(side battle.Side) battle.Side {
 	canonical := battle.Side{
 		Units: bySlot(side.Units), Runes: append([]string{}, side.Runes...), HeroBuilds: side.HeroBuilds,
-		Renown: side.Renown.Canonical(),
+		Renown: side.Renown.Canonical(), Talents: side.Talents.Canonical(),
 	}
 	for i := range canonical.Units {
 		unit := &canonical.Units[i]
@@ -136,7 +136,11 @@ func wornOnce(worn []string) []string {
 	return slots
 }
 
-func (p *player) battleSquad(claimed battle.Side, runeIDs []int64) (battle.Side, error) {
+func (p *player) battleSquad(request BattleStartRequest) (battle.Side, error) {
+	claimed, runeIDs := request.Squad, request.RuneIDs
+	if !hasTalentBuild(request.SquadIndex) {
+		return battle.Side{}, refuse(Unavailable, "no squad %d", request.SquadIndex)
+	}
 	if len(claimed.Units) == 0 || len(claimed.Units) > battle.SlotCount {
 		return battle.Side{}, refuse(Unavailable, "a squad needs 1-%d heroes", battle.SlotCount)
 	}
@@ -157,7 +161,7 @@ func (p *player) battleSquad(claimed battle.Side, runeIDs []int64) (battle.Side,
 	for _, entry := range stored.Gear.Heroes {
 		gear[entry.InstanceID] = entry
 	}
-	squad := battle.Side{Units: []battle.Unit{}, Runes: []string{}, Renown: p.account.renown.sideBonus()}
+	squad := battle.Side{Units: []battle.Unit{}, Runes: []string{}, Talents: p.talents()[request.SquadIndex]}
 	seen := map[int64]bool{}
 	for _, unit := range claimed.Units {
 		if err := refuseAway(p.doc, unit.InstanceID); err != nil {

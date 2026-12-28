@@ -41,6 +41,8 @@ type attackRecipe struct {
 	selfCritPct     int
 	target          recipeTarget
 	statusOnly      bool
+	repeated        bool
+	repeatedStunPct int
 }
 
 type secondaryEffects struct {
@@ -85,6 +87,17 @@ type abilityRecipe struct {
 	followup               attackRecipe
 	generated              bool
 	steps                  []recipeStep
+}
+
+func (r *abilityRecipe) hasNoAttack() bool {
+	return r.generated && len(r.steps) == 0
+}
+
+func (r *abilityRecipe) openingAttack() attackRecipe {
+	if r.generated {
+		return r.steps[0].attack
+	}
+	return r.hit
 }
 
 type rawAttack struct {

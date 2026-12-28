@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "point_xp": [540, 1190, 2090, 3240, 4640, 6290, 8190, 10340, 12740, 15390, 18290, 21440, 24840, 28490, 32390, 36540, 40940, 45590, 50490, 61040, 72590, 85140, 98690, 113240, 128790, 145340, 162890, 181440, 200990, 221540],
+  "trees": [
+    {
+      "id": "guardian",
+      "roles": ["guardian"],
+      "rows": [
+        {
+          "points": 0,
+          "talents": [
+            {"id": "thick_plate", "max_rank": 5, "effects": {"health_pct": 2}},
+            {"id": "shield_wall", "max_rank": 5, "effects": {"resist_pct": 1}}
+          ]
+        },
+        {
+          "points": 5,
+          "talents": [
+            {"id": "second_wind", "max_rank": 5, "effects": {"hit_heal_pct": 1}},
+            {"id": "shield_brothers", "max_rank": 5, "effects": {"shelter_pct": 2}}
+          ]
+        },
+        {
+          "points": 10,
+          "choose_one": true,
+          "talents": [
+            {"id": "riposte", "max_rank": 1, "effects": {"counter_chance_pct": 20, "counter_power_pct": 150}},
+            {"id": "spiked_armor", "max_rank": 1, "effects": {"reflect_pct": 15}}
+          ]
+        },
+        {
+          "points": 15,
+          "talents": [
+            {"id": "stand_firm", "max_rank": 3, "effects": {"stun_resist_pct": 15}},
+            {"id": "heavy_hand", "max_rank": 3, "effects": {"power_pct": 4}}
+          ]
+        },
+        {
+          "points": 20,
+          "choose_one": true,
+          "talents": [
+            {"id": "unyielding", "max_rank": 1, "effects": {"survive_health_pct": 20}},
+            {
+              "id": "last_stand",
+              "max_rank": 1,
+              "effects": {"last_stand_health_pct": 50, "last_stand_resist_pct": 50}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "berserker",
+      "roles": ["berserker"],
+      "rows": [
+        {
+          "points": 0,
+          "talents": [
+            {"id": "battle_fury", "max_rank": 5, "effects": {"power_pct": 3}},
+            {"id": "battle_scars", "max_rank": 5, "effects": {"health_pct": 3}}
+          ]
+        },
+        {
+          "points": 5,
+          "talents": [
+            {"id": "brutal_blows", "max_rank": 5, "effects": {"crit_pct": 2}},
+            {
+              "id": "giant_slayer",
+              "max_rank": 5,
+              "versus": {"roles": ["giant", "creature"]},
+              "effects": {"versus_damage_pct": 4}
+            }
+          ]
+        },
+        {
+          "points": 10,
+          "choose_one": true,
+          "talents": [
+            {"id": "rampage", "max_rank": 1, "effects": {"kill_attack_again": 1}},
+            {"id": "blood_frenzy", "max_rank": 1, "effects": {"rage_health_pct": 50, "rage_damage_pct": 100}}
+          ]
+        },
+        {
+          "points": 15,
+          "talents": [
+            {
+              "id": "templar_order",
+              "max_rank": 3,
+              "heroes": {"any_groups": ["Templar", "Seeker"]},
+              "versus": {"any_groups": ["Mage"]},
+              "effects": {"versus_damage_pct": 8}
+            },
+            {
+              "id": "reavers_hunger",
+              "max_rank": 3,
+              "heroes": {"any_groups": ["Reavers"]},
+              "effects": {"damage_pct": 5, "lifesteal_pct": 5}
+            }
+          ]
+        },
+        {
+          "points": 20,
+          "choose_one": true,
+          "talents": [
+            {"id": "relentless", "max_rank": 1, "effects": {"ramp_damage_pct": 8, "ramp_damage_max_pct": 40}},
+            {"id": "reckless_charge", "max_rank": 1, "effects": {"damage_pct": 25, "resist_pct": -5}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ranger",
+      "roles": ["ranger"],
+      "rows": [
+        {
+          "points": 0,
+          "talents": [
+            {"id": "sharp_arrows", "max_rank": 5, "effects": {"power_pct": 4}},
+            {"id": "light_armor", "max_rank": 5, "effects": {"health_pct": 3}}
+          ]
+        },
+        {
+          "points": 5,
+          "talents": [
+            {"id": "deadly_aim", "max_rank": 5, "effects": {"crit_pct": 2}},
+            {"id": "opportunist", "max_rank": 5, "effects": {"ailing_damage_pct": 4}}
+          ]
+        },
+        {
+          "points": 10,
+          "choose_one": true,
+          "talents": [
+            {"id": "pinning_shot", "max_rank": 1, "effects": {"again_chance_pct": 25, "again_stun_pct": 50}},
+            {"id": "draining_shot", "max_rank": 1, "effects": {"again_chance_pct": 25, "again_drain_pct": 40}}
+          ]
+        },
+        {
+          "points": 15,
+          "talents": [
+            {"id": "quick_hands", "max_rank": 3, "effects": {"again_bonus_pct": 3}},
+            {
+              "id": "from_the_shadows",
+              "max_rank": 3,
+              "heroes": {"any_specialties": ["STEALTH", "FLANK"]},
+              "effects": {"damage_pct": 5}
+            }
+          ]
+        },
+        {
+          "points": 20,
+          "choose_one": true,
+          "talents": [
+            {"id": "throatcutter", "max_rank": 1, "effects": {"again_chance_pct": 25, "again_kill_pct": 20}},
+            {"id": "ambush", "max_rank": 1, "effects": {"again_chance_pct": 25, "opening_attack_again": 1}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arcane",
+      "roles": ["arcane"],
+      "rows": [
+        {
+          "points": 0,
+          "talents": [
+            {"id": "arcane_might", "max_rank": 5, "effects": {"power_pct": 2}},
+            {"id": "fade_shield", "max_rank": 5, "effects": {"health_pct": 2}}
+          ]
+        },
+        {
+          "points": 5,
+          "talents": [
+            {
+              "id": "focused_casting",
+              "max_rank": 5,
+              "heroes": {"roles": ["arcane"], "spares_someone": true},
+              "effects": {"damage_pct": 3}
+            },
+            {"id": "shatter", "max_rank": 5, "effects": {"ailing_damage_pct": 3}}
+          ]
+        },
+        {
+          "points": 10,
+          "choose_one": true,
+          "talents": [
+            {
+              "id": "tevinter_dominion",
+              "max_rank": 1,
+              "heroes": {"all_groups": ["Mage", "Tevinter"]},
+              "effects": {"damage_pct": 20}
+            },
+            {"id": "fist_of_the_maker", "max_rank": 1, "effects": {"opening_stun": 1}}
+          ]
+        },
+        {
+          "points": 15,
+          "talents": [
+            {
+              "id": "blood_magic",
+              "max_rank": 3,
+              "heroes": {"any_groups": ["Blood_Mage"]},
+              "effects": {"damage_pct": 3, "lifesteal_pct": 5}
+            },
+            {
+              "id": "melt_armor",
+              "max_rank": 3,
+              "versus": {"any_specialties": ["TAUNT", "DEFENDER"]},
+              "effects": {"versus_damage_pct": 5}
+            }
+          ]
+        },
+        {
+          "points": 20,
+          "choose_one": true,
+          "talents": [
+            {"id": "arcane_echo", "max_rank": 1, "effects": {"again_chance_pct": 25}},
+            {"id": "walking_bomb", "max_rank": 1, "effects": {"kill_blast_pct": 100}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wilds",
+      "roles": ["creature", "giant"],
+      "rows": [
+        {
+          "points": 0,
+          "talents": [
+            {
+              "id": "feral_might",
+              "max_rank": 5,
+              "heroes": {"roles": ["creature"]},
+              "effects": {"power_pct": 4, "health_pct": 4}
+            },
+            {
+              "id": "titans_bulk",
+              "max_rank": 5,
+              "heroes": {"roles": ["giant"]},
+              "effects": {"power_pct": 2, "health_pct": 2}
+            }
+          ]
+        },
+        {
+          "points": 5,
+          "talents": [
+            {
+              "id": "pack_bond",
+              "max_rank": 5,
+              "heroes": {"roles": ["creature"]},
+              "effects": {"packmate_power_pct": 1}
+            },
+            {
+              "id": "keen_senses",
+              "max_rank": 5,
+              "versus": {"any_groups": ["Rogue"]},
+              "effects": {"versus_damage_pct": 4}
+            }
+          ]
+        },
+        {
+          "points": 10,
+          "choose_one": true,
+          "talents": [
+            {"id": "avenge_the_pack", "max_rank": 1, "effects": {"ally_fall_power_pct": 50}},
+            {
+              "id": "titans_fury",
+              "max_rank": 1,
+              "heroes": {"roles": ["giant"]},
+              "effects": {"again_chance_pct": 40}
+            }
+          ]
+        },
+        {
+          "points": 15,
+          "talents": [
+            {
+              "id": "fade_touched",
+              "max_rank": 3,
+              "heroes": {"any_groups": ["Demon", "Spirit"]},
+              "effects": {"damage_pct": 4}
+            },
+            {
+              "id": "the_taint",
+              "max_rank": 3,
+              "heroes": {"any_groups": ["Blight"]},
+              "effects": {"power_pct": 4, "health_pct": 4}
+            }
+          ]
+        },
+        {
+          "points": 20,
+          "choose_one": true,
+          "talents": [
+            {"id": "nine_lives", "max_rank": 1, "effects": {"survive_health_pct": 40}},
+            {"id": "feast", "max_rank": 1, "effects": {"enemy_fall_heal_pct": 25, "enemy_fall_power_pct": 25}}
+          ]
+        }
+      ]
+    }
+  ]
+}

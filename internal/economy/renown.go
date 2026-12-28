@@ -3,7 +3,6 @@ package economy
 import (
 	"math"
 
-	"github.com/jealous-sound/hoda-custom-backend/internal/battle"
 	"github.com/jealous-sound/hoda-custom-backend/internal/catalog"
 )
 
@@ -44,6 +43,9 @@ func readRenown(rules *catalog.RenownRules, section document) *renown {
 	r := newRenown(rules)
 	perks, _ := section.optionalSection(renownPerksField)
 	for _, perk := range catalog.RenownPerks {
+		if catalog.RenownPerkRetired(perk) {
+			continue
+		}
 		if rank, err := perks.intField(perk); err == nil {
 			r.ranks[perk] = rules.ClampPerkRank(rank)
 		}
@@ -96,12 +98,6 @@ func (r *renown) rankExperienceBounds(xp int64) (low, high int64) {
 	return cumulativeXPThroughLevel(levels*rank - 1), cumulativeXPThroughLevel(levels*(rank+1) - 1)
 }
 
-func (r *renown) sideBonus() *battle.SideRenown {
-	return battle.NewSideRenown(
-		r.value(catalog.RenownPowerPct), r.value(catalog.RenownHealthPct), r.value(catalog.RenownCritPermille),
-	)
-}
-
 func energyMaxWith(level int, perks *renown) int64 {
 	return energyMaxForLevel(level) + int64(perks.value(catalog.RenownEnergyMax))
 }
@@ -118,6 +114,9 @@ func (p *player) UpgradeRenown(request RenownRequest) (BattleResult, error) {
 	perks := p.account.renown
 	if !perks.rules.KnowsPerk(request.Perk) {
 		return BattleResult{}, refuse(Unavailable, "no renown perk %q", request.Perk)
+	}
+	if catalog.RenownPerkRetired(request.Perk) {
+		return BattleResult{}, refuse(Unavailable, "renown perk %s is retired; talents replaced it", request.Perk)
 	}
 	if perks.ranks[request.Perk] >= perks.rules.PerkMaxRank {
 		return BattleResult{}, refuse(AlreadyFull, "renown perk %s is already at rank %d", request.Perk,

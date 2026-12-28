@@ -40,6 +40,7 @@ type Data struct {
 	gauntletRosters  map[rosterKey]Side
 	pvp              *pvpTables
 	statBudget       *statBudget
+	talents          *TalentRules
 }
 
 func Load(read func(name string) ([]byte, error)) (*Data, error) {
@@ -70,6 +71,7 @@ func Load(read func(name string) ([]byte, error)) (*Data, error) {
 			}
 			return d.checkPvpLoadouts()
 		}},
+		{TalentsFile, func(b []byte) (err error) { d.talents, err = loadTalents(b); return }},
 		{StatBudgetFile, func(b []byte) (err error) { d.statBudget, err = loadStatBudget(b); return }},
 		{StatBudgetHeroesFile, func(b []byte) error { return d.statBudget.loadHeroes(b) }},
 	}

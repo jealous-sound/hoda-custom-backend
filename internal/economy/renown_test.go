@@ -175,10 +175,10 @@ func TestRenownUpgradeSpendsAFreePointAndRaisesTheMaxima(t *testing.T) {
 	doc = upgrade(catalog.RenownStaminaMax)
 	expectPools(doc, cappedEnergyMax+energyPerRank, StartStaminaMax+2*staminaPerRank)
 
-	doc = upgrade(catalog.RenownPowerPct)
+	doc = upgrade(catalog.RenownGoldPct)
 	perks := storedPerks(t, doc)
 	if len(perks) != 3 || perks[catalog.RenownEnergyMax].(float64) != 1 ||
-		perks[catalog.RenownStaminaMax].(float64) != 2 || perks[catalog.RenownPowerPct].(float64) != 1 {
+		perks[catalog.RenownStaminaMax].(float64) != 2 || perks[catalog.RenownGoldPct].(float64) != 1 {
 		t.Errorf("perks = %v", perks)
 	}
 	expectPools(doc, cappedEnergyMax+energyPerRank, StartStaminaMax+2*staminaPerRank)
@@ -189,7 +189,7 @@ func TestRenownUpgradeSpendsAFreePointAndRaisesTheMaxima(t *testing.T) {
 
 func TestRenownUpgradeRefusesUnknownPerksFullPerksAndNoFreePoint(t *testing.T) {
 	onePointLeft := edited(t, seasoned(MaxPlayerLevel, levelCapXP), withRenown(map[string]any{
-		catalog.RenownPowerPct: 5, catalog.RenownHealthPct: 4,
+		catalog.RenownGoldPct: 5, catalog.RenownKeyPct: 4,
 	}))
 	server := &profile.ServerState{}
 	for _, body := range []string{`{"perk":"luck_pct"}`, `{"perk":"tier_ranks"}`, `{"perk":""}`, `{}`} {
@@ -197,16 +197,16 @@ func TestRenownUpgradeRefusesUnknownPerksFullPerksAndNoFreePoint(t *testing.T) {
 			t.Errorf("%s: %v", body, err)
 		}
 	}
-	_, _, err := act(t, onePointLeft, server, ActionRenownUpgrade, `{"perk":"power_pct"}`)
+	_, _, err := act(t, onePointLeft, server, ActionRenownUpgrade, `{"perk":"gold_pct"}`)
 	if refusalCode(err) != AlreadyFull {
 		t.Errorf("a perk at its last rank: %v", err)
 	}
-	doc, _ := mustAct(t, onePointLeft, server, ActionRenownUpgrade, `{"perk":"health_pct"}`)
+	doc, _ := mustAct(t, onePointLeft, server, ActionRenownUpgrade, `{"perk":"key_pct"}`)
 	spent := reencode(t, doc)
-	if _, _, err := act(t, spent, server, ActionRenownUpgrade, `{"perk":"gold_pct"}`); refusalCode(err) != CantAfford {
+	if _, _, err := act(t, spent, server, ActionRenownUpgrade, `{"perk":"voucher_pct"}`); refusalCode(err) != CantAfford {
 		t.Errorf("an upgrade with every point spent: %v", err)
 	}
-	if _, _, err := act(t, spent, server, ActionRenownUpgrade, `{"perk":"health_pct"}`); refusalCode(err) != AlreadyFull {
+	if _, _, err := act(t, spent, server, ActionRenownUpgrade, `{"perk":"key_pct"}`); refusalCode(err) != AlreadyFull {
 		t.Errorf("a full perk with every point spent: %v", err)
 	}
 
@@ -738,64 +738,6 @@ func TestANexusWinRollsTheKeyBeforeTheHeroReward(t *testing.T) {
 	}
 }
 
-func TestBattleStartFieldsTheAttackersRenown(t *testing.T) {
-	c := mustCatalog(t)
-	const powerRank, healthRank, critRank = 2, 1, 3
-	want := battle.NewSideRenown(
-		c.Renown.PerkValue(catalog.RenownPowerPct, powerRank), c.Renown.PerkValue(catalog.RenownHealthPct, healthRank),
-		c.Renown.PerkValue(catalog.RenownCritPermille, critRank),
-	)
-	fighter := edited(t, withEarnedRenown(t, map[string]any{
-		catalog.RenownPowerPct: powerRank, catalog.RenownHealthPct: healthRank, catalog.RenownCritPermille: critRank,
-		catalog.RenownGoldPct: 4,
-	}))
-	claim := func(renown *battle.SideRenown) BattleStartRequest {
-		request := campaignStart(t, 0, 0)
-		request.Squad.Renown = renown
-		return request
-	}
-
-	server := &profile.ServerState{}
-	if _, _, err := startBattle(t, fighter, server, claim(want), 1); err != nil {
-		t.Fatalf("the squad with its renown: %v", err)
-	}
-	if fielded := server.Battle.Replay.Player.Renown; fielded == nil || *fielded != *want {
-		t.Errorf("the pending battle fields renown %+v, want %+v", fielded, want)
-	}
-	if server.Battle.Replay.Enemy.Renown != nil {
-		t.Errorf("a campaign enemy fights with renown %+v", server.Battle.Replay.Enemy.Renown)
-	}
-	doc, _, _ := fight(t, fighter, &profile.ServerState{StoreRNG: 3}, claim(want), true)
-	if number(t, doc, "account", "gold") <= 1000 {
-		t.Errorf("a renowned win paid nothing: %v", doc["account"])
-	}
-
-	stronger := *want
-	stronger.PowerPct++
-	for name, renown := range map[string]*battle.SideRenown{"no renown": nil, "more renown": &stronger} {
-		if _, _, err := startBattle(t, fighter, &profile.ServerState{}, claim(renown), 1); refusalCode(err) != SquadChanged {
-			t.Errorf("a squad claiming %s: %v", name, err)
-		}
-	}
-
-	plain := gameProfile(t, nil)
-	if _, _, err := startBattle(t, plain, &profile.ServerState{}, claim(want), 1); refusalCode(err) != SquadChanged {
-		t.Errorf("renown the player never bought: %v", err)
-	}
-	unperked := &profile.ServerState{}
-	if _, _, err := startBattle(t, plain, unperked, claim(&battle.SideRenown{}), 1); err != nil {
-		t.Errorf("a squad sending an empty renown: %v", err)
-	}
-	if unperked.Battle.Replay.Player.Renown != nil {
-		t.Errorf("an empty renown is kept as %+v", unperked.Battle.Replay.Player.Renown)
-	}
-	boosted := campaignStart(t, 0, 0)
-	boosted.Enemy.Renown = want
-	if _, _, err := startBattle(t, plain, &profile.ServerState{}, boosted, 1); refusalCode(err) != OpponentChanged {
-		t.Errorf("a campaign enemy claimed with renown: %v", err)
-	}
-}
-
 func TestADuelOpponentCarriesTheRenownRankItsExperienceEarned(t *testing.T) {
 	c := mustCatalog(t)
 	const rank = 4
@@ -819,63 +761,88 @@ func TestADuelOpponentCarriesTheRenownRankItsExperienceEarned(t *testing.T) {
 	}
 }
 
-func TestADuelIsFoughtAgainstTheDefendersRenown(t *testing.T) {
-	c := mustCatalog(t)
-	const powerRank, critRank = 5, 1
-	want := battle.NewSideRenown(
-		c.Renown.PerkValue(catalog.RenownPowerPct, powerRank), 0, c.Renown.PerkValue(catalog.RenownCritPermille, critRank),
-	)
-	defender := asMap(t, grownDefender(t))
-	withEarnedRenown(t, map[string]any{
-		catalog.RenownPowerPct: powerRank, catalog.RenownCritPermille: critRank, catalog.RenownGoldPct: 3,
-	})(defender)
-	opponent := duelOpponent(t, reencode(t, defender))
-	if opponent.Renown == nil || *opponent.Renown != *want {
-		t.Fatalf("the duel opponent carries renown %+v, want %+v", opponent.Renown, want)
-	}
-	wire := string(encodeBody(t, opponent))
-	if !strings.Contains(wire, `"renown":{"power_pct":10,"health_pct":0,"crit_permille":5}`) {
-		t.Errorf("the duel opponent is sent as %s", wire)
-	}
+func retiredPerks() map[string]any {
+	return map[string]any{catalog.RenownPowerPct: 5, catalog.RenownHealthPct: 4, catalog.RenownCritPermille: 1}
+}
 
-	claimed := sideOnTheWire(t, opponent)
-	server, err := startDuel(t, opponent, claimed)
-	if err != nil {
-		t.Fatal(err)
+func TestRetiredPerksFreeTheirPoints(t *testing.T) {
+	bought := retiredPerks()
+	bought[catalog.RenownGoldPct] = 1
+	raw := edited(t, seasoned(MaxPlayerLevel, rankElevenXP), withRenown(bought))
+	a := accountOf(t, raw)
+	if a.renown.spent() != 1 || a.renown.freePoints(a.Experience) != 10 {
+		t.Fatalf("beside ten retired points %d count as spent and %d as free, want 1 and 10", a.renown.spent(),
+			a.renown.freePoints(a.Experience))
 	}
-	fought := server.Battle.Replay
-	if fought.Enemy.Renown == nil || *fought.Enemy.Renown != *want || fought.Player.Renown != nil {
-		t.Errorf("the duel fields renown %+v against the attacker's %+v", fought.Enemy.Renown, fought.Player.Renown)
-	}
-	stripped := claimed
-	stripped.Renown = nil
-	if _, err := startDuel(t, opponent, stripped); refusalCode(err) != OpponentChanged {
-		t.Errorf("a defender stripped of its renown was accepted: %v", err)
-	}
-	bare, err := c.Battle.Run(battle.Replay{Seed: duelSeed, Player: fixtureSquad(), Enemy: stripped})
-	if err != nil {
-		t.Fatal(err)
-	}
-	renowned, err := c.Battle.Run(fought)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if fought.Seed != duelSeed || renowned.Timeline == bare.Timeline {
-		t.Errorf("the defender's renown changed nothing in the duel")
-	}
-
-	for name, perks := range map[string]map[string]any{
-		"no perks": {}, "perks outside the battle": {catalog.RenownGoldPct: 5, catalog.RenownEnergyMax: 5},
-	} {
-		peaceful := asMap(t, grownDefender(t))
-		withEarnedRenown(t, perks)(peaceful)
-		opponent := duelOpponent(t, reencode(t, peaceful))
-		if opponent.Renown != nil || strings.Contains(string(encodeBody(t, opponent)), `"renown":`) {
-			t.Errorf("a defender with %s is sent with renown %+v", name, opponent.Renown)
+	for perk := range retiredPerks() {
+		if a.renown.value(perk) != 0 {
+			t.Errorf("the retired perk %s is still worth %d", perk, a.renown.value(perk))
 		}
 	}
-	if opponent := duelOpponent(t, grownDefender(t)); opponent.Renown != nil {
-		t.Errorf("a defender without a renown section carries %+v", opponent.Renown)
+	doc, _ := mustAct(t, raw, &profile.ServerState{}, ActionRenownUpgrade, `{"perk":"key_pct"}`)
+	perks := storedPerks(t, doc)
+	if len(perks) != 2 || perks[catalog.RenownGoldPct] != float64(1) || perks[catalog.RenownKeyPct] != float64(1) {
+		t.Errorf("a freed point bought %v", perks)
+	}
+
+	retiredAlone := accountOf(t, edited(t, seasoned(10, 540), withRenown(retiredPerks())))
+	if retiredAlone.renown.freePoints(retiredAlone.Experience) != 1 {
+		t.Errorf("retired perks beyond the rank leave %d free points at rank one, want 1",
+			retiredAlone.renown.freePoints(retiredAlone.Experience))
+	}
+}
+
+func TestRenownUpgradeRefusesRetiredPerks(t *testing.T) {
+	raw := edited(t, seasoned(MaxPlayerLevel, levelCapXP))
+	for perk := range retiredPerks() {
+		_, _, err := act(t, raw, &profile.ServerState{}, ActionRenownUpgrade, `{"perk":"`+perk+`"}`)
+		if refusalCode(err) != Unavailable || !strings.Contains(err.Error(), "retired") {
+			t.Errorf("%s: %v", perk, err)
+		}
+	}
+}
+
+func TestRetiredPerksNeverReachABattle(t *testing.T) {
+	c := mustCatalog(t)
+	fighter := edited(t, seasoned(MaxPlayerLevel, levelCapXP), withRenown(retiredPerks()))
+	server := &profile.ServerState{}
+	if _, _, err := startBattle(t, fighter, server, campaignStart(t, 0, 0), 1); err != nil {
+		t.Fatalf("the bare squad of a player with retired perks: %v", err)
+	}
+	if fielded := server.Battle.Replay.Player.Renown; fielded != nil {
+		t.Errorf("the pending battle fields renown %+v", fielded)
+	}
+	formerBonus := battle.NewSideRenown(
+		c.Renown.PerkValue(catalog.RenownPowerPct, 5), c.Renown.PerkValue(catalog.RenownHealthPct, 4),
+		c.Renown.PerkValue(catalog.RenownCritPermille, 1),
+	)
+	claiming := campaignStart(t, 0, 0)
+	claiming.Squad.Renown = formerBonus
+	if _, _, err := startBattle(t, fighter, &profile.ServerState{}, claiming, 1); refusalCode(err) != SquadChanged {
+		t.Errorf("a squad claiming its retired bonus: %v", err)
+	}
+	emptyBonus := campaignStart(t, 0, 0)
+	emptyBonus.Squad.Renown = &battle.SideRenown{}
+	if _, _, err := startBattle(t, fighter, &profile.ServerState{}, emptyBonus, 1); err != nil {
+		t.Errorf("a squad sending an empty renown: %v", err)
+	}
+	boosted := campaignStart(t, 0, 0)
+	boosted.Enemy.Renown = formerBonus
+	if _, _, err := startBattle(t, fighter, &profile.ServerState{}, boosted, 1); refusalCode(err) != OpponentChanged {
+		t.Errorf("a campaign enemy claimed with renown: %v", err)
+	}
+
+	defender := asMap(t, grownDefender(t))
+	seasoned(MaxPlayerLevel, levelCapXP)(defender)
+	withRenown(retiredPerks())(defender)
+	opponent := duelOpponent(t, reencode(t, defender))
+	if wire := string(encodeBody(t, opponent)); strings.Contains(wire, `"renown":`) {
+		t.Errorf("a defender with retired perks is sent as %s", wire)
+	}
+	renowned := sideOnTheWire(t, opponent)
+	renowned.Renown = formerBonus
+	if _, err := startDuel(t, opponent, renowned); refusalCode(err) != OpponentChanged {
+		t.Errorf("a duel against a defender claimed with renown: %v", err)
 	}
 }
 
@@ -898,9 +865,8 @@ func TestAProfileWithoutARenownSectionHasNoPerks(t *testing.T) {
 				t.Errorf("%s: perk %s is worth %d", name, perk, perks.value(perk))
 			}
 		}
-		if perks.spent() != 0 || perks.freePoints(levelCapXP) != 10 || perks.sideBonus() != nil {
-			t.Errorf("%s: %d points spent, %d free, side bonus %+v", name, perks.spent(), perks.freePoints(levelCapXP),
-				perks.sideBonus())
+		if perks.spent() != 0 || perks.freePoints(levelCapXP) != 10 {
+			t.Errorf("%s: %d points spent, %d free", name, perks.spent(), perks.freePoints(levelCapXP))
 		}
 		a := accountOf(t, raw)
 		if energyMaxWith(a.Level, a.renown) != cappedEnergyMax || staminaMaxWith(a.renown) != StartStaminaMax {
@@ -948,16 +914,16 @@ func TestStoredPerkRanksAreReadWithinTheirLimits(t *testing.T) {
 		return loadRenown(rules, doc)
 	}
 	perks := read(map[string]any{renownPerksField: map[string]any{
-		catalog.RenownPowerPct: 9, catalog.RenownHealthPct: -3, catalog.RenownGoldPct: 2, "luck_pct": 4,
+		catalog.RenownEnergyMax: 9, catalog.RenownStaminaMax: -3, catalog.RenownGoldPct: 2, "luck_pct": 4,
 		catalog.RenownKeyPct: "five", catalog.RenownVoucherPct: 2.5,
 	}})
-	if perks.ranks[catalog.RenownPowerPct] != rules.PerkMaxRank || perks.ranks[catalog.RenownHealthPct] != 0 ||
+	if perks.ranks[catalog.RenownEnergyMax] != rules.PerkMaxRank || perks.ranks[catalog.RenownStaminaMax] != 0 ||
 		perks.spent() != rules.PerkMaxRank+2 || perks.value("luck_pct") != 0 || perks.value(catalog.RenownKeyPct) != 0 ||
 		perks.value(catalog.RenownVoucherPct) != 0 {
 		t.Errorf("ranks = %v", perks.ranks)
 	}
 	for name, stored := range malformedRenownSections() {
-		if perks := read(stored); perks.spent() != 0 || perks.sideBonus() != nil {
+		if perks := read(stored); perks.spent() != 0 {
 			t.Errorf("%s is read as ranks %v", name, perks.ranks)
 		}
 	}
@@ -981,15 +947,15 @@ func TestAMalformedStoredRenownSectionRefusesNothing(t *testing.T) {
 		defender := asMap(t, grownDefender(t))
 		storing(stored)(defender)
 		opponent, err := DuelOpponentFrom(c, "defender", reencode(t, defender), ruleNow, LadderDefence)
-		if err != nil || opponent.Renown != nil || len(opponent.Units) == 0 {
+		if err != nil || len(opponent.Units) == 0 {
 			t.Errorf("%s: as a duel defender it is %+v: %v", name, opponent, err)
 		}
-		doc, _, err := act(t, raw, &profile.ServerState{}, ActionRenownUpgrade, `{"perk":"power_pct"}`)
+		doc, _, err := act(t, raw, &profile.ServerState{}, ActionRenownUpgrade, `{"perk":"key_pct"}`)
 		if err != nil {
 			t.Errorf("%s: an upgrade: %v", name, err)
 			continue
 		}
-		if perks := storedPerks(t, doc); len(perks) != 1 || perks[catalog.RenownPowerPct].(float64) != 1 {
+		if perks := storedPerks(t, doc); len(perks) != 1 || perks[catalog.RenownKeyPct].(float64) != 1 {
 			t.Errorf("%s: the upgrade stored %v", name, doc[renownSection])
 		}
 	}
@@ -1005,12 +971,12 @@ func TestUploadCannotForgeRenownAndIsNeverRefusedForIt(t *testing.T) {
 		"experience_min": levelCapXP, "experience_max": levelCapXP, "energy_max": 999, "stamina_max": 99,
 	})
 	uploads := map[string]func(doc map[string]any){
-		"forged perks": withRenown(map[string]any{catalog.RenownPowerPct: 5, catalog.RenownEnergyMax: 5}),
+		"forged perks": withRenown(map[string]any{catalog.RenownGoldPct: 5, catalog.RenownEnergyMax: 5}),
 		"no section":   func(doc map[string]any) { delete(doc, renownSection) },
 		"a string":     func(doc map[string]any) { doc[renownSection] = "max" },
 		"null":         func(doc map[string]any) { doc[renownSection] = nil },
 		"listed perks": func(doc map[string]any) { doc[renownSection] = map[string]any{renownPerksField: []any{5}} },
-		"named ranks":  withRenown(map[string]any{catalog.RenownPowerPct: "five"}),
+		"named ranks":  withRenown(map[string]any{catalog.RenownGoldPct: "five"}),
 	}
 	for name, forge := range uploads {
 		upload := edited(t, seasoned(MaxPlayerLevel, 60000), withRenown(earned), staleClient, forge)
@@ -1041,17 +1007,11 @@ func TestUploadCannotForgeRenownAndIsNeverRefusedForIt(t *testing.T) {
 }
 
 func TestPerksBeyondTheEarnedRankCountForNothing(t *testing.T) {
-	overspent := map[string]any{catalog.RenownPowerPct: 5, catalog.RenownHealthPct: 5, catalog.RenownEnergyMax: 1}
+	overspent := map[string]any{catalog.RenownGoldPct: 5, catalog.RenownKeyPct: 5, catalog.RenownEnergyMax: 1}
 	forged := edited(t, seasoned(MaxPlayerLevel, levelCapXP), withRenown(overspent))
 	a := accountOf(t, forged)
-	if a.renown.spent() != 0 || a.renown.freePoints(a.Experience) != 10 || a.renown.sideBonus() != nil {
-		t.Fatalf("11 points of perks at rank 10 count as %d spent with bonus %+v", a.renown.spent(), a.renown.sideBonus())
-	}
-	defender := asMap(t, grownDefender(t))
-	seasoned(MaxPlayerLevel, levelCapXP)(defender)
-	withRenown(overspent)(defender)
-	if opponent := duelOpponent(t, reencode(t, defender)); opponent.Renown != nil {
-		t.Errorf("a defender with perks beyond its rank fights with %+v", opponent.Renown)
+	if a.renown.spent() != 0 || a.renown.freePoints(a.Experience) != 10 {
+		t.Fatalf("11 points of perks at rank 10 count as %d spent", a.renown.spent())
 	}
 
 	doc, _ := mustAct(t, forged, &profile.ServerState{}, ActionRenownUpgrade, `{"perk":"gold_pct"}`)
@@ -1062,7 +1022,7 @@ func TestPerksBeyondTheEarnedRankCountForNothing(t *testing.T) {
 		t.Errorf("energy_max = %v after dropping the forged perk, want %d", got, cappedEnergyMax)
 	}
 
-	earned := map[string]any{catalog.RenownPowerPct: 5, catalog.RenownHealthPct: 5}
+	earned := map[string]any{catalog.RenownGoldPct: 5, catalog.RenownKeyPct: 5}
 	if a := accountOf(t, edited(t, seasoned(MaxPlayerLevel, levelCapXP), withRenown(earned))); a.renown.spent() != 10 {
 		t.Errorf("perks worth exactly the rank count as %d spent, want 10", a.renown.spent())
 	}
@@ -1070,7 +1030,7 @@ func TestPerksBeyondTheEarnedRankCountForNothing(t *testing.T) {
 
 func TestOldAndNewProfilesStartWithoutBoughtPerks(t *testing.T) {
 	c := mustCatalog(t)
-	forged := edited(t, withRenown(map[string]any{catalog.RenownPowerPct: 5}))
+	forged := edited(t, withRenown(map[string]any{catalog.RenownGoldPct: 5}))
 
 	first, err := MergeUpload(c, profile.Record{}, &profile.ServerState{}, forged, ruleNow)
 	if err != nil {
