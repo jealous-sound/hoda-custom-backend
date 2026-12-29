@@ -23,7 +23,7 @@ type LadderDefender struct {
 
 type LadderPlayers interface {
 	Listed() ([]LadderPlayer, error)
-	Defender(playerID string) (defender LadderDefender, standing bool)
+	Defender(playerID string, defence Defence) (defender LadderDefender, standing bool)
 }
 
 type nobodyOnLadder struct{}
@@ -32,7 +32,7 @@ func (nobodyOnLadder) Listed() ([]LadderPlayer, error) {
 	return nil, nil
 }
 
-func (nobodyOnLadder) Defender(string) (LadderDefender, bool) {
+func (nobodyOnLadder) Defender(string, Defence) (LadderDefender, bool) {
 	return LadderDefender{}, false
 }
 
@@ -93,7 +93,7 @@ func (p *player) drawLadderPlayer(stats *pvpStats, roll uint32) (*DuelOpponent, 
 		return cmp.Or(cmp.Compare(drawOrder(roll, a.ID), drawOrder(roll, b.ID)), cmp.Compare(a.ID, b.ID))
 	})
 	for _, rival := range candidates {
-		defender, standing := p.players.Defender(rival.ID)
+		defender, standing := p.players.Defender(rival.ID, LadderDefence)
 		if standing && p.catalog.Battle.Fields(duelSide(p.catalog.Battle, defender.Opponent)) {
 			return &defender.Opponent, nil
 		}
@@ -102,17 +102,21 @@ func (p *player) drawLadderPlayer(stats *pvpStats, roll uint32) (*DuelOpponent, 
 }
 
 func (p *player) matchedPlayer(match *profile.PvpMatch, stats *pvpStats) (pvpOpponent, battle.Side, error) {
-	defender, standing := p.players.Defender(match.Player)
+	defender, standing := p.players.Defender(match.Player, DefenceFor(match.Event))
 	enemy := duelSide(p.catalog.Battle, defender.Opponent)
-	if !standing || len(enemy.Units) == 0 {
+	firstMeeting := match.Retry == 0
+	if firstMeeting && !standing || len(enemy.Units) == 0 {
 		return pvpOpponent{}, battle.Side{}, refuse(OpponentChanged, "%s left the ladder", match.Player)
 	}
-	if err := p.mayMatch(match.Player, defender.MatchedAttacks, stats); err != nil {
-		return pvpOpponent{}, battle.Side{}, err
+	if firstMeeting {
+		if err := p.mayMatch(match.Player, defender.MatchedAttacks, stats); err != nil {
+			return pvpOpponent{}, battle.Side{}, err
+		}
 	}
 	stats.noteAttack(match.Player, p.now.Unix())
 	return pvpOpponent{
-		level: duelLevel(defender.Opponent.Level), trophies: max(defender.Opponent.Trophies, 0), seed: match.Seed,
-		name: defender.Opponent.Name, player: match.Player, matched: true,
+		level: duelLevel(defender.Opponent.Level), trophies: max(defender.Opponent.Trophies, 0),
+		banners: defender.Opponent.Banners, seed: match.Seed, name: defender.Opponent.Name, player: match.Player,
+		matched: firstMeeting,
 	}, enemy, nil
 }

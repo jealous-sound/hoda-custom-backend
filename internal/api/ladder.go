@@ -359,8 +359,8 @@ func (l ladderPlayers) Listed() ([]economy.LadderPlayer, error) {
 	return others, nil
 }
 
-func (l ladderPlayers) Defender(playerID string) (economy.LadderDefender, bool) {
-	rival, err := l.server.duelRival(playerID, economy.LadderDefence)
+func (l ladderPlayers) Defender(playerID string, defence economy.Defence) (economy.LadderDefender, bool) {
+	rival, err := l.server.duelRival(playerID, defence)
 	if err != nil && !noSuchRival(err) {
 		l.server.log.Error("read matched player", "player", l.player, "rival", playerID, "error", err)
 	}

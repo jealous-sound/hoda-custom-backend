@@ -146,3 +146,28 @@ func TestOnePopularDefenderIsNotOfferedToEveryone(t *testing.T) {
 		t.Errorf("attacker %d was sent at %s too", limit+1, offered.Granted.Match.Player)
 	}
 }
+
+func TestARetriedEventDuelMeetsTheRivalsEventDefence(t *testing.T) {
+	const banners = 900
+	h := newHarness(t)
+	token := h.attackerWith("loser", topOfTheLadder, 9)
+	h.eventPlayer("rival", "Isabela", profile.PvpEventState{Cycle: h.currentEvent(), Banners: banners})
+	_, err := h.profiles.Transact("loser", func(record *profile.Record) error {
+		record.Server.PvpLost = &profile.PvpMatch{
+			Event: true, Chosen: true, Player: "rival", Side: battle.AnyEventSide, At: h.now.Unix(),
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	offered := h.askForMatch("loser", token, "retry", `,"event":true,"retry":true`)
+	var rival economy.DuelOpponent
+	if err := json.Unmarshal(offered.Granted.Rival, &rival); err != nil {
+		t.Fatal(err)
+	}
+	if match := offered.Granted.Match; match.Player != "rival" || match.Retry != 1 || !match.Event ||
+		rival.Banners != banners || len(rival.Units) == 0 {
+		t.Fatalf("offered %+v with rival %+v", match, rival)
+	}
+}

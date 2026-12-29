@@ -50,6 +50,7 @@ type ServerState struct {
 	PvpRoll         uint32           `json:"pvp_roll,omitempty"`
 	PvpMatches      int64            `json:"pvp_matches,omitempty"`
 	PvpMatch        *PvpMatch        `json:"pvp_match,omitempty"`
+	PvpLost         *PvpMatch        `json:"pvp_lost,omitempty"`
 	PvpPassed       PassedPlayers    `json:"pvp_passed,omitzero"`
 	MatchedAttacks  []int64          `json:"matched_attacks,omitempty"`
 	LadderWeekPaid  int64            `json:"ladder_week_paid,omitempty"`
@@ -75,6 +76,7 @@ type PvpMatch struct {
 	At       int64  `json:"at"`
 	Side     int    `json:"side,omitempty"`
 	Player   string `json:"player,omitempty"`
+	Retry    int    `json:"retry,omitempty"`
 }
 
 type PassedPlayers struct {
@@ -95,6 +97,8 @@ type PendingBattle struct {
 	Opponent        PendingRival  `json:"opponent,omitempty"`
 	BannerPct       int           `json:"banner_pct,omitempty"`
 	FromLeaderboard bool          `json:"from_leaderboard,omitempty"`
+	Side            int           `json:"side,omitempty"`
+	Retry           int           `json:"retry,omitempty"`
 	StartedAt       int64         `json:"started_at"`
 	Replay          battle.Replay `json:"replay"`
 }
@@ -139,6 +143,10 @@ func (s ServerState) Clone() ServerState {
 	if s.PvpMatch != nil {
 		match := *s.PvpMatch
 		s.PvpMatch = &match
+	}
+	if s.PvpLost != nil {
+		lost := *s.PvpLost
+		s.PvpLost = &lost
 	}
 	return s
 }

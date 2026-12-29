@@ -5,7 +5,10 @@ import (
 	"github.com/jealous-sound/hoda-custom-backend/internal/profile"
 )
 
-const pvpMatchSalt = 0x6C2E95
+const (
+	pvpMatchSalt  = 0x6C2E95
+	pvpRetryLimit = 3
+)
 
 type PvpMatchRequest struct {
 	Event   bool `json:"event"`
@@ -13,6 +16,7 @@ type PvpMatchRequest struct {
 	Next    bool `json:"next"`
 	Side    int  `json:"side"`
 	Players bool `json:"players"`
+	Retry   bool `json:"retry"`
 }
 
 func (r PvpMatchRequest) takesPlayers() bool {
@@ -49,7 +53,61 @@ func (p *player) pvpRollSeed() (uint32, error) {
 	return p.server.PvpRoll, nil
 }
 
+func (p *player) offer(match profile.PvpMatch, rival *DuelOpponent) BattleResult {
+	p.server.PvpMatches++
+	match.ID = p.server.PvpMatches
+	stored := match
+	p.server.PvpMatch = &stored
+	p.server.PvpLost = nil
+	return BattleResult{Match: &match, Rival: rival, Granted: p.granted}
+}
+
+func (p *player) inRunningEvent(match *profile.PvpMatch) bool {
+	data := p.catalog.Battle
+	return data.PvpEventCycle(match.At) == data.PvpEventCycle(p.now.Unix())
+}
+
+func (p *player) rememberLoss(pending profile.PendingBattle) {
+	rival := pending.Opponent
+	p.server.PvpLost = &profile.PvpMatch{
+		Event: pending.PvpEvent, Chosen: pending.FromLeaderboard, Bot: rival.Bot, Squad: rival.Squad,
+		Level: rival.Level, Trophies: rival.Trophies, Seed: rival.Seed, At: pending.StartedAt, Side: pending.Side,
+		Player: rival.Player, Retry: pending.Retry,
+	}
+}
+
+func (p *player) retryLostDuel(event bool) (BattleResult, error) {
+	lost := p.server.PvpLost
+	switch {
+	case lost == nil || lost.Event != event:
+		return BattleResult{}, refuse(Unavailable, "no lost duel to retry")
+	case lost.Retry >= pvpRetryLimit:
+		return BattleResult{}, refuse(CounterLimit, "this duel was already retried %d times", lost.Retry)
+	case event && !p.inRunningEvent(lost):
+		return BattleResult{}, refuse(OpponentChanged, "the event of the lost duel ended")
+	}
+	if event {
+		p.syncPvpEvent()
+	}
+	match := *lost
+	match.At = p.now.Unix()
+	match.Retry++
+	if match.Player == "" {
+		return p.offer(match, nil), nil
+	}
+	defender, _ := p.players.Defender(match.Player, DefenceFor(event))
+	rival := defender.Opponent
+	if !p.catalog.Battle.Fields(duelSide(p.catalog.Battle, rival)) {
+		return BattleResult{}, refuse(OpponentChanged, "%s has no squad left to fight", match.Player)
+	}
+	match.Level, match.Trophies = duelLevel(rival.Level), max(rival.Trophies, 0)
+	return p.offer(match, &rival), nil
+}
+
 func (p *player) MatchPvp(request PvpMatchRequest) (BattleResult, error) {
+	if request.Retry {
+		return p.retryLostDuel(request.Event)
+	}
 	data := p.catalog.Battle
 	bot := -1
 	if request.Bot != nil {
@@ -111,11 +169,7 @@ func (p *player) MatchPvp(request PvpMatchRequest) (BattleResult, error) {
 		opponent = data.PvpLadderOpponent(level, stats.Trophies, day, seed)
 	}
 	match.Bot, match.Squad, match.Level, match.Trophies = opponent.Bot, opponent.Squad, opponent.Level, opponent.Trophies
-	p.server.PvpMatches++
-	match.ID = p.server.PvpMatches
-	stored := match
-	p.server.PvpMatch = &stored
-	return BattleResult{Match: &match, Rival: rival, Granted: p.granted}, nil
+	return p.offer(match, rival), nil
 }
 
 func (p *player) matchedRival(request BattleStartRequest, stats *pvpStats) (
@@ -129,15 +183,19 @@ func (p *player) matchedRival(request BattleStartRequest, stats *pvpStats) (
 		return pvpOpponent{}, battle.Side{}, nil, refuse(OpponentChanged, "opponent %d is no longer offered",
 			request.Match)
 	}
-	if match.Player != "" {
-		rival, enemy, err := p.matchedPlayer(match, stats)
-		return rival, enemy, nil, err
-	}
 	data := p.catalog.Battle
 	cycle := data.PvpEventCycle(match.At)
-	if match.Event && cycle != data.PvpEventCycle(p.now.Unix()) {
+	if match.Event && !p.inRunningEvent(match) {
 		return pvpOpponent{}, battle.Side{}, nil, refuse(OpponentChanged, "opponent %d was matched in an ended event",
 			match.ID)
+	}
+	var changer *battle.Changer
+	if match.Event {
+		changer = data.PvpEventChanger(cycle)
+	}
+	if match.Player != "" {
+		rival, enemy, err := p.matchedPlayer(match, stats)
+		return rival, enemy, changer, err
 	}
 	opponent := battle.PvpOpponent{
 		Bot: match.Bot, Squad: match.Squad, Level: match.Level, Trophies: match.Trophies, Seed: match.Seed,
@@ -147,9 +205,7 @@ func (p *player) matchedRival(request BattleStartRequest, stats *pvpStats) (
 		return pvpOpponent{}, battle.Side{}, nil, refuse(Unavailable, "%v", err)
 	}
 	rival := rivalOf(opponent)
-	var changer *battle.Changer
 	if match.Event {
-		changer = data.PvpEventChanger(cycle)
 		rules := &p.catalog.Pvp
 		rival.banners = int(botBanners(rules, match.Bot, cycle, match.At%rules.Events.DurationSeconds))
 	}

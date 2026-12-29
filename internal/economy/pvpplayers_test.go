@@ -28,7 +28,7 @@ func (f fakeLadder) Listed() ([]LadderPlayer, error) {
 	return players, nil
 }
 
-func (f fakeLadder) Defender(playerID string) (LadderDefender, bool) {
+func (f fakeLadder) Defender(playerID string, _ Defence) (LadderDefender, bool) {
 	defender, standing := f[playerID]
 	return defender, standing
 }

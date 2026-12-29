@@ -153,6 +153,7 @@ func (p *player) StartBattle(request BattleStartRequest) (BattleResult, error) {
 	start.pending.StartedAt = p.now.Unix()
 	start.pending.Replay = replay
 	p.server.Battle = &start.pending
+	p.server.PvpLost = nil
 	result.BattleID = start.pending.ID
 	result.Seed = replay.Seed
 	result.Granted = p.granted
