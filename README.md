@@ -304,9 +304,11 @@ Nexus battle the client never reported, so its experience is paid and its win co
 
 The Gauntlet (`gauntlets.json`, enemies in `gauntlet_rosters.json`) opens for free with `gauntlet_unlock`, for
 `max_runs` runs or `unlock_duration` seconds, whichever ends first, and can be opened again only once that is used up.
-Battles may still start for the same grace after the time is up. Every `battle_start` costs `node_energy`, retries
-included, and there are no revives. A won node pays at once: its gold and account experience, one hero, a chance of gear
-and of a Tome, and the first time ever that the map reaches this node its `first_clear` reward and `first_clear_xp`. A
+Maps released clients cannot read are listed under `later_maps` instead of `maps`: those clients know no per-map
+`node_energy` and no rune drops. Battles may still start for the same grace after the time is up. Every `battle_start`
+costs the `node_energy` of its map, or else of the event, retries included, and there are no revives. A won node pays at
+once: its gold and account experience, one hero, a chance of a gear item or rune and of a Tome, and the first time ever
+that the map reaches this node its `first_clear` reward and `first_clear_xp`. A
 first-clear hero that finds the roster full is paid with a later win, together with that experience. The `gauntlet`
 section of the profile holds the unlock, the runs left, the current map and the next `step` (one past the last node once
 the map is complete), the `best` node whose first clear is paid and the `completions` of each map; the server owns all

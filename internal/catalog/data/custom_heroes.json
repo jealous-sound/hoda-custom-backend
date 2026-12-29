@@ -921,6 +921,850 @@
    "max_tier": "IV",
    "original_rarity": "Legendary",
    "name_ru": "Страж Завесы Итриэль"
+  },
+  {
+   "id": "UNIT_WYCOMEBANDITLEADER",
+   "based_on": "UNIT_REDWATERRAIDER",
+   "stats_from": "UNIT_REDWATERRAIDER",
+   "name": "Wycome Bandit Leader",
+   "icon": {
+    "I": "tex.hm_dw_tavian_t4_pt",
+    "II": "tex.hm_dw_tavian_t4_pt",
+    "III": "tex.hm_dw_tavian_t4_pt",
+    "IV": "tex.hm_dw_tavian_t4_pt"
+   },
+   "rarity": "Rare",
+   "stars": 2,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Normal",
+   "faction": "Red",
+   "faction_id": 4,
+   "groups": [
+    "Human",
+    "Outlaw",
+    "FreeMarches",
+    "Warrior"
+   ],
+   "groups_en": [
+    "Humans",
+    "Outlaws",
+    "Free Marches",
+    "Warriors"
+   ],
+   "faction_en": "Red",
+   "specialties": [
+    "ATTACKCOLUMN",
+    "POWERDRAIN",
+    "MARK",
+    "HEAL",
+    "SLOW",
+    "POWERGAIN"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": false,
+   "ability": {
+    "key": "attack_column_drain25_slow50_mark10",
+    "text": "Attacks a column and drains 25% power, with 50% chance to slow. Marks an enemy: allies target the mark and deal +10% damage.",
+    "target": "Column",
+    "mechanics": [
+     "ATTACK",
+     "POWER_DRAIN",
+     "SLOW",
+     "MARK"
+    ]
+   },
+   "equipped_rune": "aura_wycome_banditleader",
+   "equipped_rune_text": "<color=green>+75% health, power, and power drain resist for allies. Allies deal 25% bonus damage vs Nobility. Grants allies 30% health and 20% power when hit. Drains 10% power from enemies when this hero is attacked.</color>",
+   "target_weight": "AURA_TAUNT",
+   "target_weight_text": "<color=orange>More likely to be hit.</color>",
+   "models": {
+    "I": "unit.hm_dw_tavian_t4_pre",
+    "II": "unit.hm_dw_tavian_t4_pre",
+    "III": "unit.hm_dw_tavian_t4_pre",
+    "IV": "unit.hm_dw_tavian_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 67,
+     "max_power": 163,
+     "base_health": 331,
+     "max_health": 837,
+     "max_level": 20,
+     "max_fortify_power": 455,
+     "max_fortify_health": 2335
+    },
+    "II": {
+     "base_power": 82,
+     "max_power": 204,
+     "base_health": 399,
+     "max_health": 995,
+     "max_level": 25,
+     "max_fortify_power": 570,
+     "max_fortify_health": 2775
+    },
+    "III": {
+     "base_power": 96,
+     "max_power": 242,
+     "base_health": 465,
+     "max_health": 1151,
+     "max_level": 30,
+     "max_fortify_power": 675,
+     "max_fortify_health": 3210
+    },
+    "IV": {
+     "base_power": 102,
+     "max_power": 273,
+     "base_health": 521,
+     "max_health": 1327,
+     "max_level": 35,
+     "max_fortify_power": 760,
+     "max_fortify_health": 3700
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Главарь викомских бандитов"
+  },
+  {
+   "id": "UNIT_WYCOMEBANDITMAGE",
+   "based_on": "UNIT_REDIRONMAGE",
+   "stats_from": "UNIT_REDIRONMAGE",
+   "name": "Wycome Bandit Mage",
+   "icon": {
+    "I": "tex.hf_mw_saraya_t4_pt",
+    "II": "tex.hf_mw_saraya_t4_pt",
+    "III": "tex.hf_mw_saraya_t4_pt",
+    "IV": "tex.hf_mw_saraya_t4_pt"
+   },
+   "rarity": "Uncommon",
+   "stars": 1,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Slow",
+   "faction": "Red",
+   "faction_id": 4,
+   "groups": [
+    "Apostate",
+    "Human",
+    "Outlaw",
+    "FreeMarches",
+    "Mage"
+   ],
+   "groups_en": [
+    "Apostates",
+    "Humans",
+    "Outlaws",
+    "Free Marches",
+    "Mages"
+   ],
+   "faction_en": "Red",
+   "specialties": [
+    "STUN",
+    "ATTACKALL",
+    "HEAL",
+    "POWERDRAIN"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": false,
+   "ability": {
+    "key": "ABILITY_DAMAGE_ALL_STUN25_ATTACKED_HEALSMALL_ALL",
+    "text": "Attacks all enemies with a 25% chance to stun. Heals all allies a small amount.",
+    "target": "All",
+    "mechanics": [
+     "ATTACK",
+     "STUN",
+     "HEAL_ALLIES"
+    ]
+   },
+   "equipped_rune": "aura_wycome_banditmage",
+   "equipped_rune_text": "<color=green>+30% Health and Power for allies. +50% stun resist for allies. Drains 15% Power from all enemies on enemy death.</color> <color=red>-10% Power to enemies.</color>",
+   "target_weight": "AURA_ELUSIVE",
+   "target_weight_text": "<color=orange>Less likely to be hit.</color>",
+   "models": {
+    "I": "unit.hf_mw_saraya_t4_pre",
+    "II": "unit.hf_mw_saraya_t4_pre",
+    "III": "unit.hf_mw_saraya_t4_pre",
+    "IV": "unit.hf_mw_saraya_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 56,
+     "max_power": 145,
+     "base_health": 545,
+     "max_health": 1366,
+     "max_level": 20,
+     "max_fortify_power": 405,
+     "max_fortify_health": 3811
+    },
+    "II": {
+     "base_power": 66,
+     "max_power": 163,
+     "base_health": 655,
+     "max_health": 1645,
+     "max_level": 25,
+     "max_fortify_power": 456,
+     "max_fortify_health": 4589
+    },
+    "III": {
+     "base_power": 78,
+     "max_power": 194,
+     "base_health": 766,
+     "max_health": 1908,
+     "max_level": 30,
+     "max_fortify_power": 543,
+     "max_fortify_health": 5323
+    },
+    "IV": {
+     "base_power": 86,
+     "max_power": 223,
+     "base_health": 879,
+     "max_health": 2185,
+     "max_level": 35,
+     "max_fortify_power": 623,
+     "max_fortify_health": 6096
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Викомский бандит-маг"
+  },
+  {
+   "id": "UNIT_WYCOMEBANDITTHUG",
+   "based_on": "UNIT_SHARPSHIGHWAYMAN",
+   "stats_from": "UNIT_SHARPSHIGHWAYMAN",
+   "name": "Wycome Bandit Thug",
+   "icon": {
+    "I": "tex.hm_bw_sharpshighwayman_t4_pt",
+    "II": "tex.hm_bw_sharpshighwayman_t4_pt",
+    "III": "tex.hm_bw_sharpshighwayman_t4_pt",
+    "IV": "tex.hm_bw_sharpshighwayman_t4_pt"
+   },
+   "rarity": "Common",
+   "stars": 1,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Quick",
+   "faction": "Red",
+   "faction_id": 4,
+   "groups": [
+    "Human",
+    "Outlaw",
+    "FreeMarches",
+    "Rogue"
+   ],
+   "groups_en": [
+    "Humans",
+    "Outlaws",
+    "Free Marches",
+    "Rogues"
+   ],
+   "faction_en": "Red",
+   "specialties": [
+    "ASSASSIN",
+    "STEALTH",
+    "FLANK",
+    "ATTACKROW",
+    "SLOW"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": false,
+   "ability": {
+    "key": "ABILITY_DAMAGE_ROW_SLOW_ATTACKED_MEDIUM_FOLLOWUP10_ASSASSINATE_ATTACKED",
+    "text": "Attacks a row with a medium chance to slow. 10% chance to attack again and assassinate a single target.",
+    "target": "Row",
+    "mechanics": [
+     "ATTACK",
+     "SLOW",
+     "MULTIATTACK",
+     "ASSASSINATE"
+    ]
+   },
+   "equipped_rune": "aura_wycome_banditthug",
+   "equipped_rune_text": "<color=green>+50% slow resist for allies. Stealth: Attacks without triggering on-hit effects.</color> <color=orange>Usually attacks the back row.</color>",
+   "target_weight": "AURA_VERY_ELUSIVE",
+   "target_weight_text": "<color=orange>Much less likely to be hit.</color>",
+   "models": {
+    "I": "unit.hm_bw_sharpshighwayman_t4_pre",
+    "II": "unit.hm_bw_sharpshighwayman_t4_pre",
+    "III": "unit.hm_bw_sharpshighwayman_t4_pre",
+    "IV": "unit.hm_bw_sharpshighwayman_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 75,
+     "max_power": 189,
+     "base_health": 217,
+     "max_health": 552,
+     "max_level": 15,
+     "max_fortify_power": 528,
+     "max_fortify_health": 1543
+    },
+    "II": {
+     "base_power": 94,
+     "max_power": 232,
+     "base_health": 271,
+     "max_health": 676,
+     "max_level": 20,
+     "max_fortify_power": 646,
+     "max_fortify_health": 1882
+    },
+    "III": {
+     "base_power": 113,
+     "max_power": 288,
+     "base_health": 326,
+     "max_health": 805,
+     "max_level": 25,
+     "max_fortify_power": 801,
+     "max_fortify_health": 2248
+    },
+    "IV": {
+     "base_power": 120,
+     "max_power": 331,
+     "base_health": 375,
+     "max_health": 954,
+     "max_level": 30,
+     "max_fortify_power": 924,
+     "max_fortify_health": 2660
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Викомский бандит-головорез"
+  },
+  {
+   "id": "UNIT_WYCOMECOUNCILMAN",
+   "based_on": "UNIT_FERELDANARL",
+   "stats_from": "UNIT_FERELDANARL",
+   "name": "Wycome Councilman",
+   "icon": {
+    "I": "tex.hm_tw_fereldenarl_t1_pt",
+    "II": "tex.hm_tw_fereldenarl_t2_pt",
+    "III": "tex.hm_tw_fereldenarl_t3_pt",
+    "IV": "tex.hm_tw_fereldenarl_t4_pt"
+   },
+   "rarity": "Rare",
+   "stars": 2,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Normal",
+   "faction": "White",
+   "faction_id": 2,
+   "groups": [
+    "Nobility",
+    "Human",
+    "FreeMarches",
+    "Rogue"
+   ],
+   "groups_en": [
+    "Nobility",
+    "Humans",
+    "Free Marches",
+    "Rogues"
+   ],
+   "faction_en": "White",
+   "specialties": [
+    "STUN",
+    "DEFENDER",
+    "FLANK",
+    "ATTACKROW",
+    "SLOW"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": false,
+   "ability": {
+    "key": "attack_row_slow50_attacked_stun25column",
+    "text": "Attacks a row with 50% chance to slow, and 25% chance to stun a column.",
+    "target": "Row",
+    "mechanics": [
+     "ATTACK",
+     "STUN",
+     "SLOW"
+    ]
+   },
+   "equipped_rune": "aura_wycome_councilman",
+   "equipped_rune_text": "<color=green>+25% Health and Power for Warriors. +50% slow resist for allies. +35% power drain resist for Nobility. +25% damage resist. Absorbs AOE damage for allies if attacked.</color> <color=orange>More likely to attack the back row.</color>",
+   "target_weight": "",
+   "target_weight_text": "",
+   "models": {
+    "I": "unit.hm_tw_fereldenarl_t1_pre",
+    "II": "unit.hm_tw_fereldenarl_t2_pre",
+    "III": "unit.hm_tw_fereldenarl_t3_pre",
+    "IV": "unit.hm_tw_fereldenarl_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 80,
+     "max_power": 195,
+     "base_health": 640,
+     "max_health": 1587,
+     "max_level": 30,
+     "max_fortify_power": 543,
+     "max_fortify_health": 4425
+    },
+    "II": {
+     "base_power": 96,
+     "max_power": 246,
+     "base_health": 768,
+     "max_health": 1913,
+     "max_level": 35,
+     "max_fortify_power": 684,
+     "max_fortify_health": 5336
+    },
+    "III": {
+     "base_power": 112,
+     "max_power": 284,
+     "base_health": 899,
+     "max_health": 2250,
+     "max_level": 40,
+     "max_fortify_power": 792,
+     "max_fortify_health": 6277
+    },
+    "IV": {
+     "base_power": 127,
+     "max_power": 321,
+     "base_health": 1038,
+     "max_health": 2562,
+     "max_level": 45,
+     "max_fortify_power": 895,
+     "max_fortify_health": 7148
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Советник из Викома"
+  },
+  {
+   "id": "UNIT_WYCOMECOUNCILWOMAN",
+   "based_on": "UNIT_APOSTATEWANDERER",
+   "stats_from": "UNIT_APOSTATEWANDERER",
+   "name": "Wycome Councilwoman",
+   "icon": {
+    "I": "tex.hf_mw_apostatewanderer_t4_pt",
+    "II": "tex.hf_mw_apostatewanderer_t4_pt",
+    "III": "tex.hf_mw_apostatewanderer_t4_pt",
+    "IV": "tex.hf_mw_apostatewanderer_t4_pt"
+   },
+   "rarity": "Rare",
+   "stars": 2,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Quick",
+   "faction": "White",
+   "faction_id": 2,
+   "groups": [
+    "Nobility",
+    "Human",
+    "FreeMarches",
+    "Mage"
+   ],
+   "groups_en": [
+    "Nobility",
+    "Humans",
+    "Free Marches",
+    "Mages"
+   ],
+   "faction_en": "White",
+   "specialties": [
+    "STUN",
+    "POWERDRAIN",
+    "HEAL",
+    "ATTACKSINGLE",
+    "CURSEPOWER",
+    "CURSEHEALTH",
+    "POWERGAIN"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": false,
+   "ability": {
+    "key": "attack_one_cursedrain30all_stun35all_gain45heal45all",
+    "text": "Attacks a single enemy. Curses and drains 30% power on all enemies with 35% chance to stun. Allies gain 45% power and health.",
+    "target": "One",
+    "mechanics": [
+     "ATTACK",
+     "POWER_DRAIN",
+     "STUN",
+     "CURSE_POWER",
+     "CURSE_HEALTH",
+     "HEAL_ALLIES",
+     "GAIN_POWER_ALLIES"
+    ]
+   },
+   "equipped_rune": "aura_wycome_councilwoman",
+   "equipped_rune_text": "<color=green>+50% Health, Power, and +25% all effect resists for allies. Allies deal 15% bonus damage vs Blighted. Gains 15% health and power when allies are attacked. </color> <color=red>-15% power to enemies.</color>",
+   "target_weight": "",
+   "target_weight_text": "",
+   "models": {
+    "I": "unit.hf_mw_apostatewanderer_t4_pre",
+    "II": "unit.hf_mw_apostatewanderer_t4_pre",
+    "III": "unit.hf_mw_apostatewanderer_t4_pre",
+    "IV": "unit.hf_mw_apostatewanderer_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 129,
+     "max_power": 336,
+     "base_health": 243,
+     "max_health": 607,
+     "max_level": 20,
+     "max_fortify_power": 935,
+     "max_fortify_health": 1695
+    },
+    "II": {
+     "base_power": 157,
+     "max_power": 383,
+     "base_health": 294,
+     "max_health": 736,
+     "max_level": 25,
+     "max_fortify_power": 1070,
+     "max_fortify_health": 2055
+    },
+    "III": {
+     "base_power": 183,
+     "max_power": 453,
+     "base_health": 342,
+     "max_health": 859,
+     "max_level": 30,
+     "max_fortify_power": 1265,
+     "max_fortify_health": 2395
+    },
+    "IV": {
+     "base_power": 206,
+     "max_power": 524,
+     "base_health": 384,
+     "max_health": 976,
+     "max_level": 35,
+     "max_fortify_power": 1460,
+     "max_fortify_health": 2725
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Советница из Викома"
+  },
+  {
+   "id": "UNIT_WYCOMEGUARD",
+   "based_on": "UNIT_KIRKWALLGUARD",
+   "stats_from": "UNIT_KIRKWALLGUARD",
+   "name": "Wycome Guard",
+   "icon": {
+    "I": "tex.hf_sw_kirkwall_guard_t4_pt",
+    "II": "tex.hf_sw_kirkwall_guard_t4_pt",
+    "III": "tex.hf_sw_kirkwall_guard_t4_pt",
+    "IV": "tex.hf_sw_kirkwall_guard_t4_pt"
+   },
+   "rarity": "Uncommon",
+   "stars": 1,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Quick",
+   "faction": "White",
+   "faction_id": 2,
+   "groups": [
+    "Human",
+    "FreeMarches",
+    "Rogue"
+   ],
+   "groups_en": [
+    "Humans",
+    "Free Marches",
+    "Rogues"
+   ],
+   "faction_en": "White",
+   "specialties": [
+    "HEAL",
+    "ATTACKSINGLE",
+    "MULTIATTACK",
+    "POWERGAIN"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": false,
+   "ability": {
+    "key": "attack_single6x_gain2critall_gain2dmgresall",
+    "text": "Attacks random enemies up to 6 times, granting +2% 2X damage chance and damage resist to allies with each hit.",
+    "target": "One",
+    "mechanics": [
+     "ATTACK",
+     "MULTIATTACK",
+     "GAIN_CRIT_ALLIES"
+    ]
+   },
+   "equipped_rune": "aura_wycome_guard",
+   "equipped_rune_text": "<color=green>+25% Health for allies. Allies gain small Health and Power when an enemy is killed. Allies gain small Power when this hero is attacked</color>",
+   "target_weight": "",
+   "target_weight_text": "",
+   "models": {
+    "I": "unit.hf_sw_kirkwall_guard_t4_pre",
+    "II": "unit.hf_sw_kirkwall_guard_t4_pre",
+    "III": "unit.hf_sw_kirkwall_guard_t4_pre",
+    "IV": "unit.hf_sw_kirkwall_guard_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 39,
+     "max_power": 99,
+     "base_health": 205,
+     "max_health": 516,
+     "max_level": 20,
+     "max_fortify_power": 277,
+     "max_fortify_health": 1438
+    },
+    "II": {
+     "base_power": 46,
+     "max_power": 116,
+     "base_health": 247,
+     "max_health": 615,
+     "max_level": 25,
+     "max_fortify_power": 323,
+     "max_fortify_health": 1716
+    },
+    "III": {
+     "base_power": 54,
+     "max_power": 138,
+     "base_health": 288,
+     "max_health": 720,
+     "max_level": 30,
+     "max_fortify_power": 386,
+     "max_fortify_health": 2009
+    },
+    "IV": {
+     "base_power": 66,
+     "max_power": 155,
+     "base_health": 333,
+     "max_health": 823,
+     "max_level": 35,
+     "max_fortify_power": 434,
+     "max_fortify_health": 2294
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Страж Викома"
+  },
+  {
+   "id": "UNIT_WYCOMEKNIGHT",
+   "based_on": "UNIT_FERELDANKNIGHT",
+   "stats_from": "UNIT_FERELDANKNIGHT",
+   "name": "Wycome Knight",
+   "icon": {
+    "I": "tex.hm_sw_jesker_t4_pt",
+    "II": "tex.hm_sw_jesker_t4_pt",
+    "III": "tex.hm_sw_jesker_t4_pt",
+    "IV": "tex.hm_sw_jesker_t4_pt"
+   },
+   "rarity": "Uncommon",
+   "stars": 1,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Normal",
+   "faction": "White",
+   "faction_id": 2,
+   "groups": [
+    "Human",
+    "FreeMarches",
+    "Warrior"
+   ],
+   "groups_en": [
+    "Humans",
+    "Free Marches",
+    "Warriors"
+   ],
+   "faction_en": "White",
+   "specialties": [
+    "ATTACKCOLUMN",
+    "POWERDRAIN",
+    "CURSEPOWER",
+    "CURSEHEALTH",
+    "POWERGAIN"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": false,
+   "ability": {
+    "key": "attack_column_curse_2rounds_plus5critall_plus5dmgresall_chance50drain30all",
+    "text": "Attacks a column and curses for 2 rounds. Grants allies +5% 2X damage chance and damage resist. 50% chance to drain 30% power from all enemies.",
+    "target": "Column",
+    "mechanics": [
+     "ATTACK",
+     "POWER_DRAIN",
+     "CURSE_POWER",
+     "CURSE_HEALTH",
+     "GAIN_CRIT_ALLIES",
+     "CURSE_TWO_ROUNDS"
+    ]
+   },
+   "equipped_rune": "aura_wycome_knight",
+   "equipped_rune_text": "<color=green>Allies get: +40% Health and Power (extra +10% for Nobility), +50% curse power resist, and resist 2000 damage per hit. When hit, power gains allies 20%, 100% on death. When enemies are hit, power drains enemies 2%.</color> <color=red>-35% stun, slow, power drain, and curse resist to enemies.</color>",
+   "target_weight": "",
+   "target_weight_text": "",
+   "models": {
+    "I": "unit.hm_sw_jesker_t4_pre",
+    "II": "unit.hm_sw_jesker_t4_pre",
+    "III": "unit.hm_sw_jesker_t4_pre",
+    "IV": "unit.hm_sw_jesker_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 59,
+     "max_power": 148,
+     "base_health": 251,
+     "max_health": 630,
+     "max_level": 20,
+     "max_fortify_power": 414,
+     "max_fortify_health": 1759
+    },
+    "II": {
+     "base_power": 70,
+     "max_power": 172,
+     "base_health": 301,
+     "max_health": 754,
+     "max_level": 25,
+     "max_fortify_power": 479,
+     "max_fortify_health": 2103
+    },
+    "III": {
+     "base_power": 83,
+     "max_power": 205,
+     "base_health": 352,
+     "max_health": 878,
+     "max_level": 30,
+     "max_fortify_power": 573,
+     "max_fortify_health": 2449
+    },
+    "IV": {
+     "base_power": 92,
+     "max_power": 236,
+     "base_health": 400,
+     "max_health": 1004,
+     "max_level": 35,
+     "max_fortify_power": 658,
+     "max_fortify_health": 2801
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Рыцарь Викома"
+  },
+  {
+   "id": "UNIT_WYCOMEWARRIOR",
+   "based_on": "UNIT_FERELDANINFANTRY",
+   "stats_from": "UNIT_FERELDANINFANTRY",
+   "name": "Wycome Warrior",
+   "icon": {
+    "I": "tex.hm_sw_fereldeninfantry_t4_pt",
+    "II": "tex.hm_sw_fereldeninfantry_t4_pt",
+    "III": "tex.hm_sw_fereldeninfantry_t4_pt",
+    "IV": "tex.hm_sw_fereldeninfantry_t4_pt"
+   },
+   "rarity": "Uncommon",
+   "stars": 2,
+   "role": "Attack",
+   "giant": false,
+   "speed": "Slow",
+   "faction": "White",
+   "faction_id": 2,
+   "groups": [
+    "Human",
+    "FreeMarches",
+    "Warrior"
+   ],
+   "groups_en": [
+    "Humans",
+    "Free Marches",
+    "Warriors"
+   ],
+   "faction_en": "White",
+   "specialties": [
+    "STUN",
+    "ATTACKCOLUMN",
+    "POWERDRAIN",
+    "HEAL",
+    "ATTACKROW",
+    "SLOW",
+    "MULTIATTACK",
+    "LEVY",
+    "RETALIATE"
+   ],
+   "gear_slots": 4,
+   "has_prestige_slot": true,
+   "obtainable": false,
+   "ability": {
+    "key": "attack_column_levy40_slow_followup_row_stun50",
+    "text": "Attacks a column with 40% Levy and slows, then has 50% chance to attack a row and stun.",
+    "target": "Column",
+    "mechanics": [
+     "ATTACK",
+     "STUN",
+     "SLOW",
+     "MULTIATTACK",
+     "LEVY"
+    ]
+   },
+   "equipped_rune": "aura_wycome_warrior",
+   "equipped_rune_text": "<color=green>+50% Health to allies. When hit, reverts 4% of damage received to all enemies. On death, drains 25% power from enemies and heals allies 75%.</color> <color=red>-10% power drain resist.</color>",
+   "target_weight": "AURA_MASSIVE_TAUNT",
+   "target_weight_text": "<color=orange>Much more likely to be attacked.</color>",
+   "models": {
+    "I": "unit.hm_sw_fereldeninfantry_t4_pre",
+    "II": "unit.hm_sw_fereldeninfantry_t4_pre",
+    "III": "unit.hm_sw_fereldeninfantry_t4_pre",
+    "IV": "unit.hm_sw_fereldeninfantry_t4_pre"
+   },
+   "vfx": [],
+   "tiers": {
+    "I": {
+     "base_power": 48,
+     "max_power": 123,
+     "base_health": 443,
+     "max_health": 1115,
+     "max_level": 20,
+     "max_fortify_power": 342,
+     "max_fortify_health": 3111
+    },
+    "II": {
+     "base_power": 57,
+     "max_power": 144,
+     "base_health": 532,
+     "max_health": 1332,
+     "max_level": 25,
+     "max_fortify_power": 401,
+     "max_fortify_health": 3717
+    },
+    "III": {
+     "base_power": 67,
+     "max_power": 171,
+     "base_health": 622,
+     "max_health": 1559,
+     "max_level": 30,
+     "max_fortify_power": 479,
+     "max_fortify_health": 4353
+    },
+    "IV": {
+     "base_power": 81,
+     "max_power": 192,
+     "base_health": 711,
+     "max_health": 1776,
+     "max_level": 35,
+     "max_fortify_power": 535,
+     "max_fortify_health": 4954
+    }
+   },
+   "max_tier": "IV",
+   "original_rarity": "Legendary",
+   "name_ru": "Воин Викома"
   }
  ]
 }

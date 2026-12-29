@@ -690,6 +690,7 @@ func (c *Catalog) CheckPrize(prize PvpPrize) error {
 const (
 	PrizeUnit    = "unit"
 	PrizeGear    = "gear"
+	PrizeRune    = "rune"
 	PrizeTome    = "tome"
 	PrizeVoucher = "voucher"
 )

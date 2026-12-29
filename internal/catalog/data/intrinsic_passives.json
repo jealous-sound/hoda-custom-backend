@@ -14,16 +14,16 @@
     "target_weight_note": "Multipliers are reconstructed because exact retired-server weights are unavailable."
   },
   "coverage": {
-    "catalog_characters": 685,
-    "manifest_characters": 594,
-    "supported_battle_start_stat_clauses": 715,
+    "catalog_characters": 693,
+    "manifest_characters": 602,
+    "supported_battle_start_stat_clauses": 723,
     "unresolved_battle_start_stat_clauses": 0,
     "supported_power_vs_target_clauses": 3,
     "unresolved_power_vs_target_clauses": 0,
-    "supported_enemy_battle_start_stat_clauses": 90,
+    "supported_enemy_battle_start_stat_clauses": 92,
     "unresolved_enemy_battle_start_stat_clauses": 0,
-    "target_weight_descriptions": 176,
-    "target_weight_effects": 176
+    "target_weight_descriptions": 180,
+    "target_weight_effects": 180
   },
   "characters": [
     {
@@ -30500,6 +30500,332 @@
           "confidence": "explicit",
           "source_text": "+60% Health and Power to allies",
           "id": "unit_wryme_01"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_WYCOMEBANDITLEADER",
+      "source": {
+        "equipped_rune_key": "aura_wycome_banditleader",
+        "equipped_rune_text": "<color=green>+75% health, power, and power drain resist for allies. Allies deal 25% bonus damage vs Nobility. Grants allies 30% health and 20% power when hit. Drains 10% power from enemies when this hero is attacked.</color>",
+        "target_weight_key": "AURA_TAUNT",
+        "target_weight_text": "<color=orange>More likely to be hit.</color>"
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 75,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+75% health, power, and power drain resist for allies",
+          "id": "unit_wycomebanditleader_01"
+        },
+        {
+          "kind": "incoming_target_weight",
+          "trigger": "target_selection",
+          "strength": "more_likely",
+          "value_multiplier": 2.0,
+          "recipient": {
+            "scope": "self"
+          },
+          "confidence": "reconstructed",
+          "source_text": "More likely to be hit.",
+          "id": "unit_wycomebanditleader_02"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_WYCOMEBANDITMAGE",
+      "source": {
+        "equipped_rune_key": "aura_wycome_banditmage",
+        "equipped_rune_text": "<color=green>+30% Health and Power for allies. +50% stun resist for allies. Drains 15% Power from all enemies on enemy death.</color> <color=red>-10% Power to enemies.</color>",
+        "target_weight_key": "AURA_ELUSIVE",
+        "target_weight_text": "<color=orange>Less likely to be hit.</color>"
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 30,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+30% Health and Power for allies",
+          "id": "unit_wycomebanditmage_01"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -10,
+          "recipient": {
+            "scope": "enemies"
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-10% Power to enemies",
+          "id": "unit_wycomebanditmage_02"
+        },
+        {
+          "kind": "incoming_target_weight",
+          "trigger": "target_selection",
+          "strength": "less_likely",
+          "value_multiplier": 0.5,
+          "recipient": {
+            "scope": "self"
+          },
+          "confidence": "reconstructed",
+          "source_text": "Less likely to be hit.",
+          "id": "unit_wycomebanditmage_03"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_WYCOMEBANDITTHUG",
+      "source": {
+        "equipped_rune_key": "aura_wycome_banditthug",
+        "equipped_rune_text": "<color=green>+50% slow resist for allies. Stealth: Attacks without triggering on-hit effects.</color> <color=orange>Usually attacks the back row.</color>",
+        "target_weight_key": "AURA_VERY_ELUSIVE",
+        "target_weight_text": "<color=orange>Much less likely to be hit.</color>"
+      },
+      "effects": [
+        {
+          "kind": "incoming_target_weight",
+          "trigger": "target_selection",
+          "strength": "much_less_likely",
+          "value_multiplier": 0.25,
+          "recipient": {
+            "scope": "self"
+          },
+          "confidence": "reconstructed",
+          "source_text": "Much less likely to be hit.",
+          "id": "unit_wycomebanditthug_01"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_WYCOMECOUNCILMAN",
+      "source": {
+        "equipped_rune_key": "aura_wycome_councilman",
+        "equipped_rune_text": "<color=green>+25% Health and Power for Warriors. +50% slow resist for allies. +35% power drain resist for Nobility. +25% damage resist. Absorbs AOE damage for allies if attacked.</color> <color=orange>More likely to attack the back row.</color>",
+        "target_weight_key": "",
+        "target_weight_text": ""
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 25,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Warrior"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+25% Health and Power for Warriors",
+          "id": "unit_wycomecouncilman_01"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_WYCOMECOUNCILWOMAN",
+      "source": {
+        "equipped_rune_key": "aura_wycome_councilwoman",
+        "equipped_rune_text": "<color=green>+50% Health, Power, and +25% all effect resists for allies. Allies deal 15% bonus damage vs Blighted. Gains 15% health and power when allies are attacked. </color> <color=red>-15% power to enemies.</color>",
+        "target_weight_key": "",
+        "target_weight_text": ""
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 50,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+50% Health, Power, and +25% all effect resists for allies",
+          "id": "unit_wycomecouncilwoman_01"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "power"
+          ],
+          "value_pct": -15,
+          "recipient": {
+            "scope": "enemies"
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "-15% power to enemies",
+          "id": "unit_wycomecouncilwoman_02"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_WYCOMEGUARD",
+      "source": {
+        "equipped_rune_key": "aura_wycome_guard",
+        "equipped_rune_text": "<color=green>+25% Health for allies. Allies gain small Health and Power when an enemy is killed. Allies gain small Power when this hero is attacked</color>",
+        "target_weight_key": "",
+        "target_weight_text": ""
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health"
+          ],
+          "value_pct": 25,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+25% Health for allies",
+          "id": "unit_wycomeguard_01"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_WYCOMEKNIGHT",
+      "source": {
+        "equipped_rune_key": "aura_wycome_knight",
+        "equipped_rune_text": "<color=green>Allies get: +40% Health and Power (extra +10% for Nobility), +50% curse power resist, and resist 2000 damage per hit. When hit, power gains allies 20%, 100% on death. When enemies are hit, power drains enemies 2%.</color> <color=red>-35% stun, slow, power drain, and curse resist to enemies.</color>",
+        "target_weight_key": "",
+        "target_weight_text": ""
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 40,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+40% Health and Power for Allies",
+          "id": "unit_wycomeknight_01"
+        },
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health",
+            "power"
+          ],
+          "value_pct": 10,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true,
+            "match": {
+              "mode": "any",
+              "terms": [
+                {
+                  "kind": "group",
+                  "value": "Nobility"
+                }
+              ]
+            }
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+10% Health and Power for Nobility",
+          "id": "unit_wycomeknight_02"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "UNIT_WYCOMEWARRIOR",
+      "source": {
+        "equipped_rune_key": "aura_wycome_warrior",
+        "equipped_rune_text": "<color=green>+50% Health to allies. When hit, reverts 4% of damage received to all enemies. On death, drains 25% power from enemies and heals allies 75%.</color> <color=red>-10% power drain resist.</color>",
+        "target_weight_key": "AURA_MASSIVE_TAUNT",
+        "target_weight_text": "<color=orange>Much more likely to be attacked.</color>"
+      },
+      "effects": [
+        {
+          "kind": "stat_percent",
+          "trigger": "battle_start",
+          "stats": [
+            "health"
+          ],
+          "value_pct": 50,
+          "recipient": {
+            "scope": "allies",
+            "include_source": true
+          },
+          "stacking": "additive",
+          "confidence": "explicit",
+          "source_text": "+50% Health to allies",
+          "id": "unit_wycomewarrior_01"
+        },
+        {
+          "kind": "incoming_target_weight",
+          "trigger": "target_selection",
+          "strength": "much_more_likely",
+          "value_multiplier": 4.0,
+          "recipient": {
+            "scope": "self"
+          },
+          "confidence": "reconstructed",
+          "source_text": "Much more likely to be attacked.",
+          "id": "unit_wycomewarrior_02"
         }
       ],
       "unresolved": []

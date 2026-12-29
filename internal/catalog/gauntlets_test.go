@@ -43,18 +43,21 @@ func TestTheGauntletsKeepTheirOriginalLengthEnergyAndPay(t *testing.T) {
 	}{
 		{"origins", 15, 75, 6678, 3937, []int{3, 6, 9, 12, 15}},
 		{"civil_war", 40, 200, 2500, 2000, []int{10, 15, 20, 25, 30, 35, 40}},
+		{"lonely_path", 20, 200, 4341, 2554, []int{4, 8, 12, 16, 20}},
+		{"metas_ii", 20, 400, 3195, 3195, []int{5, 10, 15, 18, 20}},
+		{"metas", 30, 180, 6291, 3700, []int{5, 10, 15, 20, 25, 30}},
 	} {
 		m := gauntletMap(t, c, want.id)
 		last := m.Nodes[len(m.Nodes)-1]
-		if len(m.Nodes) != want.nodes || len(m.Nodes)*c.Gauntlets.NodeEnergy != want.energy ||
+		if len(m.Nodes) != want.nodes || len(m.Nodes)*m.NodeEnergy != want.energy ||
 			last.Gold != want.lastGold || last.XP != want.lastXP {
 			t.Errorf("%s: %d nodes at %d energy ending with %d gold and %d xp", want.id, len(m.Nodes),
-				c.Gauntlets.NodeEnergy, last.Gold, last.XP)
+				m.NodeEnergy, last.Gold, last.XP)
 		}
 		var paid []int
 		for index, node := range m.Nodes {
 			bonusXP := 0
-			if node.FirstClear.Gold > 0 || len(node.FirstClear.Prizes) > 0 {
+			if node.FirstClear.Gold > 0 || node.FirstClear.Gems > 0 || len(node.FirstClear.Prizes) > 0 {
 				paid = append(paid, index+1)
 				bonusXP = 100
 			}
@@ -91,17 +94,71 @@ func TestAGauntletNodeAlwaysDropsAHeroAndSometimesGearAndATome(t *testing.T) {
 	origins := gauntletMap(t, c, "origins")
 	lucky := c.Gauntlets.Roll(origins, 3, scriptedRolls(t, 99, 0, origins.GearChancePct-1, 0, 0, origins.TomeChancePct-1))
 	hero, _ := c.Hero(lucky.Hero)
-	if hero.Rarity != RarityLegendary || lucky.Gear == "" || !lucky.Tome {
+	if hero.Rarity != RarityLegendary || lucky.Item.Kind != PrizeGear || !lucky.Tome {
 		t.Errorf("the lucky roll dropped %+v of rarity %d", lucky, hero.Rarity)
 	}
 	plain := c.Gauntlets.Roll(origins, 3, scriptedRolls(t, 0, 0, origins.GearChancePct, origins.TomeChancePct))
-	if plain.Hero == "" || plain.Gear != "" || plain.Tome {
+	if plain.Hero == "" || plain.Item.Kind != "" || plain.Tome {
 		t.Errorf("the plain roll dropped %+v", plain)
 	}
 }
 
+func TestANodeWithoutGearDropsItsRunesAndPrestigeOnesCountAsMythic(t *testing.T) {
+	c := mustDefault(t)
+	path := gauntletMap(t, c, "lonely_path")
+	last := path.Nodes[len(path.Nodes)-1]
+	prestige := 0
+	for rarity, items := range last.items {
+		for _, item := range items {
+			rune, ok := c.RuneByID(item.ID)
+			if item.Kind != PrizeRune || !ok || min(rune.Rarity, int(RarityMythic)) != rarity {
+				t.Errorf("%+v is listed as rarity %d", item, rarity)
+			}
+			if rune.Rarity > int(RarityMythic) {
+				prestige++
+			}
+		}
+	}
+	if prestige == 0 {
+		t.Error("the last node lists no prestige rune")
+	}
+	heaviest := len(c.Gauntlets.GearWeights) - 1
+	total := 0
+	for _, weight := range c.Gauntlets.GearWeights[:heaviest] {
+		total += weight
+	}
+	drops := c.Gauntlets.Roll(path, len(path.Nodes), scriptedRolls(t, 0, 0, 0, total, 0, path.TomeChancePct))
+	if drops.Item != last.items[RarityMythic][0] || drops.Tome {
+		t.Errorf("the mythic roll dropped %+v", drops)
+	}
+}
+
+func TestReleasedClientsStillReadEveryMapListedForThem(t *testing.T) {
+	const releasedNodeItems = 8
+	shipped, err := embedded.ReadFile("data/" + GauntletsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var table struct {
+		Maps []rawGauntletMap `json:"maps"`
+	}
+	if err := json.Unmarshal(shipped, &table); err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range table.Maps {
+		if m.NodeEnergy != nil {
+			t.Errorf("%s has its own energy, which released clients ignore", m.ID)
+		}
+		for _, node := range m.Nodes {
+			if len(node.Gear) == 0 || len(node.Gear) > releasedNodeItems || len(node.Runes) > 0 {
+				t.Errorf("%s step %d drops %d gear and %d runes", m.ID, node.Step, len(node.Gear), len(node.Runes))
+			}
+		}
+	}
+}
+
 func TestARarityANodeLacksDropsTheNextLowerOneInstead(t *testing.T) {
-	var loot gauntletLoot
+	var loot gauntletLoot[string]
 	loot[RarityRare] = []string{"rare"}
 	loot[RarityEpic] = []string{"epic"}
 	for rolled, want := range map[Rarity]Rarity{
@@ -124,14 +181,19 @@ func TestABrokenGauntletTableIsRejected(t *testing.T) {
 		{"another version", "version 2", func(table map[string]any) { table["version"] = 2 }},
 		{"no runs", "max_runs", func(table map[string]any) { table["event"].(map[string]any)["max_runs"] = 0 }},
 		{"a map listed twice", "twice", func(table map[string]any) {
-			table["maps"] = append(table["maps"].([]any), first(table))
+			table["maps"].([]any)[1] = first(table)
 		}},
-		{"a map without rosters", "step 1 has no roster", func(table map[string]any) { first(table)["id"] = "metas" }},
+		{"a map without rosters", "step 1 has no roster", func(table map[string]any) { first(table)["id"] = "metas_iii" }},
 		{"a missing step", "node 3 is step 4", func(table map[string]any) { node(table)["step"] = 4 }},
 		{"an unknown hero", "UNIT_NOBODY", func(table map[string]any) { node(table)["heroes"] = []any{"UNIT_NOBODY"} }},
 		{"an unknown gear", "gear nothing", func(table map[string]any) { node(table)["gear"] = []any{"nothing"} }},
-		{"a node without heroes", "needs hero and gear drops", func(table map[string]any) {
+		{"a node without heroes", "needs hero and item drops", func(table map[string]any) {
 			node(table)["heroes"] = []any{}
+		}},
+		{"an unknown rune", "rune nothing", func(table map[string]any) { node(table)["runes"] = []any{"nothing"} }},
+		{"free energy", "negative node_energy", func(table map[string]any) { first(table)["node_energy"] = -1 }},
+		{"a later map listed twice", "twice", func(table map[string]any) {
+			table["later_maps"].([]any)[0] = first(table)
 		}},
 		{"missing rarity weights", "each of the 6 rarities", func(table map[string]any) {
 			table["gear_rarity_weights"] = []any{1, 2}

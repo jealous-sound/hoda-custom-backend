@@ -130,8 +130,13 @@ func loadRosters(data []byte) (map[rosterKey]Side, error) {
 				if cell == nil {
 					continue
 				}
+				gear, err := wornSlots(cell.Gear)
+				if err != nil {
+					return nil, fmt.Errorf("rosters: %s step %d %s: %w", campaign.Campaign, node.Step, cell.ID, err)
+				}
 				roster.Units = append(roster.Units, Unit{
 					Slot: slot, ID: cell.ID, Tier: ParseTier(cell.Tier).String(), Level: cellLevel(cell.Level),
+					Ascended: cell.Ascended && gear != nil, Gear: gear,
 				})
 			}
 			rosters[rosterKey{campaign.Campaign, node.Step}] = roster
