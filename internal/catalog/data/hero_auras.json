@@ -35337,21 +35337,231 @@
   },
   {
    "id": "UNIT_WYCOMEBANDITLEADER",
-   "aura_key": "aura_allies_gain_power_when_self_dies",
+   "aura_key": "aura_wycome_banditleader",
    "effects": [
     {
-     "stat": "power",
-     "value": 15,
-     "on": "self_death",
+     "stat": "drain_resist",
+     "value": 75,
+     "on": "battle",
      "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "bonus_damage",
+     "value": 25,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "vs": [
+      [
+       "group",
+       "Nobility"
+      ]
+     ]
+    },
+    {
+     "stat": "health",
+     "value": 30,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 20,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 10,
+     "on": "self_hit",
+     "scope": "enemies",
      "basis": "base"
     }
    ]
   },
   {
    "id": "UNIT_WYCOMEBANDITMAGE",
-   "aura_key": "aura_allies_gain_power_when_self_attacked",
+   "aura_key": "aura_wycome_banditmage",
    "effects": [
+    {
+     "stat": "stun_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 15,
+     "on": "enemy_death",
+     "scope": "enemies",
+     "basis": "base"
+    }
+   ]
+  },
+  {
+   "id": "UNIT_WYCOMEBANDITTHUG",
+   "aura_key": "aura_wycome_banditthug",
+   "effects": [
+    {
+     "stat": "slow_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "stealth",
+     "value": 1,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "target_back_row",
+     "value": 1,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    }
+   ]
+  },
+  {
+   "id": "UNIT_WYCOMECOUNCILMAN",
+   "aura_key": "aura_wycome_councilman",
+   "effects": [
+    {
+     "stat": "slow_resist",
+     "value": 50,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": 35,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "who": [
+      [
+       "group",
+       "Nobility"
+      ]
+     ]
+    },
+    {
+     "stat": "damage_resist",
+     "value": 25,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "defender",
+     "value": 25,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "target_back_row",
+     "value": 1,
+     "on": "battle",
+     "scope": "self",
+     "basis": "base"
+    }
+   ]
+  },
+  {
+   "id": "UNIT_WYCOMECOUNCILWOMAN",
+   "aura_key": "aura_wycome_councilwoman",
+   "effects": [
+    {
+     "stat": "stun_resist",
+     "value": 25,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": 25,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": 25,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": 25,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": 25,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "bonus_damage",
+     "value": 15,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base",
+     "vs": [
+      [
+       "group",
+       "Blight"
+      ]
+     ]
+    },
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "ally_hit",
+     "scope": "self",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "ally_hit",
+     "scope": "self",
+     "basis": "base"
+    }
+   ]
+  },
+  {
+   "id": "UNIT_WYCOMEGUARD",
+   "aura_key": "aura_wycome_guard",
+   "effects": [
+    {
+     "stat": "health",
+     "value": 15,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 15,
+     "on": "enemy_death",
+     "scope": "allies",
+     "basis": "base"
+    },
     {
      "stat": "power",
      "value": 15,
@@ -35362,53 +35572,111 @@
    ]
   },
   {
-   "id": "UNIT_WYCOMECOUNCILWOMAN",
-   "aura_key": "aura_gain_health_when_ally_defeated",
-   "effects": [
-    {
-     "stat": "health",
-     "value": 15,
-     "on": "ally_death",
-     "scope": "self",
-     "basis": "base"
-    }
-   ]
-  },
-  {
-   "id": "UNIT_WYCOMEGUARD",
-   "aura_key": "aura_dmg_resist_pct_20_personal",
-   "effects": [
-    {
-     "stat": "damage_resist",
-     "value": 20,
-     "on": "battle",
-     "scope": "self",
-     "basis": "base"
-    }
-   ]
-  },
-  {
    "id": "UNIT_WYCOMEKNIGHT",
-   "aura_key": "aura_ally_damage_absorb_50",
+   "aura_key": "aura_wycome_knight",
    "effects": [
     {
-     "stat": "defender",
+     "stat": "curse_power_resist",
      "value": 50,
      "on": "battle",
-     "scope": "self",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "raw_damage_resist",
+     "value": 2000,
+     "on": "battle",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 20,
+     "on": "self_hit",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "power",
+     "value": 100,
+     "on": "self_death",
+     "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain",
+     "value": 2,
+     "on": "enemy_hit",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "stun_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "slow_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_power_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "curse_health_resist",
+     "value": -35,
+     "on": "battle",
+     "scope": "enemies",
      "basis": "base"
     }
    ]
   },
   {
    "id": "UNIT_WYCOMEWARRIOR",
-   "aura_key": "aura_dmg_resist_pct_5",
+   "aura_key": "aura_wycome_warrior",
    "effects": [
     {
-     "stat": "damage_resist",
-     "value": 5,
-     "on": "battle",
+     "stat": "damage",
+     "value": 4,
+     "on": "self_hit",
+     "scope": "enemies",
+     "basis": "damage"
+    },
+    {
+     "stat": "drain",
+     "value": 25,
+     "on": "self_death",
+     "scope": "enemies",
+     "basis": "base"
+    },
+    {
+     "stat": "health",
+     "value": 75,
+     "on": "self_death",
      "scope": "allies",
+     "basis": "base"
+    },
+    {
+     "stat": "drain_resist",
+     "value": -10,
+     "on": "battle",
+     "scope": "enemies",
      "basis": "base"
     }
    ]

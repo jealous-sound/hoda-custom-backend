@@ -1,6 +1,7 @@
 {
   "version": 1,
   "source": "client-additional-data/characters.json",
+  "custom_source": "data/custom_heroes.json",
   "conventions": {
     "qualitative_amount_pct": {
       "tiny": 5,
@@ -23,7 +24,7 @@
     },
     "note": "Exact numeric prose/key values win; qualitative server-only values use these documented bands."
   },
-  "recipe_count": 421,
+  "recipe_count": 424,
   "recipes": [
     {
       "key": "ABILITY_DAMAGE_ALL",
@@ -284,6 +285,33 @@
       ],
       "character_ids": [
         "UNIT_SLOTHABOMINATION"
+      ]
+    },
+    {
+      "key": "ABILITY_DAMAGE_ALL_STUN25_ATTACKED_HEALSMALL_ALL",
+      "text": "Attacks all enemies with a 25% chance to stun. Heals all allies a small amount.",
+      "target": "all",
+      "mechanics": [
+        "ATTACK",
+        "STUN",
+        "HEAL_ALLIES"
+      ],
+      "steps": [
+        {
+          "chance_pct": 100,
+          "repeat": 1,
+          "attack": {
+            "target": "all",
+            "damage_pct": 100,
+            "stun_pct": 25
+          },
+          "effects": {
+            "ally_heal_pct": 25
+          }
+        }
+      ],
+      "character_ids": [
+        "UNIT_WYCOMEBANDITMAGE"
       ]
     },
     {
@@ -1581,6 +1609,41 @@
       ],
       "character_ids": [
         "UNIT_SERA"
+      ]
+    },
+    {
+      "key": "ABILITY_DAMAGE_ROW_SLOW_ATTACKED_MEDIUM_FOLLOWUP10_ASSASSINATE_ATTACKED",
+      "text": "Attacks a row with a medium chance to slow. 10% chance to attack again and assassinate a single target.",
+      "target": "row",
+      "mechanics": [
+        "ATTACK",
+        "SLOW",
+        "MULTIATTACK",
+        "ASSASSINATE"
+      ],
+      "steps": [
+        {
+          "chance_pct": 100,
+          "repeat": 1,
+          "attack": {
+            "target": "row",
+            "damage_pct": 100,
+            "slow_pct": 50,
+            "slow_amt": -50
+          }
+        },
+        {
+          "chance_pct": 10,
+          "repeat": 1,
+          "attack": {
+            "target": "one",
+            "damage_pct": 100,
+            "assassinate_pct": 100
+          }
+        }
+      ],
+      "character_ids": [
+        "UNIT_WYCOMEBANDITTHUG"
       ]
     },
     {
@@ -6635,6 +6698,41 @@
       ],
       "character_ids": [
         "UNIT_GREYWARDENKNIGHT"
+      ]
+    },
+    {
+      "key": "attack_row_slow50_attacked_stun25column",
+      "text": "Attacks a row with 50% chance to slow, and 25% chance to stun a column.",
+      "target": "row",
+      "mechanics": [
+        "ATTACK",
+        "STUN",
+        "SLOW"
+      ],
+      "steps": [
+        {
+          "chance_pct": 100,
+          "repeat": 1,
+          "attack": {
+            "target": "row",
+            "damage_pct": 100,
+            "slow_pct": 50,
+            "slow_amt": -50
+          }
+        },
+        {
+          "chance_pct": 100,
+          "repeat": 1,
+          "attack": {
+            "target": "column",
+            "damage_pct": 0,
+            "status_only": true,
+            "stun_pct": 25
+          }
+        }
+      ],
+      "character_ids": [
+        "UNIT_WYCOMECOUNCILMAN"
       ]
     },
     {
