@@ -45,6 +45,7 @@ func TestTheGauntletsKeepTheirOriginalLengthEnergyAndPay(t *testing.T) {
 		{"civil_war", 40, 200, 2500, 2000, []int{10, 15, 20, 25, 30, 35, 40}},
 		{"lonely_path", 20, 200, 4341, 2554, []int{4, 8, 12, 16, 20}},
 		{"metas_ii", 20, 400, 3195, 3195, []int{5, 10, 15, 18, 20}},
+		{"metas", 30, 180, 6291, 3700, []int{5, 10, 15, 20, 25, 30}},
 	} {
 		m := gauntletMap(t, c, want.id)
 		last := m.Nodes[len(m.Nodes)-1]
@@ -180,9 +181,9 @@ func TestABrokenGauntletTableIsRejected(t *testing.T) {
 		{"another version", "version 2", func(table map[string]any) { table["version"] = 2 }},
 		{"no runs", "max_runs", func(table map[string]any) { table["event"].(map[string]any)["max_runs"] = 0 }},
 		{"a map listed twice", "twice", func(table map[string]any) {
-			table["maps"] = append(table["maps"].([]any), first(table))
+			table["maps"].([]any)[1] = first(table)
 		}},
-		{"a map without rosters", "step 1 has no roster", func(table map[string]any) { first(table)["id"] = "metas" }},
+		{"a map without rosters", "step 1 has no roster", func(table map[string]any) { first(table)["id"] = "metas_iii" }},
 		{"a missing step", "node 3 is step 4", func(table map[string]any) { node(table)["step"] = 4 }},
 		{"an unknown hero", "UNIT_NOBODY", func(table map[string]any) { node(table)["heroes"] = []any{"UNIT_NOBODY"} }},
 		{"an unknown gear", "gear nothing", func(table map[string]any) { node(table)["gear"] = []any{"nothing"} }},
@@ -192,7 +193,7 @@ func TestABrokenGauntletTableIsRejected(t *testing.T) {
 		{"an unknown rune", "rune nothing", func(table map[string]any) { node(table)["runes"] = []any{"nothing"} }},
 		{"free energy", "negative node_energy", func(table map[string]any) { first(table)["node_energy"] = -1 }},
 		{"a later map listed twice", "twice", func(table map[string]any) {
-			table["later_maps"] = append(table["later_maps"].([]any), first(table))
+			table["later_maps"].([]any)[0] = first(table)
 		}},
 		{"missing rarity weights", "each of the 6 rarities", func(table map[string]any) {
 			table["gear_rarity_weights"] = []any{1, 2}

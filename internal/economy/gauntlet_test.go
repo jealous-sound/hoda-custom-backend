@@ -359,7 +359,7 @@ func TestAnUploadCannotEditTheGauntlet(t *testing.T) {
 }
 
 func TestEachGauntletMapChargesItsOwnEnergy(t *testing.T) {
-	for mapID, energy := range map[string]float64{originsMap: 5, "civil_war": 5, "lonely_path": 10, "metas_ii": 20} {
+	for mapID, energy := range map[string]float64{originsMap: 5, "civil_war": 5, "lonely_path": 10, "metas_ii": 20, "metas": 6} {
 		raw, squad := gauntletProfile(t, gauntletSave(ruleNow, 3, "", 0, map[string]any{}))
 		started, _, err := startBattle(t, raw, &profile.ServerState{}, gauntletStart(t, mapID, 1, squad), 1)
 		if err != nil {
@@ -419,6 +419,9 @@ func TestGauntletDropsRollTheClientsPinnedStream(t *testing.T) {
 		{"metas_ii", 20, 8908, catalog.GauntletDrops{
 			Hero: "UNIT_EPICBLACKWISP", Item: oneItem(catalog.PrizeGear, "first_enchanters_robes"), Tome: true,
 		}, 3957147900},
+		{"metas", 30, 943, catalog.GauntletDrops{
+			Hero: "UNIT_PHANTASMALWARRIOR", Item: oneItem(catalog.PrizeGear, "prowler_mail"), Tome: true,
+		}, 693327000},
 	} {
 		m, _ := c.Gauntlets.Map(pinned.mapID)
 		r := rng{state: pinned.seed}
