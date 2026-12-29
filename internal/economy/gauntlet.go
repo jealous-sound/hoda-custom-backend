@@ -133,7 +133,8 @@ func (p *player) commitGauntletNode(request BattleStartRequest) error {
 	if err != nil {
 		return err
 	}
-	if err := p.account.spendEnergy(int64(p.catalog.Gauntlets.NodeEnergy)); err != nil {
+	m, _ := p.catalog.Gauntlets.Map(request.Gauntlet)
+	if err := p.account.spendEnergy(int64(m.NodeEnergy)); err != nil {
 		return err
 	}
 	if !g.running(&p.catalog.Gauntlets) {
@@ -227,10 +228,8 @@ func (p *player) grantGauntletDrops(drops catalog.GauntletDrops) error {
 			return err
 		}
 	}
-	if drops.Gear != "" {
-		if err := p.grantGear(drops.Gear, 1); err != nil {
-			return err
-		}
+	if err := p.grantPrize(drops.Item); err != nil {
+		return err
 	}
 	if drops.Tome {
 		return p.grantTomes(1)

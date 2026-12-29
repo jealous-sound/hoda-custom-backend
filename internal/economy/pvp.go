@@ -170,27 +170,26 @@ func (p *player) payPvpReward(reward catalog.PvpReward, result *BattleResult) er
 	result.Gold = saturatingAdd(result.Gold, int64(reward.Gold))
 	result.Gems = saturatingAdd(result.Gems, int64(reward.Gems))
 	for _, prize := range reward.Prizes {
-		var err error
-		switch prize.Kind {
-		case catalog.PrizeUnit:
-			heroes := make([]string, prize.Count)
-			for i := range heroes {
-				heroes[i] = prize.ID
-			}
-			err = p.grantHeroes(heroes)
-		case catalog.PrizeGear:
-			err = p.grantGear(prize.ID, prize.Count)
-		case catalog.PrizeTome:
-			err = p.grantTomes(prize.Count)
-		case catalog.PrizeVoucher:
-			err = p.addVoucher(prize.Index, prize.Count)
-			for range prize.Count {
-				p.granted.Vouchers = append(p.granted.Vouchers, prize.Index)
-			}
-		}
-		if err != nil {
+		if err := p.grantPrize(prize); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+func (p *player) grantPrize(prize catalog.PvpPrize) error {
+	switch prize.Kind {
+	case catalog.PrizeUnit:
+		return p.grantHeroes(slices.Repeat([]string{prize.ID}, prize.Count))
+	case catalog.PrizeGear:
+		return p.grantGear(prize.ID, prize.Count)
+	case catalog.PrizeRune:
+		return p.grantRunes(slices.Repeat([]string{prize.ID}, prize.Count))
+	case catalog.PrizeTome:
+		return p.grantTomes(prize.Count)
+	case catalog.PrizeVoucher:
+		p.granted.Vouchers = append(p.granted.Vouchers, slices.Repeat([]int{prize.Index}, prize.Count)...)
+		return p.addVoucher(prize.Index, prize.Count)
 	}
 	return nil
 }

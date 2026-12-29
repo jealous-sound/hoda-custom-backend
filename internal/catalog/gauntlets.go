@@ -18,19 +18,20 @@ type GauntletWeights struct {
 	Weights  []int `json:"weights"`
 }
 
-type gauntletLoot [RarityMythic + 1][]string
+type gauntletLoot[T any] [RarityMythic + 1][]T
 
 type GauntletNode struct {
 	Gold         int
 	XP           int
 	FirstClearXP int
 	FirstClear   PvpReward
-	heroes       gauntletLoot
-	gear         gauntletLoot
+	heroes       gauntletLoot[string]
+	items        gauntletLoot[PvpPrize]
 }
 
 type GauntletMap struct {
 	ID            string
+	NodeEnergy    int
 	GearChancePct int
 	TomeChancePct int
 	HeroWeights   []GauntletWeights
@@ -40,19 +41,19 @@ type GauntletMap struct {
 type Gauntlets struct {
 	MaxRuns        int
 	UnlockDuration time.Duration
-	NodeEnergy     int
 	GearWeights    []int
 	Maps           []GauntletMap
 }
 
 type GauntletDrops struct {
 	Hero string
-	Gear string
+	Item PvpPrize
 	Tome bool
 }
 
 type rawGauntletMap struct {
 	ID            string            `json:"id"`
+	NodeEnergy    *int              `json:"node_energy"`
 	GearChancePct int               `json:"gear_chance_pct"`
 	TomeChancePct int               `json:"tome_chance_pct"`
 	HeroWeights   []GauntletWeights `json:"hero_rarity_weights"`
@@ -63,6 +64,7 @@ type rawGauntletMap struct {
 		FirstClearXP int       `json:"first_clear_xp"`
 		Heroes       []string  `json:"heroes"`
 		Gear         []string  `json:"gear"`
+		Runes        []string  `json:"runes"`
 		FirstClear   PvpReward `json:"first_clear"`
 	} `json:"nodes"`
 }
@@ -86,7 +88,7 @@ func (m *GauntletMap) weightsAt(step int) []int {
 	return weights
 }
 
-func (l *gauntletLoot) nearestRarity(rolled Rarity) Rarity {
+func (l *gauntletLoot[T]) nearestRarity(rolled Rarity) Rarity {
 	for rarity := rolled; rarity >= RarityCommon; rarity-- {
 		if len(l[rarity]) > 0 {
 			return rarity
@@ -100,7 +102,7 @@ func (l *gauntletLoot) nearestRarity(rolled Rarity) Rarity {
 	return RarityCommon
 }
 
-func (l *gauntletLoot) pick(weights []int, below func(int) int) string {
+func (l *gauntletLoot[T]) pick(weights []int, below func(int) int) T {
 	total := 0
 	for _, weight := range weights {
 		total += weight
@@ -117,11 +119,16 @@ func (l *gauntletLoot) pick(weights []int, below func(int) int) string {
 	return items[below(len(items))]
 }
 
+func (n *GauntletNode) addItem(kind, id string, rarity int) {
+	pool := min(Rarity(rarity), RarityMythic)
+	n.items[pool] = append(n.items[pool], PvpPrize{Kind: kind, ID: id, Count: 1})
+}
+
 func (g *Gauntlets) Roll(m *GauntletMap, step int, below func(int) int) GauntletDrops {
 	node := &m.Nodes[step-1]
 	drops := GauntletDrops{Hero: node.heroes.pick(m.weightsAt(step), below)}
 	if below(gauntletPercent) < m.GearChancePct {
-		drops.Gear = node.gear.pick(g.GearWeights, below)
+		drops.Item = node.items.pick(g.GearWeights, below)
 	}
 	drops.Tome = below(gauntletPercent) < m.TomeChancePct
 	return drops
@@ -154,6 +161,7 @@ func (c *Catalog) loadGauntlets(read func(name string) ([]byte, error)) error {
 		} `json:"event"`
 		GearWeights []int            `json:"gear_rarity_weights"`
 		Maps        []rawGauntletMap `json:"maps"`
+		LaterMaps   []rawGauntletMap `json:"later_maps"`
 	}
 	if err := decodeFile(read, GauntletsFile, &raw); err != nil {
 		return err
@@ -167,16 +175,20 @@ func (c *Catalog) loadGauntlets(read func(name string) ([]byte, error)) error {
 	if err := checkGauntletWeights(raw.GearWeights); err != nil {
 		return fmt.Errorf("%s gear %w", GauntletsFile, err)
 	}
-	if len(raw.Maps) == 0 || len(raw.Maps) > GauntletMaxMaps {
-		return fmt.Errorf("%s has %d maps, want 1-%d", GauntletsFile, len(raw.Maps), GauntletMaxMaps)
+	maps := append(raw.LaterMaps, raw.Maps...)
+	if len(maps) == 0 || len(maps) > GauntletMaxMaps {
+		return fmt.Errorf("%s has %d maps, want 1-%d", GauntletsFile, len(maps), GauntletMaxMaps)
 	}
 	gauntlets := Gauntlets{
 		MaxRuns: raw.Event.MaxRuns, UnlockDuration: time.Duration(raw.Event.UnlockDuration) * time.Second,
-		NodeEnergy: raw.Event.NodeEnergy, GearWeights: raw.GearWeights,
+		GearWeights: raw.GearWeights,
 	}
-	for _, entry := range raw.Maps {
+	for _, entry := range maps {
 		if _, listed := gauntlets.Map(entry.ID); listed || entry.ID == "" {
 			return fmt.Errorf("%s lists map %q twice or without an id", GauntletsFile, entry.ID)
+		}
+		if entry.NodeEnergy == nil {
+			entry.NodeEnergy = &raw.Event.NodeEnergy
 		}
 		parsed, err := c.parseGauntletMap(entry)
 		if err != nil {
@@ -190,7 +202,11 @@ func (c *Catalog) loadGauntlets(read func(name string) ([]byte, error)) error {
 
 func (c *Catalog) parseGauntletMap(raw rawGauntletMap) (GauntletMap, error) {
 	m := GauntletMap{
-		ID: raw.ID, GearChancePct: raw.GearChancePct, TomeChancePct: raw.TomeChancePct, HeroWeights: raw.HeroWeights,
+		ID: raw.ID, NodeEnergy: *raw.NodeEnergy, GearChancePct: raw.GearChancePct, TomeChancePct: raw.TomeChancePct,
+		HeroWeights: raw.HeroWeights,
+	}
+	if m.NodeEnergy < 0 {
+		return m, fmt.Errorf("has a negative node_energy")
 	}
 	if len(raw.HeroWeights) == 0 || raw.HeroWeights[0].FromStep != 1 {
 		return m, fmt.Errorf("needs hero weights from step 1")
@@ -229,11 +245,17 @@ func (c *Catalog) parseGauntletMap(raw rawGauntletMap) (GauntletMap, error) {
 			if !ok {
 				return m, fmt.Errorf("step %d names unknown gear %s", step, id)
 			}
-			rarity := c.Gear[gear].Rarity
-			node.gear[rarity] = append(node.gear[rarity], id)
+			node.addItem(PrizeGear, id, c.Gear[gear].Rarity)
 		}
-		if len(entry.Heroes) == 0 || len(entry.Gear) == 0 {
-			return m, fmt.Errorf("step %d needs hero and gear drops", step)
+		for _, id := range entry.Runes {
+			rune, ok := c.RuneByID(id)
+			if !ok {
+				return m, fmt.Errorf("step %d names unknown rune %s", step, id)
+			}
+			node.addItem(PrizeRune, id, rune.Rarity)
+		}
+		if len(entry.Heroes) == 0 || len(entry.Gear)+len(entry.Runes) == 0 {
+			return m, fmt.Errorf("step %d needs hero and item drops", step)
 		}
 		for _, prize := range entry.FirstClear.Prizes {
 			if prize.Count <= 0 {

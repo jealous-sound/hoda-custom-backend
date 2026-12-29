@@ -2,6 +2,7 @@ package economy
 
 import (
 	"encoding/json"
+	"slices"
 	"testing"
 	"time"
 
@@ -357,6 +358,41 @@ func TestAnUploadCannotEditTheGauntlet(t *testing.T) {
 	}
 }
 
+func TestEachGauntletMapChargesItsOwnEnergy(t *testing.T) {
+	for mapID, energy := range map[string]float64{originsMap: 5, "civil_war": 5, "lonely_path": 10, "metas_ii": 20} {
+		raw, squad := gauntletProfile(t, gauntletSave(ruleNow, 3, "", 0, map[string]any{}))
+		started, _, err := startBattle(t, raw, &profile.ServerState{}, gauntletStart(t, mapID, 1, squad), 1)
+		if err != nil {
+			t.Fatalf("%s: %v", mapID, err)
+		}
+		if left := number(t, asMap(t, started), "account", "energy"); left != 99-energy {
+			t.Errorf("%s left %v energy of 99, want it to cost %v", mapID, left, energy)
+		}
+	}
+}
+
+func TestAGauntletRuneDropReachesTheInventory(t *testing.T) {
+	c := mustCatalog(t)
+	raw, _ := gauntletProfile(t, nil)
+	p, err := openPlayer(c, raw, &profile.ServerState{}, ruleNow, steadyLuck)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const dropped = "rune-power-3"
+	if err := p.grantGauntletDrops(catalog.GauntletDrops{
+		Hero: "UNIT_ARIANE", Item: oneItem(catalog.PrizeRune, dropped),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(p.granted.Runes, []string{dropped}) || len(p.granted.Gear) != 0 || len(p.granted.Heroes) != 1 {
+		t.Errorf("granted %+v", p.granted)
+	}
+}
+
+func oneItem(kind, id string) catalog.PvpPrize {
+	return catalog.PvpPrize{Kind: kind, ID: id, Count: 1}
+}
+
 func TestGauntletDropsRollTheClientsPinnedStream(t *testing.T) {
 	c := mustCatalog(t)
 	for _, pinned := range []struct {
@@ -368,12 +404,21 @@ func TestGauntletDropsRollTheClientsPinnedStream(t *testing.T) {
 	}{
 		{"origins", 3, 1, catalog.GauntletDrops{Hero: "UNIT_SANDAL"}, 307599695},
 		{"origins", 15, 32, catalog.GauntletDrops{
-			Hero: "UNIT_PRIDEDEMON", Gear: "earnest_reprisal_staff", Tome: true,
+			Hero: "UNIT_PRIDEDEMON", Item: oneItem(catalog.PrizeGear, "earnest_reprisal_staff"), Tome: true,
 		}, 1058741401},
 		{"civil_war", 1, 2, catalog.GauntletDrops{Hero: "UNIT_UNCOMMONWHITEWISP"}, 1670953222},
 		{"civil_war", 40, 359, catalog.GauntletDrops{
-			Hero: "UNIT_EPICREDWISP", Gear: "studded_leather_pauldron", Tome: true,
+			Hero: "UNIT_EPICREDWISP", Item: oneItem(catalog.PrizeGear, "studded_leather_pauldron"), Tome: true,
 		}, 3526284400},
+		{"lonely_path", 1, 681, catalog.GauntletDrops{
+			Hero: "UNIT_ARIANE", Item: oneItem(catalog.PrizeRune, "rune-power-3"), Tome: true,
+		}, 2548211301},
+		{"lonely_path", 20, 32, catalog.GauntletDrops{
+			Hero: "UNIT_KEEPERZATHRIAN", Item: oneItem(catalog.PrizeRune, "rune-knowledge-4"), Tome: true,
+		}, 1058741401},
+		{"metas_ii", 20, 8908, catalog.GauntletDrops{
+			Hero: "UNIT_EPICBLACKWISP", Item: oneItem(catalog.PrizeGear, "first_enchanters_robes"), Tome: true,
+		}, 3957147900},
 	} {
 		m, _ := c.Gauntlets.Map(pinned.mapID)
 		r := rng{state: pinned.seed}
