@@ -248,9 +248,13 @@ func (p *player) startPvp(request BattleStartRequest) (battleStart, error) {
 		pending.BannerPct = pvpBannerPct(&p.catalog.Pvp.Events, p.server.PvpEvent.Banners, rival.banners)
 		pending.FromLeaderboard = !matched || p.server.PvpMatch.Chosen
 	}
+	if matched {
+		pending.Retry = p.server.PvpMatch.Retry
+	}
 	start := battleStart{pending: pending, enemy: enemy, changer: changer, matched: matched}
 	if request.Event {
 		start.squadRule = p.eventRuleFor(matched)
+		start.pending.Side = start.squadRule.side
 	}
 	return start, nil
 }
@@ -305,6 +309,9 @@ func (p *player) settlePvp(pending profile.PendingBattle, outcome battle.Outcome
 	}
 	if err := stats.write(p.doc); err != nil {
 		return BattleResult{}, err
+	}
+	if !outcome.Won {
+		p.rememberLoss(pending)
 	}
 	xp := pvpXP(rules, rival.level, outcome.Won)
 	return result, p.payBattle(&result, gold, xp, outcome.Crits, outcome.Won)

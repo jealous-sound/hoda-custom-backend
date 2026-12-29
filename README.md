@@ -414,6 +414,14 @@ A client that leaves the flag out gets bots only, and so do event matches and a 
   last attacker is refused with `opponent_changed`, and the client asks for another match.
 - The trophies are a swap, as in a ladder duel: the defender moves by the exact opposite of the attacker.
 
+A duel that was just lost can be fought again: `pvp_match` with `"retry": true` (and the same `event`) offers the same
+opponent under a new match id, with `retry` counting up to 3 on the match. It covers every kind of lost duel: a matched
+opponent, a chosen bot, a duel and a revenge. The retry pays stamina like any battle.
+
+- Any other `pvp_match` and any other battle ends the chance to retry, and so do a victory and the end of the event.
+- A player who beat the caller is met again in spite of `attack_cooldown`, with the squad and trophies they hold now.
+  The retry does not count as one of their matched attacks of the day.
+
 A PvP event can carry `squad_rules` in `pvp_rules.json`: a rarity cap (`max_rarity`) or allowed set (`rarities`),
 `unique_heroes`, `members` (every hero from one of the listed factions or groups; large creatures have no faction
 colour and pass a faction rule) and `sides` (every hero from one side, against a bot of another side). The bots of
