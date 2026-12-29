@@ -372,7 +372,7 @@
       "category": "UNITS",
       "order": 50,
       "header": "cache:tex.Store_HeaderBGSilverPack",
-      "icon": "cache:tex.Store_IconWarriorPack",
+      "icon": "gui/store/pack_mercenary.png",
       "offers": [
         {
           "currency": "gold",
@@ -407,7 +407,8 @@
       "gear_chance_pct": 0,
       "gear_min_rarity": 1,
       "gear_max_rarity": 3,
-      "header_tint": "#B070FF"
+      "header_tint": "#B070FF",
+      "header_art": "gui/5x/store_header_purple.png"
     },
     {
       "id": "knight",
@@ -568,7 +569,7 @@
       "category": "UNITS",
       "order": 110,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "gui/store/tex.Voucher_LyriumMine.png",
+      "icon": "gui/store/pack_lyrium_vein.png",
       "offers": [
         {
           "currency": "voucher",
@@ -755,7 +756,7 @@
       "category": "UNITS",
       "order": 170,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "cache:tex.Store_IconSnowball",
+      "icon": "cache:tex.Store_IconRuneWIsp",
       "offers": [
         {
           "currency": "gold",
@@ -1049,7 +1050,7 @@
       "category": "UNITS",
       "order": 300,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "cache:tex.Voucher_Goat",
+      "icon": "gui/store/pack_goat.png",
       "offers": [
         {
           "currency": "voucher",
@@ -1097,7 +1098,7 @@
       "category": "UNITS",
       "order": 310,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "cache:tex.Store_IconGoldenNug",
+      "icon": "gui/store/pack_nug.png",
       "offers": [
         {
           "currency": "voucher",
@@ -1154,7 +1155,7 @@
       "category": "UNITS",
       "order": 320,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "cache:tex.Store_IconDragonMalvernis",
+      "icon": "gui/store/pack_dragon.png",
       "offers": [
         {
           "currency": "voucher",
@@ -1211,7 +1212,7 @@
       "category": "UNITS",
       "order": 330,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "gui/store/tex.Voucher_Romance.png",
+      "icon": "gui/store/pack_romance.png",
       "offers": [
         {
           "currency": "voucher",
@@ -1268,7 +1269,7 @@
       "category": "UNITS",
       "order": 340,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "cache:tex.Store_IconWintersEndPack",
+      "icon": "gui/store/pack_wintersend.png",
       "offers": [
         {
           "currency": "voucher",
@@ -1325,7 +1326,7 @@
       "category": "UNITS",
       "order": 350,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "gui/store/tex.Voucher_Harvest.png",
+      "icon": "gui/store/pack_harvest.png",
       "offers": [
         {
           "currency": "voucher",
@@ -1382,7 +1383,7 @@
       "category": "UNITS",
       "order": 360,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "gui/store/tex.Voucher_Anniversary.png",
+      "icon": "gui/store/pack_anniversary.png",
       "offers": [
         {
           "currency": "voucher",
@@ -1439,7 +1440,7 @@
       "category": "UNITS",
       "order": 370,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "gui/store/tex.Voucher_Library.png",
+      "icon": "gui/store/pack_library.png",
       "offers": [
         {
           "currency": "voucher",
@@ -2282,7 +2283,7 @@
       "category": "ITEMS",
       "order": 660,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "cache:tex.Store_IconSpeedRune",
+      "icon": "gui/store/pack_speed_kills.png",
       "offers": [
         {
           "currency": "gems",
@@ -2329,7 +2330,7 @@
       "category": "ITEMS",
       "order": 670,
       "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "cache:tex.Store_IconXPRune",
+      "icon": "gui/store/pack_ancient_lore.png",
       "offers": [
         {
           "currency": "gems",
@@ -2372,7 +2373,7 @@
       "category": "ITEMS",
       "order": 680,
       "header": "cache:tex.Store_HeaderBGGoldPack",
-      "icon": "cache:tex.Store_IconRuneWIsp",
+      "icon": "gui/store/pack_grab_bag.png",
       "offers": [
         {
           "currency": "gold",
@@ -2457,7 +2458,7 @@
       "category": "ITEMS",
       "order": 620,
       "header": "cache:tex.Store_HeaderBGSilverPack",
-      "icon": "cache:tex.Store_IconGoldRune",
+      "icon": "gui/store/pack_prestige_runes.png",
       "offers": [
         {
           "currency": "gems",
@@ -2467,7 +2468,7 @@
       "bullets": [
         {
           "text_key": "HODA_STORE_BULLET_PRESTIGE_RUNE",
-          "rarity": 5
+          "rarity": 7
         }
       ],
       "schedule": null,
@@ -2490,7 +2491,7 @@
       "category": "ITEMS",
       "order": 710,
       "header": "cache:tex.Store_HeaderBGGoldPack",
-      "icon": "gui/gear/tex.Ico_Gear_QunariWaraxe.png",
+      "icon": "gui/store/pack_peasant.png",
       "offers": [
         {
           "currency": "gold",
@@ -2518,8 +2519,8 @@
       "info_key": "HODA_STORE_GEAR_PACK_INFO_1",
       "category": "ITEMS",
       "order": 690,
-      "header": "cache:tex.Store_HeaderBGGreenPack",
-      "icon": "gui/gear/tex.Ico_Gear_QunariWaraxe.png",
+      "header": "cache:tex.Store_HeaderGrandChampionPack",
+      "icon": "gui/store/pack_novice.png",
       "offers": [
         {
           "currency": "gold",
@@ -2548,7 +2549,7 @@
       "category": "ITEMS",
       "order": 650,
       "header": "cache:tex.Store_HeaderBGSilverPack",
-      "icon": "gui/gear/tex.Ico_Gear_TomeOfKoslun.png",
+      "icon": "gui/store/pack_journeyman.png",
       "offers": [
         {
           "currency": "gems",
@@ -2568,7 +2569,8 @@
       "max_rarity": 3,
       "guaranteed_rarity": 0,
       "tome_chance_pct": 2,
-      "header_tint": "#B070FF"
+      "header_tint": "#B070FF",
+      "header_art": "gui/5x/store_header_purple.png"
     },
     {
       "id": "merchant",
@@ -2607,7 +2609,7 @@
       "category": "ITEMS",
       "order": 640,
       "header": "cache:tex.Store_HeaderBGSilverPack",
-      "icon": "gui/gear/tex.Ico_Gear_BowOfTheRighteous.png",
+      "icon": "gui/store/pack_masterwork.png",
       "offers": [
         {
           "currency": "gems",
@@ -2627,7 +2629,8 @@
       "max_rarity": 5,
       "guaranteed_rarity": 5,
       "tome_chance_pct": 10,
-      "header_tint": "#B070FF"
+      "header_tint": "#B070FF",
+      "header_art": "gui/5x/store_header_purple.png"
     },
     {
       "id": "armory",
@@ -2637,7 +2640,7 @@
       "category": "ITEMS",
       "order": 610,
       "header": "cache:tex.Store_HeaderBGSilverPack",
-      "icon": "gui/gear/tex.Ico_Gear_AxeOfTheDragonHunter.png",
+      "icon": "gui/store/pack_armory.png",
       "offers": [
         {
           "currency": "gems",
@@ -2657,7 +2660,8 @@
       "max_rarity": 6,
       "guaranteed_rarity": 5,
       "tome_chance_pct": 25,
-      "header_tint": "#B070FF"
+      "header_tint": "#B070FF",
+      "header_art": "gui/5x/store_header_purple.png"
     }
   ]
 }
