@@ -8556,7 +8556,7 @@
           "attack": {
             "target": "all",
             "damage_pct": 100,
-            "stun_pct": 50,
+            "stun_pct": 25,
             "slow_pct": 50,
             "slow_amt": -50
           },
