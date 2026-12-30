@@ -88,6 +88,9 @@ func TestFromClientHeaderReadsTheBuildAndPlatform(t *testing.T) {
 	if !found || version.Known() || platform != PlatformMacOS {
 		t.Fatalf("dev build got %q, %q, %v; want its platform without a version", version, platform, found)
 	}
+	if _, platform, found = FromClientHeader("HeroesOfDragonAge/v0.55.0 android"); !found || platform != PlatformAndroid {
+		t.Fatalf("the Android build read as %q, %v", platform, found)
+	}
 	if _, platform, found = FromClientHeader("HeroesOfDragonAge/v0.34.0 toaster"); !found || platform != PlatformOther {
 		t.Fatalf("unlisted platform read as %q, %v", platform, found)
 	}
