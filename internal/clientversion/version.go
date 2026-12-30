@@ -14,11 +14,12 @@ const (
 	PlatformMacOS    = "macos"
 	PlatformWindows  = "windows"
 	PlatformLinux    = "linux"
+	PlatformAndroid  = "android"
 	PlatformOther    = "other"
 	PlatformDesktop  = "desktop"
 )
 
-var taggedPlatforms = []string{PlatformWeb, PlatformMacOS, PlatformWindows, PlatformLinux}
+var taggedPlatforms = []string{PlatformWeb, PlatformMacOS, PlatformWindows, PlatformLinux, PlatformAndroid}
 
 const (
 	dirtySuffix      = "-dirty"
