@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "id": "new_year_2027_hero",
+      "starts_at": 1798761600,
+      "ends_at": 1800057600,
+      "title": "HODA_NEWS_CLAIM_NEW_YEAR_2027_HERO_TITLE",
+      "subtitle": "HODA_NEWS_CLAIM_NEW_YEAR_2027_HERO_SUBTITLE",
+      "reward": {
+        "prizes": [
+          {
+            "kind": "unit",
+            "id": "UNIT_WINTERSENDCULLEN",
+            "count": 1,
+            "icon": "tex.hm_sw_wintersendcullen_t1_pt"
+          }
+        ]
+      }
+    },
+    {
+      "id": "new_year_2027_gems",
+      "starts_at": 1798761600,
+      "ends_at": 1800057600,
+      "title": "HODA_NEWS_CLAIM_NEW_YEAR_2027_GEMS_TITLE",
+      "subtitle": "HODA_NEWS_CLAIM_NEW_YEAR_2027_GEMS_SUBTITLE",
+      "reward": {
+        "gems": 100
+      }
+    },
+    {
+      "id": "new_year_2027_packs",
+      "starts_at": 1798761600,
+      "ends_at": 1800057600,
+      "title": "HODA_NEWS_CLAIM_NEW_YEAR_2027_PACKS_TITLE",
+      "subtitle": "HODA_NEWS_CLAIM_NEW_YEAR_2027_PACKS_SUBTITLE",
+      "reward": {
+        "prizes": [
+          {
+            "kind": "voucher",
+            "id": "wintersend",
+            "count": 3,
+            "icon": "gui/store/tex.Voucher_Wintersend.png",
+            "index": 9
+          }
+        ]
+      }
+    }
+  ]
+}

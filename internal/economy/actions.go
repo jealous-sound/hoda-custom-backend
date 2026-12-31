@@ -48,6 +48,8 @@ const (
 	ActionVaultDeposit  = "vault_deposit"
 	ActionVaultWithdraw = "vault_withdraw"
 	ActionVaultClaim    = "vault_claim"
+
+	ActionNewsClaim = "news_claim"
 )
 
 func decodeInto[T any](body []byte, run func(T) (BattleResult, error)) (BattleResult, error) {
@@ -112,6 +114,7 @@ var actionHandlers = map[string]actionHandler{
 	ActionVaultDeposit:     withBody((*player).DepositInVault),
 	ActionVaultWithdraw:    withBody((*player).WithdrawFromVault),
 	ActionVaultClaim:       withoutBody((*player).ClaimVaultInterest),
+	ActionNewsClaim:        withBody((*player).ClaimNews),
 }
 
 func KnownAction(action string) bool {
