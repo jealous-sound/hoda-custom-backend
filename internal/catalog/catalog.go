@@ -199,6 +199,7 @@ type Catalog struct {
 	ClassicLevels    ClassicLevels
 	Renown           RenownRules
 	Vault            VaultRules
+	NewsClaims       []NewsClaim
 	ChallengeDrops   ChallengeDrops
 	GuildBoss        GuildBossRules
 	Gauntlets        Gauntlets
@@ -655,6 +656,9 @@ func Load(read func(name string) ([]byte, error)) (*Catalog, error) {
 		return nil, err
 	}
 	if err := c.loadVault(read); err != nil {
+		return nil, err
+	}
+	if err := c.loadNewsClaims(read); err != nil {
 		return nil, err
 	}
 	battleData, err := battle.Load(read)

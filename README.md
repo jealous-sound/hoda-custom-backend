@@ -272,6 +272,7 @@ action, handled in `internal/economy/actions.go`:
 - Renown: `renown_upgrade`
 - Level pace: `level_pace_choose` with `{"pace": "classic" or "accelerated"}`, once per new account
 - Vault: `vault_deposit` and `vault_withdraw` with `{"gems"}`, `vault_claim`
+- News: `news_claim` with `{"claim"}`, once per claim in `news_claims.json` while its window is open
 - Nexus: `nexus_unlock`, `nexus_award`, `nexus_reset`
 - Gauntlet: `gauntlet_unlock`, `gauntlet_reset`; its battles are `battle_start` with `"mode": "gauntlet"`, `"gauntlet"`
   (the map) and `"step"`

@@ -29,6 +29,7 @@ var serverOwnedSections = map[string][]string{
 	renownSection:      {renownPerksField},
 	vaultSection:       vaultFields,
 	gauntletSection:    gauntletFields,
+	newsClaimsSection:  {newsClaimed},
 }
 
 var serverOwnedHeroFields = []string{"tier", "level", "xp", "consume_xp", "ascended", starRankField, fortifyField}
