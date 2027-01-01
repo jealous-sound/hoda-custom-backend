@@ -300,9 +300,9 @@ moving every `duration` seconds of server time, with 5 minutes of grace after a 
 after it rotates out. A key event with an `unlock_duration` is open for that long (plus the same grace) after
 `nexus_unlock`; once it lapses, or its weekday ends everywhere, a committed run is expired as in the client and can only
 be reset. Difficulties are not gated, as in the client. `nexus_award` pays only a complete run, the last step won, read
-from the server's own run state; a run lost or left part way is forfeited with `nexus_reset`. Each won
-step escrows one reward of its node: a hero, a rune of the event's `reward_rune_families` or a piece of gear. Both first settle a
-Nexus battle the client never reported, so its experience is paid and its win counts toward the run being awarded.
+from the server's own run state; a run lost or left part way is forfeited with `nexus_reset`. Each won step escrows one
+reward of its node: a hero, a rune of the event's `reward_rune_families` or a piece of gear. Both first settle a Nexus
+battle the client never reported, so its experience is paid and its win counts toward the run being awarded.
 
 The Gauntlet (`gauntlets.json`, enemies in `gauntlet_rosters.json`) opens for free with `gauntlet_unlock`, for
 `max_runs` runs or `unlock_duration` seconds, whichever ends first, and can be opened again only once that is used up.
