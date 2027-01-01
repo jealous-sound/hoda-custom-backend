@@ -23,7 +23,7 @@ func mustDefault(t *testing.T) *Catalog {
 
 func TestEmbeddedCatalogLoads(t *testing.T) {
 	c := mustDefault(t)
-	for _, id := range []string{"recruit", "champion", "speed_kills", "peasant", "tutorial_consume"} {
+	for _, id := range []string{"recruit", "champion", "speed_kills", "warrior", "tutorial_consume"} {
 		if _, ok := c.Pack(id); !ok {
 			t.Errorf("pack %s missing", id)
 		}

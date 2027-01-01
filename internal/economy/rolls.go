@@ -325,23 +325,26 @@ func rollRune(c *catalog.Catalog, slot catalog.RuneSlot, r *rng) int {
 	return candidates[r.below(len(candidates))]
 }
 
-func rollGearRarity(minRarity, maxRarity int, r *rng) int {
-	total := 0
-	for rarity := minRarity; rarity <= maxRarity; rarity++ {
-		total += 1 << (maxRarity - rarity)
-	}
-	roll := int(r.nextGear() % uint32(total))
-	for rarity := minRarity; rarity <= maxRarity; rarity++ {
-		roll -= 1 << (maxRarity - rarity)
+func rollGearRarity(weights catalog.GearWeights, r *rng) int {
+	roll := int(r.nextGear() % uint32(weights.Total()))
+	for rarity, weight := range weights {
+		roll -= weight
 		if roll < 0 {
 			return rarity
 		}
 	}
-	return maxRarity
+	return noRoll
 }
 
 func rollGear(c *catalog.Catalog, minRarity, maxRarity int, r *rng) int {
-	rarity := rollGearRarity(minRarity, maxRarity, r)
+	return rollWeightedGear(c, catalog.HalvingGearWeights(minRarity, maxRarity), r)
+}
+
+func rollWeightedGear(c *catalog.Catalog, weights catalog.GearWeights, r *rng) int {
+	if weights.Total() == 0 {
+		return noRoll
+	}
+	rarity := rollGearRarity(weights, r)
 	var candidates []int
 	for index, item := range c.Gear {
 		if item.Rarity == rarity {
