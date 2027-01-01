@@ -310,6 +310,36 @@ func TestNexusRollsHeroesAtTheRarityTheyPlayAtButNeverALegendary(t *testing.T) {
 	}
 }
 
+func TestANexusNodeRollsOnlyItemsTheCatalogHas(t *testing.T) {
+	c := mustDefault(t)
+	decode := func(fields, node string) []rawNexusEvent {
+		var events []rawNexusEvent
+		raw := `[{"id":"Test",` + fields + `"difficulties":[{"id":"Easy_Test","nodes":[{` + node + `}]}]}]`
+		if err := json.Unmarshal([]byte(raw), &events); err != nil {
+			t.Fatal(err)
+		}
+		return events
+	}
+	fresh := *c
+	fresh.Nexus = nil
+	greed := `"reward_rune_families":["rune-greed"],`
+	if err := fresh.parseNexus(decode(greed, `"reward_rune_rarity":[2,5],"reward_gear_rarity":[1]`)); err != nil {
+		t.Fatalf("a node rolling Greed runes and gear: %v", err)
+	}
+	want := []NexusLoot{{NexusLootRune, 2}, {NexusLootRune, 5}, {NexusLootGear, 1}}
+	if loot := fresh.Nexus[0].Difficulties[0].Nodes[0].Loot; !slices.Equal(loot, want) {
+		t.Errorf("the node rolls %v, want %v", loot, want)
+	}
+	for refusal, events := range map[string][]rawNexusEvent{
+		"no rune of its families": decode(`"reward_rune_families":["rune-none"],`, `"reward_rune_rarity":[3]`),
+		"no gear":                 decode("", `"reward_gear_rarity":[7]`),
+	} {
+		if err := fresh.parseNexus(events); err == nil || !strings.Contains(err.Error(), refusal) {
+			t.Errorf("a node of missing items loaded with %v, want %q", err, refusal)
+		}
+	}
+}
+
 func TestLegendaryCowsDropOnlyFromTheHardestBossesAndRarely(t *testing.T) {
 	bossLegendaryOneIn := map[string]int{"Insane": 6, "Nightmare": 4}
 	seen := 0

@@ -35,7 +35,8 @@ var serverOwnedSections = map[string][]string{
 var serverOwnedHeroFields = []string{"tier", "level", "xp", "consume_xp", "ascended", starRankField, fortifyField}
 
 var serverOwnedRunFields = []string{
-	"committed", "reset", "current_node_step", "escrow_gold", "escrow_xp", "escrow_potions", "escrow_units", "nodes",
+	"committed", "reset", "current_node_step", "escrow_gold", "escrow_xp", "escrow_potions", "escrow_units",
+	"escrow_runes", "escrow_gear", "nodes",
 }
 
 var runSelectionFields = []string{"event_index", "difficulty_index", "map_id"}
