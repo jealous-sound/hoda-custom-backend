@@ -2484,43 +2484,14 @@
       "header_art": "gui/5x/tex.Store_HeaderBGPrestigeRune.png"
     },
     {
-      "id": "peasant",
+      "id": "warrior",
       "kind": "gear",
-      "name_key": "HODA_PEASANT_GEAR_PACK_NAME",
-      "info_key": "HODA_STORE_GEAR_PACK_INFO_1",
+      "name_key": "HODA_WARRIOR_GEAR_PACK_NAME",
+      "info_key": "HODA_STORE_GEAR_PACK_INFO_3",
       "category": "ITEMS",
       "order": 710,
       "header": "cache:tex.Store_HeaderBGGoldPack",
       "icon": "gui/store/pack_peasant.png",
-      "offers": [
-        {
-          "currency": "gold",
-          "price": 2000
-        }
-      ],
-      "bullets": [
-        {
-          "text_key": "HODA_STORE_BULLET_CHANCE_AT",
-          "rarity": 2
-        }
-      ],
-      "schedule": null,
-      "rotation": null,
-      "count": 1,
-      "min_rarity": 1,
-      "max_rarity": 2,
-      "guaranteed_rarity": 0,
-      "tome_chance_pct": 0
-    },
-    {
-      "id": "novice",
-      "kind": "gear",
-      "name_key": "HODA_NOVICE_GEAR_PACK_NAME",
-      "info_key": "HODA_STORE_GEAR_PACK_INFO_1",
-      "category": "ITEMS",
-      "order": 690,
-      "header": "cache:tex.Store_HeaderGrandChampionPack",
-      "icon": "gui/store/pack_novice.png",
       "offers": [
         {
           "currency": "gold",
@@ -2530,16 +2501,54 @@
       "bullets": [
         {
           "text_key": "HODA_STORE_BULLET_CHANCE_AT",
-          "rarity": 3
+          "rarity": 4
         }
       ],
       "schedule": null,
       "rotation": null,
-      "count": 1,
-      "min_rarity": 1,
-      "max_rarity": 3,
+      "count": 3,
+      "min_rarity": 3,
+      "max_rarity": 4,
       "guaranteed_rarity": 0,
-      "tome_chance_pct": 0
+      "tome_chance_pct": 0,
+      "rarity_weights": {
+        "3": 9000,
+        "4": 1000
+      }
+    },
+    {
+      "id": "veteran",
+      "kind": "gear",
+      "name_key": "HODA_VETERAN_GEAR_PACK_NAME",
+      "info_key": "HODA_STORE_GEAR_PACK_INFO_3",
+      "category": "ITEMS",
+      "order": 690,
+      "header": "cache:tex.Store_HeaderGrandChampionPack",
+      "icon": "gui/store/pack_novice.png",
+      "offers": [
+        {
+          "currency": "gold",
+          "price": 150000
+        }
+      ],
+      "bullets": [
+        {
+          "text_key": "HODA_STORE_BULLET_CHANCE_AT",
+          "rarity": 6
+        }
+      ],
+      "schedule": null,
+      "rotation": null,
+      "count": 3,
+      "min_rarity": 4,
+      "max_rarity": 6,
+      "guaranteed_rarity": 0,
+      "tome_chance_pct": 0,
+      "rarity_weights": {
+        "4": 9000,
+        "5": 800,
+        "6": 200
+      }
     },
     {
       "id": "journeyman",
@@ -2566,7 +2575,7 @@
       "rotation": null,
       "count": 2,
       "min_rarity": 2,
-      "max_rarity": 3,
+      "max_rarity": 4,
       "guaranteed_rarity": 0,
       "tome_chance_pct": 2,
       "header_tint": "#B070FF",

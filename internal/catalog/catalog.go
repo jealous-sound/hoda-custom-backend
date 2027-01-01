@@ -129,6 +129,7 @@ type Pack struct {
 
 	GearCount            int
 	GearGuaranteedRarity int
+	GearWeights          GearWeights
 	TomeChancePct        int
 
 	LegendaryStarWeights       [LegendaryStarMax + 1]int
@@ -239,6 +240,10 @@ func (p *Pack) GearItemMinRarity(item int) int {
 		return p.GearGuaranteedRarity
 	}
 	return p.GearMinRarity
+}
+
+func (p *Pack) GearItemWeights(item int) GearWeights {
+	return p.GearWeights.from(p.GearItemMinRarity(item))
 }
 
 func (p *Pack) PitySlot() int {
@@ -444,6 +449,8 @@ type rawPack struct {
 	MaxRarity        int `json:"max_rarity"`
 	GuaranteedRarity int `json:"guaranteed_rarity"`
 	TomeChancePct    int `json:"tome_chance_pct"`
+
+	RarityWeights map[string]int `json:"rarity_weights"`
 
 	LegendaryStarWeights       map[string]int `json:"legendary_star_weights"`
 	LegendaryNoDupeAcrossStars bool           `json:"legendary_no_dupe_across_stars"`
@@ -750,6 +757,14 @@ func (c *Catalog) parsePack(raw rawPack, voucherIndex map[string]int) (Pack, err
 		if pack.GearGuaranteedRarity != 0 &&
 			(pack.GearGuaranteedRarity < pack.GearMinRarity || pack.GearGuaranteedRarity > pack.GearMaxRarity) {
 			return pack, fmt.Errorf("gear pack guarantee is outside the rarities it rolls")
+		}
+		weights, err := parseGearWeights(raw)
+		if err != nil {
+			return pack, err
+		}
+		pack.GearWeights = weights
+		if pack.GearItemWeights(pack.GearCount-1).Total() == 0 {
+			return pack, fmt.Errorf("gear pack weights leave its last item nothing to roll")
 		}
 		return pack, nil
 	default:

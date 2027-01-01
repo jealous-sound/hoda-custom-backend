@@ -510,7 +510,7 @@ func (p *purchase) buyGearPack(w *wallet, offer catalog.Offer) error {
 	}
 	w.pay(offer)
 	for i := 0; i < p.pack.GearCount; i++ {
-		index := rollGear(p.catalog, p.pack.GearItemMinRarity(i), p.pack.GearMaxRarity, &p.rng)
+		index := rollWeightedGear(p.catalog, p.pack.GearItemWeights(i), &p.rng)
 		if index == noRoll {
 			return refuse(Unavailable, "pack %s has no gear to roll", p.pack.ID)
 		}

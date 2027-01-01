@@ -10360,12 +10360,11 @@
  },
  {
   "id": "DailyFriday",
-  "name_key": "NEXUS_EVENT_FRIDAY_MULTIFACTION_DAILY_TITLE_KEY",
+  "name_key": "HODA_NEXUS_EVENT_FRIDAY_ITEMS_TITLE",
   "kind": "daily",
   "weekday": 5,
   "subtitle": "Nexus_Daily_Event_Loc_Key",
-  "hub_image": "tex.Interstitial_GenericAnnouncement",
-  "hub_art": "gui/nexus_events/friday_multifaction.png",
+  "hub_image": "tex.Interstitial_LegendaryRunes",
   "prefab": "nexus_map6_pre",
   "node_count": 5,
   "highlight_color": [
@@ -10378,6 +10377,13 @@
   "max_runs": 0,
   "duration": 86400,
   "unlock_duration": 0,
+  "reward_rune_families": [
+   "rune-power",
+   "rune-health",
+   "rune-initiative",
+   "rune-knowledge",
+   "rune-greed"
+  ],
   "positions": [
    {
     "step": 1,
@@ -10417,56 +10423,69 @@
       "step": 1,
       "gold": 127,
       "xp": 20,
-      "reward_rarity": [
-       1,
+      "reward_rune_rarity": [
        2,
        3
+      ],
+      "reward_gear_rarity": [
+       1,
+       2
       ]
      },
      {
       "step": 2,
       "gold": 127,
       "xp": 20,
-      "reward_rarity": [
-       1,
+      "reward_rune_rarity": [
        2,
-       2,
-       3,
        3,
        4
+      ],
+      "reward_gear_rarity": [
+       1,
+       2,
+       3
       ]
      },
      {
       "step": 3,
       "gold": 127,
       "xp": 20,
-      "reward_rarity": [
-       1,
+      "reward_rune_rarity": [
        2,
        3
+      ],
+      "reward_gear_rarity": [
+       1,
+       2
       ]
      },
      {
       "step": 4,
       "gold": 127,
       "xp": 20,
-      "reward_rarity": [
-       1,
+      "reward_rune_rarity": [
        2,
-       2,
-       3,
        3,
        4
+      ],
+      "reward_gear_rarity": [
+       1,
+       2,
+       3
       ]
      },
      {
       "step": 5,
       "gold": 127,
       "xp": 20,
-      "reward_rarity": [
-       1,
+      "reward_rune_rarity": [
        2,
        3
+      ],
+      "reward_gear_rarity": [
+       1,
+       2
       ]
      }
     ]
@@ -10482,7 +10501,11 @@
       "step": 1,
       "gold": 375,
       "xp": 65,
-      "reward_rarity": [
+      "reward_rune_rarity": [
+       2,
+       3
+      ],
+      "reward_gear_rarity": [
        2,
        3
       ]
@@ -10491,24 +10514,28 @@
       "step": 2,
       "gold": 375,
       "xp": 65,
-      "reward_rarity": [
+      "reward_rune_rarity": [
        2,
-       2,
-       2,
-       3,
        3,
        4
+      ],
+      "reward_gear_rarity": [
+       2,
+       2,
+       3
       ]
      },
      {
       "step": 3,
       "gold": 375,
       "xp": 65,
-      "reward_rarity": [
-       2,
+      "reward_rune_rarity": [
        2,
        3,
-       3,
+       4
+      ],
+      "reward_gear_rarity": [
+       2,
        3,
        4
       ]
@@ -10517,7 +10544,11 @@
       "step": 4,
       "gold": 375,
       "xp": 65,
-      "reward_rarity": [
+      "reward_rune_rarity": [
+       2,
+       3
+      ],
+      "reward_gear_rarity": [
        2,
        3
       ]
@@ -10526,13 +10557,15 @@
       "step": 5,
       "gold": 375,
       "xp": 65,
-      "reward_rarity": [
+      "reward_rune_rarity": [
        2,
-       2,
-       2,
-       3,
        3,
        4
+      ],
+      "reward_gear_rarity": [
+       2,
+       2,
+       3
       ]
      }
     ]
@@ -10548,10 +10581,12 @@
       "step": 1,
       "gold": 750,
       "xp": 150,
-      "reward_rarity": [
-       2,
+      "reward_rune_rarity": [
        3,
-       3,
+       4,
+       5
+      ],
+      "reward_gear_rarity": [
        3,
        3,
        4
@@ -10561,10 +10596,12 @@
       "step": 2,
       "gold": 750,
       "xp": 150,
-      "reward_rarity": [
-       2,
+      "reward_rune_rarity": [
        3,
-       3,
+       4,
+       5
+      ],
+      "reward_gear_rarity": [
        3,
        3,
        4
@@ -10574,10 +10611,12 @@
       "step": 3,
       "gold": 750,
       "xp": 150,
-      "reward_rarity": [
-       2,
+      "reward_rune_rarity": [
        3,
-       3,
+       4,
+       5
+      ],
+      "reward_gear_rarity": [
        3,
        3,
        4
@@ -10587,10 +10626,12 @@
       "step": 4,
       "gold": 750,
       "xp": 150,
-      "reward_rarity": [
-       2,
+      "reward_rune_rarity": [
        3,
-       3,
+       4,
+       5
+      ],
+      "reward_gear_rarity": [
        3,
        4,
        4
@@ -10600,10 +10641,12 @@
       "step": 5,
       "gold": 750,
       "xp": 150,
-      "reward_rarity": [
-       2,
+      "reward_rune_rarity": [
        3,
-       3,
+       4,
+       5
+      ],
+      "reward_gear_rarity": [
        3,
        3,
        4

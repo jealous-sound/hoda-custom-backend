@@ -364,14 +364,15 @@ func TestRunePackGrantsOneRunePerSlot(t *testing.T) {
 
 func TestGearPackFillsTheInventory(t *testing.T) {
 	c := mustCatalog(t)
-	pack, _ := c.Pack("peasant")
-	after, granted := buy(t, fixture{gold: 5000}.profile(t), &profile.ServerState{StoreRNG: 3}, PurchaseRequest{
-		Pack: "peasant", Currency: catalog.CurrencyGold, Price: pack.Paid.Price,
+	pack, _ := c.Pack("warrior")
+	const purse = 50000
+	after, granted := buy(t, fixture{gold: purse}.profile(t), &profile.ServerState{StoreRNG: 3}, PurchaseRequest{
+		Pack: "warrior", Currency: catalog.CurrencyGold, Price: pack.Paid.Price,
 	})
-	if len(granted.Gear) != pack.GearCount || after.Gear.Inventory[granted.Gear[0]] != 1 {
+	if len(granted.Gear) != pack.GearCount || after.Gear.Inventory[granted.Gear[0]] < 1 {
 		t.Fatalf("granted %v, inventory %v", granted.Gear, after.Gear.Inventory)
 	}
-	if after.Account.Gold != 5000-pack.Paid.Price {
+	if after.Account.Gold != purse-pack.Paid.Price {
 		t.Errorf("gold = %d", after.Account.Gold)
 	}
 }
@@ -410,6 +411,30 @@ func TestGuaranteedGearPacksAlwaysGiveALegendary(t *testing.T) {
 	journeyman, _ := c.Pack("journeyman")
 	if journeyman.GearGuaranteedRarity != 0 || journeyman.GearItemGuaranteed(journeyman.GearCount-1) {
 		t.Errorf("journeyman guarantees rarity %d", journeyman.GearGuaranteedRarity)
+	}
+}
+
+func TestWeightedGearPacksRollTheirCatalogWeights(t *testing.T) {
+	c := mustCatalog(t)
+	const rolls, slack = 20000, 200
+	for id, want := range map[string]catalog.GearWeights{
+		"warrior": {catalog.RarityRare: 9000, catalog.RarityEpic: 1000},
+		"veteran": {catalog.RarityEpic: 9000, catalog.RarityLegendary: 800, catalog.RarityMythic: 200},
+	} {
+		pack, _ := c.Pack(id)
+		if pack.GearWeights != want || pack.GearCount != 3 {
+			t.Fatalf("%s rolls %d items with %v", id, pack.GearCount, pack.GearWeights)
+		}
+		r := rng{state: 77}
+		var seen catalog.GearWeights
+		for roll := range rolls {
+			seen[c.Gear[rollWeightedGear(c, pack.GearItemWeights(roll%pack.GearCount), &r)].Rarity]++
+		}
+		for rarity, weight := range want {
+			if expected := rolls * weight / want.Total(); seen[rarity] < expected-slack || seen[rarity] > expected+slack {
+				t.Errorf("%s rolled rarity %d %d times, want about %d", id, rarity, seen[rarity], expected)
+			}
+		}
 	}
 }
 

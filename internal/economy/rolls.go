@@ -299,55 +299,34 @@ func sortByRarity(heroes []int, rarities []catalog.Rarity) {
 	}
 }
 
-func familyMatches(rune catalog.Rune, families []string) bool {
-	if len(families) == 0 {
-		return true
-	}
-	for _, family := range families {
-		if rune.Family == family {
-			return true
-		}
-	}
-	return false
-}
-
 func rollRune(c *catalog.Catalog, slot catalog.RuneSlot, r *rng) int {
-	var candidates []int
-	for index, rune := range c.Runes {
-		if rune.Rollable() && rune.Rarity >= slot.MinRarity && rune.Rarity <= slot.MaxRarity &&
-			familyMatches(rune, slot.Families) {
-			candidates = append(candidates, index)
-		}
-	}
+	candidates := c.RunePool(slot)
 	if len(candidates) == 0 {
 		return noRoll
 	}
 	return candidates[r.below(len(candidates))]
 }
 
-func rollGearRarity(minRarity, maxRarity int, r *rng) int {
-	total := 0
-	for rarity := minRarity; rarity <= maxRarity; rarity++ {
-		total += 1 << (maxRarity - rarity)
-	}
-	roll := int(r.nextGear() % uint32(total))
-	for rarity := minRarity; rarity <= maxRarity; rarity++ {
-		roll -= 1 << (maxRarity - rarity)
+func rollGearRarity(weights catalog.GearWeights, r *rng) int {
+	roll := int(r.nextGear() % uint32(weights.Total()))
+	for rarity, weight := range weights {
+		roll -= weight
 		if roll < 0 {
 			return rarity
 		}
 	}
-	return maxRarity
+	return noRoll
 }
 
 func rollGear(c *catalog.Catalog, minRarity, maxRarity int, r *rng) int {
-	rarity := rollGearRarity(minRarity, maxRarity, r)
-	var candidates []int
-	for index, item := range c.Gear {
-		if item.Rarity == rarity {
-			candidates = append(candidates, index)
-		}
+	return rollWeightedGear(c, catalog.HalvingGearWeights(minRarity, maxRarity), r)
+}
+
+func rollWeightedGear(c *catalog.Catalog, weights catalog.GearWeights, r *rng) int {
+	if weights.Total() == 0 {
+		return noRoll
 	}
+	candidates := c.GearPool(rollGearRarity(weights, r))
 	if len(candidates) == 0 {
 		return noRoll
 	}

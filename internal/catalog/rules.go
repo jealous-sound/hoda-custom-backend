@@ -70,6 +70,7 @@ type NexusNode struct {
 	XP           int
 	PotionReward int
 	RewardRarity []int
+	Loot         []NexusLoot
 }
 
 type NexusDifficulty struct {
@@ -88,6 +89,9 @@ type NexusEvent struct {
 	RewardsWisps   bool
 	RewardHeroPool string
 	RewardHeroes   []int
+
+	RewardRuneFamilies []string
+
 	Weekly         bool
 	Weekday        time.Weekday
 	Duration       time.Duration
@@ -323,6 +327,7 @@ type rawNexusEvent struct {
 	RewardFaction  string   `json:"reward_faction"`
 	RewardPool     string   `json:"reward_pool"`
 	RewardHeroes   []string `json:"reward_heroes"`
+	RuneFamilies   []string `json:"reward_rune_families"`
 	Weekday        int      `json:"weekday"`
 	Duration       int64    `json:"duration"`
 	UnlockDuration int64    `json:"unlock_duration"`
@@ -335,6 +340,8 @@ type rawNexusEvent struct {
 			XP           int   `json:"xp"`
 			PotionReward int   `json:"potion_reward"`
 			RewardRarity []int `json:"reward_rarity"`
+			RuneRarity   []int `json:"reward_rune_rarity"`
+			GearRarity   []int `json:"reward_gear_rarity"`
 		} `json:"nodes"`
 	} `json:"difficulties"`
 }
@@ -551,6 +558,8 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 			ID: raw.ID, MaxRuns: raw.MaxRuns, UnlockKey: raw.UnlockKey, UnlockKeyQty: raw.UnlockKeyQty,
 			Duration:       time.Duration(raw.Duration) * time.Second,
 			UnlockDuration: time.Duration(raw.UnlockDuration) * time.Second,
+
+			RewardRuneFamilies: raw.RuneFamilies,
 		}
 		if raw.Weekday < nexusEveryWeekday || raw.Weekday > nexusSunday || raw.Duration < 0 || raw.UnlockDuration < 0 {
 			return fmt.Errorf("nexus %s is held on weekday %d for %ds, unlocked for %ds", raw.ID, raw.Weekday,
@@ -599,15 +608,13 @@ func (c *Catalog) parseNexus(events []rawNexusEvent) error {
 				return fmt.Errorf("nexus %s has a difficulty with %d nodes", raw.ID, len(rawDifficulty.Nodes))
 			}
 			for _, rawNode := range rawDifficulty.Nodes {
-				for _, shown := range rawNode.RewardRarity {
-					if len(c.NexusEventRewardPool(&event, Rarity(shown))) == 0 {
-						return fmt.Errorf("nexus %s rolls rarity %d, which no %s has", rawDifficulty.ID,
-							shown, nexusRewardWords(raw))
-					}
+				loot := nexusNodeLoot(rawNode.RewardRarity, rawNode.RuneRarity, rawNode.GearRarity)
+				if err := c.checkNexusLoot(&event, rawDifficulty.ID, nexusRewardWords(raw), loot); err != nil {
+					return err
 				}
 				difficulty.Nodes = append(difficulty.Nodes, NexusNode{
 					Gold: rawNode.Gold, XP: rawNode.XP, PotionReward: rawNode.PotionReward,
-					RewardRarity: rawNode.RewardRarity,
+					RewardRarity: rawNode.RewardRarity, Loot: loot,
 				})
 			}
 			event.Difficulties = append(event.Difficulties, difficulty)

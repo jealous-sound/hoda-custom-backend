@@ -71,18 +71,6 @@ func (n *nexusState) arrayValues(name string, size int) []int64 {
 	return values
 }
 
-func (n *nexusState) escrowUnits() []int64 {
-	items, _ := n.run.array("escrow_units")
-	values, err := intArray(items, "escrow_units")
-	if err != nil {
-		values = nil
-	}
-	for len(values) <= int(catalog.RarityMythic) {
-		values = append(values, 0)
-	}
-	return values
-}
-
 func (p *player) activeDifficulty(n *nexusState) (int, *catalog.NexusEvent, *catalog.NexusDifficulty, error) {
 	eventIndex := int(n.int(n.run, "event_index"))
 	difficultyIndex := int(n.int(n.run, "difficulty_index"))
@@ -253,13 +241,8 @@ func (p *player) settleNexus(pending profile.PendingBattle, outcome battle.Outco
 	n.run.setInt("escrow_gold", saturatingAdd(n.int(n.run, "escrow_gold"), result.Gold))
 	n.run.setInt("escrow_xp", saturatingAdd(n.int(n.run, "escrow_xp"), result.XP))
 	n.run.setInt("escrow_potions", saturatingAdd(n.int(n.run, "escrow_potions"), int64(node.PotionReward)))
-	if len(node.RewardRarity) > 0 {
-		rarity := node.RewardRarity[p.rng.below(len(node.RewardRarity))]
-		if rarity >= int(catalog.RarityCommon) && rarity <= int(catalog.RarityMythic) {
-			units := n.escrowUnits()
-			units[rarity] = saturatingAdd(units[rarity], 1)
-			n.run["escrow_units"] = numberArray(units)
-		}
+	if len(node.Loot) > 0 {
+		n.escrowLoot(node.Loot[p.rng.below(len(node.Loot))])
 	}
 	if err := p.awardAccountXP(result.XP); err != nil {
 		return BattleResult{}, err
@@ -282,7 +265,7 @@ func (n *nexusState) resetRun() {
 	for _, field := range []string{"escrow_gold", "escrow_xp", "escrow_potions"} {
 		n.run.setInt(field, 0)
 	}
-	n.run["escrow_units"] = zeros(int(catalog.RarityMythic) + 1)
+	n.clearEscrowedLoot()
 	for _, node := range n.nodes {
 		wins, previous := n.int(node, "wins"), n.int(node, "previous_wins")
 		if wins > previous {
@@ -331,20 +314,7 @@ func (p *player) AwardNexusRun() (BattleResult, error) {
 	if eventIndex >= 0 && eventIndex < len(p.catalog.Nexus) {
 		event = &p.catalog.Nexus[eventIndex]
 	}
-	var heroes []string
-	for rarity, count := range n.escrowUnits() {
-		pool := p.catalog.NexusHighestRewardPool(event, catalog.Rarity(rarity))
-		for range count {
-			if len(pool) == 0 || len(heroes) >= catalog.NexusMaxNodes {
-				break
-			}
-			heroes = append(heroes, p.catalog.Heroes[pool[p.rng.below(len(pool))]].ID)
-		}
-	}
-	if len(heroes) > p.rosterRoom() {
-		heroes = heroes[:p.rosterRoom()]
-	}
-	if err := p.grantHeroes(heroes); err != nil {
+	if err := p.awardEscrowedLoot(n, event); err != nil {
 		return BattleResult{}, err
 	}
 	difficultyIndex := int(n.int(n.run, "difficulty_index"))

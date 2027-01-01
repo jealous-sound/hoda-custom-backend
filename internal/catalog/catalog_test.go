@@ -23,7 +23,7 @@ func mustDefault(t *testing.T) *Catalog {
 
 func TestEmbeddedCatalogLoads(t *testing.T) {
 	c := mustDefault(t)
-	for _, id := range []string{"recruit", "champion", "speed_kills", "peasant", "tutorial_consume"} {
+	for _, id := range []string{"recruit", "champion", "speed_kills", "warrior", "tutorial_consume"} {
 		if _, ok := c.Pack(id); !ok {
 			t.Errorf("pack %s missing", id)
 		}
@@ -307,6 +307,36 @@ func TestNexusRollsHeroesAtTheRarityTheyPlayAtButNeverALegendary(t *testing.T) {
 	}
 	if err := fresh.parseNexus(decode("[1, 5]")); err == nil || !strings.Contains(err.Error(), "rarity 5") {
 		t.Errorf("a Nexus node rolling Legendary loaded with %v", err)
+	}
+}
+
+func TestANexusNodeRollsOnlyItemsTheCatalogHas(t *testing.T) {
+	c := mustDefault(t)
+	decode := func(fields, node string) []rawNexusEvent {
+		var events []rawNexusEvent
+		raw := `[{"id":"Test",` + fields + `"difficulties":[{"id":"Easy_Test","nodes":[{` + node + `}]}]}]`
+		if err := json.Unmarshal([]byte(raw), &events); err != nil {
+			t.Fatal(err)
+		}
+		return events
+	}
+	fresh := *c
+	fresh.Nexus = nil
+	greed := `"reward_rune_families":["rune-greed"],`
+	if err := fresh.parseNexus(decode(greed, `"reward_rune_rarity":[2,5],"reward_gear_rarity":[1]`)); err != nil {
+		t.Fatalf("a node rolling Greed runes and gear: %v", err)
+	}
+	want := []NexusLoot{{NexusLootRune, 2}, {NexusLootRune, 5}, {NexusLootGear, 1}}
+	if loot := fresh.Nexus[0].Difficulties[0].Nodes[0].Loot; !slices.Equal(loot, want) {
+		t.Errorf("the node rolls %v, want %v", loot, want)
+	}
+	for refusal, events := range map[string][]rawNexusEvent{
+		"no rune of its families": decode(`"reward_rune_families":["rune-none"],`, `"reward_rune_rarity":[3]`),
+		"no gear":                 decode("", `"reward_gear_rarity":[7]`),
+	} {
+		if err := fresh.parseNexus(events); err == nil || !strings.Contains(err.Error(), refusal) {
+			t.Errorf("a node of missing items loaded with %v, want %q", err, refusal)
+		}
 	}
 }
 
